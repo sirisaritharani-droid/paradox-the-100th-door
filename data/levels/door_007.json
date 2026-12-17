@@ -1,0 +1,5 @@
+{"id": 7, "title": "Who's There", "world": 1, "difficulty": "Medium", "complete": "flag:door_008_open",
+ "objectives": [
+  {"text": "Open Door 007", "done": "flag:door_007_entered", "hint": "On the left side of the corridor, past Door 005. Its lamp turned green when the pale wall sank."},
+  {"text": "Knock back to the study door", "done": "flag:knock_solved", "hint": "Read the note pinned to the door. Use the knocker, listen, and knock the same rhythm back. Each round adds one knock. The ring on screen pulses with every knock, if you cannot hear it."},
+  {"text": "Go through the study door", "done": "flag:door_008_open", "hint": "When the bolt slides back, the door opens by itself."}]}

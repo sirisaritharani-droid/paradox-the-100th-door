@@ -1,0 +1,5 @@
+{"id": 8, "title": "Counting to a Hundred", "world": 1, "difficulty": "Medium", "complete": "flag:door_009_open",
+ "objectives": [
+  {"text": "Open Door 008", "done": "flag:door_008_entered", "hint": "On the right side of the corridor, opposite Door 007."},
+  {"text": "Work out where she is hiding", "done": "flag:hiding_found", "hint": "Read every note in the room. One of them is shut away. Open the notebook on the table, cross off the places the notes rule out, and mark the one left."},
+  {"text": "Take the way out", "done": "flag:door_009_open", "hint": "When she is found, the pale wall on the far side gives way."}]}

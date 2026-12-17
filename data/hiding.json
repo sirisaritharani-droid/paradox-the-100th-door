@@ -1,0 +1,14 @@
+{"places": {
+  "wardrobe": {"name": "The wardrobe", "floor": "up", "door": true, "soft": true, "dark": true, "wet": false},
+  "curtain": {"name": "Behind the curtain", "floor": "down", "door": false, "soft": true, "dark": false, "wet": false},
+  "cupboard": {"name": "The stairs cupboard", "floor": "down", "door": true, "soft": false, "dark": true, "wet": false},
+  "piano": {"name": "Under the piano", "floor": "down", "door": false, "soft": false, "dark": true, "wet": false},
+  "bath": {"name": "The bath", "floor": "up", "door": false, "soft": false, "dark": false, "wet": true},
+  "bed": {"name": "Under the bed", "floor": "up", "door": false, "soft": true, "dark": true, "wet": false}},
+ "statements": [
+  {"id": "hide_note_1", "where": "shoes", "keep": {"floor": "down"}},
+  {"id": "hide_note_2", "where": "curtain", "keep": {"soft": false}},
+  {"id": "hide_note_3", "where": "wardrobe", "keep": {"dark": true}},
+  {"id": "hide_note_4", "where": "bath", "keep": {"wet": false}},
+  {"id": "hide_note_5", "where": "cupboard", "keep": {"door": false}}],
+ "hidden": "hide_note_5"}

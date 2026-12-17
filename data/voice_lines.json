@@ -10,5 +10,9 @@
   "eva_tide": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Take as much time as you need. The tide is not real."},
   "eva_rabbit": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You were better at this than the record says."},
   "voss_tape": {"speaker": "DR. ELIAS VOSS, TAPE 11", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Session eleven. If you are hearing this, then I have forgotten it again. So listen. The pictures are hung in the wrong order. She woke up. She went to school. We took her to the sea. And then, the door. Read the clocks in the order she lived them. Not the order they hang."},
-  "stranger_whisper": {"speaker": "???", "voice": "af_nicole", "speed": 0.8, "text": "You knocked first."}
+  "stranger_whisper": {"speaker": "???", "voice": "af_nicole", "speed": 0.8, "text": "You knocked first."},
+  "knock_reply": {"speaker": "???", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Who's there?"},
+  "eva_knock": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That is not my voice you hear."},
+  "count_hundred": {"speaker": "???", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Ninety-eight. Ninety-nine. One hundred. Ready or not, here I come.", "say": "Ninety-eight. Ninety-nine. One hundred. Ready or not, here I come."},
+  "eva_found": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always find her. Eventually."}
 }

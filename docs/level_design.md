@@ -145,6 +145,17 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 
 ---
 
+### Door 007 and 008 as built
+Choices made without asking (written down so they can be changed):
+- **Corridor.** Doors 007 (left) and 008 (right) sit at z -30.8, a row past Door 006, so their rooms do not overlap 005 and 006. The old placeholder shut doors in the row before are gone. Shut doors now start at 009 further down.
+- **Unlocking.** Solving 006 sets `door_007_open`, which turns Door 007's lamp green. Using the door sets `door_007_entered`. Door 008 works the same way from `door_008_open` (set by the knocking puzzle) and `door_008_entered`.
+- **Door 007 (rhythm).** `rhythm_puzzle.gd` + `data/knock_patterns.json`. Four rounds, one knock more each. Taps are judged on gaps, each within 40% of the right gap, so no clock is inside the rules. The `KnockView` ring pulses on every knock (works on mute); KNOCK is one big press target, also E or Space. A wrong round replays itself. Partial progress is not saved. Evidence: the note on the door (`evidence_knock`). The reply voice (`knock_reply`, bm_george, tape effect) says "Who's there?" after round one, and E.V.A. says "That is not my voice you hear."
+- **Door 008 (deduction).** `deduction_puzzle.gd` + `data/hiding.json`. Six places with attributes, five notes each keeping places that match. The answer is derived (the piano). Without the note in the stairs cupboard two places remain. The notebook (`HidingView`) shows found notes and lets the player cross places off (not saved) and pick one. Finding her drops the shoe (`evidence_shoe`), E.V.A. says "You always find her. Eventually.", and the pale wall sinks. The counting voice (`count_hundred`) plays once on entering. Everything is a button. Evidence is now 8.
+- **Ending.** The white room and `Exit` moved to Door 008's east wall and need `door_009_open`. Door 006's wall now opens on a small empty white alcove with no ending.
+- **Sounds.** `knock_hit`, `bolt`, `scribble`, `shoe_drop`; voices `knock_reply`, `eva_knock`, `count_hundred`, `eva_found`.
+
+---
+
 ## Door 007: Who's There
 
 **Memory.** Mara, about five, at the study door. She knocks, he answers "who's there?", and she makes up a different answer every time. It is a game. Her knock has a pattern: two quick, one slow, then a pause. This is the same hand that will later knock on the first door.

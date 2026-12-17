@@ -74,6 +74,11 @@ for k,f in melody:
     if f: mb+=mixat(d,(k*nt,sum(tone(f*m,1.4,3.2*m)*a for m,a in((1,1),(2.76,.28),(5.4,.1)))*.6))
 mb=verb(mb[:len(t)],.5)[:len(t)]
 save('ambient/nursery',loop(mb,1.5),.35,0)
+# Door 007: the study door. Door 008: the house
+save('sfx/knock_hit',verb(mixat(.4,(0,bp(nz(.14),70,520)*env(.14,.002,32)+clang([110,190,310],.14,28)*.45)),.35),.7)
+d=.5;t=T(d);save('sfx/bolt',verb(mixat(d,(0,bp(nz(.04),900,6000)*env(.04,.001,90)),(.04,clang([210,540,1300],.25,26)*.9),(.2,clang([150,420],.2,30)*.6)),.2),.55)
+d=.9;t=T(d);save('sfx/scribble',bp(nz(d),2500,8000)*(.3+.7*(np.sin(t*70)>0))*(np.sin(np.pi*t/d)**.8)*(.5+.5*np.abs(np.sin(t*9))),.3)
+save('sfx/shoe_drop',mixat(.5,(0,bp(nz(.12),60,420)*env(.12,.003,26)*.9),(.14,bp(nz(.08),80,300)*env(.08,.003,34)*.4)),.5)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

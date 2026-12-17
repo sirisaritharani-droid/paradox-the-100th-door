@@ -1,0 +1,2 @@
+{"quick": 0.3, "slow": 0.9, "tolerance": 0.4, "idle": 2.0,
+ "rounds": [["q"], ["q", "s"], ["q", "s", "q"], ["q", "s", "q", "s"]]}

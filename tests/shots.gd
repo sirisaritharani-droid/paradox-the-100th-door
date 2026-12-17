@@ -43,6 +43,17 @@ const VIEWS := {
 	"room6_marks": [Vector3(3.0, 0, -23.2), Vector3(4.4, 0.0, -24.1), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
 	"room6_pose": [Vector3(3.0, 0, -24.6), Vector3(7.4, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
 	"room6_solved": [Vector3(3.0, 0, -24.6), Vector3(7.4, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved", "flashlight", false],
+	"room7_door": [Vector3(-5.2, 0, -30.8), Vector3(-7.5, 1.2, -30.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered", "flashlight", false],
+	"room7_hall": [Vector3(-2.4, 0, -29.2), Vector3(-6.5, 1.2, -32.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered", "flashlight", false],
+	"room7_open": [Vector3(-5.2, 0, -30.8), Vector3(-9.5, 1.0, -30.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open", "flashlight", false],
+	"ui_knock": [Vector3(-6.0, 0, -30.8), Vector3(-7.5, 1.2, -30.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered", "flashlight", false],
+	"room8_in": [Vector3(2.4, 0, -30.8), Vector3(5.5, 1.0, -30.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
+	"room8_piano": [Vector3(4.6, 0, -31.2), Vector3(4.6, 0.7, -29.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
+	"room8_stairs": [Vector3(4.6, 0, -30.5), Vector3(4.6, 0.7, -32.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
+	"room8_bath": [Vector3(5.0, 0, -30.6), Vector3(6.8, 0.5, -33.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
+	"room8_window": [Vector3(5.0, 0, -31.2), Vector3(6.4, 1.4, -28.4), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
+	"room8_open": [Vector3(4.6, 0, -30.8), Vector3(8.8, 1.1, -30.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered,hiding_found,door_009_open", "flashlight", false],
+	"ui_hiding": [Vector3(4.6, 0, -30.0), Vector3(4.6, 0.7, -31.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
 	"ui_rabbit": [Vector3(3.6, 0, -23.0), Vector3(3.6, 1.6, -21.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "", false],
@@ -102,6 +113,14 @@ func _stage(id: String, game: Node) -> void:
 			sr._place(false)
 		"ui_shadow":
 			EventBus.open_shadow.emit(game.world.find_child("ShadowRoom", true, false))
+		"ui_knock":
+			EventBus.open_knock.emit(game.world.find_child("KnockDoor", true, false))
+		"ui_hiding":
+			Journal.found = ["hide_note_1", "hide_note_2", "hide_note_3", "hide_note_4"]
+			var hroom: HidingRoom = game.world.find_child("HidingRoom", true, false)
+			hroom.puzzle.toggle("wardrobe")
+			hroom.puzzle.toggle("curtain")
+			EventBus.open_hiding.emit(hroom)
 		"ui_rabbit": game.document_view.show_clue("evidence_rabbit")
 		"ui_marker": game.document_view.show_clue("tide_marker")
 		"ui_note4": game.document_view.show_clue("note_nightlight")

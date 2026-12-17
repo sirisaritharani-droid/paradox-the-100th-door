@@ -61,7 +61,10 @@ func _world() -> void:
 	_room_night_light(group(root, "Room004_NightLight"))
 	_room_tide(group(root, "Room005_LowTide"))
 	_room_shadow(group(root, "Room006_ShadowRabbit"))
-	_room_light(group(root, "Room007_Beyond"))
+	_room_light(group(root, "Room006_Beyond"), -24.6, false)
+	_room_study(group(root, "Room007_Study"))
+	_room_house(group(root, "Room008_House"))
+	_room_light(group(root, "Room008_Beyond"), -30.8, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -320,25 +323,26 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
-	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28]])
+	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
 	door(r, 4, Vector3(-1.7, 0, -18), 90, {"needs": "flag:clocks_solved,flag:stranger_seen", "opens_flag": "door_004_open", "denied_text": "No handle turns on this one. Not yet."})
 	door(r, 5, Vector3(-1.7, 0, -24.6), 90, {"needs": "flag:breakers_solved", "opens_flag": "door_005_open", "denied_text": "The lamp is red. Nothing behind it has power."})
 	door(r, 6, Vector3(1.7, 0, -24.6), -90, {"needs": "item:tide_key", "opens_flag": "door_006_open", "denied_text": "A key slot under the handle. Something small and green would fit."})
+	door(r, 7, Vector3(-1.7, 0, -30.8), 90, {"needs": "flag:door_007_open", "opens_flag": "door_007_entered", "denied_text": "The lamp is red. Something in another room has to give way first."})
+	door(r, 8, Vector3(1.7, 0, -30.8), -90, {"needs": "flag:door_008_open", "opens_flag": "door_008_entered", "denied_text": "The lamp is red. The way to this one is opened from the next door along."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# everything past the gate
-	var n := 5
-	var z := -24.6
+	var n := 9
+	var z := -34.4
 	while z > -59.0:
 		for side in [-1.0, 1.0]:
-			if n > 6:      # Doors 005 and 006 are real doors, built above
-				_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, z), -side * 90), "%03d" % n)
+			_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, z), -side * 90), "%03d" % n)
 			n += 1
 		z -= 3.1
 	var moods := ["steady", "steady", "flicker", "steady", "steady", "dying", "steady", "flicker", "steady", "dying", "steady"]
@@ -903,29 +907,225 @@ func _room_shadow(r: Node3D) -> void:
 	var song := group(r, "MusicBox", Vector3(4.6, 1.0, mid_z))
 	song.set_script(load("res://scripts/worlds/room_ambience.gd"))
 
+# --- Door 007: the study door ---------------------------------------------------------------
+## A hall of shut study doors. One has a speaker, a brass knocker and a note. Behind it, a small study.
+func _room_study(r: Node3D) -> void:
+	var cz := -30.8
+	slab(r, "Floor", -7.4, -1.8, -33.3, -28.3, 0, "wood_world")
+	slab(r, "Ceiling", -7.4, -1.8, -33.3, -28.3, 2.8, "concrete_world", false)
+	wall(r, 0, -28.2, -7.6, -1.7, 2.8)
+	wall(r, 0, -33.4, -7.6, -1.7, 2.8)
+	wall(r, 2, -7.5, -33.5, -28.1, 2.8, [[cz, 1.38, 2.28]])
+	box(r, "Runner", Vector3(4.2, 0.012, 1.0), Vector3(-4.6, 0.006, cz), "fabric", 0.004)
+	# the other study doors: shut, and nobody's
+	for z in [-29.2, -32.4]:
+		var blank: Node3D = interactive(r, Inspect.new(), "StudyDoor", {"prompt": "Try the door", "text": "Shut. It has the same note, and the same handle. Nobody answers."}, Vector3(-7.42, 0, z), 90)
+		door_frame(blank)
+		door_leaf(group(blank, "Leaf", Vector3(0, 1.06, 0.06)), "")
+		solid(blank, Vector3(1.2, 2.2, 0.2), Vector3(0, 1.1, 0))
+	# the study door itself
+	var d: Node3D = put(r, KnockRoom.new(), "KnockDoor", Vector3(-7.5, 0, cz), Vector3(0, 90, 0))
+	door_frame(d)
+	var pivot := group(d, "Pivot", Vector3(-0.56, 0, 0))
+	var leaf := AnimatableBody3D.new()
+	leaf.sync_to_physics = false
+	put(pivot, leaf, "Leaf", Vector3(0.56, 1.06, 0))
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(1.12, 2.12, 0.07)
+	put(leaf, shape, "Shape")
+	door_leaf(leaf, "")
+	box(d, "Bolt", Vector3(0.34, 0.045, 0.045), Vector3(0.45, 1.3, 0.1), "brass", 0.008)
+	box(d, "BoltKeep", Vector3(0.10, 0.07, 0.05), Vector3(0.62, 1.3, 0.09), "brass", 0.008)
+	label(d, "STUDY", Vector3(0, 2.5, 0.16), Vector3.ZERO, 0.10, Color(0.70, 0.68, 0.60))
+	var knocker: Node3D = interactive(leaf, Knocker.new(), "Knocker", {}, Vector3(0, 0.22, 0.07))
+	box(knocker, "Plate", Vector3(0.14, 0.20, 0.014), Vector3.ZERO, "brass", 0.004)
+	mesh(knocker, "Ring", _torus(0.032, 0.05), "brass", Vector3(0, -0.04, 0.02), Vector3(90, 0, 0))
+	solid(knocker, Vector3(0.24, 0.30, 0.10), Vector3(0, 0, 0.02))
+	var grille: Node3D = interactive(leaf, Inspect.new(), "Speaker", {"prompt": "Listen at the speaker", "text": "A speaker grille, warm, as if something was just said through it. It is waiting for you to go first."}, Vector3(0, 0.66, 0.06))
+	box(grille, "Frame", Vector3(0.30, 0.18, 0.02), Vector3.ZERO, "black", 0.004)
+	for i in 6:
+		box(grille, "Slit", Vector3(0.24, 0.008, 0.004), Vector3(0, -0.06 + i * 0.024, 0.012), "steel_dark", 0.001)
+	solid(grille, Vector3(0.32, 0.20, 0.08), Vector3.ZERO)
+	var note: Node3D = interactive(leaf, Readable.new(), "KnockNote", {"prompt": "Read the note", "clue": "evidence_knock"}, Vector3(-0.22, -0.22, 0.06))
+	box(note, "Paper", Vector3(0.20, 0.26, 0.004), Vector3.ZERO, "white", 0.001, Vector3(0, 0, 3))
+	for i in 3:
+		box(note, "Line", Vector3(0.12, 0.008, 0.003), Vector3(0, 0.07 - i * 0.04, 0.004), "black", 0.001)
+	solid(note, Vector3(0.24, 0.30, 0.06), Vector3.ZERO)
+	# her height, in crayon, low on the frame: the only yellow in the hall
+	for y in [0.62, 0.86, 1.02]:
+		box(d, "Mark", Vector3(0.012, 0.012, 0.004), Vector3(0.69, y, 0.165), "raincoat", 0.001)
+	# behind the door: a small study
+	slab(r, "NookFloor", -9.8, -7.5, -32.1, -29.5, 0, "wood_world")
+	slab(r, "NookCeiling", -9.8, -7.5, -32.1, -29.5, 2.8, "concrete_world", false)
+	wall(r, 2, -9.9, -32.2, -29.4, 2.8)
+	for z in [-32.2, -29.4]:
+		wall(r, 0, z, -9.9, -7.6, 2.8)
+	var desk := group(r, "Desk", Vector3(-9.3, 0, cz))
+	box(desk, "Top", Vector3(0.6, 0.05, 1.4), Vector3(0, 0.74, 0), "wood", 0.008)
+	for z in [-0.6, 0.6]:
+		box(desk, "Leg", Vector3(0.5, 0.72, 0.05), Vector3(0, 0.36, z), "wood", 0.006)
+	box(desk, "Crayon", Vector3(0.012, 0.012, 0.09), Vector3(0.1, 0.775, 0.3), "raincoat", 0.002, Vector3(0, 25, 0))
+	box(desk, "Paper", Vector3(0.28, 0.004, 0.2), Vector3(0.05, 0.768, 0.28), "white", 0.001, Vector3(0, 12, 0))
+	solid(desk, Vector3(0.6, 0.78, 1.4), Vector3(0, 0.39, 0))
+	var seat := group(r, "StudyChair", Vector3(-8.6, 0, cz))
+	box(seat, "Seat", Vector3(0.42, 0.04, 0.42), Vector3(0, 0.45, 0), "wood", 0.006)
+	box(seat, "Back", Vector3(0.04, 0.45, 0.42), Vector3(0.2, 0.7, 0), "wood", 0.006)
+	for p in [[-0.18, -0.18], [-0.18, 0.18], [0.18, -0.18], [0.18, 0.18]]:
+		box(seat, "Leg", Vector3(0.04, 0.44, 0.04), Vector3(p[0], 0.22, p[1]), "wood", 0.004)
+	solid(seat, Vector3(0.44, 0.9, 0.44), Vector3(0, 0.45, 0))
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.82, 0.58)
+	glow.omni_range = 3.0
+	glow.light_energy = 0.7
+	put(r, glow, "StudyGlow", Vector3(-8.8, 1.8, cz))
+	fixture(r, "Light", Vector3(-4.6, 2.79, cz), 90, "steady", 0.9, false, 6.0)
+	var fill := OmniLight3D.new()
+	fill.light_color = Color(1.0, 0.86, 0.66)
+	fill.omni_range = 5.0
+	fill.light_energy = 0.25
+	put(r, fill, "Fill", Vector3(-5.0, 2.0, cz))
+
+# --- Door 008: the house floor ----------------------------------------------------------------
+## Six places to hide, five notes, one notebook. Local +z faces the room for the far wall, so notes on the near wall are turned 180.
+func _room_house(r: Node3D) -> void:
+	var cz := -30.8
+	slab(r, "Floor", 1.8, 7.4, -33.3, -28.3, 0, "wood_world")
+	slab(r, "Ceiling", 1.8, 7.4, -33.3, -28.3, 2.8, "concrete_world", false)
+	wall(r, 0, -28.2, 1.7, 7.6, 2.8)
+	wall(r, 0, -33.4, 1.7, 7.6, 2.8)
+	wall(r, 2, 7.5, -33.5, -28.1, 2.8, [[cz, 1.7, 2.3]])
+	box(r, "Rug", Vector3(2.8, 0.012, 2.0), Vector3(4.5, 0.006, cz), "fabric", 0.004)
+	# a carpet of children's shoes by the door
+	var kinds := ["orange", "locker", "white", "wood", "black"]
+	for i in 16:
+		var at := Vector3(2.15 + fposmod(i * 0.37, 0.9), 0.03, -29.4 - fposmod(i * 0.61, 2.9))
+		box(r, "Shoe", Vector3(0.11, 0.05, 0.05), at, kinds[i % 5], 0.01, Vector3(0, (i * 53) % 180, 0))
+	# the notes
+	var n1: Node3D = interactive(r, Readable.new(), "HideNote1", {"prompt": "Read the scrap", "clue": "hide_note_1"}, Vector3(2.7, 0.02, -31.9), 20)
+	box(n1, "Paper", Vector3(0.26, 0.004, 0.2), Vector3.ZERO, "white", 0.001)
+	solid(n1, Vector3(0.3, 0.05, 0.24), Vector3.ZERO)
+	# the piano, with room beneath it
+	var piano := group(r, "Piano", Vector3(4.6, 0, -28.95))
+	box(piano, "Body", Vector3(1.5, 0.14, 1.1), Vector3(0, 0.72, 0), "black", 0.02)
+	box(piano, "Lid", Vector3(1.46, 0.03, 0.8), Vector3(0, 1.0, 0.1), "black", 0.01, Vector3(0, 0, 0))
+	box(piano, "Prop", Vector3(0.03, 0.02, 0.9), Vector3(0.6, 0.9, 0.1), "black", 0.004, Vector3(-18, 0, 0))
+	box(piano, "Keybed", Vector3(1.34, 0.05, 0.24), Vector3(0, 0.76, -0.66), "black", 0.01)
+	for x in [-0.69, 0.69]:
+		box(piano, "Cheek", Vector3(0.05, 0.14, 0.24), Vector3(x, 0.8, -0.66), "black", 0.01)
+	box(piano, "Fallboard", Vector3(1.34, 0.22, 0.04), Vector3(0, 0.88, -0.54), "black", 0.01)
+	for p in [[-0.68, -0.48], [0.68, -0.48], [0.0, 0.46]]:
+		box(piano, "Leg", Vector3(0.09, 0.66, 0.09), Vector3(p[0], 0.33, p[1]), "black", 0.01)
+	for k in 20:
+		box(piano, "Key", Vector3(0.06, 0.02, 0.18), Vector3(-0.57 + k * 0.06, 0.80, -0.68), "white", 0.002)
+	solid(piano, Vector3(1.5, 0.2, 1.1), Vector3(0, 0.76, 0))
+	var keys: Node3D = interactive(r, Inspect.new(), "PianoKeys", {"prompt": "Press a key", "text": "One low note. It hangs in the room for a long time."}, Vector3(4.6, 0.84, -29.5))
+	solid(keys, Vector3(1.0, 0.1, 0.14), Vector3.ZERO)
+	# the wardrobe
+	var ward := group(r, "Wardrobe", Vector3(2.9, 0, -33.1))
+	box(ward, "Body", Vector3(1.0, 2.0, 0.55), Vector3(0, 1.0, 0), "wood", 0.01)
+	for x in [-0.25, 0.25]:
+		box(ward, "Panel", Vector3(0.46, 1.8, 0.03), Vector3(x, 1.0, 0.29), "wood", 0.01)
+		box(ward, "Knob", Vector3(0.03, 0.03, 0.03), Vector3(x * 0.2, 1.0, 0.32), "brass", 0.004)
+	var wd: Node3D = interactive(ward, Inspect.new(), "WardrobeLook", {"prompt": "Look in the wardrobe", "text": "Coats, and the smell of coats. Nobody is in here."}, Vector3(0, 1.0, 0))
+	solid(wd, Vector3(1.0, 2.0, 0.55), Vector3(0, 0, 0))
+	var n3: Node3D = interactive(r, Readable.new(), "HideNote3", {"prompt": "Read the note", "clue": "hide_note_3"}, Vector3(3.7, 1.25, -33.29))
+	box(n3, "Paper", Vector3(0.2, 0.26, 0.004), Vector3.ZERO, "white", 0.001, Vector3(0, 0, -4))
+	solid(n3, Vector3(0.24, 0.3, 0.06), Vector3.ZERO)
+	# the stairs, and the cupboard under them
+	var stairs := group(r, "Stairs", Vector3(4.6, 0, -32.5))
+	for x in [-0.5, 0.5]:
+		box(stairs, "Side", Vector3(0.06, 0.9, 0.85), Vector3(x, 0.45, 0), "wood", 0.006)
+		solid(stairs, Vector3(0.06, 0.9, 0.85), Vector3(x, 0.45, 0))
+	box(stairs, "Top", Vector3(1.06, 0.06, 0.85), Vector3(0, 0.93, 0), "wood", 0.006)
+	solid(stairs, Vector3(1.06, 0.06, 0.85), Vector3(0, 0.93, 0))
+	box(stairs, "Back", Vector3(1.0, 0.9, 0.05), Vector3(0, 0.45, -0.4), "black", 0.004)
+	solid(stairs, Vector3(1.0, 0.9, 0.05), Vector3(0, 0.45, -0.4))
+	for i in 3:
+		box(stairs, "Step", Vector3(1.06, 0.3, 0.28), Vector3(0, 1.11 + i * 0.3, 0.28 - i * 0.28), "wood", 0.006)
+	var cup: Node3D = interactive(stairs, Openable.new(), "Cupboard", {"prompt": "Open the cupboard", "flag": "cupboard_open", "angle": -105.0}, Vector3(0, 0, 0))
+	var hinge := group(cup, "Pivot", Vector3(-0.44, 0, 0.42))
+	box(hinge, "Door", Vector3(0.88, 0.86, 0.04), Vector3(0.44, 0.45, 0), "wood", 0.006)
+	box(hinge, "Knob", Vector3(0.03, 0.03, 0.03), Vector3(0.78, 0.45, 0.04), "brass", 0.004)
+	solid(cup, Vector3(0.88, 0.86, 0.06), Vector3(0, 0.45, 0.42))
+	var n5: Node3D = interactive(r, Readable.new(), "HideNote5", {"prompt": "Read the note", "clue": "hide_note_5"}, Vector3(4.6, 0.3, -32.4), 0)
+	box(n5, "Paper", Vector3(0.22, 0.28, 0.004), Vector3.ZERO, "white", 0.001)
+	solid(n5, Vector3(0.26, 0.3, 0.06), Vector3.ZERO)
+	# the bed, and a way to look under it
+	_child_bed(r, Vector3(2.9, 0, -28.7))
+	var under: Node3D = interactive(r, Inspect.new(), "UnderBed", {"prompt": "Look under the bed", "text": "Dust. A sock. Nothing that giggles."}, Vector3(2.9, 0.1, -29.3))
+	solid(under, Vector3(1.2, 0.2, 0.2), Vector3.ZERO)
+	# the window and the curtain
+	box(r, "Window", Vector3(0.9, 1.3, 0.04), Vector3(6.5, 1.5, -28.3), "white", 0.004)
+	box(r, "Rod", Vector3(1.3, 0.025, 0.025), Vector3(6.5, 2.25, -28.42), "brass", 0.004)
+	for x in [-0.3, 0.3]:
+		box(r, "Curtain", Vector3(0.55, 1.95, 0.05), Vector3(6.5 + x, 1.25, -28.44), "fabric", 0.03)
+	var cur: Node3D = interactive(r, Inspect.new(), "CurtainLook", {"prompt": "Look behind the curtain", "text": "A window, and a lot of dust on the sill. Nobody is behind it."}, Vector3(6.5, 1.25, -28.5))
+	solid(cur, Vector3(1.4, 1.9, 0.12), Vector3.ZERO)
+	var n2: Node3D = interactive(r, Readable.new(), "HideNote2", {"prompt": "Read the note", "clue": "hide_note_2"}, Vector3(5.7, 1.3, -28.5), 180)
+	box(n2, "Paper", Vector3(0.2, 0.26, 0.004), Vector3.ZERO, "white", 0.001, Vector3(0, 0, 5))
+	solid(n2, Vector3(0.24, 0.3, 0.06), Vector3.ZERO)
+	# the bath, and a mat
+	var bath := group(r, "Bath", Vector3(6.65, 0, -32.95))
+	box(bath, "Tub", Vector3(1.5, 0.5, 0.75), Vector3(0, 0.25, 0), "white", 0.04)
+	box(bath, "Inside", Vector3(1.3, 0.02, 0.55), Vector3(0, 0.505, 0), "black", 0.004)
+	var bl: Node3D = interactive(bath, Inspect.new(), "BathLook", {"prompt": "Look in the bath", "text": "Bone dry. A bar of soap that has never been used."}, Vector3(0, 0.25, 0))
+	solid(bl, Vector3(1.5, 0.5, 0.75), Vector3.ZERO)
+	box(r, "Mat", Vector3(0.8, 0.012, 0.5), Vector3(6.5, 0.006, -32.25), "fabric", 0.004)
+	var n4: Node3D = interactive(r, Readable.new(), "HideNote4", {"prompt": "Read the note", "clue": "hide_note_4"}, Vector3(6.5, 0.02, -32.25), 10)
+	box(n4, "Paper", Vector3(0.22, 0.004, 0.17), Vector3.ZERO, "white", 0.001)
+	solid(n4, Vector3(0.26, 0.05, 0.2), Vector3.ZERO)
+	# the table and the notebook, and what happens when she is found
+	var table := group(r, "Table", Vector3(4.6, 0, -31.0))
+	box(table, "Top", Vector3(0.9, 0.04, 0.6), Vector3(0, 0.7, 0), "wood", 0.006)
+	for p in [[-0.4, -0.25], [0.4, -0.25], [-0.4, 0.25], [0.4, 0.25]]:
+		box(table, "Leg", Vector3(0.05, 0.68, 0.05), Vector3(p[0], 0.34, p[1]), "wood", 0.004)
+	var hr: Node3D = put(r, HidingRoom.new(), "HidingRoom", Vector3(7.5, 0, cz))
+	var book: Node3D = interactive(hr, Notebook.new(), "Notebook", {"prompt": "Open the notebook"}, Vector3(-2.9, 0.74, -0.2), 10)
+	box(book, "Cover", Vector3(0.30, 0.03, 0.22), Vector3.ZERO, "leather", 0.006)
+	box(book, "Pages", Vector3(0.27, 0.02, 0.19), Vector3(0, 0.02, 0), "white", 0.002)
+	solid(book, Vector3(0.34, 0.08, 0.26), Vector3.ZERO)
+	var panel := group(hr, "Panel")
+	box(panel, "Sheet", Vector3(0.05, 2.34, 1.76), Vector3(-0.025, 1.17, 0), "white", 0.002)
+	solid(panel, Vector3(0.06, 2.34, 1.76), Vector3(-0.03, 1.17, 0))
+	var shoe: Node3D = interactive(hr, Readable.new(), "Shoe", {"prompt": "Look at the shoe", "clue": "evidence_shoe"}, Vector3(-2.9, 0.06, 1.4), 30)
+	box(shoe, "Sole", Vector3(0.16, 0.025, 0.07), Vector3(0, 0, 0), "black", 0.006)
+	box(shoe, "Upper", Vector3(0.12, 0.05, 0.065), Vector3(-0.015, 0.035, 0), "locker", 0.012)
+	box(shoe, "Smear", Vector3(0.03, 0.004, 0.04), Vector3(0.05, 0.06, 0), "raincoat", 0.001)
+	solid(shoe, Vector3(0.22, 0.10, 0.14), Vector3(0, 0.03, 0))
+	fixture(r, "Light", Vector3(4.6, 2.79, cz), 90, "steady", 0.9, false, 6.0)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.86, 0.66)
+	glow.omni_range = 6.0
+	glow.light_energy = 0.3
+	put(r, glow, "Glow", Vector3(4.6, 2.2, cz))
+
+
 func _unshadowed(m: MeshInstance3D) -> MeshInstance3D:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
 
 # --- Door 007 (placeholder): the white room at the end of what is built so far -----------------------------------------------
 ## It sits behind the pale wall of Door 006. When Door 007 is built, this room and the Exit trigger are what get replaced.
-func _room_light(r: Node3D) -> void:
-	slab(r, "Floor", 7.4, 9.9, -26.0, -23.2, 0, "white_void")
-	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(9.9, 1.5, -24.6), "white_void")
-	for z in [-26.0, -23.2]:
+func _room_light(r: Node3D, cz: float, with_exit: bool) -> void:
+	slab(r, "Floor", 7.4, 9.9, cz - 1.4, cz + 1.4, 0, "white_void")
+	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(9.9, 1.5, cz), "white_void")
+	for z in [cz - 1.4, cz + 1.4]:
 		box(r, "Side", Vector3(2.3, 3, 0.1), Vector3(8.75, 1.5, z), "white_void")
 		solid(r, Vector3(2.3, 3, 0.1), Vector3(8.75, 1.5, z))
-	box(r, "Top", Vector3(2.3, 0.1, 2.8), Vector3(8.75, 2.85, -24.6), "white_void")
-	solid(r, Vector3(0.1, 3, 2.8), Vector3(9.9, 1.5, -24.6))
+	box(r, "Top", Vector3(2.3, 0.1, 2.8), Vector3(8.75, 2.85, cz), "white_void")
+	solid(r, Vector3(0.1, 3, 2.8), Vector3(9.9, 1.5, cz))
 	var light := SpotLight3D.new()
 	light.light_color = Color(1, 0.96, 0.88)
 	light.light_energy = 14.0
 	light.spot_range = 9.0
 	light.spot_angle = 48.0
 	light.shadow_enabled = true
-	put(r, light, "Spill", Vector3(9.7, 1.4, -24.6), Vector3(0, 90, 0))
+	put(r, light, "Spill", Vector3(9.7, 1.4, cz), Vector3(0, 90, 0))
+	if not with_exit:
+		return
 	var exit := Area3D.new()
-	put(root, exit, "Exit", Vector3(8.6, 1.2, -24.6))
+	put(root, exit, "Exit", Vector3(8.6, 1.2, cz))
 	var s := CollisionShape3D.new()
 	s.shape = BoxShape3D.new()
 	s.shape.size = Vector3(1.2, 2.4, 2.4)
