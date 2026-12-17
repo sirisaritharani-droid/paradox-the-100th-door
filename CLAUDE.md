@@ -35,7 +35,8 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 5. Every puzzle must also be possible with touch (no hover, no keyboard-only steps, big enough targets).
 6. Each room must run smoothly on a MacBook Air M4 on the Fast setting (keep lights, shadows and materials light).
 7. No two doors in the same world may use the same puzzle.
-8. Run the tests and look at pictures of the room before calling it done.
+8. Include the door's own sounds and E.V.A. recordings, made with `tools/asset_gen/audio.py` in the same voice and settings as her other lines (`bf_emma`, `en-gb`, speed 0.82). Add each line to `data/voice_lines.json`, then make just that one: `python3 tools/asset_gen/audio.py eva_xxx`. Setup: `brew install ffmpeg vorbis-tools`, `pip3 install numpy scipy kokoro-onnx`, and the model files in `~/kokoro-models` (outside the project, or set `KOKORO_DIR`).
+9. Run the tests and look at pictures of the room before calling it done.
 
 ## Rules
 

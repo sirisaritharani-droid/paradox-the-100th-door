@@ -1,6 +1,11 @@
-"""Makes every sound in assets/audio. Voices need kokoro-onnx and its model files (Apache 2.0).
-Run: python3 audio.py [folder with kokoro-v1.0.int8.onnx and voices-v1.0.bin]"""
+"""Makes the sounds in assets/audio. Voices need kokoro-onnx and its model files (Apache 2.0).
+Run:  python3 audio.py                 every sound and every voice line
+      python3 audio.py sfx/latch eva_tide    only these (a sound path, or a voice line id)
+Model folder (kokoro-v1.0.int8.onnx + voices-v1.0.bin): env KOKORO_DIR, default ~/kokoro-models.
+Everything is still calculated, so one sound comes out identical to the same sound in a full run."""
 import numpy as np, subprocess, os, sys, json
+WANT=set(sys.argv[1:])   # empty = make everything
+MODELS=os.environ.get('KOKORO_DIR',os.path.expanduser('~/kokoro-models'))
 from scipy.signal import butter, sosfilt, fftconvolve
 SR=32000; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'../../assets/audio/')
 rng=np.random.default_rng(7)
@@ -19,9 +24,11 @@ def mixat(L,*p):
 IR=nz(1.8)*np.exp(-3.6*T(1.8)); IR=bp(IR,150,4200); IR/=np.sqrt((IR**2).sum())
 def verb(x,w=.25): return np.concatenate([x,np.zeros(int(1.2*SR))])+w*fftconvolve(x,IR)[:len(x)+int(1.2*SR)]
 def save(path,x,peak=.8,fade=.01):
+    if WANT and path not in WANT and path.split('/')[-1] not in WANT: return
     x=x/np.abs(x).max()*peak
     if fade: n=int(fade*SR); x[-n:]*=np.linspace(1,0,n); x[:32]*=np.linspace(0,1,32)
-    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libvorbis','-q:a','4',OUT+path+'.ogg'],stdin=subprocess.PIPE)
+    # ffmpeg here has no libvorbis, so the Ogg Vorbis encoder is oggenc (brew install vorbis-tools)
+    p=subprocess.Popen(['oggenc','-Q','-r','-B','16','-C','1','-R',str(SR),'-q','4','-o',OUT+path+'.ogg','-'],stdin=subprocess.PIPE)
     p.communicate((x*32767).astype('<i2').tobytes())
 def loop(x,f=1.5):
     n=int(f*SR); r=np.sqrt(np.linspace(0,1,n)); y=x[n:].copy(); y[-n:]=y[-n:]*r[::-1]+x[:n]*r; return y
@@ -57,12 +64,13 @@ hum=sum(tone(100*h,6)/h**1.2 for h in(1,2,3,4,6))*.5+bp(nz(6),100,420)*.2; save(
 fan=bp(nz(8),120,1400)*.5+bp(nz(8),60,200)*.8+.12*tone(233,8)+.08*tone(349,8); save('ambient/servers',loop(fan,1),.45,0)
 h=bp(nz(6),1500,9000)*.5+bp(nz(6),60,200)*.3; h+=(rng.random(len(h))>.9996)*rng.normal(0,9,len(h)); save('ambient/tape',loop(h,1),.25,0)
 # voices
-if len(sys.argv)>1:
+V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
+todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
+if todo:
     from kokoro_onnx import Kokoro; from scipy.signal import resample_poly
-    k=Kokoro(sys.argv[1]+'/kokoro-v1.0.int8.onnx',sys.argv[1]+'/voices-v1.0.bin')
-    V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
-    for id,l in V.items():
-        if not l.get('voice'): continue
+    k=Kokoro(MODELS+'/kokoro-v1.0.int8.onnx',MODELS+'/voices-v1.0.bin')
+    for id in todo:
+        l=V[id]
         a,sr=k.create(l.get('say',l['text']),voice=l['voice'],speed=l.get('speed',.9),lang=l.get('lang','en-us')); a=resample_poly(a,SR//1000,sr//1000).astype(float)
         if l['speaker']=='E.V.A.':
             a=bp(a,180,6500); dl=int(.011*SR); b=a.copy(); b[dl:]+=.45*a[:-dl]; a=verb(b,.14)

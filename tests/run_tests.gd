@@ -3,12 +3,42 @@ extends Node
 ## The playthrough walks with the real movement keys and only uses what is under the crosshair,
 ## so it fails if a wall, a prop or a missing condition would stop a real player.
 
+const RUN_LIMIT := 300.0   # seconds for the whole run
+const WAIT_LIMIT := 20.0   # seconds for any single wait
+var _step := "starting"    # the last thing the test said it was doing
+var _started := 0
+var _done := false
+var _dog := Thread.new()
 var _failed := 0
 var _passed := 0
 var game: Node
 var player: Player
 
+func _timeout(what: String) -> void:
+	printerr("TIMEOUT  stuck at: ", _step, "  (", what, ")")
+	get_tree().quit(1)
+	OS.kill(OS.get_process_id())
+
+func _watchdog() -> void:
+	# Backstop on its own thread, in case the main loop itself is stuck.
+	var waited := 0
+	while waited < int(RUN_LIMIT * 1000.0):
+		if _done:
+			return
+		OS.delay_msec(100)
+		waited += 100
+	printerr("TIMEOUT  whole run passed %d s, stuck at: %s" % [int(RUN_LIMIT), _step])
+	OS.kill(OS.get_process_id())
+
+func _tick(what: String, since: int) -> bool:
+	## true if this wait has run out of time (and quits with an error)
+	if Time.get_ticks_msec() - since > WAIT_LIMIT * 1000.0 or Time.get_ticks_msec() - _started > RUN_LIMIT * 1000.0:
+		_timeout(what)
+		return true
+	return false
+
 func check(ok: bool, what: String) -> void:
+	_step = "after check: " + what
 	if ok:
 		_passed += 1
 	else:
@@ -18,6 +48,9 @@ func check(ok: bool, what: String) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SaveManager.slot = 99      # never touch a real save
+	DirAccess.remove_absolute(SaveManager.path())   # a killed run can leave slot 99 behind
+	_started = Time.get_ticks_msec()
+	_dog.start(_watchdog)
 	_test_network()
 	_test_load()
 	_test_jugs()
@@ -26,6 +59,8 @@ func _ready() -> void:
 	await _test_keys()
 	await _playthrough()
 	DirAccess.remove_absolute(SaveManager.path())
+	_done = true
+	_dog.wait_to_finish()
 	print("%d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(1 if _failed else 0)
 
@@ -141,6 +176,7 @@ func _test_save() -> void:
 
 # --- real key presses and clicks ---------------------------------------------------
 func _key(code: Key) -> void:
+	_step = "key %s" % OS.get_keycode_string(code)
 	for down in [true, false]:
 		var e := InputEventKey.new()
 		e.physical_keycode = code
@@ -151,6 +187,7 @@ func _key(code: Key) -> void:
 		await get_tree().process_frame
 
 func _click(c: Control) -> void:
+	_step = "click %s" % c.name
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
@@ -203,12 +240,18 @@ func _start() -> void:
 	await _frames(10)
 
 func _frames(n: int) -> void:
+	var since := Time.get_ticks_msec()
 	for i in n:
+		if _tick("waiting %d frames" % n, since):
+			return
 		await get_tree().physics_frame
 
 func _until(condition: Callable, seconds: float) -> bool:
-	var end := Time.get_ticks_msec() + seconds * 1000.0
+	var since := Time.get_ticks_msec()
+	var end := since + seconds * 1000.0
 	while Time.get_ticks_msec() < end:
+		if _tick("waiting for a condition", since):
+			return false
 		if condition.call():
 			return true
 		await get_tree().physics_frame
@@ -216,6 +259,7 @@ func _until(condition: Callable, seconds: float) -> bool:
 
 func walk(points: Array) -> void:
 	for p in points:
+		_step = "walking to %s" % [p]
 		var goal := Vector3(p[0], 0, p[1])
 		var arrived := false
 		for i in 900:
@@ -231,6 +275,7 @@ func walk(points: Array) -> void:
 	await _frames(12)
 
 func use(point: Vector3, expected: String) -> void:
+	_step = "using '%s'" % expected
 	player.look_toward(point)
 	await _frames(3)
 	var seen: String = player.focus.prompt_text() if player.focus else "(nothing)"
