@@ -736,6 +736,8 @@ func _room_tide(r: Node3D) -> void:
 	# the intake pipe overhead: this is where the sea comes from
 	pipe(r, "Intake", [Vector3(-1.9, 2.55, -26.5), Vector3(-6.9, 2.55, -26.5), Vector3(-6.9, 2.55, -22.6)], 0.11, "steel_dark")
 	label(r, "TIDAL INTAKE", Vector3(-4.4, 2.43, -26.38), Vector3(0, 0, 0), 0.07, Color(0.82, 0.80, 0.70))
+	var sea := group(r, "SeaPipe", Vector3(-4.4, 2.5, -26.4))
+	sea.set_script(load("res://scripts/worlds/sea_pipe.gd"))
 	# the crab pool, in the west end
 	var pool: Node3D = interactive(r, CrabPool.new(), "CrabPool", {"prompt": "Pour for the crab"}, Vector3(-5.9, 0, -24.6))
 	for e in [[Vector3(1.5, 0.45, 0.12), Vector3(0, 0.225, -0.69)], [Vector3(1.5, 0.45, 0.12), Vector3(0, 0.225, 0.69)], [Vector3(0.12, 0.45, 1.26), Vector3(-0.69, 0.225, 0)], [Vector3(0.12, 0.45, 1.26), Vector3(0.69, 0.225, 0)]]:

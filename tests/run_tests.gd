@@ -443,6 +443,9 @@ func _playthrough() -> void:
 	# Door 005
 	await walk([[-2.6, -24.6], [-4.2, -24.6]])
 	check(await _until(func(): return flag.call("tide_room_seen"), 3.0), "walking into the tunnel is noticed")
+	var sea: SeaPipe = game.world.find_child("SeaPipe", true, false)
+	check(await _until(func(): return sea._sound.volume_db > -20.0, 4.0), "the sea is heard inside the tunnel")
+	check(sea._sound.playing and sea._sound.stream.loop, "the sea loops")
 	var key: Node3D = game.world.find_child("TideKey", true, false)
 	check(not key.visible, "the key is under the water")
 	var reads5 := [
@@ -489,6 +492,7 @@ func _playthrough() -> void:
 	await use(Vector3(1.7, 1.0, -24.6), "door 006")
 	await _frames(130)
 	check(flag.call("door_006_open"), "the tide key opens Door 006")
+	check(await _until(func(): return sea._sound.volume_db < -60.0, 4.0), "the sea is silent outside the tunnel")
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)

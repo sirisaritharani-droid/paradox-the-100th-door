@@ -68,10 +68,9 @@ func _breakers_balanced() -> void:
 	Narrative.say("eva_light")
 
 ## Door 005. E.V.A. says one true thing about the sea and leaves out whose it is.
-## Her line has no recording yet, so it is shown as a subtitle only.
 func _tide_line() -> void:
 	await _wait(1.2)
-	EventBus.subtitle.emit("E.V.A.", "Take as much time as you need. The tide is not real.", 5.0)
+	Narrative.say("eva_tide")
 
 func autosave() -> void:
 	SaveManager.save_game(player)

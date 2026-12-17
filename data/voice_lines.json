@@ -7,6 +7,7 @@
   "eva_stay": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Please stay where you are. There is someone in the corridor. There is no one in the corridor."},
   "eva_four": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Door four is open. I am sorry. I am always sorry at this one."},
   "eva_light": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "The light is for her. You never ask who."},
+  "eva_tide": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Take as much time as you need. The tide is not real."},
   "voss_tape": {"speaker": "DR. ELIAS VOSS, TAPE 11", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Session eleven. If you are hearing this, then I have forgotten it again. So listen. The pictures are hung in the wrong order. She woke up. She went to school. We took her to the sea. And then, the door. Read the clocks in the order she lived them. Not the order they hang."},
   "stranger_whisper": {"speaker": "???", "voice": "af_nicole", "speed": 0.8, "text": "You knocked first."}
 }
