@@ -42,7 +42,7 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 **Clues.**
 - Appliance draws are printed on the appliance labels (read in the room).
 - Circuit limits are stamped on the panel.
-- A child's note, "NIGHT LIGHT ALWAYS ON" in yellow crayon, tells the player which appliance is fixed.
+- A child's note, "NIGHT LIGHT ALWAYS ON" in yellow crayon, tells the player which appliance is fixed. **Decided:** keep it. It is Mara's first mark, it sits inside the memory so it obeys the yellow rule, and nothing else in the room is yellow.
 
 **Items and flags.** `fuse_card` (item, opens the cupboard), `breakers_solved` (flag), `door_005_open`.
 
@@ -90,7 +90,7 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 
 **Puzzle: shadow alignment.** Three cut-outs hang on rods. The player moves the lamp and rotates each cut-out so the combined shadow on the wall forms the rabbit. This is the light puzzle, done as 3D spatial reasoning, not mirrors, so it does not echo the tiles in Door 002.
 - Puzzle script: `shadow_puzzle.gd` (checks each piece's yaw and lamp position against tolerances, returns match percentage).
-- View: no overlay. This door is solved in the world with real light and a match meter on the wall.
+- View: **decided, both.** The main way is in the room: the player walks around, moves the real lamp and turns the cut-outs, with a match meter on the wall. A small assist overlay (sliders for lamp position and each piece's angle) can be opened from the lamp for players who find 3D movement hard. Both drive the same `shadow_puzzle.gd` state, so the rules are written once.
 
 **Clues.**
 - A child's drawing of the rabbit shows the correct silhouette.
@@ -105,7 +105,7 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 **E.V.A.** "You were better at this than the record says." She omits what the record says.
 
 **Tests.** Unit: a correct pose passes, a near pose fails. Playthrough: set transforms directly in test, check the flag.
-**Risk.** Needs good lighting in Forward+. Shoot pictures early.
+**Risk.** Needs good lighting in Forward+. Shoot pictures early. Building both views is the most work of any door in this batch. Build the in-room version first, then the overlay.
 
 ---
 
@@ -232,8 +232,10 @@ Evidence totals go from four (current) to eleven. The Door 020 reveal should req
 3. New flags and items are additive, so the save version does not need to change. If a puzzle needs saved partial state (for example the bucket levels in Door 005), decide that before building and bump `SaveManager.VERSION` if so.
 4. Do not run `tools/build_world_01.gd` again once rooms are hand-edited. Rooms for these doors are built as separate scenes from `tools/build_kit.gd`, so they cannot be overwritten.
 
-## Open questions for you
+## Decisions
 
-1. Should Door 006 (shadows) be solved in the world or in an overlay? I propose in the world, because the light is the point.
-2. Is a yellow crayon note in Door 004 fine, or should Mara's presence stay purely visual until Door 010?
-3. Should Door 010 end World 1's first half with a short E.V.A. exchange, or stay silent?
+| Question | Answer |
+|---|---|
+| Door 006: in the world or an overlay? | Both. In the room first, with an assist overlay. |
+| Door 004: yellow crayon note? | Yes, keep it. |
+| Door 010: E.V.A. at the glass? | One short line only: "Please step back from the glass." No exchange, no silence. |
