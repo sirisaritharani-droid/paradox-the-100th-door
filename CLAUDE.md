@@ -32,7 +32,10 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 2. Add `data/levels/door_XXX.json` with objectives, conditions and hints.
 3. Build the room from the pieces in `tools/build_kit.gd` or in the editor.
 4. Extend the playthrough in `tests/run_tests.gd` so it walks through the new door.
-5. Run the tests and look at pictures of the room before calling it done.
+5. Every puzzle must also be possible with touch (no hover, no keyboard-only steps, big enough targets).
+6. Each room must run smoothly on a MacBook Air M4 on the Fast setting (keep lights, shadows and materials light).
+7. No two doors in the same world may use the same puzzle.
+8. Run the tests and look at pictures of the room before calling it done.
 
 ## Rules
 

@@ -1,6 +1,12 @@
 extends Control
 ## The card at the end of the prototype.
 
+const TOTAL_DOORS := 100
+
+## Doors still to come: the total minus the doors that have a level file.
+static func doors_left() -> int:
+	return TOTAL_DOORS - LevelManager.levels.size()
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.cutscene = false
@@ -10,7 +16,7 @@ func _ready() -> void:
 	var v := UiKit.column(14)
 	v.position = Vector2(140, 190)
 	add_child(v)
-	v.add_child(UiKit.label("97 doors left.", 120, UiKit.INK, "bold"))
+	v.add_child(UiKit.label("%d doors left." % doors_left(), 120, UiKit.INK, "bold"))
 	var seconds := int(GameState.play_time)
 	v.add_child(UiKit.label("Time  %d:%02d" % [seconds / 60, seconds % 60], 34, UiKit.INK))
 	v.add_child(UiKit.label("Evidence  %d of %d" % [Journal.evidence_count(), Journal.evidence_total()], 34, UiKit.INK))
