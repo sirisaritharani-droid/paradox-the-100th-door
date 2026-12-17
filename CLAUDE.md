@@ -44,4 +44,6 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 - E.V.A. never lies. She leaves things out.
 - One change at a time. Do not refactor working systems while adding a feature.
 - If the save format changes, raise `SaveManager.VERSION` and handle old saves in `_upgrade()`.
+- Godot rewrites `project.godot` on import and leaves out settings that match its defaults (`default_bus_layout`, `forward_plus`, the 4096 shadow atlas). That is expected, not a lost setting.
+- Texture `.import` files use VRAM compression (`compress/mode=2`) on purpose, for 3D. Do not switch them back to lossless.
 - New textures: run `tools/fix_imports.sh`, then import again.
