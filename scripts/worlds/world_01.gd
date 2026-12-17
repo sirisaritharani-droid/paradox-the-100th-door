@@ -61,12 +61,11 @@ func _on_flag(flag: String) -> void:
 		autosave.call_deferred()
 
 ## Door 004. The light comes on, and E.V.A. says one true thing and leaves the rest out.
-## Her line has no recording yet, so it is shown as a subtitle only.
 func _breakers_balanced() -> void:
 	await _wait(1.6)
 	Narrative.think("Somewhere in the corridor, a motor starts to turn.")
 	await _wait(3.2)
-	EventBus.subtitle.emit("E.V.A.", "The light is for her. You never ask who.", 5.0)
+	Narrative.say("eva_light")
 
 func autosave() -> void:
 	SaveManager.save_game(player)
