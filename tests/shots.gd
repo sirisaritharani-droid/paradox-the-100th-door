@@ -31,6 +31,17 @@ const VIEWS := {
 	"ui_photo": [Vector3(4.5, 0, -10.0), Vector3(4.6, 0.75, -8.9), "intro,power_on", "", false],
 	"ui_keypad": [Vector3(6.4, 0, -13.0), Vector3(9.4, 1.8, -12.0), "intro,power_on", "", false],
 	"ui_journal": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "flashlight,power_cell", false],
+	# Door 004
+	"room4_door": [Vector3(0.6, 0, -16.6), Vector3(-3.5, 1.2, -18.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "flashlight", true],
+	"room4_in": [Vector3(-2.5, 0, -18.0), Vector3(-6.5, 1.1, -18.2), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "flashlight", true],
+	"room4_bed": [Vector3(-3.3, 0, -18.4), Vector3(-5.8, 0.6, -20.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "flashlight", true],
+	"room4_south": [Vector3(-4.6, 0, -17.2), Vector3(-5.0, 0.8, -15.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "flashlight", true],
+	"room4_cupboard": [Vector3(-5.4, 0, -18.0), Vector3(-7.0, 1.2, -18.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open" + ",fuse_cupboard_open", "flashlight,fuse_card", true],
+	"room4_lit": [Vector3(-3.3, 0, -18.4), Vector3(-5.8, 0.6, -20.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open" + ",fuse_cupboard_open,breakers_solved", "flashlight,fuse_card", false],
+	"gate_open": [Vector3(0.0, 0, -17.0), Vector3(0.0, 1.3, -26.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open" + ",fuse_cupboard_open,breakers_solved", "", false],
+	"ui_breakers": [Vector3(-5.4, 0, -18.0), Vector3(-7.0, 1.2, -18.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open" + ",fuse_cupboard_open", "flashlight,fuse_card", false],
+	"ui_note4": [Vector3(-3.3, 0, -18.4), Vector3(-5.8, 0.6, -20.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "", false],
+	"ui_torch": [Vector3(-3.3, 0, -18.4), Vector3(-5.8, 0.6, -20.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "", false],
 }
 
 ## Opens the screen a "ui_" view is about.
@@ -50,6 +61,15 @@ func _stage(id: String, game: Node) -> void:
 			t.submit("route")
 			t.network.puzzle.tiles = t.network.puzzle.answer.duplicate()
 			t.network.puzzle.turn(Vector2i(3, 2))
+		"ui_breakers":
+			Journal.found = ["label_heater", "label_kettle", "label_fridge", "label_radio", "label_hall_lamp", "label_night_light"]
+			game.breaker_view.puzzle = LoadPuzzle.new()
+			EventBus.open_breakers.emit(game.world.find_child("BreakerPanel", true, false))
+			for pair in [["heater", 0], ["kettle", 0], ["radio", 1]]:
+				game.breaker_view.choose(pair[0])
+				game.breaker_view.put(pair[1])
+		"ui_note4": game.document_view.show_clue("note_nightlight")
+		"ui_torch": game.document_view.show_clue("evidence_torch")
 		"ui_note": game.document_view.show_clue("note_password")
 		"ui_photo": game.document_view.show_clue("evidence_photo")
 		"ui_keypad":

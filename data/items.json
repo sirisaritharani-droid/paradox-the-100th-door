@@ -1,5 +1,6 @@
 {
   "flashlight": {"name": "Flashlight", "text": "Heavy, and still warm. Press F."},
   "power_cell": {"name": "Power cell", "text": "Fits the emergency generator. The charge reads 17%."},
-  "archive_card": {"name": "Archive card", "text": "Opens Door 003. The photo has been scratched out."}
+  "archive_card": {"name": "Archive card", "text": "Opens Door 003. The photo has been scratched out."},
+  "fuse_card": {"name": "Fuse card", "text": "A plastic card with a notch cut in one corner. It opens the cupboard in the little room."}
 }

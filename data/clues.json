@@ -7,5 +7,13 @@
   "evidence_runlog": {"title": "Run log, printed", "kind": "print", "evidence": true, "text": "RUN 01   ended at DOOR 100   by: subject\nRUN 02   ended at DOOR 100   by: subject\nRUN 03   ended at DOOR 100   by: subject\n. . .\nRUN 11   ended at DOOR 100   by: subject\nRUN 12   active\n\nSomeone has underlined \"by: subject\" until the paper tore."},
   "tape_voss": {"title": "Tape 11, Dr. Elias Voss", "kind": "note", "text": "\"The pictures are hung in the wrong order.\n\nShe woke up.\nShe went to school.\nWe took her to the sea.\nAnd then, the door.\n\nRead the clocks in the order she lived them.\""},
   "photo_child": {"title": "Photograph", "kind": "picture", "image": "photo_child", "text": "A child in a yellow raincoat. Dated seventeen years ago."},
-  "evidence_photo": {"title": "Second photograph", "kind": "picture", "evidence": true, "image": "photo_adult", "text": "The same coat. The same door. An adult.\nOn the back, in your handwriting: \"She kept growing.\""}
+  "evidence_photo": {"title": "Second photograph", "kind": "picture", "evidence": true, "image": "photo_adult", "text": "The same coat. The same door. An adult.\nOn the back, in your handwriting: \"She kept growing.\""},
+  "label_heater": {"title": "Label on the heater", "kind": "print", "text": "RADIANT HEATER\n\nDRAW  8 A\n\nKeep away from audio equipment. It hums."},
+  "label_kettle": {"title": "Label on the kettle", "kind": "print", "text": "KETTLE\n\nDRAW  6 A\n\nSurges when it boils. Never on a circuit with a refrigerator."},
+  "label_fridge": {"title": "Label on the little fridge", "kind": "print", "text": "MILK FRIDGE\n\nDRAW  3 A\n\nCompressor surge. Keep off the kettle's circuit."},
+  "label_radio": {"title": "Label on the radio", "kind": "print", "text": "RADIO\n\nDRAW  2 A\n\nPicks up the hum of a heater. Not on the same circuit as one."},
+  "label_hall_lamp": {"title": "Label on the hall lamp", "kind": "print", "text": "HALL LAMP\n\nDRAW  1 A"},
+  "label_night_light": {"title": "Label on the night light", "kind": "print", "text": "NIGHT LIGHT\n\nDRAW  1 A\n\nWired to circuit C. It does not come off."},
+  "note_nightlight": {"title": "Note by the bed", "kind": "picture", "image": "note_nightlight", "text": "Yellow crayon, pressed hard. The last word is underlined twice."},
+  "evidence_torch": {"title": "Child's drawing", "kind": "picture", "evidence": true, "image": "draw_torch", "text": "A man sits on the floor with a torch. He has no face.\nShe drew everyone else's."}
 }

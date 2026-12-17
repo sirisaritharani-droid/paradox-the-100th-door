@@ -1,0 +1,7 @@
+{"id": 4, "title": "The Night Light", "world": 1, "difficulty": "Medium", "complete": "flag:door_005_open",
+ "objectives": [
+  {"text": "Open Door 004", "done": "flag:door_004_open", "hint": "On the left, just before the gate."},
+  {"text": "Find the fuse card", "done": "item:fuse_card", "hint": "Something small has been left on the pillow."},
+  {"text": "Open the fuse cupboard", "done": "flag:fuse_cupboard_open", "hint": "The tall cupboard against the far wall. The card has a notch in one corner."},
+  {"text": "Balance the breakers", "done": "flag:breakers_solved", "hint": "Read the label on every appliance for its draw in amps. Circuits A, B and C have a limit each. The night light stays on C. Radio away from heater, fridge away from kettle."},
+  {"text": "Open Door 005", "done": "flag:door_005_open", "hint": "The gate in the corridor has power again. Door 005 is just past it, on the left."}]}

@@ -31,6 +31,8 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 
 ## Door 004: The Night Light
 
+> **Built.** What was built differs from the plan below in the ways listed under "As built", at the end of this section. The plan text is kept so later doors can be compared against it.
+
 **Memory.** A storm took the power. Mara, about three, would not sleep until her night light worked. Someone (the player, though he does not know it) sat on the floor and rationed the last of the electricity so that one small light stayed on.
 
 **Room.** A child's bedroom built into the facility: bed too small for an adult, stars on the ceiling, a fuse cupboard where a wardrobe should be. The window shows rain that never lands.
@@ -53,6 +55,17 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 **E.V.A.** "The light is for her. You never ask who." She omits that she knows who.
 
 **Tests.** Unit: the solver finds exactly the valid assignments. Playthrough: solve, take the card, walk through.
+
+**As built.**
+- Limits are A 10 A, B 8 A, C 4 A. The night light (1 A) is fixed to C. Draws: heater 8, kettle 6, fridge 3, radio 2, hall lamp 1. Two pairs must not share a circuit: radio and heater, fridge and kettle. There are exactly two valid answers. The test checks that the count stays small.
+- Draws are hidden in the panel (`? A`) until the player has read that appliance's label in the room. Each label is also filed in the journal as a clue. This keeps the room worth searching.
+- The bedroom is west of the corridor, behind Door 004. Flow: take the fuse card from the pillow, open the cupboard (card slot), use the breaker panel inside, balance the circuits.
+- **The prototype's ending moved.** Before this door, walking into Door 004 ended the prototype. Now Door 004 is the bedroom. Balancing the breakers powers the gate in the corridor ("SECTOR B"), which lifts. Door 005 is a real door just past it, and the old white room and ending now sit behind Door 005. Door 004's `complete` flag is `door_005_open`, as planned. When Door 005 is built properly, the white room and the `Exit` trigger are the only things to replace.
+- The gate's old text ("Welded shut. From this side.") became "A motor housing on the post. The cable runs into the wall, and nothing is feeding it." The old text contradicted the gate lifting.
+- E.V.A.'s line, "The light is for her. You never ask who.", has **no recording yet**, because the voice tool (Kokoro) is not installed here. It is shown as a subtitle only and is not in `voice_lines.json`, so the voice-file test still passes. Add it to `voice_lines.json` and generate the audio when the tool is available.
+- New evidence: `evidence_torch` (the drawing of the man with the torch, no face). Evidence total is now 4. The yellow crayon note is a picture clue (`note_nightlight`), since yellow text on the plain paper sheet would not read.
+- The ending card still says "97 doors left". It was not changed, and it probably needs to now that Door 004 and 005 are reachable.
+- The room reuses the facility's wall style (dado and rail). It reads as a bedroom from the furniture, not from the walls. A softer wall finish is a good candidate for the "dull room" pass.
 
 ---
 

@@ -40,7 +40,7 @@ func make_materials() -> void:
 		m.metallic = plain[id][1]
 		m.roughness = plain[id][2]
 		ResourceSaver.save(m, MAT + id + ".tres")
-	var glows := {"tube": [Color(0.80, 0.96, 0.93), 5.0], "emergency": [Color(1.0, 0.32, 0.08), 5.0], "screen_on": [Color(0.13, 0.26, 0.24), 1.0], "led": [Color(0.3, 1.0, 0.5), 4.0], "cell": [Color(0.35, 0.8, 1.0), 2.5], "white_void": [Color(1, 0.97, 0.9), 6.0], "lamp_warm": [Color(1.0, 0.82, 0.55), 5.0]}
+	var glows := {"tube": [Color(0.80, 0.96, 0.93), 5.0], "emergency": [Color(1.0, 0.32, 0.08), 5.0], "screen_on": [Color(0.13, 0.26, 0.24), 1.0], "led": [Color(0.3, 1.0, 0.5), 4.0], "cell": [Color(0.35, 0.8, 1.0), 2.5], "white_void": [Color(1, 0.97, 0.9), 6.0], "lamp_warm": [Color(1.0, 0.82, 0.55), 5.0], "night": [Color(1.0, 0.95, 0.88), 3.0], "star": [Color(0.85, 0.90, 0.95), 1.3]}
 	for id in glows:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = glows[id][0] * 0.4

@@ -19,6 +19,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SaveManager.slot = 99      # never touch a real save
 	_test_network()
+	_test_load()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -40,6 +41,32 @@ func _test_network() -> void:
 		q.turn(Vector2i(2, 2))
 	check(q.tiles == before, "four turns bring a tile back")
 
+func _test_load() -> void:
+	var p := LoadPuzzle.new()
+	check(not p.solved(), "breakers start unsolved")
+	check(p.placed.get("night_light", -1) == 2, "the night light starts on circuit C")
+	check(not p.place("night_light", 0) and p.placed["night_light"] == 2, "the night light cannot be moved")
+	check(not p.place("toaster", 0) and not p.place("heater", 3), "unknown appliances and circuits are refused")
+	var answers := p.solutions()
+	check(answers.size() >= 1 and answers.size() <= 3, "the panel has a small number of answers, found %d" % answers.size())
+	for a in answers:
+		check(p.is_valid(a), "every listed answer is valid")
+	p.place("heater", 0)
+	p.place("kettle", 0)
+	check(p.overloaded(0) and not p.is_valid(), "heater and kettle together overload circuit A")
+	p.reset()
+	p.place("heater", 1)
+	p.place("radio", 1)
+	check(p.clashes().size() == 1, "radio beside a heater is a clash")
+	p.reset()
+	for a in answers[0]:
+		p.place(a, answers[0][a]) if not LoadPuzzle.FIXED.has(a) else null
+	check(p.solved(), "placing an answer one by one solves it")
+	p.remove("radio")
+	check(not p.solved(), "unplugging one appliance unsolves it")
+	for a in LoadPuzzle.APPLIANCES:
+		check(Journal.catalog.has("label_" + a), "a readable label exists for " + a)
+
 func _test_data() -> void:
 	var flags := {}
 	for level in LevelManager.levels:
@@ -48,7 +75,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 3, "three doors are defined")
+	check(flags.size() == 4, "four doors are defined")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
 	for id in Journal.catalog:
@@ -305,10 +332,82 @@ func _playthrough() -> void:
 	await walk([[0.0, -17.9]])
 	await use(Vector3(-1.7, 1.0, -18), "door 004")
 	await _frames(130)
+	await walk([[-2.6, -18.0], [-5.8, -18.0]])
+	await use(Vector3(-6.77, 1.0, -18.0), "cupboard")
+	check(not flag.call("fuse_cupboard_open"), "the cupboard needs the card")
+	await walk([[-6.0, -18.9]])
+	await use(Vector3(-6.4, 0.545, -20.0), "card")
+	check(Inventory.has("fuse_card"), "fuse card taken from the pillow")
+	await walk([[-5.8, -18.0]])
+	await use(Vector3(-6.77, 1.0, -18.0), "cupboard")
+	check(await _until(func(): return flag.call("fuse_cupboard_open"), 2.0), "the card opens the cupboard")
+	await _frames(70)
+	# read every label, the note and the drawing
+	var reads := [
+		[Vector2(-5.8, -18.9), Vector3(-6.3, 0.03, -19.3), "evidence_torch", "drawing"],
+		[Vector2(-4.9, -19.0), Vector3(-5.03, 0.62, -20.15), "label_night_light", "label"],
+		[Vector2(-4.9, -19.0), Vector3(-4.74, 0.54, -20.04), "note_nightlight", "note"],
+		[Vector2(-4.9, -17.2), Vector3(-5.65, 0.9, -15.85), "label_radio", "label"],
+		[Vector2(-4.9, -17.2), Vector3(-4.95, 0.9, -15.85), "label_kettle", "label"],
+		[Vector2(-5.9, -17.2), Vector3(-6.55, 0.4, -15.86), "label_fridge", "label"],
+		[Vector2(-3.1, -17.2), Vector3(-3.1, 0.3, -15.74), "label_heater", "label"],
+		[Vector2(-3.4, -19.0), Vector3(-2.4, 0.75, -19.9), "label_hall_lamp", "label"]]
+	for r in reads:
+		await walk([[r[0].x, r[0].y]])
+		await use(r[1], r[3])
+		check(r[2] in Journal.found, "read " + r[2])
+		game.document_view.close()
+	check(Journal.evidence_count() == 4, "the drawing of the man with the torch is evidence")
+	# the panel: a wrong answer first, then real clicks for one step, then the rest
+	await walk([[-5.8, -18.0]])
+	await use(Vector3(-7.10, 1.18, -18.0), "breaker panel")
+	check(game.breaker_view.visible, "the breaker panel opens")
+	var bv: BreakerView = game.breaker_view
+	check(bv.tag_text("heater").contains("8 A"), "a draw is shown once its label is read")
+	bv.choose("heater")
+	bv.put(0)
+	bv.choose("kettle")
+	bv.put(0)
+	check(not flag.call("breakers_solved") and bv.puzzle.overloaded(0), "an overloaded circuit does not solve it")
+	bv.choose("kettle")
+	bv.choose("kettle")
+	check(not bv.puzzle.placed.has("kettle"), "choosing a placed appliance twice unplugs it")
+	var answer: Dictionary = bv.puzzle.solutions()[0]
+	await _frames(3)
+	var heater_tag: Button
+	for b in bv.find_children("*", "Button", true, false):
+		if b.text.begins_with("Heater"):
+			heater_tag = b
+	await _click(heater_tag)
+	check(bv.selected == "heater", "clicking a tag picks it up")
+	await _frames(3)
+	var put_button: Button
+	for b in bv.find_children("*", "Button", true, false):
+		if b.text == "Put on %s" % LoadPuzzle.CIRCUITS[answer["heater"]]:
+			put_button = b
+	await _click(put_button)
+	check(bv.puzzle.placed["heater"] == answer["heater"], "clicking Put on moves it")
+	for a in LoadPuzzle.APPLIANCES:
+		if a != "heater" and not LoadPuzzle.FIXED.has(a):
+			bv.choose(a)
+			bv.put(answer[a])
+	check(await _until(func(): return flag.call("breakers_solved"), 3.0), "balancing the breakers sets the flag")
+	await _frames(20)
+	check(not GameState.ui_open, "the panel closes by itself")
+	var night: NightLight = game.world.find_child("NightLight", true, false)
+	check(await _until(func(): return night.lamp.light_energy > 0.8, 3.0), "the night light comes on")
+	var gate: Node3D = game.world.find_child("Gate", true, false)
+	check(await _until(func(): return gate.position.y > 2.0, 6.0), "the gate lifts")
+	await walk([[-2.6, -18.0], [0.0, -18.0], [0.0, -23.2]])
+	check(LevelManager.current_objective().text == "Open Door 005", "the objective moves on to Door 005")
+	await walk([[-0.2, -24.6]])
+	await use(Vector3(-1.7, 1.0, -24.6), "door 005")
+	await _frames(130)
+	check(flag.call("door_005_open"), "Door 005 opens")
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.look_toward(Vector3(-4, 1.2, -18))
+	player.look_toward(Vector3(-4, 1.2, -24.6))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 6.0)
 	Input.action_release("move_forward")

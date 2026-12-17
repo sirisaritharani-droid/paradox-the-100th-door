@@ -10,4 +10,5 @@ signal subtitle(speaker: String, text: String, seconds: float)
 signal open_document(clue_id: String)
 signal open_terminal(terminal: Node)
 signal open_keypad(keypad: Node)
+signal open_breakers(panel: Node)
 signal settings_changed
