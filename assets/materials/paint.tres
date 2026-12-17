@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/paint_albedo.png" id="1_8igi8"]
+[ext_resource type="Texture2D" path="res://assets/textures/paint_normal.png" id="2_thi16"]
+[ext_resource type="Texture2D" path="res://assets/textures/paint_rough.png" id="3_7yvor"]
+
+[resource]
+albedo_texture = ExtResource("1_8igi8")
+roughness_texture = ExtResource("3_7yvor")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_thi16")
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true

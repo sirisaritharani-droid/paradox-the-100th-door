@@ -1,0 +1,8 @@
+{"header": "MERIDIAN INSTITUTE   RELAY 02",
+ "boot": "ARCHIVE LINK: BROKEN\nThe link was cut by hand, from this console.\nRun  route  to rebuild it.",
+ "files": {
+  "link_history.log": "Link cut      by SUBJECT_001\nLink rebuilt  by SUBJECT_001\nLink cut      by SUBJECT_001\nLink rebuilt  by SUBJECT_001\n(22 entries)",
+  "maintenance.txt": "The door opposite 002 has no number because we took it off.\nPeople kept reading it."},
+ "actions": {
+  "route": {"puzzle": "network", "flag": "relay_solved", "text": "ARCHIVE LINK: RESTORED\nCabinet released. Take the card.\n1 deleted file can be recovered. Run  recover", "done": "ARCHIVE LINK: RESTORED", "line": "eva_relay"},
+  "recover": {"needs": "flag:relay_solved", "flag": "file_recovered", "denied": "Archive link is down. Nothing to recover from.", "text": "RECOVERED: last_words.txt\n\nIf I get this far again, I should know that I was happy\nbefore I read the last page.\n\nDeleted by: SUBJECT_001", "done": "last_words.txt was recovered already:\n\nIf I get this far again, I should know that I was happy\nbefore I read the last page."}}}

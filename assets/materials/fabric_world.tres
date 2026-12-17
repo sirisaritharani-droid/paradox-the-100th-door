@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_albedo.png" id="1_rjll6"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_normal.png" id="2_hruw3"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_rough.png" id="3_y7bqc"]
+
+[resource]
+albedo_texture = ExtResource("1_rjll6")
+roughness_texture = ExtResource("3_y7bqc")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_hruw3")
+uv1_scale = Vector3(1.6, 1.6, 1.6)
+uv1_triplanar = true
+uv1_world_triplanar = true

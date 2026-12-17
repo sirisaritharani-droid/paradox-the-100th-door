@@ -1,0 +1,71 @@
+"""Makes every sound in assets/audio. Voices need kokoro-onnx and its model files (Apache 2.0).
+Run: python3 audio.py [folder with kokoro-v1.0.int8.onnx and voices-v1.0.bin]"""
+import numpy as np, subprocess, os, sys, json
+from scipy.signal import butter, sosfilt, fftconvolve
+SR=32000; HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'../../assets/audio/')
+rng=np.random.default_rng(7)
+T=lambda d: np.arange(int(d*SR))/SR
+nz=lambda d: rng.normal(0,1,int(d*SR))
+def bp(x,lo=None,hi=None,o=2):
+    if lo and hi: s=butter(o,[lo,hi],'band',fs=SR,output='sos')
+    elif lo: s=butter(o,lo,'high',fs=SR,output='sos')
+    else: s=butter(o,hi,'low',fs=SR,output='sos')
+    return sosfilt(s,x)
+def env(d,a,k): t=T(d); return np.minimum(t/a,1)*np.exp(-k*t)
+def mixat(L,*p):
+    o=np.zeros(int(L*SR))
+    for at,x in p: i=int(at*SR); n=min(len(x),len(o)-i); o[i:i+n]+=x[:n]
+    return o
+IR=nz(1.8)*np.exp(-3.6*T(1.8)); IR=bp(IR,150,4200); IR/=np.sqrt((IR**2).sum())
+def verb(x,w=.25): return np.concatenate([x,np.zeros(int(1.2*SR))])+w*fftconvolve(x,IR)[:len(x)+int(1.2*SR)]
+def save(path,x,peak=.8,fade=.01):
+    x=x/np.abs(x).max()*peak
+    if fade: n=int(fade*SR); x[-n:]*=np.linspace(1,0,n); x[:32]*=np.linspace(0,1,32)
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libvorbis','-q:a','4',OUT+path+'.ogg'],stdin=subprocess.PIPE)
+    p.communicate((x*32767).astype('<i2').tobytes())
+def loop(x,f=1.5):
+    n=int(f*SR); r=np.sqrt(np.linspace(0,1,n)); y=x[n:].copy(); y[-n:]=y[-n:]*r[::-1]+x[:n]*r; return y
+def tone(f,d,k=0): return np.sin(2*np.pi*f*T(d))*np.exp(-k*T(d))
+def clang(fs,d,k): return sum(tone(f*rng.uniform(.99,1.01),d,k*(1+.3*i))/(1+i*.6) for i,f in enumerate(fs))
+# one-shots
+for i in range(4):
+    save(f'sfx/step_{i}',mixat(.3,(0,bp(nz(.2),70,rng.uniform(380,600))*env(.2,.004,34)),(.035,bp(nz(.12),900,3200)*env(.12,.01,45)*.22)),.6)
+save('sfx/latch',verb(mixat(.5,(0,bp(nz(.05),800,6000)*env(.05,.001,90)),(.09,clang([310,730,1180],.35,22)*.6)),.2))
+t=T(1.7); cr=bp(np.sign(np.sin(2*np.pi*np.cumsum(62+26*np.sin(t*3.1)+14*np.sin(t*7.7))/SR))*(.4+.6*rng.random(len(t))),260,1700)*np.sin(np.pi*t/1.7)**.7
+save('sfx/door_open',verb(mixat(2.2,(0,bp(nz(.06),600,5000)*env(.06,.001,70)*.8),(.12,cr*.5),(.1,bp(nz(1.8),40,180)*np.sin(np.pi*T(1.8)/1.8)*1.1),(1.75,clang([88,143,231],.4,10)*.8)),.35))
+save('sfx/door_locked',verb(mixat(.5,(0,clang([190,420,900],.16,30)),(.13,clang([180,400,860],.2,26))),.2))
+kn=bp(nz(.16),60,420)*env(.16,.002,30)+clang([96,170],.16,24)*.5
+save('sfx/knock',verb(mixat(2.1,(0,kn),(.55,kn*.95),(1.1,kn*1.1)),.5))
+save('sfx/pickup',mixat(.3,(0,bp(nz(.06),1200,6000)*env(.06,.003,60)*.5),(.05,tone(620,.2,20)*.25),(.1,tone(930,.2,18)*.25)),.45)
+save('sfx/paper',bp(nz(.45),1800,9000)*(.3+.7*rng.random(int(.45*SR)))*np.sin(np.pi*T(.45)/.45)**.5*np.abs(np.sin(T(.45)*22)),.35)
+save('sfx/switch',mixat(.15,(0,bp(nz(.03),1500,8000)*env(.03,.001,120)),(.04,bp(nz(.03),900,5000)*env(.03,.001,120)*.6)),.5)
+save('sfx/key',mixat(.08,(0,bp(nz(.04),1800,9000)*env(.04,.001,110)),(0,tone(170,.05,70)*.5)),.35)
+save('sfx/beep',tone(1040,.09,6)+.2*tone(2080,.09,9),.3)
+save('sfx/error',mixat(.5,(0,np.sign(tone(150,.16))*.5),(.22,np.sign(tone(124,.24))*.5)),.3)
+save('sfx/success',verb(mixat(.8,(0,tone(523,.3,6)),(.12,tone(784,.4,5)),(.24,tone(1046,.5,5))),.25),.35)
+d=3.4;t=T(d);f=18+92*np.minimum(t/2.2,1)**1.6
+save('sfx/power_up',verb(sum(np.sin(2*np.pi*np.cumsum(f*h)/SR)/h for h in(1,2,3,5))*np.minimum(t/1.6,1)*np.exp(-np.maximum(t-2.4,0)*2.5)+mixat(d,(0,clang([120,260,540],.5,12)*2),(1.9,clang([70,118],.9,5)*1.6)),.3))
+d=1.6;t=T(d);save('sfx/power_down',verb(np.sin(2*np.pi*np.cumsum(110*np.exp(-2.2*t))/SR)*np.exp(-1.3*t)+mixat(d,(0,clang([90,200,470],.5,11))),.4))
+save('sfx/flicker',bp(nz(.35),1500,7000)*(np.sin(T(.35)*2*np.pi*50)>.55)*(rng.random(int(.35*SR))>.3),.25)
+d=5;t=T(d);save('sfx/sting',verb((sum(np.sin(2*np.pi*f*t+np.sin(t*5.1+f)*.6) for f in(73.4,77.8,110,116.5,233))*np.minimum(t/.05,1)*np.exp(-.9*t)+bp(nz(d),40,120)*np.exp(-1.5*t)*2),.6),.75)
+d=6;t=T(d);save('sfx/white_out',sum(np.sin(2*np.pi*f*t)*np.minimum(t/4.5,1)**2 for f in(196,293.7,440,587.3,880))+bp(nz(d),300,5000)*np.minimum(t/5,1)**3*.9,.6,.6)
+# loops
+d=24.;t=T(d);m=lambda p,s:(.6+.4*np.sin(2*np.pi*t/p+s))
+dr=tone(49,d)*m(8,0)+.7*tone(73.5,d)*m(12,1)+.35*tone(98.2,d)*m(6,2)+.22*tone(116.5,d)*m(24,3)+bp(nz(d),40,160)*.5*m(12,4)+bp(nz(d),300,900)*.05*m(8,1)
+save('ambient/drone',loop(dr,3),.55,0)
+hum=sum(tone(100*h,6)/h**1.2 for h in(1,2,3,4,6))*.5+bp(nz(6),100,420)*.2; save('ambient/hum',loop(hum,1),.4,0)
+fan=bp(nz(8),120,1400)*.5+bp(nz(8),60,200)*.8+.12*tone(233,8)+.08*tone(349,8); save('ambient/servers',loop(fan,1),.45,0)
+h=bp(nz(6),1500,9000)*.5+bp(nz(6),60,200)*.3; h+=(rng.random(len(h))>.9996)*rng.normal(0,9,len(h)); save('ambient/tape',loop(h,1),.25,0)
+# voices
+if len(sys.argv)>1:
+    from kokoro_onnx import Kokoro; from scipy.signal import resample_poly
+    k=Kokoro(sys.argv[1]+'/kokoro-v1.0.int8.onnx',sys.argv[1]+'/voices-v1.0.bin')
+    V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
+    for id,l in V.items():
+        if not l.get('voice'): continue
+        a,sr=k.create(l.get('say',l['text']),voice=l['voice'],speed=l.get('speed',.9),lang=l.get('lang','en-us')); a=resample_poly(a,SR//1000,sr//1000).astype(float)
+        if l['speaker']=='E.V.A.':
+            a=bp(a,180,6500); dl=int(.011*SR); b=a.copy(); b[dl:]+=.45*a[:-dl]; a=verb(b,.14)
+        else:
+            a=bp(a,260,3000); a=np.tanh(a*5)/3; n=len(a); w=np.arange(n)+26*np.sin(np.arange(n)/SR*4.4)+9*np.sin(np.arange(n)/SR*19); a=np.interp(w,np.arange(n),a); a+=bp(nz(n/SR+.01)[:n],900,6000)*.012
+        save('voice/'+id,a,.8)

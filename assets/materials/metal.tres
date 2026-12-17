@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/metal_albedo.png" id="1_q2isa"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_normal.png" id="2_f1jac"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_rough.png" id="3_awf3b"]
+
+[resource]
+albedo_texture = ExtResource("1_q2isa")
+metallic = 0.8
+roughness_texture = ExtResource("3_awf3b")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_f1jac")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true

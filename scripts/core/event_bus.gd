@@ -1,0 +1,13 @@
+extends Node
+## Signals shared by every system. Systems talk through here, not to each other.
+
+signal flag_set(flag: String)
+signal item_added(id: String)
+signal clue_added(id: String)
+signal objective_changed(text: String)
+signal toast(text: String)
+signal subtitle(speaker: String, text: String, seconds: float)
+signal open_document(clue_id: String)
+signal open_terminal(terminal: Node)
+signal open_keypad(keypad: Node)
+signal settings_changed

@@ -1,0 +1,69 @@
+extends Node
+## Puts the world, the player and the screens together.
+
+const WORLD := "res://scenes/worlds/world_01_laboratory/laboratory.tscn"
+var player: Player
+var world: Node3D
+var hud: Control
+var pause_view := PauseView.new()
+var document_view := DocumentView.new()
+var terminal_view := TerminalView.new()
+var keypad_view := KeypadView.new()
+
+func _ready() -> void:
+	GameState.cutscene = false
+	GameState.ui_open = false
+	player = load("res://scenes/player/player.tscn").instantiate()
+	world = load(WORLD).instantiate()
+	var spawn: Node3D = world.get_node("Spawn")
+	player.transform = spawn.transform
+	add_child(player)      # first, so the world can find the player
+	add_child(world)
+	world.finished.connect(_ending)
+	var post := CanvasLayer.new()
+	post.layer = 1
+	add_child(post)
+	var film := ColorRect.new()
+	film.material = ShaderMaterial.new()
+	film.material.shader = load("res://shaders/screen_post.gdshader")
+	film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post.add_child(UiKit.fill(film))
+	var ui := CanvasLayer.new()
+	ui.layer = 2
+	add_child(ui)
+	hud = load("res://scripts/ui/hud.gd").new()
+	hud.player = player
+	ui.add_child(hud)
+	for view in [terminal_view, keypad_view, pause_view, document_view]:
+		ui.add_child(view)
+	pause_view.player = player
+	pause_view.quit_to_menu.connect(_leave)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	LevelManager.refresh(true)
+	if not GameState.has_flag("flash_hint"):
+		GameState.set_flag("flash_hint")
+		EventBus.toast.emit("W A S D to move, mouse to look, E to interact")
+		EventBus.toast.emit("J opens your journal and hints")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if GameState.ui_open or GameState.cutscene:
+		return
+	if event.is_action_pressed("pause"):
+		pause_view.show_page("journal")
+	elif event.is_action_pressed("journal"):
+		pause_view.show_page("journal")
+	elif event.is_action_pressed("inventory"):
+		pause_view.show_page("inventory")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and player and not GameState.ui_open and not GameState.cutscene:
+		pause_view.show_page("journal")
+
+func _leave() -> void:
+	Narrative.clear()
+	SceneManager.main_menu()
+
+func _ending() -> void:
+	Narrative.clear()
+	Audio.stop_all()
+	SceneManager.go("res://scenes/main/ending.tscn", Color(1, 0.98, 0.94), 3.2)

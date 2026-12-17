@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/server_front.gdshader" id="1_730de"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_730de")
+shader_parameter/seed = null

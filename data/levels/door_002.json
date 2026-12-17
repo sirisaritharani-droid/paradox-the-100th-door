@@ -1,0 +1,6 @@
+{"id": 2, "title": "The Broken Connection", "world": 1, "difficulty": "Easy", "complete": "flag:door_003_open",
+ "objectives": [
+  {"text": "Enter Door 002", "done": "flag:door_002_open", "hint": "On the left side of the corridor."},
+  {"text": "Reconnect the relay", "done": "flag:relay_solved", "hint": "At the console, run: route. Click tiles to turn them until the light runs from SOURCE to ARCHIVE. Work from the source outward."},
+  {"text": "Take the archive card", "done": "item:archive_card", "hint": "The relay opened the steel cabinet next to the console."},
+  {"text": "Open Door 003", "done": "flag:door_003_open", "hint": "Further down the corridor, on the right."}]}

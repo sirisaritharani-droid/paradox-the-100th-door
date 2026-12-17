@@ -1,0 +1,11 @@
+{
+  "note_password": {"title": "Note taped to the monitor", "kind": "note", "text": "Stop resetting the password.\n\nIt is her name, and the last mark on the door frame. No space.\n\nYou will not forget that. You promised."},
+  "drawing_family": {"title": "Child's drawing", "kind": "picture", "image": "draw_family", "text": "Signed in red crayon: MARA."},
+  "frame_marks": {"title": "Marks on the door frame", "kind": "note", "text": "Pencil lines, each with a number beside it.\n\n4\n5\n6\n7\n\nNothing above the 7."},
+  "evidence_wristband": {"title": "Hospital wristband", "kind": "print", "evidence": true, "text": "SUBJECT 001\nADMITTED: 17 YEARS AGO\nADMITTED BY: SUBJECT 001\n\nThe clasp has been cut and re-glued many times."},
+  "file_message": {"title": "System message 001", "kind": "print", "text": "Welcome back, Subject 001.\nYou have been missing for 17 years.\nYour memories have been reset.\n\nThere are 100 doors.\nYou have already opened 99.\nDo not open the last one."},
+  "evidence_runlog": {"title": "Run log, printed", "kind": "print", "evidence": true, "text": "RUN 01   ended at DOOR 100   by: subject\nRUN 02   ended at DOOR 100   by: subject\nRUN 03   ended at DOOR 100   by: subject\n. . .\nRUN 11   ended at DOOR 100   by: subject\nRUN 12   active\n\nSomeone has underlined \"by: subject\" until the paper tore."},
+  "tape_voss": {"title": "Tape 11, Dr. Elias Voss", "kind": "note", "text": "\"The pictures are hung in the wrong order.\n\nShe woke up.\nShe went to school.\nWe took her to the sea.\nAnd then, the door.\n\nRead the clocks in the order she lived them.\""},
+  "photo_child": {"title": "Photograph", "kind": "picture", "image": "photo_child", "text": "A child in a yellow raincoat. Dated seventeen years ago."},
+  "evidence_photo": {"title": "Second photograph", "kind": "picture", "evidence": true, "image": "photo_adult", "text": "The same coat. The same door. An adult.\nOn the back, in your handwriting: \"She kept growing.\""}
+}

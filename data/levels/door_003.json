@@ -1,0 +1,5 @@
+{"id": 3, "title": "The Order She Lived It", "world": 1, "difficulty": "Medium", "complete": "flag:door_004_open",
+ "objectives": [
+  {"text": "Work out the four-digit code", "done": "flag:clocks_solved", "hint": "Play the tape in the relay room. It gives the order: bed, school, sea, door. Each picture has a stopped clock below it. Use the hours."},
+  {"text": "Return to the corridor", "done": "flag:stranger_seen", "hint": "Go back out through Door 003."},
+  {"text": "Open Door 004", "done": "flag:door_004_open", "hint": "On the left, just before the gate."}]}

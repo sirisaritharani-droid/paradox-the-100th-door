@@ -1,0 +1,106 @@
+extends Node
+## Takes pictures of the game. Run:
+##   godot res://tests/shots.tscn -- <folder> [name,name...]
+
+const VIEWS := {
+	# name: [player position, look at, flags, items, flashlight]
+	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
+	"torch": [Vector3(-2.0, 0, 5.3), Vector3(-1.2, 1.1, 0), "intro", "flashlight", true],
+	"table": [Vector3(-2.5, 0, 4.3), Vector3(-3.6, 0.65, 4.3), "intro", "", false],
+	"lab_on": [Vector3(-2.6, 0, 6.4), Vector3(1.6, 1.0, 1.0), "intro,power_on", "", false],
+	"desk": [Vector3(1.9, 0, 2.6), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
+	"bed": [Vector3(0.6, 0, 2.6), Vector3(-3.4, 0.8, 5.4), "intro,power_on", "", false],
+	"generator": [Vector3(1.6, 0, 5.2), Vector3(3.6, 0.9, 5.9), "intro,power_on", "", false],
+	"door1": [Vector3(0.5, 0, 2.0), Vector3(0.2, 1.2, 0), "intro,power_on,door_001_unlocked", "", false],
+	"marks": [Vector3(0.5, 0, 0.95), Vector3(0.6, 1.1, 0), "intro,power_on", "", false],
+	"locker": [Vector3(-2.4, 0, 1.6), Vector3(-3.8, 1.0, 1.2), "intro,power_on,locker_open", "", false],
+	"corridor": [Vector3(0.3, 0, -1.2), Vector3(0, 1.35, -20), "intro,power_on,door_001_unlocked,door_001_open", "", false],
+	"corridor2": [Vector3(0.6, 0, -15.5), Vector3(-0.4, 1.3, -24), "intro,power_on", "", false],
+	"relay": [Vector3(-2.3, 0, -6.2), Vector3(-9, 1.2, -6), "intro,power_on", "", false],
+	"console": [Vector3(-7.3, 0, -6.3), Vector3(-9.2, 1.1, -5.6), "intro,power_on", "", false],
+	"tape": [Vector3(-7.7, 0, -7.4), Vector3(-8.9, 0.8, -8.6), "intro,power_on", "", false],
+	"archive": [Vector3(2.5, 0, -11.2), Vector3(8, 1.2, -12.3), "intro,power_on", "", false],
+	"pictures": [Vector3(6.4, 0, -13.0), Vector3(9.4, 1.8, -12.0), "intro,power_on", "", false],
+	"photos": [Vector3(4.5, 0, -10.0), Vector3(4.6, 0.75, -8.9), "intro,power_on", "", false],
+	"stranger": [Vector3(0.3, 0, -12.6), Vector3(0, 1.3, -25), "intro,power_on,clocks_solved", "", false],
+	"door4": [Vector3(0.9, 0, -16.2), Vector3(-1.7, 1.2, -18), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "", false],
+	"ui_terminal": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
+	"ui_login": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
+	"ui_network": [Vector3(-7.3, 0, -6.3), Vector3(-9.2, 1.1, -5.6), "intro,power_on", "", false],
+	"ui_note": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
+	"ui_photo": [Vector3(4.5, 0, -10.0), Vector3(4.6, 0.75, -8.9), "intro,power_on", "", false],
+	"ui_keypad": [Vector3(6.4, 0, -13.0), Vector3(9.4, 1.8, -12.0), "intro,power_on", "", false],
+	"ui_journal": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "flashlight,power_cell", false],
+}
+
+## Opens the screen a "ui_" view is about.
+func _stage(id: String, game: Node) -> void:
+	var t: TerminalView = game.terminal_view
+	match id:
+		"ui_terminal":
+			t.show_terminal(game.world.find_child("Terminal", true, false))
+			t._shown = 9999.0
+		"ui_login":
+			t.show_terminal(game.world.find_child("Terminal", true, false))
+			t.submit("MARA7")
+			t.submit("protocol.txt")
+			t._shown = 9999.0
+		"ui_network":
+			t.show_terminal(game.world.get_node("Room002_Relay/Console/Terminal"))
+			t.submit("route")
+			t.network.puzzle.tiles = t.network.puzzle.answer.duplicate()
+			t.network.puzzle.turn(Vector2i(3, 2))
+		"ui_note": game.document_view.show_clue("note_password")
+		"ui_photo": game.document_view.show_clue("evidence_photo")
+		"ui_keypad":
+			EventBus.open_keypad.emit(game.world.find_child("Keypad", true, false))
+			game.keypad_view.press("7")
+			game.keypad_view.press("9")
+		"ui_journal":
+			Journal.found = ["note_password", "drawing_family", "evidence_wristband"]
+			game.pause_view.show_page("journal")
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var args := OS.get_cmdline_user_args()
+	var folder: String = args[0]
+	var wanted: Array = Array(args[1].split(",")) if args.size() > 1 else VIEWS.keys() + ["menu", "ending"]
+	for id in wanted:
+		if id in ["menu", "ending"]:
+			await _screen(folder, id)
+			continue
+		SaveManager.new_game()
+		var v: Array = VIEWS[id]
+		for f in v[2].split(",", false):
+			GameState.flags[f] = true
+		GameState.flags["flash_hint"] = true
+		Inventory.items = Array(v[3].split(",", false))
+		var game: Node = load("res://scenes/main/game_root.tscn").instantiate()
+		add_child(game)
+		game.player.global_position = v[0]
+		game.player.set_physics_process(false)
+		game.player.look_toward(v[1])
+		game.player.light.visible = v[4]
+		game.player.light.global_transform = game.player.camera.global_transform
+		game.world.set_process(false)
+		_stage(id, game)
+		for i in 14:
+			await get_tree().process_frame
+			game.player.look_toward(v[1])
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
+		print("shot ", id)
+		Narrative.clear()
+		Audio.stop_all()
+		game.free()
+	get_tree().quit()
+
+func _screen(folder: String, id: String) -> void:
+	var menu: Node = load("res://scenes/main/%s.tscn" % {"menu": "main_menu", "ending": "ending"}[id]).instantiate()
+	add_child(menu)
+	for i in 14:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
+	print("shot ", id)
+	menu.free()

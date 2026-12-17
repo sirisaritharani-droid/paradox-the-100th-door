@@ -1,0 +1,44 @@
+# PARADOX: The 100th Door
+
+First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned.
+Doors 001-003 are playable.
+
+Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
+
+## Commands
+
+```sh
+godot --headless --path . --import                    # after adding or changing assets
+godot --headless res://tests/run_tests.tscn           # rules, key presses and a full playthrough (about 2 min)
+GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
+godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
+godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
+```
+On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
+
+## How it fits together
+
+- `GameState.flags` is the single source of truth. World objects rebuild themselves from flags in `_ready()`, so saving is only flags + items + clues + position.
+- Conditions are strings: `"flag:power_on"`, `"item:archive_card"`, joined with commas for "and".
+- Systems talk through `EventBus` signals, not to each other.
+- Anything usable extends `Interactable` and overrides `use()`. It needs a StaticBody3D with a shape below it.
+- Text lives in `data/`, not in scripts: `levels/`, `terminals/`, `clues.json`, `items.json`, `voice_lines.json`.
+- Full-screen views extend `Overlay`. Shared colours and widgets are in `UiKit`.
+- Puzzle rules go in `scripts/puzzles/` with no drawing code. The view goes in `scripts/ui/`.
+
+## Adding a door
+
+1. Choose the memory of Mara's behind it (story bible), then the puzzle.
+2. Add `data/levels/door_XXX.json` with objectives, conditions and hints.
+3. Build the room from the pieces in `tools/build_kit.gd` or in the editor.
+4. Extend the playthrough in `tests/run_tests.gd` so it walks through the new door.
+5. Run the tests and look at pictures of the room before calling it done.
+
+## Rules
+
+- `tools/build_world_01.gd` overwrites `laboratory.tscn`. Once anything in that scene is moved by hand, edit the scene and stop running the builder.
+- Yellow is Mara's colour. Nothing else in the world is yellow.
+- E.V.A. never lies. She leaves things out.
+- One change at a time. Do not refactor working systems while adding a feature.
+- If the save format changes, raise `SaveManager.VERSION` and handle old saves in `_upgrade()`.
+- New textures: run `tools/fix_imports.sh`, then import again.

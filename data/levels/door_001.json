@@ -1,0 +1,8 @@
+{"id": 1, "title": "The First Message", "world": 1, "difficulty": "Easy", "complete": "flag:door_001_open",
+ "objectives": [
+  {"text": "Find a light", "done": "item:flashlight", "hint": "Something is glinting on the small table beside the bed."},
+  {"text": "Find a power cell for the generator", "done": "item:power_cell", "hint": "One of the lockers near the door is not fully shut."},
+  {"text": "Restore the power", "done": "flag:power_on", "hint": "The generator is in the corner behind the desk, across from the bed."},
+  {"text": "Log in to the terminal", "done": "flag:lab_login", "hint": "Read the note on the monitor. The name is on the drawing above the bed. The number is on the frame of Door 001. Type them together."},
+  {"text": "Release Door 001", "done": "flag:door_001_unlocked", "hint": "At the terminal, use the command: unlock 001"},
+  {"text": "Open Door 001", "done": "flag:door_001_open", "hint": "The lamp above the door is green now."}]}

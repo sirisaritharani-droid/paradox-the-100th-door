@@ -1,0 +1,9 @@
+{"header": "MERIDIAN INSTITUTE   LAB 01", 
+ "login": {"prompt": "PASSWORD", "answers": ["MARA7", "MARA 7"], "flag": "lab_login", "line": "eva_login", "fail": "Incorrect. You have 1 attempt remaining.\nYou have always had 1 attempt remaining."},
+ "boot": "UNKNOWN SYSTEM ONLINE\nUser: SUBJECT_001\nLast login: 17 years ago",
+ "welcome": "SYSTEM MESSAGE 001\n\nWelcome back, Subject 001.\nYou have been missing for 17 years.\nYour memories have been reset.\n\nThere are 100 doors.\nYou have already opened 99.\nDo not open the last one.", "welcome_clue": "file_message",
+ "files": {
+  "protocol.txt": "WAKE PROTOCOL\n1. Let the subject find the light on their own.\n2. Do not tell the subject their name.\n3. Do not answer the knocking.",
+  "eva_notes.log": "He asked me today whether I get tired of saying good morning.\nI told him it was the first time he had asked.\nIt was the ninth.",
+  "subject_001.rec": "NAME          [withheld at subject's own request]\nPROJECT       PARADOX\nROLE          [withheld at subject's own request]\nNEXT OF KIN   M. ------"},
+ "actions": {"unlock 001": {"flag": "door_001_unlocked", "text": "DOOR 001 released.\nHave a good day, Subject 001.", "done": "DOOR 001 is already released."}}}

@@ -1,0 +1,320 @@
+extends Node
+## Rule tests and a complete playthrough. Run:  godot --headless res://tests/run_tests.tscn
+## The playthrough walks with the real movement keys and only uses what is under the crosshair,
+## so it fails if a wall, a prop or a missing condition would stop a real player.
+
+var _failed := 0
+var _passed := 0
+var game: Node
+var player: Player
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		_passed += 1
+	else:
+		_failed += 1
+		printerr("FAIL  ", what)
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	SaveManager.slot = 99      # never touch a real save
+	_test_network()
+	_test_data()
+	_test_save()
+	await _test_keys()
+	await _playthrough()
+	DirAccess.remove_absolute(SaveManager.path())
+	print("%d passed, %d failed" % [_passed, _failed])
+	get_tree().quit(1 if _failed else 0)
+
+# --- rules ---------------------------------------------------------------------
+func _test_network() -> void:
+	for s in 60:
+		var p := NetworkPuzzle.new(6, 5, s)
+		check(not p.solved(), "network %d starts unsolved" % s)
+		p.tiles = p.answer.duplicate()
+		check(p.solved(), "network %d has a solution" % s)
+	var q := NetworkPuzzle.new()
+	var before := q.tiles.duplicate()
+	for i in 4:
+		q.turn(Vector2i(2, 2))
+	check(q.tiles == before, "four turns bring a tile back")
+
+func _test_data() -> void:
+	var flags := {}
+	for level in LevelManager.levels:
+		for o in level.objectives:
+			check(o.has("hint") and o.hint != "", "hint for: " + o.text)
+			for part in o.done.split(","):
+				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
+		flags[level.id] = true
+	check(flags.size() == 3, "three doors are defined")
+	for id in Narrative.lines:
+		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
+	for id in Journal.catalog:
+		var c: Dictionary = Journal.catalog[id]
+		check(c.kind != "picture" or ResourceLoader.exists("res://assets/textures/%s.png" % c.image), "picture for " + id)
+
+func _test_save() -> void:
+	SaveManager.new_game()
+	check(not SaveManager.exists(), "no save at first")
+	GameState.set_flag("power_on")
+	Inventory.add("flashlight")
+	Journal.add("note_password")
+	GameState.play_time = 321.0
+	GameState.player_transform = [1.0, 0.0, 2.0, 0.5]
+	check(SaveManager.save_game(), "save is written")
+	SaveManager.new_game()
+	check(GameState.flags.is_empty() and Inventory.items.is_empty(), "new game is empty")
+	check(SaveManager.load_game(), "save is read")
+	check(GameState.has_flag("power_on") and Inventory.has("flashlight") and "note_password" in Journal.found, "progress comes back")
+	check(GameState.play_time >= 321.0 and GameState.player_transform.size() == 4, "time and place come back")
+	var f := FileAccess.open(SaveManager.path(), FileAccess.WRITE)
+	f.store_string("{ broken")
+	f.close()
+	check(not SaveManager.load_game(), "a damaged save is refused, not a crash")
+	DirAccess.remove_absolute(SaveManager.path())
+	SaveManager.new_game()
+
+# --- real key presses and clicks ---------------------------------------------------
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+func _click(c: Control) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = get_viewport().get_screen_transform() * c.get_global_rect().get_center()
+		e.global_position = e.position
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+func _test_keys() -> void:
+	await _start()
+	player.global_position = Vector3(1.9, 0, 2.4)
+	player.look_toward(Vector3(3.3, 1.2, 2.45))
+	await _frames(4)
+	await _key(KEY_E)
+	check(game.document_view.visible, "E opens the note")
+	await _key(KEY_E)
+	check(not game.document_view.visible and not GameState.ui_open, "E closes it again")
+	await _key(KEY_J)
+	check(game.pause_view.visible and get_tree().paused, "J opens the journal and pauses")
+	await _click(game.pause_view._tabs.get_child(3))
+	check(game.pause_view._page.find_children("*", "HSlider", true, false).size() == 3, "clicking Settings shows the sliders")
+	await _click(game.pause_view._tabs.get_child(0))
+	check(not game.pause_view.visible and not get_tree().paused, "clicking Resume goes back to the game")
+	await _key(KEY_ESCAPE)
+	check(game.pause_view.visible, "Esc pauses")
+	await _key(KEY_ESCAPE)
+	check(not game.pause_view.visible, "Esc resumes")
+	GameState.set_flag("power_on")
+	player.look_toward(Vector3(3.5, 1.02, 2.2))
+	await _frames(4)
+	await _key(KEY_E)
+	check(game.terminal_view.visible, "E opens the terminal")
+	game.terminal_view._line.text = "MARA7"
+	game.terminal_view._line.grab_focus()
+	await _key(KEY_ENTER)
+	check(GameState.has_flag("lab_login"), "Enter sends the password")
+	await _key(KEY_ESCAPE)
+	check(not game.terminal_view.visible and not game.pause_view.visible, "Esc leaves the terminal without pausing")
+	Narrative.clear()
+	game.free()
+	SaveManager.new_game()
+
+# --- playthrough -----------------------------------------------------------------
+func _start() -> void:
+	game = load("res://scenes/main/game_root.tscn").instantiate()
+	add_child(game)
+	player = game.player
+	await _frames(10)
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+func _until(condition: Callable, seconds: float) -> bool:
+	var end := Time.get_ticks_msec() + seconds * 1000.0
+	while Time.get_ticks_msec() < end:
+		if condition.call():
+			return true
+		await get_tree().physics_frame
+	return false
+
+func walk(points: Array) -> void:
+	for p in points:
+		var goal := Vector3(p[0], 0, p[1])
+		var arrived := false
+		for i in 900:
+			var flat := Vector3(player.global_position.x, 0, player.global_position.z)
+			if flat.distance_to(goal) < 0.14:
+				arrived = true
+				break
+			player.rotation.y = atan2(-(goal.x - flat.x), -(goal.z - flat.z))
+			Input.action_press("move_forward")
+			await get_tree().physics_frame
+		Input.action_release("move_forward")
+		check(arrived, "walk to (%.1f, %.1f), stopped at %v" % [p[0], p[1], player.global_position])
+	await _frames(12)
+
+func use(point: Vector3, expected: String) -> void:
+	player.look_toward(point)
+	await _frames(3)
+	var seen: String = player.focus.prompt_text() if player.focus else "(nothing)"
+	check(seen.contains(expected), "crosshair finds '%s', got '%s'" % [expected, seen])
+	player.interact()
+	await _frames(3)
+
+func _playthrough() -> void:
+	await _start()
+	var flag := GameState.has_flag
+	# Door 001
+	await walk([[-2.4, 4.4]])
+	await use(Vector3(-3.52, 0.67, 4.32), "flashlight")
+	check(Inventory.has("flashlight"), "flashlight taken")
+	await walk([[-1.6, 3.0], [0.0, 1.1]])
+	await use(Vector3(0, 1.0, -0.1), "door 001")
+	check(not flag.call("door_001_open"), "Door 001 is locked at first")
+	await walk([[1.9, 2.4]])
+	await use(Vector3(3.5, 1.02, 2.2), "terminal")
+	check(not GameState.ui_open, "terminal is dead without power")
+	await walk([[1.9, 5.8]])
+	await use(Vector3(3.3, 0.9, 5.8), "generator")
+	check(not flag.call("power_on"), "generator needs the cell")
+	await walk([[-2.5, 1.22]])
+	await use(Vector3(-3.5, 1.3, 1.22), "locker")
+	await _frames(70)
+	await use(Vector3(-3.72, 1.12, 1.22), "power cell")
+	check(Inventory.has("power_cell"), "cell taken")
+	await walk([[0.0, 4.2], [1.9, 5.8]])
+	await use(Vector3(3.3, 0.9, 5.8), "Insert")
+	check(await _until(func(): return flag.call("power_on"), 4.0), "power comes on")
+	await walk([[1.9, 2.4]])
+	await use(Vector3(3.3, 1.20, 2.45), "note")
+	check(game.document_view.visible, "note opens")
+	game.document_view.close()
+	await walk([[0.55, 0.9]])
+	await use(Vector3(0.63, 1.10, 0.0), "marks")
+	game.document_view.close()
+	await walk([[-0.6, 3.2], [-2.4, 4.4]])
+	await use(Vector3(-3.98, 1.62, 5.8), "drawing")
+	game.document_view.close()
+	Input.action_press("crouch")
+	await _frames(30)
+	await use(Vector3(-2.75, 0.04, 5.2), "wristband")
+	game.document_view.close()
+	Input.action_release("crouch")
+	await walk([[0.0, 4.2], [1.9, 2.4]])
+	await use(Vector3(3.5, 1.02, 2.2), "terminal")
+	check(game.terminal_view.visible, "terminal opens")
+	game.terminal_view.submit("unlock 001")
+	check(not flag.call("lab_login"), "wrong password is refused")
+	game.terminal_view.submit("mara7")
+	check(flag.call("lab_login"), "password from the clues works")
+	for file in game.terminal_view.data.files:
+		game.terminal_view.submit(file)
+	game.terminal_view.submit("unlock 001")
+	game.terminal_view.close()
+	check(flag.call("door_001_unlocked"), "Door 001 released")
+	await walk([[0.0, 1.1]])
+	await use(Vector3(0, 1.0, -0.1), "door 001")
+	await _frames(130)
+	await walk([[0.1, -1.6]])
+	# Door 002
+	await walk([[0.1, -5.9]])
+	await use(Vector3(1.7, 1.0, -6), "door")
+	await use(Vector3(-1.7, 1.0, -6), "door 002")
+	await _frames(130)
+	await walk([[-2.6, -5.9], [-7.6, -6.0]])
+	await use(Vector3(-8.9, 1.1, -6.0), "relay console")
+	game.terminal_view.submit("recover")
+	check(not flag.call("file_recovered"), "recover waits for the relay")
+	game.terminal_view.submit("route")
+	var net: NetworkView = game.terminal_view.network
+	check(net.visible, "network puzzle opens")
+	for y in net.puzzle.height:
+		for x in net.puzzle.width:
+			var c := Vector2i(x, y)
+			var guard := 0
+			while net.puzzle.tiles[net.puzzle.index(c)] != net.puzzle.answer[net.puzzle.index(c)] and not net.puzzle.solved() and guard < 4:
+				net.click(c)
+				guard += 1
+	check(await _until(func(): return flag.call("relay_solved"), 4.0), "relay solved by clicking tiles")
+	game.terminal_view.submit("recover")
+	check(flag.call("file_recovered"), "deleted file recovered")
+	game.terminal_view.close()
+	await walk([[-8.0, -4.2]])
+	await use(Vector3(-9.1, 1.25, -4.05), "cabinet")
+	await _frames(70)
+	await use(Vector3(-9.22, 1.03, -4.05), "archive card")
+	check(Inventory.has("archive_card"), "card taken")
+	await walk([[-7.6, -6.4], [-7.9, -7.9]])
+	await use(Vector3(-8.9, 0.92, -8.6), "tape")
+	check("tape_voss" in Journal.found, "tape is in the journal")
+	Input.action_press("crouch")
+	await _frames(30)
+	await use(Vector3(-8.9, 0.42, -8.6), "printout")
+	game.document_view.close()
+	Input.action_release("crouch")
+	await walk([[-7.0, -6.0], [-2.6, -5.95], [0.0, -6.0], [0.0, -11.9]])
+	# save in the middle, then carry on from the file
+	SaveManager.save_game(player)
+	Narrative.clear()
+	game.free()
+	check(SaveManager.load_game(), "mid-game save loads")
+	await _start()
+	check(player.global_position.distance_to(Vector3(0, 0, -11.9)) < 0.6, "player is back where they saved")
+	check(game.world.find_child("Flashlight", true, false) == null or game.world.find_child("Flashlight", true, false).is_queued_for_deletion(), "taken items stay taken")
+	# Door 003
+	await use(Vector3(1.7, 1.0, -12), "door 003")
+	await _frames(130)
+	await walk([[2.6, -11.95], [4.4, -10.2]])
+	await use(Vector3(4.50, 0.78, -8.89), "second")
+	game.document_view.close()
+	check(Journal.evidence_count() == 3, "all three pieces of evidence can be found")
+	await walk([[7.6, -9.9], [7.6, -11.3]])
+	await use(Vector3(9.39, 1.62, -11.2), "picture")
+	await walk([[7.6, -9.9], [5.95, -10.65]])
+	var pad: Vector3 = game.world.find_child("Keypad", true, false).global_position
+	await use(pad, "code")
+	check(game.keypad_view.visible, "keypad opens")
+	for k in "1234":
+		game.keypad_view.press(k)
+	await _frames(80)
+	check(not flag.call("clocks_solved"), "wrong code is refused")
+	for k in "7943":
+		game.keypad_view.press(k)
+	check(await _until(func(): return flag.call("clocks_solved"), 3.0), "code from the tape and clocks works")
+	await _frames(20)
+	check(not GameState.ui_open, "keypad closes")
+	await walk([[4.4, -10.2], [2.6, -11.95], [0.1, -12.0]])
+	check(game.world.stranger.visible or flag.call("stranger_seen"), "the figure is there")
+	player.look_toward(Vector3(0, 1.3, -25))
+	check(await _until(func(): return flag.call("stranger_seen"), 12.0), "the figure leaves")
+	# Door 004
+	await walk([[0.0, -17.9]])
+	await use(Vector3(-1.7, 1.0, -18), "door 004")
+	await _frames(130)
+	var ended := [false]
+	game.world.finished.disconnect(game._ending)
+	game.world.finished.connect(func(): ended[0] = true)
+	player.look_toward(Vector3(-4, 1.2, -18))
+	Input.action_press("move_forward")
+	await _until(func(): return ended[0], 6.0)
+	Input.action_release("move_forward")
+	check(ended[0], "walking into the light ends the prototype")
+	check(LevelManager.current_level().is_empty(), "all objectives are done")
+	check(SaveManager.load_game() and GameState.has_flag("prototype_complete"), "the ending is saved")
+	Narrative.clear()
+	game.free()
+

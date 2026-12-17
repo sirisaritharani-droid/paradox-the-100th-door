@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ceiling_albedo.png" id="1_f4dek"]
+[ext_resource type="Texture2D" path="res://assets/textures/ceiling_normal.png" id="2_ls7y4"]
+[ext_resource type="Texture2D" path="res://assets/textures/ceiling_rough.png" id="3_ecplr"]
+
+[resource]
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("1_f4dek")
+roughness_texture = ExtResource("3_ecplr")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2_ls7y4")
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true

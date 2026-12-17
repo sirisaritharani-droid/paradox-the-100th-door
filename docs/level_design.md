@@ -1,0 +1,239 @@
+# Level design: Doors 004 to 010
+
+Planning only. No code yet. Read `story_bible.md` first. Nothing here may contradict it, and every clue below points at it without saying it aloud.
+
+## Ground rules for this batch
+
+- One memory of Mara's per door. Memory first, puzzle second.
+- No two doors share a puzzle kind. That includes Doors 001-003: **lookup password** (001), **tile routing** (002) and **ordering + arithmetic** (003) are taken.
+- Each puzzle's rules go in `scripts/puzzles/` with no drawing code. The view goes in `scripts/ui/` and extends `Overlay`.
+- Yellow appears only inside the memory itself (Mara's coat, her chalk, her crayon). The facility around it stays grey, green and white.
+- E.V.A. says something true and leaves something out. Each door lists her line and what she omits.
+- Nobody explains. The player learns from objects, documents and contradictions.
+- World 1's big reveal is at Door 020. These doors lay groundwork. They must not hand it over early.
+- Standing pattern from Door 003: a door's `complete` flag is the next door's `door_XXX_open`. Door 010's exit flag is `door_011_open`, which Step 3 picks up.
+
+## At a glance
+
+| Door | Title | Memory (Mara) | Puzzle kind | Theme |
+|---|---|---|---|---|
+| 004 | The Night Light | Storm, power cut, afraid of the dark | Load balancing (numeric constraint) | Power |
+| 005 | Low Tide | Rock pools with a bucket, "exactly enough" | Measuring with two containers (state search) | Water |
+| 006 | Shadow Rabbit | Puppets on the bedroom wall | Shadow alignment (3D spatial) | Light |
+| 007 | Who's There | Knock-knock game at the study door | Rhythm replication (timing and listening) | Sound |
+| 008 | Counting to a Hundred | Hide and seek | Logic deduction (statements, elimination) | Reasoning |
+| 009 | The Alphabet She Made | Birthday card in her own made-up letters | Substitution cipher (pattern solving) | Language |
+| 010 | The House in the Box | Dollhouse of the facility | Model-to-room matching (memory and layout) | Space |
+
+Mara's age drifts upward across the batch, from about three to just seven. This is a loose arc, not a strict timeline. Door 003 already breaks strict order on purpose.
+
+---
+
+## Door 004: The Night Light
+
+**Memory.** A storm took the power. Mara, about three, would not sleep until her night light worked. Someone (the player, though he does not know it) sat on the floor and rationed the last of the electricity so that one small light stayed on.
+
+**Room.** A child's bedroom built into the facility: bed too small for an adult, stars on the ceiling, a fuse cupboard where a wardrobe should be. The window shows rain that never lands.
+
+**Puzzle: load balancing.** A breaker panel has three circuits, each with a limit. Appliances (heater, kettle, radio, fridge, night light, hall lamp) have fixed draws. Assign every appliance to a circuit so no circuit overloads, with the night light on the circuit that never trips. The rules are pure arithmetic with a few forbidden pairs, like the radio and the heater sharing a circuit. The capacities allow only one or two valid assignments, so guessing is slow and reasoning is fast.
+- Puzzle script: `load_puzzle.gd` (capacities, draws, pair rules, `is_valid(assignment)`).
+- View: a panel with draggable appliance tags and a live wattage bar per circuit.
+
+**Clues.**
+- Appliance draws are printed on the appliance labels (read in the room).
+- Circuit limits are stamped on the panel.
+- A child's note, "NIGHT LIGHT ALWAYS ON" in yellow crayon, tells the player which appliance is fixed.
+
+**Items and flags.** `fuse_card` (item, opens the cupboard), `breakers_solved` (flag), `door_005_open`.
+
+**What the player learns.**
+- This room is smaller, and softer, than the facility. The memories are not the facility's.
+- Evidence: a child's drawing of a man sitting on the floor with a torch. The man's face is left blank. (Pays off the bible's "Dr. Voss is the player".)
+
+**E.V.A.** "The light is for her. You never ask who." She omits that she knows who.
+
+**Tests.** Unit: the solver finds exactly the valid assignments. Playthrough: solve, take the card, walk through.
+
+---
+
+## Door 005: Low Tide
+
+**Memory.** The sea, at the rock pools. Mara, about four, wants to carry water from one pool to another and keeps asking for "exactly enough" for a crab. Two buckets, no measuring cup.
+
+**Room.** Wet stone and kelp inside a service tunnel. A tide table is bolted to the wall. The sea sound comes from a pipe.
+
+**Puzzle: measuring with two containers.** Two buckets of different sizes and a drain, a tap and a crab pool that needs an exact amount. Moves are fill, empty and pour. The player works out the sequence. A tally counter shows moves so far, with a par target. This is state-space search, with no overlap with routing.
+- Puzzle script: `jugs_puzzle.gd` (capacities, target, moves, `apply(move)`, `solved()`), designed so a small breadth-first search can prove the par.
+- View: two bucket shapes with water levels, three buttons.
+
+**Clues.**
+- The target amount is written on the crab pool's tide marker, in the child's hand.
+- The bucket sizes are painted on the buckets.
+
+**Items and flags.** `tide_key` (item, comes out of the pool), `pools_solved`, `door_006_open`.
+
+**What the player learns.**
+- Door 003's sea picture was one of these. Memories connect sideways.
+- A tape fragment (Tape 10, Dr. Voss): "She asked for exactly enough. I said there was no such thing."
+
+**E.V.A.** "Take as much time as you need. The tide is not real." She omits whose tide it is.
+
+**Tests.** Unit: the optimal solution length equals the par. Playthrough: pour sequence, take the key.
+
+---
+
+## Door 006: Shadow Rabbit
+
+**Memory.** Bedtime, about five. Her father made shadow animals on the wall with a torch. The rabbit was her favourite. He could never make the ears right, and she corrected him every night.
+
+**Room.** A dark bedroom with one lamp on a stand, a wall with a pale square, and a row of loose wooden cut-outs on a shelf.
+
+**Puzzle: shadow alignment.** Three cut-outs hang on rods. The player moves the lamp and rotates each cut-out so the combined shadow on the wall forms the rabbit. This is the light puzzle, done as 3D spatial reasoning, not mirrors, so it does not echo the tiles in Door 002.
+- Puzzle script: `shadow_puzzle.gd` (checks each piece's yaw and lamp position against tolerances, returns match percentage).
+- View: no overlay. This door is solved in the world with real light and a match meter on the wall.
+
+**Clues.**
+- A child's drawing of the rabbit shows the correct silhouette.
+- A scratched mark on the floor gives the lamp's spot.
+
+**Items and flags.** `rabbit_solved` (flag), the wall panel opens, `door_007_open`.
+
+**What the player learns.**
+- Photographs and drawings in this world never show the father's face. Every adult is a silhouette. The player may start to notice.
+- This is the first door that makes the player a child's audience.
+
+**E.V.A.** "You were better at this than the record says." She omits what the record says.
+
+**Tests.** Unit: a correct pose passes, a near pose fails. Playthrough: set transforms directly in test, check the flag.
+**Risk.** Needs good lighting in Forward+. Shoot pictures early.
+
+---
+
+## Door 007: Who's There
+
+**Memory.** Mara, about five, at the study door. She knocks, he answers "who's there?", and she makes up a different answer every time. It is a game. Her knock has a pattern: two quick, one slow, then a pause. This is the same hand that will later knock on the first door.
+
+**Room.** A corridor of study doors, all shut. One has a speaker in it, a brass knocker, and a note that says "Daddy is working. Knock first."
+
+**Puzzle: rhythm replication.** The door answers with a pattern of knocks that grows by one each round (a listen-then-repeat sequence). The player taps E or the mouse in time. Rounds one to four unlock the bolt. A visual metronome on the knocker aids players who cannot hear well, so the puzzle works on mute.
+- Puzzle script: `rhythm_puzzle.gd` (pattern list, timing tolerance, `submit(taps) -> ok`).
+- View: knocker overlay with a pulse ring.
+
+**Clues.**
+- Her habitual pattern is on the "Daddy is working" note as dots and dashes.
+- The facility's own door in Door 001 had three knocks. This door's pattern is deliberately not three. The player will compare later.
+
+**Items and flags.** `study_key`, `knock_solved`, `door_008_open`.
+
+**What the player learns.**
+- Knocking has meaning in this world. The player carries that knowledge forward to Door 001's opening.
+- Voice on the speaker is a child's. The reply, "Who's there?", is the player's own voice from the tapes.
+
+**E.V.A.** "That is not my voice you hear." True. She omits that it is his.
+
+**Tests.** Unit: accept an on-time pattern, reject an off-time one, tolerate a small error. Playthrough: submit the four patterns.
+**Risk.** Timing in headless tests. Feed timestamps into the puzzle, not wall-clock input.
+
+---
+
+## Door 008: Counting to a Hundred
+
+**Memory.** Hide and seek, about six. Mara hides. He counts to a hundred with his eyes shut and, as always, cheats by listening. She hid somewhere new each time and gave herself away by giggling.
+
+**Room.** A big, quiet house floor: six rooms off a hall, each with a furniture-sized hiding place. A carpet of children's shoes. The counting voice drifts through the walls.
+
+**Puzzle: logic deduction.** Six places to hide (wardrobe, curtain, stairs cupboard, piano, bath, under the bed). Five household "statements" from earlier rounds, such as "She never hid twice on the same floor" and "The piano was always the second guess." The player marks one place as the answer by elimination. A notebook lets them cross things off.
+- Puzzle script: `deduction_puzzle.gd` (statements as data, the answer derived from them, so new riddles reuse it in later worlds).
+- View: a notebook overlay with tick and cross boxes.
+
+**Clues.** Statements are spread through the rooms as scribbled notes. One is missing until the player opens the stairs cupboard, which is itself the second-last guess.
+
+**Items and flags.** `hiding_found`, `door_009_open`.
+
+**What the player learns.**
+- The count reaches a hundred and stops. A voice says "ready or not". It is the first time 100 appears inside one of Mara's memories, not in a message from the facility.
+- Evidence: a child's shoe with a name tag cut out. It is the first object in this batch the player can pick up and carry to Door 020.
+
+**E.V.A.** "You always find her. Eventually." She omits what eventually costs.
+
+**Tests.** Unit: the statements give exactly one valid answer. Playthrough: mark the answer, walk through.
+
+---
+
+## Door 009: The Alphabet She Made
+
+**Memory.** Mara's seventh birthday, the last one. She made her father a card in an alphabet she invented, with a key drawn on the back "so you can read it". The key is incomplete. Children forget things.
+
+**Room.** A party room frozen mid-song. Paper hats, a cake with seven candles, the card on the table, big letters on a banner in the same invented script.
+
+**Puzzle: substitution cipher.** A short message in Mara's symbols. A partial key is on the card's back. The rest is recovered from the banner, the cake, and a label on a present. Pattern-solving with a frequency hint, not an ordering or arithmetic job like Door 003.
+- Puzzle script: `cipher_puzzle.gd` (symbol map, partial key, `decode(guess)`).
+- View: a card overlay with symbol tiles and a typed-guess row, with the key filling in as letters are confirmed.
+
+**Clues.**
+- The banner spells HAPPY BIRTHDAY, which gives most of the key.
+- The cake says the age, which gives the digits.
+
+**Items and flags.** `card_decoded`, `door_010_open`.
+
+**What the player learns.**
+- The same symbols appear as faint scratches in the corridor and in the margin of the "MARA" drawing from Door 001 (to be added in the build). They are Mara's. (Plants World 2.)
+- The decoded card says "For the person who always comes back." The player cannot yet say who.
+
+**E.V.A.** "That is a child's handwriting. I can read it. I would rather you did." Every word is true. She omits what it says.
+
+**Tests.** Unit: decoding the message with the complete key gives the plaintext. Playthrough: input the answer.
+**New assets.** The symbols, as a font or sprite sheet, made once and reused in World 2.
+
+---
+
+## Door 010: The House in the Box
+
+**Memory.** A dollhouse her father built her, with every room of the facility copied in miniature before the facility existed. Mara, about seven, liked to move the furniture and say "now it's real". This is the last memory of the batch, so it gets a little weight.
+
+**Room.** A quiet hall with a big dollhouse on a table, tiny furniture scattered around it, and a real room on the other side of a glass wall that has the same layout.
+
+**Puzzle: model-to-room matching.** The real room is rearranged each time the player moves a miniature piece. The reverse also works. Get the dollhouse to match the real room, or the real room to match the dollhouse, and the glass wall opens. A small number of pieces are locked in place, so the solution has to work around them. This reuses no earlier mechanic: it is spatial memory plus layout, not routing, not shadows.
+- Puzzle script: `layout_puzzle.gd` (piece positions on a grid, locked pieces, `matches()`).
+- View: in the world, so pieces are picked up and set down with the usual interact key.
+
+**Clues.** A hand-drawn floor plan in the drawer, "what it looked like on the day".
+
+**Items and flags.** `dollhouse_solved`, `door_011_open`, `world1_midpoint` (new, so Step 3 can open the security system).
+
+**What the player learns.**
+- Evidence: the miniature of Door 001 has a tiny figure standing inside it, on the wrong side of the door. The player will understand it much later.
+- The Stranger appears on the far side of the glass, in the yellow coat, and does not move. This is the first time she is seen close.
+
+**E.V.A.** "Please step back from the glass." She omits why.
+
+**Tests.** Unit: matching logic, locked pieces. Full playthrough extended to run 004-010 end to end, which adds roughly a minute to the current two-minute suite.
+
+---
+
+## Evidence and clue ledger for this batch
+
+| Door | New evidence (`evidence: true`) | Plants |
+|---|---|---|
+| 004 | Drawing of a man on the floor with a torch, face blank | The player is the man in the tapes |
+| 005 | Tape 10 fragment | The tapes are a series |
+| 006 | A photograph with every adult cut to a silhouette | Faces are being withheld |
+| 007 | Knock pattern note | Ending knock |
+| 008 | Shoe with the name tag cut out | World 4 |
+| 009 | Decoded birthday card | World 2 symbols |
+| 010 | Miniature Door 001 with a figure inside | The final image |
+
+Evidence totals go from four (current) to eleven. The Door 020 reveal should require six or more of them, so the player can miss a few.
+
+## Build order and checks
+
+1. Build one door at a time, in number order. Each door needs its JSON in `data/levels/`, its terminal or note texts in `data/`, its puzzle script, its view, and its test.
+2. After each door: run the full test suite, then take pictures of the room and check yellow appears only inside the memory.
+3. New flags and items are additive, so the save version does not need to change. If a puzzle needs saved partial state (for example the bucket levels in Door 005), decide that before building and bump `SaveManager.VERSION` if so.
+4. Do not run `tools/build_world_01.gd` again once rooms are hand-edited. Rooms for these doors are built as separate scenes from `tools/build_kit.gd`, so they cannot be overwritten.
+
+## Open questions for you
+
+1. Should Door 006 (shadows) be solved in the world or in an overlay? I propose in the world, because the light is the point.
+2. Is a yellow crayon note in Door 004 fine, or should Mara's presence stay purely visual until Door 010?
+3. Should Door 010 end World 1's first half with a short E.V.A. exchange, or stay silent?

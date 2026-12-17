@@ -1,0 +1,5 @@
+{
+  "flashlight": {"name": "Flashlight", "text": "Heavy, and still warm. Press F."},
+  "power_cell": {"name": "Power cell", "text": "Fits the emergency generator. The charge reads 17%."},
+  "archive_card": {"name": "Archive card", "text": "Opens Door 003. The photo has been scratched out."}
+}

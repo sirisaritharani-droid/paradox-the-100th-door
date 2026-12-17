@@ -1,0 +1,11 @@
+{
+  "eva_power": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.86, "text": "Power restored. Good morning, Subject 001. Please do not be alarmed by the dark. It was here before you.", "say": "Power restored. Good morning, Subject zero zero one. Please do not be alarmed by the dark. It was here before you."},
+  "eva_login": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.86, "text": "You have been missing for seventeen years. There are one hundred doors. Please do not open the last one."},
+  "eva_corridor": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.86, "text": "Door two is on your left. You always try the right side first."},
+  "eva_relay": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.86, "text": "Connection restored. You were faster than last time."},
+  "eva_archive": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.86, "text": "You do not like this room. You have told me so eleven times."},
+  "eva_stay": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Please stay where you are. There is someone in the corridor. There is no one in the corridor."},
+  "eva_four": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Door four is open. I am sorry. I am always sorry at this one."},
+  "voss_tape": {"speaker": "DR. ELIAS VOSS, TAPE 11", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Session eleven. If you are hearing this, then I have forgotten it again. So listen. The pictures are hung in the wrong order. She woke up. She went to school. We took her to the sea. And then, the door. Read the clocks in the order she lived them. Not the order they hang."},
+  "stranger_whisper": {"speaker": "???", "voice": "af_nicole", "speed": 0.8, "text": "You knocked first."}
+}

@@ -1,0 +1,649 @@
+extends BuildKit
+## Builds scenes/worlds/world_01_laboratory/laboratory.tscn, the menu set and the materials.
+## Run:  godot --headless res://tools/build_world_01.tscn
+## It OVERWRITES those scenes. Once you start moving things by hand in the editor, stop running it.
+
+func _ready() -> void:
+	make_materials()
+	_world()
+	_menu_set()
+	get_tree().quit()
+
+func _environment(at: Node) -> void:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color.BLACK
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.40, 0.50, 0.52)
+	e.ambient_light_energy = 0.22
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_exposure = 1.25
+	e.ssao_enabled = true
+	e.ssao_radius = 0.9
+	e.ssao_intensity = 2.6
+	e.ssr_enabled = true
+	e.ssr_max_steps = 48
+	e.glow_enabled = true
+	e.glow_intensity = 0.55
+	e.glow_bloom = 0.04
+	e.glow_hdr_threshold = 1.1
+	e.volumetric_fog_enabled = true
+	e.volumetric_fog_density = 0.02
+	e.volumetric_fog_albedo = Color(0.75, 0.82, 0.80)
+	e.volumetric_fog_length = 40.0
+	e.volumetric_fog_ambient_inject = 0.1
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.06
+	e.adjustment_saturation = 0.95
+	var w := WorldEnvironment.new()
+	w.environment = e
+	put(at, w, "WorldEnvironment")
+
+func _probe(at: Node, pos: Vector3, size: Vector3) -> void:
+	var p := ReflectionProbe.new()
+	p.size = size
+	p.box_projection = true
+	p.interior = true
+	p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	p.intensity = 0.8
+	p.max_distance = 30.0
+	put(at, p, "Probe", pos)
+
+func _world() -> void:
+	root = Node3D.new()
+	root.name = "Laboratory"
+	root.set_script(load("res://scripts/worlds/world_01.gd"))
+	_environment(root)
+	_room_lab(group(root, "Room001_WakeLab"))
+	_corridor(group(root, "Corridor"))
+	_room_relay(group(root, "Room002_Relay"))
+	_room_archive(group(root, "Room003_Archive"))
+	_room_light(group(root, "Room004_Light"))
+	_stranger(root)
+	var spawn := Marker3D.new()
+	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
+	finish("res://scenes/worlds/world_01_laboratory/laboratory.tscn")
+
+# --- Door 001: the room the player wakes up in ---------------------------------
+func _room_lab(r: Node3D) -> void:
+	slab(r, "Floor", -4, 4, 0, 7, 0, "floor_world")
+	slab(r, "Ceiling", -4, 4, 0, 7, 3.0, "ceiling_world", false)
+	wall(r, 0, -0.1, -4.2, 4.2, 3.0, [[0.0, 1.38, 2.28]])
+	wall(r, 0, 7.1, -4.2, 4.2, 3.0)
+	wall(r, 2, -4.1, 0, 7, 3.0)
+	wall(r, 2, 4.1, 0, 7, 3.0)
+	door(r, 1, Vector3(0, 0, -0.1), 0, {"needs": "flag:door_001_unlocked", "opens_flag": "door_001_open", "denied_text": "Locked from somewhere else. The terminal, maybe."})
+	fixture(r, "LightA", Vector3(-1.3, 2.98, 2.3), 0, "steady", 1.7)
+	fixture(r, "LightB", Vector3(1.6, 2.98, 4.9), 0, "flicker", 1.5, true, 7.0, 0.5)
+	emergency(r, Vector3(0, 2.66, 0.0), 0, 1.0)
+	emergency(r, Vector3(-3.99, 2.35, 4.6), 90, 0.5, false)
+	_probe(r, Vector3(0, 1.5, 3.5), Vector3(8.2, 3.1, 7.2))
+	_bed(r, Vector3(-3.35, 0, 5.75))
+	# bedside table and flashlight
+	var t := group(r, "BedsideTable", Vector3(-3.6, 0, 4.25))
+	box(t, "Top", Vector3(0.5, 0.03, 0.45), Vector3(0, 0.62, 0), "steel", 0.008)
+	box(t, "Shelf", Vector3(0.46, 0.02, 0.41), Vector3(0, 0.25, 0), "steel", 0.006)
+	for x in [-0.22, 0.22]:
+		for z in [-0.19, 0.19]:
+			rod(t, "Leg", Vector3(x, 0, z), Vector3(x, 0.61, z), 0.013, "chrome")
+	solid(t, Vector3(0.5, 0.64, 0.45), Vector3(0, 0.32, 0))
+	lathe(t, "Cup", [Vector2(0.026, 0), Vector2(0.034, 0.09), Vector2(0.031, 0.09), Vector2(0.024, 0.006)], "white", Vector3(-0.13, 0.635, -0.1))
+	var fl: Node3D = interactive(r, Pickup.new(), "Flashlight", {"prompt": "Take flashlight", "item": "flashlight", "thought": "Still warm. F turns it on."}, Vector3(-3.52, 0.665, 4.32), 35)
+	lathe(fl, "Barrel", [Vector2(0.001, -0.11), Vector2(0.018, -0.11), Vector2(0.018, 0.04), Vector2(0.030, 0.07), Vector2(0.030, 0.10), Vector2(0.026, 0.10), Vector2(0.004, 0.08)], "black", Vector3.ZERO, Vector3(90, 0, 0), 20)
+	box(fl, "Led", Vector3(0.010, 0.006, 0.014), Vector3(0, 0.020, 0), "led", 0.002)
+	solid(fl, Vector3(0.16, 0.12, 0.30), Vector3(0, 0.02, 0))
+	# the drawing above the bed
+	var dr: Node3D = interactive(r, Readable.new(), "FamilyDrawing", {"prompt": "Look at drawing", "clue": "drawing_family"}, Vector3(-3.985, 1.62, 5.8), 90)
+	sheet(dr, "Paper", "draw_family", Vector2(0.48, 0.36), Vector3.ZERO, Vector3(0, 0, -3))
+	for x in [-0.2, 0.2]:
+		box(dr, "Tape", Vector3(0.07, 0.025, 0.002), Vector3(x, 0.17, 0.003), "plastic", 0.0005, Vector3(0, 0, x * 60))
+	solid(dr, Vector3(0.5, 0.4, 0.04), Vector3.ZERO)
+	# height marks on the frame
+	var m: Node3D = interactive(r, Readable.new(), "FrameMarks", {"prompt": "Look at marks", "clue": "frame_marks"}, Vector3(0.63, 0, 0.055), 0)
+	for i in 4:
+		var y: float = [1.00, 1.07, 1.135, 1.20][i]
+		box(m, "Mark", Vector3(0.05, 0.003, 0.001), Vector3(-0.028, y, 0), "white", 0.0003)
+		label(m, str(i + 4), Vector3(0.028, y, 0.001), Vector3(0, 0, -4 + i * 3), 0.032, Color(0.88, 0.86, 0.78), "caveat-latin-500-normal")
+	solid(m, Vector3(0.14, 0.36, 0.05), Vector3(0, 1.10, 0))
+	_lockers(r)
+	_lab_desk(r)
+	_generator(r)
+	# wristband under the bed
+	var wb: Node3D = interactive(r, Readable.new(), "Wristband", {"prompt": "Read wristband", "clue": "evidence_wristband"}, Vector3(-2.75, 0.02, 5.2), 25)
+	mesh(wb, "Band", _torus(0.030, 0.037), "white", Vector3(0, 0.008, 0), Vector3(0, 0, 8))
+	box(wb, "Tag", Vector3(0.05, 0.018, 0.002), Vector3(0, 0.012, 0.037), "white", 0.0006)
+	solid(wb, Vector3(0.24, 0.12, 0.24), Vector3(0, 0.04, 0))
+	# drip stand, stool, trolley, pipes
+	var iv := group(r, "DripStand", Vector3(-2.25, 0, 6.5))
+	rod(iv, "Pole", Vector3(0, 0.08, 0), Vector3(0, 1.95, 0), 0.011, "chrome")
+	for a in 5:
+		var e := Vector3(cos(TAU * a / 5.0) * 0.27, 0.05, sin(TAU * a / 5.0) * 0.27)
+		rod(iv, "Foot", Vector3(0, 0.1, 0), e, 0.011, "chrome")
+		mesh(iv, "Castor", _ball(0.028), "rubber", e - Vector3(0, 0.022, 0))
+	rod(iv, "Hook", Vector3(-0.13, 1.94, 0), Vector3(0.13, 1.94, 0), 0.006, "chrome")
+	box(iv, "Bag", Vector3(0.12, 0.21, 0.03), Vector3(0.11, 1.81, 0), "glass", 0.014)
+	pipe(iv, "Line", [Vector3(0.11, 1.70, 0), Vector3(0.09, 1.2, -0.05), Vector3(-0.1, 0.78, -0.2), Vector3(-0.5, 0.64, -0.35)], 0.003, "white")
+	solid(iv, Vector3(0.3, 1.9, 0.3), Vector3(0, 0.95, 0))
+	_stool(r, Vector3(2.35, 0, 2.35))
+	pipe(r, "Pipe", [Vector3(-3.93, 2.82, 0.0), Vector3(-3.93, 2.82, 7.0)], 0.05, "steel")
+	pipe(r, "Pipe", [Vector3(-3.8, 2.88, 0.0), Vector3(-3.8, 2.88, 7.0)], 0.028, "brass")
+	pipe(r, "Pipe", [Vector3(3.9, 2.85, 7.0), Vector3(3.9, 2.85, 0.35), Vector3(3.9, 0.0, 0.35)], 0.045, "steel")
+	_vent(r, Vector3(1.6, 2.985, 1.6))
+	clock(r, Vector3(1.75, 2.05, 0.0), 0, 5, 17)
+	var ck: Node3D = interactive(r, Inspect.new(), "StoppedClock", {"prompt": "Look at clock", "text": "Stopped at 5:17."}, Vector3(1.75, 2.05, 0.05))
+	solid(ck, Vector3(0.36, 0.36, 0.06), Vector3.ZERO)
+	_papers(r, [Vector3(0.9, 0.004, 2.8), Vector3(1.5, 0.005, 3.5), Vector3(-0.6, 0.004, 4.1), Vector3(2.5, 0.004, 3.7), Vector3(-1.0, 0.005, 1.2)])
+	label(r, "LAB 01", Vector3(-2.4, 2.05, 0.004), Vector3.ZERO, 0.22, Color(0.16, 0.24, 0.22, 0.85))
+
+func _bed(r: Node, pos: Vector3) -> void:
+	var b := group(r, "Bed", pos)
+	for z in [-0.98, 0.98]:
+		for x in [-0.42, 0.42]:
+			rod(b, "Post", Vector3(x, 0.0, z), Vector3(x, 0.98 if z > 0 else 0.78, z), 0.018, "chrome")
+		var top := 0.96 if z > 0 else 0.76
+		for y in [top, top - 0.2]:
+			rod(b, "Rail", Vector3(-0.42, y, z), Vector3(0.42, y, z), 0.014, "chrome")
+	for x in [-0.42, 0.42]:
+		box(b, "Side", Vector3(0.03, 0.06, 1.94), Vector3(x, 0.42, 0), "steel", 0.006)
+	box(b, "Mattress", Vector3(0.82, 0.15, 1.90), Vector3(0, 0.52, 0), "fabric", 0.05)
+	box(b, "Pillow", Vector3(0.52, 0.11, 0.34), Vector3(0.02, 0.63, 0.72), "fabric", 0.05, Vector3(-9, 5, 0))
+	box(b, "Blanket", Vector3(0.88, 0.05, 0.85), Vector3(0.02, 0.61, -0.45), "fabric", 0.022, Vector3(0, 4, 0))
+	box(b, "BlanketFold", Vector3(0.80, 0.07, 0.20), Vector3(0.04, 0.63, 0.03), "fabric", 0.033, Vector3(0, 9, 3))
+	box(b, "BlanketDrop", Vector3(0.03, 0.34, 0.74), Vector3(0.455, 0.46, -0.46), "fabric", 0.012, Vector3(0, 3, 4))
+	for z in [-0.35, 0.25]:
+		box(b, "Strap", Vector3(0.05, 0.012, 0.05), Vector3(0.45, 0.50, z + 0.5), "brass", 0.004)
+	solid(b, Vector3(0.9, 0.30, 2.0), Vector3(0, 0.50, 0))
+
+func _lockers(r: Node) -> void:
+	for i in 3:
+		var z := 0.75 + i * 0.47
+		var l: Node3D
+		if i == 1:
+			l = interactive(r, Openable.new(), "LockerOpenable", {"prompt": "Open locker", "flag": "locker_open", "angle": 108.0}, Vector3(-3.75, 0, z), 90)
+		else:
+			l = group(r, "Locker", Vector3(-3.75, 0, z), 90)
+		var w := 0.45
+		# shell: back, sides, top, bottom, shelf. Local +z faces the room.
+		box(l, "Back", Vector3(w, 1.9, 0.02), Vector3(0, 0.95, -0.23), "locker", 0.003)
+		for x in [-w * 0.5 + 0.01, w * 0.5 - 0.01]:
+			box(l, "Side", Vector3(0.02, 1.9, 0.48), Vector3(x, 0.95, 0), "locker", 0.004)
+		for y in [0.05, 1.0, 1.89]:
+			box(l, "Shelf", Vector3(w, 0.02, 0.47), Vector3(0, y, 0), "locker", 0.004)
+		var pivot := group(l, "Pivot", Vector3(w * 0.5 - 0.01, 0, 0.245))
+		var leaf := group(pivot, "Leaf", Vector3(-w * 0.5 + 0.01, 0.97, 0))
+		box(leaf, "Door", Vector3(w - 0.02, 1.82, 0.02), Vector3.ZERO, "locker", 0.005)
+		for k in 5:
+			box(leaf, "Louvre", Vector3(0.24, 0.012, 0.014), Vector3(0, 0.62 + k * 0.035, 0.010), "black", 0.004, Vector3(25, 0, 0))
+		box(leaf, "Catch", Vector3(0.03, 0.12, 0.02), Vector3(-0.15, 0.0, 0.016), "chrome", 0.006)
+		label(leaf, "0%d" % (i + 1), Vector3(0, 0.40, 0.0115), Vector3.ZERO, 0.06, Color(0.85, 0.83, 0.75))
+		if i == 1:
+			pivot.rotation_degrees.y = 7.0   # not quite shut
+			solid(l, Vector3(w, 1.9, 0.02), Vector3(0, 0.95, 0.25))
+			_coat(l)
+		else:
+			solid(l, Vector3(w, 1.9, 0.48), Vector3(0, 0.95, 0))
+	var c: Node3D = interactive(r, Pickup.new(), "PowerCell", {"prompt": "Take power cell", "item": "power_cell", "thought": "Seventeen percent. The generator might take it."}, Vector3(-3.72, 1.012, 1.22), 90)
+	_cell(c)
+	solid(c, Vector3(0.22, 0.30, 0.22), Vector3(0, 0.14, 0))
+
+func _coat(l: Node) -> void:
+	rod(l, "Peg", Vector3(0, 0.90, -0.2), Vector3(0, 0.90, -0.1), 0.008, "chrome")
+	var c := group(l, "ChildCoat", Vector3(0, 0, -0.09))
+	c.scale = Vector3(1.0, 1.0, 0.55)
+	lathe(c, "Body", [Vector2(0.135, 0.36), Vector2(0.118, 0.55), Vector2(0.105, 0.72), Vector2(0.07, 0.79), Vector2(0.045, 0.81)], "raincoat", Vector3.ZERO, Vector3.ZERO, 16)
+	for x in [-1.0, 1.0]:
+		lathe(c, "Sleeve", [Vector2(0.036, -0.26), Vector2(0.034, -0.1), Vector2(0.042, 0.0), Vector2(0.01, 0.03)], "raincoat", Vector3(x * 0.112, 0.73, 0), Vector3(0, 0, x * 8), 12)
+	mesh(c, "Hood", _ball(0.068), "raincoat", Vector3(0, 0.845, 0))
+	mesh(c, "HoodOpening", _ball(0.052), "void", Vector3(0, 0.84, 0.032))
+	for i in 4:
+		mesh(c, "Button", _ball(0.009), "black", Vector3(0, 0.72 - i * 0.08, 0.108 + i * 0.009))
+
+func _cell(at: Node) -> void:
+	lathe(at, "Body", [Vector2(0.001, 0), Vector2(0.05, 0), Vector2(0.05, 0.05), Vector2(0.044, 0.055), Vector2(0.044, 0.19), Vector2(0.05, 0.195), Vector2(0.05, 0.24), Vector2(0.02, 0.245), Vector2(0.02, 0.265), Vector2(0.001, 0.265)], "metal")
+	lathe(at, "Charge", [Vector2(0.0455, 0.07), Vector2(0.0455, 0.10)], "cell")
+
+func _lab_desk(r: Node) -> void:
+	var d := group(r, "Desk", Vector3(3.5, 0, 2.4), -90)   # local +z faces the room
+	box(d, "Top", Vector3(1.7, 0.035, 0.75), Vector3(0, 0.75, 0), "wood", 0.008)
+	for x in [-0.8, 0.8]:
+		box(d, "Leg", Vector3(0.04, 0.73, 0.68), Vector3(x, 0.365, 0), "steel_dark", 0.008)
+	box(d, "Modesty", Vector3(1.56, 0.4, 0.02), Vector3(0, 0.5, -0.3), "steel_dark", 0.004)
+	for y in [0.25, 0.46, 0.66]:
+		box(d, "Drawer", Vector3(0.40, 0.18, 0.03), Vector3(0.56, y - 0.02, 0.32), "steel", 0.008)
+		box(d, "Pull", Vector3(0.14, 0.015, 0.02), Vector3(0.56, y, 0.345), "chrome", 0.005)
+	box(d, "Drawers", Vector3(0.42, 0.64, 0.62), Vector3(0.56, 0.41, 0), "steel_dark", 0.006)
+	solid(d, Vector3(1.7, 0.77, 0.75), Vector3(0, 0.385, 0))
+	var t := _computer(d, "lab", "Use terminal", Vector3(-0.15, 0.768, -0.08), "SUBJECT_001\nPASSWORD: _")
+	var n: Node3D = interactive(d, Readable.new(), "PasswordNote", {"prompt": "Read note", "clue": "note_password"}, Vector3(0.05, 1.20, 0.124), 0)
+	sheet(n, "Paper", "paper", Vector2(0.12, 0.12), Vector3.ZERO, Vector3(-6, 0, 4))
+	label(n, "her name\n+ last mark", Vector3(0, 0, 0.004), Vector3(-6, 0, 4), 0.016, Color(0.1, 0.12, 0.3), "caveat-latin-500-normal")
+	solid(n, Vector3(0.14, 0.14, 0.03), Vector3(0, 0, 0.15))   # stands in front of the terminal's own shape
+	t.needs = "flag:power_on"
+	lathe(d, "Mug", [Vector2(0.034, 0), Vector2(0.040, 0.095), Vector2(0.036, 0.095), Vector2(0.032, 0.01), Vector2(0.001, 0.01)], "white", Vector3(0.42, 0.77, 0.18))
+	_lamp(d, Vector3(0.66, 0.77, -0.18))
+	for i in 4:
+		box(d, "Folder", Vector3(0.24, 0.012, 0.32), Vector3(-0.66, 0.776 + i * 0.013, 0.05), "plastic" if i % 2 else "orange", 0.003, Vector3(0, i * 7 - 9, 0))
+
+func _computer(at: Node, id: String, prompt: String, pos: Vector3, text: String) -> Node3D:
+	var t: Node3D = interactive(at, Terminal.new(), "Terminal", {"id": id, "prompt": prompt, "denied_text": "Dead. There is no power.", "screen_text": text}, pos)
+	box(t, "Base", Vector3(0.44, 0.09, 0.40), Vector3(0, 0.045, 0), "plastic", 0.012)
+	box(t, "Slot", Vector3(0.15, 0.010, 0.004), Vector3(0.10, 0.055, 0.201), "black", 0.001)
+	box(t, "Monitor", Vector3(0.46, 0.39, 0.14), Vector3(0, 0.305, 0.12), "plastic", 0.022)
+	box(t, "Tube", Vector3(0.36, 0.31, 0.30), Vector3(0, 0.30, -0.08), "plastic", 0.05)
+	box(t, "Bezel", Vector3(0.38, 0.30, 0.012), Vector3(0, 0.32, 0.190), "black", 0.01)
+	var s := box(t, "Screen", Vector3(0.345, 0.265, 0.012), Vector3(0, 0.32, 0.194), "screen_off", 0.006)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.55, 0.9, 0.82)
+	glow.light_energy = 0.5
+	glow.omni_range = 1.8
+	put(s, glow, "Glow", Vector3(0, 0, 0.25))
+	var l := label(s, text, Vector3(-0.155, 0.11, 0.0075), Vector3.ZERO, 0.014, Color(0.72, 1.0, 0.92), "ibm-plex-mono-latin-400-normal", false)
+	l.name = "Text"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	box(t, "Keyboard", Vector3(0.44, 0.022, 0.16), Vector3(0, 0.014, 0.33), "plastic", 0.008, Vector3(4, 0, 0))
+	for row in 4:
+		for k in 13:
+			box(t, "Key", Vector3(0.026, 0.010, 0.026), Vector3(-0.186 + k * 0.031, 0.031 - row * 0.0022, 0.283 + row * 0.031), "white" if k in [0, 12] else "rubber", 0.004, Vector3(4, 0, 0))
+	solid(t, Vector3(0.46, 0.5, 0.46), Vector3(0, 0.25, 0.1))
+	return t
+
+func _lamp(at: Node, pos: Vector3) -> void:
+	var l := group(at, "DeskLamp", pos)
+	lathe(l, "Foot", [Vector2(0.075, 0), Vector2(0.075, 0.015), Vector2(0.02, 0.03), Vector2(0.001, 0.03)], "metal")
+	pipe(l, "Arm", [Vector3(0, 0.02, 0), Vector3(-0.04, 0.26, -0.04), Vector3(-0.1, 0.42, 0.12)], 0.007, "chrome")
+	lathe(l, "Shade", [Vector2(0.075, -0.05), Vector2(0.045, 0.03), Vector2(0.02, 0.06), Vector2(0.001, 0.06)], "metal", Vector3(-0.1, 0.40, 0.14), Vector3(-25, 0, 0))
+
+func _generator(r: Node) -> void:
+	var g: Node3D = interactive(r, Generator.new(), "Generator", {"needs": "item:power_cell", "denied_text": "The cell socket is empty. It needs a power cell."}, Vector3(3.5, 0, 5.8), -90)
+	box(g, "Body", Vector3(1.0, 1.35, 0.62), Vector3(0, 0.75, -0.1), "steel", 0.02)
+	box(g, "Plinth", Vector3(1.08, 0.10, 0.70), Vector3(0, 0.05, -0.1), "concrete", 0.01)
+	box(g, "Recess", Vector3(0.24, 0.40, 0.02), Vector3(-0.28, 0.98, 0.21), "black", 0.008)
+	for y in [0.80, 1.14]:
+		box(g, "Clamp", Vector3(0.16, 0.03, 0.10), Vector3(-0.28, y, 0.25), "brass", 0.006)
+	box(g, "Panel", Vector3(0.50, 0.46, 0.02), Vector3(0.18, 1.0, 0.212), "metal", 0.008)
+	for i in 3:
+		var x := 0.03 + i * 0.15
+		lathe(g, "Gauge", [Vector2(0.058, 0), Vector2(0.058, 0.02), Vector2(0.05, 0.026), Vector2(0.048, 0.014), Vector2(0.0005, 0.014)], "chrome", Vector3(x, 1.12, 0.222), Vector3(90, 0, 0), 24)
+		lathe(g, "Dial", [Vector2(0.047, 0.0155), Vector2(0.0005, 0.016)], "white", Vector3(x, 1.12, 0.222), Vector3(90, 0, 0), 24)
+		rod(g, "Needle", Vector3(x, 1.115, 0.240), Vector3(x - 0.026, 1.135, 0.240), 0.0018, "black", 5)
+		box(g, "Toggle", Vector3(0.02, 0.06, 0.04), Vector3(x, 0.92, 0.235), "black", 0.006, Vector3(25, 0, 0))
+	for i in 7:
+		box(g, "Louvre", Vector3(0.84, 0.02, 0.03), Vector3(0, 0.22 + i * 0.06, 0.212), "steel_dark", 0.006, Vector3(30, 0, 0))
+	label(g, "EMERGENCY SUPPLY", Vector3(0, 1.335, 0.212), Vector3.ZERO, 0.05, Color(0.85, 0.82, 0.7))
+	var cell := group(g, "Cell", Vector3(-0.28, 0.835, 0.27))
+	_cell(cell)
+	pipe(g, "Conduit", [Vector3(0.35, 1.4, -0.2), Vector3(0.35, 2.7, -0.2), Vector3(0.35, 2.7, 0.4)], 0.035, "metal")
+	pipe(g, "Conduit", [Vector3(0.24, 1.4, -0.25), Vector3(0.24, 3.0, -0.25)], 0.022, "rubber")
+	solid(g, Vector3(1.08, 1.45, 0.72), Vector3(0, 0.72, -0.08))
+
+func _stool(r: Node, pos: Vector3) -> void:
+	var s := group(r, "Stool", pos, 20)
+	lathe(s, "Seat", [Vector2(0.001, 0.50), Vector2(0.17, 0.50), Vector2(0.185, 0.525), Vector2(0.175, 0.56), Vector2(0.001, 0.57)], "rubber")
+	rod(s, "Column", Vector3(0, 0.08, 0), Vector3(0, 0.50, 0), 0.02, "chrome")
+	for a in 5:
+		var e := Vector3(cos(TAU * a / 5.0) * 0.24, 0.05, sin(TAU * a / 5.0) * 0.24)
+		rod(s, "Foot", Vector3(0, 0.10, 0), e, 0.013, "chrome")
+		mesh(s, "Castor", _ball(0.026), "rubber", e - Vector3(0, 0.024, 0))
+	solid(s, Vector3(0.34, 0.56, 0.34), Vector3(0, 0.28, 0))
+
+func _vent(r: Node, pos: Vector3) -> void:
+	var v := group(r, "Vent", pos)
+	box(v, "Frame", Vector3(0.62, 0.02, 0.62), Vector3.ZERO, "steel", 0.006)
+	for i in 8:
+		box(v, "Slat", Vector3(0.52, 0.012, 0.045), Vector3(0, -0.016, -0.23 + i * 0.065), "black", 0.003, Vector3(35, 0, 0))
+
+func _papers(r: Node, spots: Array) -> void:
+	for i in spots.size():
+		sheet(r, "Paper", "paper", Vector2(0.21, 0.29), spots[i], Vector3(-90, i * 67 % 180, 0))
+
+func _ball(radius: float) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = radius
+	s.height = radius * 2
+	s.radial_segments = 16
+	s.rings = 8
+	return s
+
+func _torus(inner: float, outer: float) -> TorusMesh:
+	var t := TorusMesh.new()
+	t.inner_radius = inner
+	t.outer_radius = outer
+	t.rings = 24
+	t.ring_segments = 8
+	return t
+
+# --- The corridor of a hundred doors ---------------------------------------------
+func _corridor(r: Node3D) -> void:
+	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
+	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
+	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28]])
+	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
+	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
+	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
+	door(r, 4, Vector3(-1.7, 0, -18), 90, {"needs": "flag:clocks_solved,flag:stranger_seen", "opens_flag": "door_004_open", "denied_text": "No handle turns on this one. Not yet."})
+	# the door nobody is meant to read
+	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
+	_shut_door(blank, "")
+	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
+	# everything past the gate
+	var n := 5
+	var z := -24.6
+	while z > -59.0:
+		for side in [-1.0, 1.0]:
+			_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, z), -side * 90), "%03d" % n)
+			n += 1
+		z -= 3.1
+	var moods := ["steady", "steady", "flicker", "steady", "steady", "dying", "steady", "flicker", "steady", "dying", "steady"]
+	for i in moods.size():
+		fixture(r, "Light%d" % i, Vector3(0, 2.79, -2.6 - i * 5.4), 90, moods[i], 1.15, i < 5, 6.0, 0.4 + i * 0.35)
+	for side in [-1.0, 1.0]:
+		pipe(r, "Pipe", [Vector3(side * 1.42, 2.66, -0.3), Vector3(side * 1.42, 2.66, -61.9)], 0.055 if side > 0 else 0.04, "steel")
+	pipe(r, "Pipe", [Vector3(1.28, 2.70, -0.3), Vector3(1.28, 2.70, -61.9)], 0.025, "brass")
+	box(r, "CableTray", Vector3(0.28, 0.05, 61.0), Vector3(-1.2, 2.70, -31), "metal_world", 0.006)
+	for i in 10:
+		box(r, "Hanger", Vector3(3.2, 0.04, 0.05), Vector3(0, 2.775, -5.3 - i * 5.4), "steel_dark", 0.006)
+	_gate(r, -21.2)
+	for k in [2, 8, 14]:
+		_probe(r, Vector3(0, 1.4, -3.5 - k * 1.0), Vector3(3.5, 2.9, 7.2))
+	# Door 100, at the far end, always lit
+	var d := group(r, "Door100", Vector3(0, 0, -61.96))
+	for x in [-1.0, 1.0]:
+		box(d, "Frame", Vector3(0.22, 2.62, 0.3), Vector3(x, 1.31, 0), "black", 0.02)
+	box(d, "Frame", Vector3(2.22, 0.22, 0.3), Vector3(0, 2.55, 0), "black", 0.02)
+	box(d, "Leaf", Vector3(1.78, 2.44, 0.08), Vector3(0, 1.22, 0), "steel_dark", 0.02)
+	label(d, "100", Vector3(0, 1.62, 0.05), Vector3.ZERO, 0.52, Color(1.0, 0.80, 0.55), "barlow-condensed-latin-600-normal", false)
+	for x in [-0.895, 0.895]:
+		box(d, "Seam", Vector3(0.014, 2.44, 0.02), Vector3(x, 1.22, 0.04), "lamp_warm", 0.004)
+	box(d, "Seam", Vector3(1.78, 0.02, 0.02), Vector3(0, 0.01, 0.06), "lamp_warm", 0.004)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.75, 0.45)
+	glow.light_energy = 2.2
+	glow.omni_range = 7.0
+	put(d, glow, "Glow", Vector3(0, 0.6, 0.9))
+
+func _shut_door(at: Node, text: String) -> void:
+	door_frame(at)
+	var leaf := group(at, "Leaf", Vector3(0, 1.06, 0.06))
+	door_leaf(leaf, text)
+	if text == "":
+		box(leaf, "Scrape", Vector3(0.52, 0.30, 0.002), Vector3(0.01, 0.64, 0.0465), "concrete", 0.0005, Vector3(0, 0, 2))
+
+func _gate(r: Node, z: float) -> void:
+	var g := group(r, "Gate", Vector3(0, 0, z))
+	for x in [-1.53, 1.53]:
+		box(g, "Post", Vector3(0.14, 2.8, 0.16), Vector3(x, 1.4, 0), "steel_dark", 0.012)
+	for y in [0.08, 1.15, 2.2, 2.72]:
+		box(g, "Bar", Vector3(2.94, 0.06, 0.06), Vector3(0, y, 0), "steel_dark", 0.01)
+	for i in 17:
+		rod(g, "Rod", Vector3(-1.36 + i * 0.17, 0.0, 0), Vector3(-1.36 + i * 0.17, 2.78, 0), 0.013, "steel_dark", 10)
+	box(g, "Lock", Vector3(0.26, 0.34, 0.12), Vector3(0, 1.15, 0.02), "metal", 0.012)
+	label(g, "SECTOR B", Vector3(0, 2.46, 0.04), Vector3.ZERO, 0.16, Color(0.82, 0.78, 0.66))
+	solid(g, Vector3(3.2, 2.8, 0.14), Vector3(0, 1.4, 0))
+	var look: Node3D = interactive(g, Inspect.new(), "GateLock", {"prompt": "Try gate", "text": "Welded shut. From this side."}, Vector3(0, 1.15, 0.1))
+	solid(look, Vector3(1.2, 0.7, 0.08), Vector3(0, 0, 0.05))
+
+# --- Door 002: relay room -----------------------------------------------------------
+func _room_relay(r: Node3D) -> void:
+	slab(r, "Floor", -9.4, -1.8, -9.6, -2.4, 0, "concrete_world")
+	slab(r, "Ceiling", -9.4, -1.8, -9.6, -2.4, 3.0, "concrete_world", false)
+	wall(r, 0, -2.3, -9.6, -1.8, 3.0)
+	wall(r, 0, -9.7, -9.6, -1.8, 3.0)
+	wall(r, 2, -9.5, -9.6, -2.4, 3.0)
+	# the corridor wall is lower than this ceiling, so close the strip above it
+	box(r, "Strip", Vector3(0.2, 0.2, 7.2), Vector3(-1.7, 2.9, -6), "plaster_world", 0.001)
+	fixture(r, "LightA", Vector3(-4.0, 2.98, -6.0), 0, "steady", 1.15)
+	fixture(r, "LightB", Vector3(-7.6, 2.98, -6.0), 90, "flicker", 1.15, true, 6.5)
+	_probe(r, Vector3(-5.6, 1.5, -6), Vector3(7.8, 3.1, 7.4))
+	for i in 7:
+		_rack(r, Vector3(-3.0 - i * 0.82, 0, -2.85), 180, i)
+		if i < 6:
+			_rack(r, Vector3(-3.0 - i * 0.82, 0, -9.15), 0, i + 10)
+	# console
+	var d := group(r, "Console", Vector3(-8.95, 0, -6.0), 90)
+	box(d, "Body", Vector3(2.0, 0.74, 0.6), Vector3(0, 0.37, -0.1), "steel_dark", 0.015)
+	box(d, "Top", Vector3(2.08, 0.04, 0.78), Vector3(0, 0.76, 0), "metal", 0.01)
+	solid(d, Vector3(2.08, 0.78, 0.8), Vector3(0, 0.39, 0))
+	_computer(d, "relay", "Use relay console", Vector3(0, 0.78, -0.12), "ARCHIVE LINK\nBROKEN_")
+	for i in 5:
+		for j in 3:
+			box(d, "Switch", Vector3(0.03, 0.03, 0.03), Vector3(-0.85 + i * 0.07, 0.79, 0.0 + j * 0.09), "orange" if (i + j) % 4 == 0 else "black", 0.006)
+	box(r, "Board", Vector3(0.04, 0.9, 2.2), Vector3(-9.38, 2.0, -6.0), "metal", 0.01)
+	label(r, "RELAY 02", Vector3(-9.355, 2.26, -6.0), Vector3(0, 90, 0), 0.22, Color(0.82, 0.78, 0.66))
+	label(r, "IF THE LINE GOES QUIET, DO NOT SPEAK FIRST", Vector3(-9.355, 1.86, -6.0), Vector3(0, 90, 0), 0.07, Color(0.82, 0.78, 0.66))
+	# cabinet with the archive card
+	var c: Node3D = interactive(r, Openable.new(), "CardCabinet", {"prompt": "Open cabinet", "flag": "cabinet_open", "needs": "flag:relay_solved", "denied_text": "The relay holds it shut.", "angle": 110.0}, Vector3(-9.22, 1.25, -4.05), 90)
+	box(c, "Back", Vector3(0.5, 0.6, 0.02), Vector3(0, 0, -0.15), "steel", 0.004)
+	for x in [-0.24, 0.24]:
+		box(c, "Side", Vector3(0.02, 0.6, 0.30), Vector3(x, 0, 0), "steel", 0.004)
+	for y in [-0.29, 0.29]:
+		box(c, "Shelf", Vector3(0.5, 0.02, 0.30), Vector3(0, y, 0), "steel", 0.004)
+	var p := group(c, "Pivot", Vector3(0.24, 0, 0.16))
+	box(p, "Door", Vector3(0.48, 0.6, 0.02), Vector3(-0.24, 0, 0), "steel", 0.006)
+	label(p, "ARCHIVE", Vector3(-0.24, 0.15, 0.012), Vector3.ZERO, 0.06, Color(0.85, 0.82, 0.7))
+	box(p, "Catch", Vector3(0.03, 0.1, 0.03), Vector3(-0.43, 0, 0.02), "chrome", 0.006)
+	solid(c, Vector3(0.5, 0.6, 0.02), Vector3(0, 0, 0.17))
+	var card: Node3D = interactive(r, Pickup.new(), "ArchiveCard", {"prompt": "Take archive card", "item": "archive_card"}, Vector3(-9.22, 0.985, -4.05), 90)
+	box(card, "Card", Vector3(0.11, 0.004, 0.07), Vector3(0, 0.006, 0), "white", 0.001, Vector3(0, 20, 0))
+	box(card, "Stripe", Vector3(0.11, 0.0045, 0.014), Vector3(0.006, 0.0065, -0.018), "orange", 0.0005, Vector3(0, 20, 0))
+	solid(card, Vector3(0.3, 0.24, 0.24), Vector3(0, 0.12, 0))
+	# tape machine on a trolley
+	var t := group(r, "Trolley", Vector3(-8.9, 0, -8.6), 60)
+	for y in [0.30, 0.80]:
+		box(t, "Shelf", Vector3(0.8, 0.025, 0.5), Vector3(0, y, 0), "steel", 0.008)
+	for x in [-0.37, 0.37]:
+		for z in [-0.22, 0.22]:
+			rod(t, "Leg", Vector3(x, 0.06, z), Vector3(x, 0.92, z), 0.013, "chrome")
+			mesh(t, "Castor", _ball(0.035), "rubber", Vector3(x, 0.035, z))
+	solid(t, Vector3(0.8, 0.82, 0.5), Vector3(0, 0.41, 0))
+	var tape: Node3D = interactive(t, Recorder.new(), "TapeRecorder", {"prompt": "Play tape 11", "line": "voss_tape", "clue": "tape_voss"}, Vector3(0, 0.815, 0))
+	box(tape, "Case", Vector3(0.46, 0.15, 0.34), Vector3(0, 0.075, 0), "metal", 0.014)
+	box(tape, "Deck", Vector3(0.43, 0.008, 0.22), Vector3(0, 0.154, -0.05), "plastic", 0.003)
+	for s in [-1.0, 1.0]:
+		var reel := group(tape, "ReelA" if s < 0 else "ReelB", Vector3(s * 0.105, 0.170, -0.05))
+		lathe(reel, "Disc", [Vector2(0.001, 0), Vector2(0.085, 0), Vector2(0.085, 0.004), Vector2(0.001, 0.004)], "chrome")
+		lathe(reel, "Tape", [Vector2(0.06, 0.004), Vector2(0.06, 0.010), Vector2(0.001, 0.010)], "black")
+		for a in 3:
+			box(reel, "Spoke", Vector3(0.075, 0.003, 0.012), Vector3(cos(TAU * a / 3.0) * 0.042, 0.0125, sin(TAU * a / 3.0) * 0.042), "chrome", 0.001, Vector3(0, -120 * a, 0))
+	for i in 5:
+		box(tape, "Button", Vector3(0.045, 0.02, 0.03), Vector3(-0.12 + i * 0.06, 0.156, 0.12), "orange" if i == 4 else "black", 0.005)
+	solid(tape, Vector3(0.46, 0.22, 0.36), Vector3(0, 0.11, 0))
+	var log_sheet: Node3D = interactive(t, Readable.new(), "RunLog", {"prompt": "Read printout", "clue": "evidence_runlog"}, Vector3(0.02, 0.318, 0.02), -14)
+	sheet(log_sheet, "Paper", "paper", Vector2(0.30, 0.40), Vector3.ZERO, Vector3(-90, 0, 0))
+	solid(log_sheet, Vector3(0.7, 0.3, 0.48), Vector3(0, 0.15, 0.02))
+	for i in 6:
+		rod(r, "Cable", Vector3(-9.3, 0.02, -7.2 - i * 0.05), Vector3(-3.0 - i * 0.4, 0.02, -8.55 + i * 0.06), 0.012, "rubber", 8)
+	box(r, "CableTray", Vector3(7.2, 0.05, 0.4), Vector3(-5.5, 2.72, -4.2), "metal_world", 0.006)
+	box(r, "CableTray", Vector3(7.2, 0.05, 0.4), Vector3(-5.5, 2.72, -7.8), "metal_world", 0.006)
+
+func _rack(r: Node, pos: Vector3, yaw: float, i: int) -> void:
+	var k := group(r, "Rack", pos, yaw)
+	box(k, "Body", Vector3(0.74, 2.1, 0.80), Vector3(0, 1.05, 0), "metal", 0.012)
+	var q := QuadMesh.new()
+	q.size = Vector2(0.64, 1.94)
+	var face := mesh(k, "Front", q, "server_front", Vector3(0, 1.05, 0.405))
+	var m: ShaderMaterial = mat("server_front").duplicate()
+	m.set_shader_parameter("seed", float(i) * 1.7)
+	face.material_override = m
+	solid(k, Vector3(0.74, 2.1, 0.82), Vector3(0, 1.05, 0))
+
+# --- Door 003: the archive ------------------------------------------------------------
+func _room_archive(r: Node3D) -> void:
+	slab(r, "Floor", 1.8, 9.4, -15.6, -8.4, 0, "floor_world")
+	slab(r, "Ceiling", 1.8, 9.4, -15.6, -8.4, 3.0, "ceiling_world", false)
+	wall(r, 0, -8.3, 1.8, 9.6, 3.0)
+	wall(r, 0, -15.7, 1.8, 9.6, 3.0)
+	wall(r, 2, 9.5, -15.6, -8.4, 3.0)
+	box(r, "Strip", Vector3(0.2, 0.2, 7.2), Vector3(1.7, 2.9, -12), "plaster_world", 0.001)
+	fixture(r, "LightA", Vector3(4.2, 2.98, -12.0), 90, "dying", 1.2, true, 6.5)
+	fixture(r, "LightB", Vector3(7.9, 2.98, -12.0), 90, "steady", 1.35, true, 6.5)
+	_probe(r, Vector3(5.6, 1.5, -12), Vector3(7.8, 3.1, 7.4))
+	# four pictures, each with a stopped clock, hung out of order
+	var hung := [["draw_sea", 4, "The sea. A girl in a yellow coat. The clock says four."], ["draw_door", 3, "A door, taller than the page. The clock says three."], ["draw_bed", 7, "A girl waking up. The clock says seven."], ["draw_school", 9, "A school. The flag is up. The clock says nine."]]
+	for i in 4:
+		var z := -14.4 + i * 1.6
+		var p: Node3D = interactive(r, Inspect.new(), "Picture%d" % i, {"prompt": "Look at picture", "text": hung[i][2]}, Vector3(9.39, 1.62, z), -90)
+		box(p, "Frame", Vector3(0.92, 0.72, 0.03), Vector3(0, 0, 0.012), "wood", 0.010)
+		sheet(p, "Drawing", hung[i][0], Vector2(0.80, 0.60), Vector3(0, 0, 0.0285), Vector3.ZERO)
+		solid(p, Vector3(0.92, 1.2, 0.06), Vector3(0, 0.2, 0.02))
+		clock(r, Vector3(9.39, 2.28, z), -90, hung[i][1])
+		var spot := SpotLight3D.new()
+		spot.light_color = Color(1.0, 0.86, 0.66)
+		spot.light_energy = 1.6
+		spot.spot_range = 3.0
+		spot.spot_angle = 34.0
+		put(r, spot, "PictureLight", Vector3(8.35, 2.88, z), Vector3(-42, -90, 0))
+	_chair(r, Vector3(5.6, 0, -12))
+	# code panel on a post beside the chair
+	var post := group(r, "CodePost", Vector3(6.7, 0, -10.9), -72)
+	box(post, "Foot", Vector3(0.34, 0.03, 0.30), Vector3(0, 0.015, 0), "metal", 0.008)
+	rod(post, "Stem", Vector3(0, 0.02, 0), Vector3(0, 1.02, 0), 0.03, "steel_dark", 16)
+	var k: Node3D = interactive(post, Keypad.new(), "Keypad", {"prompt": "Enter code", "code": "7943", "flag": "clocks_solved"}, Vector3(0, 1.08, 0.02))
+	k.rotation_degrees.x = -38
+	box(k, "Case", Vector3(0.24, 0.32, 0.05), Vector3.ZERO, "metal", 0.012)
+	box(k, "Display", Vector3(0.18, 0.05, 0.006), Vector3(0, 0.11, 0.026), "screen_on", 0.003)
+	for i in 12:
+		box(k, "Key", Vector3(0.046, 0.038, 0.014), Vector3(-0.058 + (i % 3) * 0.058, 0.05 - (i / 3) * 0.05, 0.030), "plastic", 0.005)
+	solid(k, Vector3(0.28, 0.36, 0.12), Vector3.ZERO)
+	solid(post, Vector3(0.16, 0.95, 0.16), Vector3(0, 0.48, 0))
+	for i in 5:
+		_cabinet(r, Vector3(2.9 + i * 0.52, 0, -15.28), 0, i)
+	# table with two photographs
+	var t := group(r, "PhotoTable", Vector3(4.6, 0, -8.85), 180)
+	box(t, "Top", Vector3(1.5, 0.035, 0.65), Vector3(0, 0.75, 0), "wood", 0.008)
+	for x in [-0.7, 0.7]:
+		for z in [-0.27, 0.27]:
+			box(t, "Leg", Vector3(0.04, 0.73, 0.04), Vector3(x, 0.365, z), "steel_dark", 0.006)
+	solid(t, Vector3(1.5, 0.77, 0.65), Vector3(0, 0.385, 0))
+	_lamp(t, Vector3(0.6, 0.768, -0.1))
+	var a: Node3D = interactive(t, Readable.new(), "PhotoChild", {"prompt": "Look at photograph", "clue": "photo_child"}, Vector3(-0.30, 0.772, 0.08), 8)
+	sheet(a, "Photo", "photo_child", Vector2(0.16, 0.20), Vector3.ZERO, Vector3(-90, 0, 0))
+	solid(a, Vector3(0.22, 0.05, 0.26), Vector3.ZERO)
+	var b: Node3D = interactive(t, Readable.new(), "PhotoAdult", {"prompt": "Look at second photograph", "clue": "evidence_photo"}, Vector3(0.10, 0.772, 0.04), -14)
+	sheet(b, "Photo", "photo_adult", Vector2(0.16, 0.20), Vector3.ZERO, Vector3(-90, 0, 0))
+	solid(b, Vector3(0.22, 0.05, 0.26), Vector3.ZERO)
+	var warm := OmniLight3D.new()
+	warm.light_color = Color(1.0, 0.8, 0.5)
+	warm.light_energy = 0.5
+	warm.omni_range = 2.2
+	put(t, warm, "LampLight", Vector3(0.4, 1.15, 0.1))
+	_papers(r, [Vector3(3.4, 0.004, -13.9), Vector3(4.2, 0.005, -14.3), Vector3(6.9, 0.004, -13.6), Vector3(3.1, 0.004, -10.2)])
+	_vent(r, Vector3(5.9, 2.985, -9.6))
+
+func _cabinet(r: Node, pos: Vector3, yaw: float, i: int) -> void:
+	var c := group(r, "FilingCabinet", pos, yaw)
+	var open := 0.26 if i == 3 else 0.0
+	box(c, "Body", Vector3(0.48, 1.34, 0.60), Vector3(0, 0.67, 0), "steel", 0.010)
+	for k in 4:
+		var z := 0.31 + (open if k == 2 else 0.0)
+		box(c, "Drawer", Vector3(0.44, 0.30, 0.03), Vector3(0, 0.18 + k * 0.325, z), "steel", 0.008)
+		box(c, "Pull", Vector3(0.12, 0.02, 0.03), Vector3(0, 0.14 + k * 0.325, z + 0.025), "chrome", 0.006)
+		box(c, "Tag", Vector3(0.10, 0.045, 0.004), Vector3(0, 0.235 + k * 0.325, z + 0.017), "white", 0.001)
+	if open > 0.0:
+		box(c, "Tray", Vector3(0.40, 0.22, open), Vector3(0, 0.80, 0.30 + open * 0.5), "steel_dark", 0.004)
+		for k in 5:
+			box(c, "File", Vector3(0.36, 0.24, 0.008), Vector3(0, 0.84, 0.34 + k * 0.04), "plastic", 0.002, Vector3(-8 + k * 3, 0, 0))
+	solid(c, Vector3(0.48, 1.34, 0.64), Vector3(0, 0.67, 0))
+
+func _chair(r: Node, pos: Vector3) -> void:
+	var c := group(r, "MemoryChair", pos, 90)   # faces the pictures
+	lathe(c, "Pedestal", [Vector2(0.36, 0), Vector2(0.36, 0.04), Vector2(0.14, 0.09), Vector2(0.11, 0.40), Vector2(0.001, 0.40)], "steel_dark", Vector3.ZERO, Vector3.ZERO, 32)
+	box(c, "Seat", Vector3(0.56, 0.13, 0.58), Vector3(0, 0.49, 0.04), "leather", 0.045)
+	box(c, "Back", Vector3(0.52, 0.82, 0.13), Vector3(0, 0.92, -0.36), "leather", 0.045, Vector3(-18, 0, 0))
+	box(c, "Headrest", Vector3(0.30, 0.20, 0.11), Vector3(0, 1.40, -0.53), "leather", 0.04, Vector3(-18, 0, 0))
+	box(c, "LegRest", Vector3(0.44, 0.10, 0.52), Vector3(0, 0.36, 0.52), "leather", 0.04, Vector3(28, 0, 0))
+	for x in [-0.34, 0.34]:
+		box(c, "Arm", Vector3(0.09, 0.05, 0.46), Vector3(x, 0.70, -0.02), "leather", 0.02)
+		rod(c, "ArmPost", Vector3(x, 0.46, -0.1), Vector3(x, 0.69, -0.1), 0.018, "chrome")
+		box(c, "Cuff", Vector3(0.13, 0.045, 0.06), Vector3(x, 0.735, 0.10), "brass", 0.015)
+	# ring of electrodes over the head
+	pipe(c, "Boom", [Vector3(0.0, 0.3, -0.5), Vector3(0.0, 1.5, -0.86), Vector3(0.0, 1.98, -0.80), Vector3(0.0, 1.90, -0.50)], 0.022, "steel_dark")
+	mesh(c, "Halo", _torus(0.155, 0.185), "chrome", Vector3(0, 1.72, -0.48), Vector3(-18, 0, 0))
+	for a in 10:
+		var d := Vector3(cos(TAU * a / 10.0), 0, sin(TAU * a / 10.0))
+		rod(c, "Pin", Vector3(0, 1.72, -0.48) + d * 0.17, Vector3(0, 1.69, -0.48) + d * 0.11, 0.004, "brass", 6)
+		if a % 2 == 0:
+			pipe(c, "Wire", [Vector3(0, 1.73, -0.48) + d * 0.17, Vector3(0, 1.88, -0.52) + d * 0.07, Vector3(0, 1.90, -0.52)], 0.003, "rubber")
+	solid(c, Vector3(0.72, 1.3, 1.1), Vector3(0, 0.65, 0.05))
+	var look: Node3D = interactive(c, Inspect.new(), "ChairLook", {"prompt": "Look at chair", "text": "The armrests are worn down. Your hands fit the marks."}, Vector3(0, 0.75, 0.1))
+	solid(look, Vector3(0.84, 0.6, 0.7), Vector3.ZERO)
+
+# --- Door 004: light -------------------------------------------------------------------
+func _room_light(r: Node3D) -> void:
+	slab(r, "Floor", -4.2, -1.8, -19.4, -16.6, 0, "white_void")
+	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(-4.2, 1.5, -18), "white_void")
+	for z in [-19.4, -16.6]:
+		box(r, "Side", Vector3(2.4, 3, 0.1), Vector3(-3.0, 1.5, z), "white_void")
+	box(r, "Top", Vector3(2.4, 0.1, 2.8), Vector3(-3.0, 2.85, -18), "white_void")
+	solid(r, Vector3(0.1, 3, 2.8), Vector3(-4.2, 1.5, -18))
+	var light := SpotLight3D.new()
+	light.light_color = Color(1, 0.96, 0.88)
+	light.light_energy = 14.0
+	light.spot_range = 9.0
+	light.spot_angle = 48.0
+	light.shadow_enabled = true
+	put(r, light, "Spill", Vector3(-4.0, 1.4, -18), Vector3(0, -90, 0))
+	var exit := Area3D.new()
+	put(root, exit, "Exit", Vector3(-2.7, 1.2, -18))
+	var s := CollisionShape3D.new()
+	s.shape = BoxShape3D.new()
+	s.shape.size = Vector3(1.2, 2.4, 2.4)
+	put(exit, s, "Shape")
+
+func _stranger(at: Node) -> void:
+	var s := group(at, "Stranger", Vector3(0.45, 0, -23.4))
+	for x in [-0.10, 0.10]:
+		lathe(s, "Boot", [Vector2(0.065, 0.0), Vector2(0.06, 0.12), Vector2(0.055, 0.50)], "rubber", Vector3(x, 0, 0), Vector3.ZERO, 14)
+	lathe(s, "Coat", [Vector2(0.275, 0.40), Vector2(0.25, 0.70), Vector2(0.215, 1.00), Vector2(0.215, 1.22), Vector2(0.185, 1.33), Vector2(0.09, 1.42)], "raincoat", Vector3.ZERO, Vector3.ZERO, 28)
+	for x in [-1.0, 1.0]:
+		lathe(s, "Sleeve", [Vector2(0.062, -0.56), Vector2(0.055, -0.3), Vector2(0.072, 0.0), Vector2(0.02, 0.05)], "raincoat", Vector3(x * 0.225, 1.28, 0.01), Vector3(0, 0, x * 7), 14)
+	var hood := mesh(s, "Hood", _ball(0.155), "raincoat", Vector3(0, 1.52, -0.02))
+	hood.scale = Vector3(0.92, 1.15, 1.0)
+	var face := mesh(s, "Face", _ball(0.118), "void", Vector3(0, 1.505, 0.052))
+	face.scale = Vector3(0.86, 1.12, 1.0)
+
+# --- The room behind the main menu --------------------------------------------------------
+func _menu_set() -> void:
+	root = Node3D.new()
+	root.name = "MenuSet"
+	_environment(root)
+	slab(root, "Floor", -3.4, 3.4, -3, 9, 0, "floor_world")
+	slab(root, "Ceiling", -3.4, 3.4, -3, 9, 3.4, "concrete_world", false)
+	wall(root, 0, -1.1, -3.6, 3.6, 3.4, [[0.0, 1.96, 2.62]])
+	for x in [-3.5, 3.5]:
+		wall(root, 2, x, -1, 9, 3.4)
+	var d := group(root, "Door100", Vector3(0, 0, -1.1))
+	for x in [-1.02, 1.02]:
+		box(d, "Frame", Vector3(0.14, 2.62, 0.32), Vector3(x, 1.31, 0), "steel_dark", 0.015)
+	box(d, "Frame", Vector3(2.18, 0.14, 0.32), Vector3(0, 2.56, 0), "steel_dark", 0.015)
+	var pivot := group(d, "Pivot", Vector3(-0.94, 0, 0))
+	var leaf := group(pivot, "Leaf", Vector3(0.94, 1.24, 0))
+	box(leaf, "Panel", Vector3(1.86, 2.46, 0.08), Vector3.ZERO, "steel", 0.014)
+	for y in [-0.72, 0.72]:
+		box(leaf, "Plate", Vector3(1.58, 0.92, 0.024), Vector3(0, y, 0.046), "steel", 0.012)
+	label(leaf, "100", Vector3(0, 0.72, 0.060), Vector3.ZERO, 0.50, Color(0.84, 0.81, 0.70))
+	box(leaf, "LockPlate", Vector3(0.15, 0.34, 0.02), Vector3(0.78, 0, 0.05), "metal", 0.008)
+	rod(leaf, "Handle", Vector3(0.80, 0.02, 0.11), Vector3(0.58, 0.02, 0.11), 0.014, "chrome")
+	rod(leaf, "Spindle", Vector3(0.78, 0.02, 0.03), Vector3(0.78, 0.02, 0.11), 0.016, "chrome")
+	pivot.rotation_degrees.y = 9
+	box(root, "Beyond", Vector3(3, 3, 0.1), Vector3(0.4, 1.5, -2.6), "lamp_warm")
+	var spill := SpotLight3D.new()
+	spill.light_color = Color(1.0, 0.80, 0.52)
+	spill.light_energy = 26.0
+	spill.spot_range = 14.0
+	spill.spot_angle = 40.0
+	spill.shadow_enabled = true
+	put(root, spill, "Spill", Vector3(1.3, 1.5, -2.3), Vector3(-6, 168, 0))
+	var top := SpotLight3D.new()
+	top.light_color = Color(0.72, 0.90, 0.88)
+	top.light_energy = 3.2
+	top.spot_range = 6.0
+	top.spot_angle = 42.0
+	top.shadow_enabled = true
+	put(root, top, "Top", Vector3(0.0, 3.3, 1.3), Vector3(-68, 0, 0))
+	_probe(root, Vector3(0, 1.7, 3), Vector3(7, 3.6, 12.2))
+	var cam := Camera3D.new()
+	cam.fov = 46
+	put(root, cam, "Camera", Vector3(-1.55, 1.35, 5.2), Vector3(1.5, 2, 0))
+	finish("res://scenes/main/menu_set.tscn")
