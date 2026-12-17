@@ -57,7 +57,7 @@ func _on_flag(flag: String) -> void:
 			_breakers_balanced()
 		"clocks_solved":
 			_blackout()
-	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open"]:
+	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open"]:
 		autosave.call_deferred()
 
 ## Door 004. The light comes on, and E.V.A. says one true thing and leaves the rest out.
@@ -66,6 +66,12 @@ func _breakers_balanced() -> void:
 	Narrative.think("Somewhere in the corridor, a motor starts to turn.")
 	await _wait(3.2)
 	Narrative.say("eva_light")
+
+## Door 005. E.V.A. says one true thing about the sea and leaves out whose it is.
+## Her line has no recording yet, so it is shown as a subtitle only.
+func _tide_line() -> void:
+	await _wait(1.2)
+	EventBus.subtitle.emit("E.V.A.", "Take as much time as you need. The tide is not real.", 5.0)
 
 func autosave() -> void:
 	SaveManager.save_game(player)
@@ -96,6 +102,9 @@ func _set_dark(dark: bool) -> void:
 	environment.ambient_light_energy = 0.1 if dark else 0.75
 
 func _process(_delta: float) -> void:
+	if not GameState.has_flag("tide_room_seen") and player.global_position.x < -2.6 and absf(player.global_position.z + 24.6) < 2.4:
+		GameState.set_flag("tide_room_seen")
+		_tide_line()
 	if stranger.visible and not GameState.has_flag("stranger_seen") and not _leaving:
 		var p := player.global_position
 		if absf(p.x) < 1.45 and p.z < -1.0:
@@ -125,7 +134,7 @@ func _stranger_leaves() -> void:
 	Narrative.say("eva_four")
 
 func _on_exit(body: Node3D) -> void:
-	if body != player or GameState.cutscene or not GameState.has_flag("door_005_open"):
+	if body != player or GameState.cutscene or not GameState.has_flag("door_006_open"):
 		return
 	GameState.cutscene = true
 	GameState.set_flag("prototype_complete")

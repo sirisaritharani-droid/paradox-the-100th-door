@@ -93,6 +93,18 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 
 **Tests.** Unit: the optimal solution length equals the par. Playthrough: pour sequence, take the key.
 
+**As built.**
+- Buckets hold 7 and 4 cups. The pool wants exactly 5 in one bucket. The shortest answer is 8 moves, proved by a search in `JugsPuzzle.par()` and checked by a second search in the test. The view shows moves so far and the fewest possible.
+- No saved bucket levels: reopening the pool starts the buckets empty, so the save format and `SaveManager.VERSION` are unchanged.
+- The numbers are hidden in the view (`? cups`) until the player has read them in the room: each bucket has its size painted on it (`label_bucket_7`, `label_bucket_4`) and the tide marker in the pool carries the 5 in Mara's yellow crayon (`tide_marker`). Same idea as the draws in Door 004.
+- Every control is a large button with a label, with no hover, drag or keyboard step, so it works with touch.
+- Solving it drains the pool (the water sinks into the floor) and uncovers `tide_key`. The key opens **Door 006**, the real door opposite Door 005. Door 005's `complete` flag is `door_006_open`.
+- **The prototype's ending moved again.** The white room and the `Exit` trigger now sit behind Door 006, on the east side of the corridor. When Door 006 is built properly, they are the only things to replace.
+- New evidence: `tape_voss_10`, a transcript slip on a crate (a written fragment, not a recording). Evidence total is now 5. Other clues: `tide_table` (flavour), `tide_marker`, the two bucket labels.
+- E.V.A.'s line, "Take as much time as you need. The tide is not real.", plays as a subtitle when the player first walks into the tunnel. It has **no recording** and is not in `voice_lines.json`. To add it, record `eva_tide.ogg`, add `eva_tide` to `voice_lines.json`, and play it with `Narrative.say("eva_tide")` in `_tide_line()` in `world_01.gd`.
+- **No sea sound.** The plan asked for the sea to come from a pipe. There is a labelled pipe (TIDAL INTAKE) but no audio, because no tool to encode sound files is installed here.
+- Walls reuse the dark wet-stone material. The yellow appears only on the tide marker.
+
 ---
 
 ## Door 006: Shadow Rabbit

@@ -14,7 +14,8 @@ func make_materials() -> void:
 		"plaster": ["plaster", 0.4, 0.0, Color.WHITE], "paint": ["paint", 0.45, 0.0, Color.WHITE], "floor": ["floor", 0.5, 0.0, Color.WHITE],
 		"ceiling": ["ceiling", 0.8, 0.0, Color(0.8, 0.8, 0.8)], "concrete": ["concrete", 0.5, 0.0, Color.WHITE],
 		"steel": ["steel", 0.8, 0.5, Color.WHITE], "steel_dark": ["steel", 0.7, 0.55, Color(0.55, 0.58, 0.6)], "metal": ["metal", 1.2, 0.8, Color.WHITE],
-		"fabric": ["fabric", 1.6, 0.0, Color.WHITE], "wood": ["wood", 0.9, 0.0, Color.WHITE], "locker": ["steel", 0.6, 0.35, Color(0.62, 0.86, 0.80)]}
+		"fabric": ["fabric", 1.6, 0.0, Color.WHITE], "wood": ["wood", 0.9, 0.0, Color.WHITE], "locker": ["steel", 0.6, 0.35, Color(0.62, 0.86, 0.80)],
+		"wet": ["concrete", 0.5, 0.0, Color(0.42, 0.5, 0.5)]}
 	for id in surfaces:
 		var s: Array = surfaces[id]
 		for world in [false, true]:
@@ -33,7 +34,8 @@ func make_materials() -> void:
 	var plain := {
 		"black": [Color(0.02, 0.02, 0.022), 0.0, 0.55], "rubber": [Color(0.065, 0.065, 0.07), 0.0, 0.85], "leather": [Color(0.20, 0.095, 0.07), 0.0, 0.42], "chrome": [Color(0.62, 0.63, 0.64), 1.0, 0.22],
 		"plastic": [Color(0.52, 0.49, 0.41), 0.0, 0.5], "white": [Color(0.78, 0.77, 0.72), 0.0, 0.6], "raincoat": [Color(0.78, 0.52, 0.06), 0.0, 0.35],
-		"void": [Color(0.004, 0.004, 0.004), 0.0, 1.0], "brass": [Color(0.55, 0.42, 0.2), 1.0, 0.35], "orange": [Color(0.6, 0.2, 0.06), 0.0, 0.5]}
+		"void": [Color(0.004, 0.004, 0.004), 0.0, 1.0], "brass": [Color(0.55, 0.42, 0.2), 1.0, 0.35], "orange": [Color(0.6, 0.2, 0.06), 0.0, 0.5],
+		"water": [Color(0.07, 0.17, 0.19), 0.3, 0.05], "kelp": [Color(0.08, 0.16, 0.07), 0.0, 0.7]}
 	for id in plain:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = plain[id][0]

@@ -20,6 +20,7 @@ func _ready() -> void:
 	SaveManager.slot = 99      # never touch a real save
 	_test_network()
 	_test_load()
+	_test_jugs()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -40,6 +41,40 @@ func _test_network() -> void:
 	for i in 4:
 		q.turn(Vector2i(2, 2))
 	check(q.tiles == before, "four turns bring a tile back")
+
+## The shortest list of moves, found by a search of its own, so the test does not trust par().
+func _jugs_path() -> Array:
+	var frontier: Array = [[[0, 0], []]]
+	var seen := {[0, 0]: true}
+	while not frontier.is_empty():
+		var item: Array = frontier.pop_front()
+		if JugsPuzzle.TARGET in item[0]:
+			return item[1]
+		for m in JugsPuzzle.MOVES:
+			var n := JugsPuzzle.step(item[0], m)
+			if not seen.has(n):
+				seen[n] = true
+				frontier.append([n, item[1] + [m]])
+	return []
+
+func _test_jugs() -> void:
+	var p := JugsPuzzle.new()
+	check(not p.solved() and p.level == [0, 0], "buckets start empty")
+	check(JugsPuzzle.par() == 8, "the fewest moves to the exact amount is eight")
+	check(not p.apply("empty_0") and p.moves == 0, "emptying an empty bucket is not a move")
+	p.apply("fill_1")
+	p.apply("pour_1")
+	check(p.level == [4, 0], "pouring moves everything that fits")
+	p.apply("fill_1")
+	p.apply("pour_1")
+	check(p.level == [7, 1], "pouring stops when the other bucket is full")
+	check(not p.apply("pour_1") or p.level != [7, 1], "pouring into a full bucket changes nothing")
+	var q := JugsPuzzle.new()
+	for m in _jugs_path():
+		q.apply(m)
+	check(q.solved() and q.moves == JugsPuzzle.par(), "playing the shortest path solves it in par moves")
+	check(not q.apply("fill_0"), "no moves once solved")
+	check(Journal.catalog.has("label_bucket_7") and Journal.catalog.has("label_bucket_4") and Journal.catalog.has("tide_marker"), "bucket and marker clues exist")
 
 func _test_load() -> void:
 	var p := LoadPuzzle.new()
@@ -75,7 +110,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 4, "four doors are defined")
+	check(flags.size() == 5, "five doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -405,10 +440,59 @@ func _playthrough() -> void:
 	await use(Vector3(-1.7, 1.0, -24.6), "door 005")
 	await _frames(130)
 	check(flag.call("door_005_open"), "Door 005 opens")
+	# Door 005
+	await walk([[-2.6, -24.6], [-4.2, -24.6]])
+	check(await _until(func(): return flag.call("tide_room_seen"), 3.0), "walking into the tunnel is noticed")
+	var key: Node3D = game.world.find_child("TideKey", true, false)
+	check(not key.visible, "the key is under the water")
+	var reads5 := [
+		[[[-4.4, -24.9]], Vector3(-6.25, 0.74, -25.0), "tide_marker", "marker"],
+		[[[-4.4, -25.2]], Vector3(-4.6, 0.2, -26.2), "label_bucket_7", "bucket"],
+		[[[-4.4, -25.4], [-5.4, -26.0]], Vector3(-6.5, 0.44, -26.4), "tape_voss_10", "tape slip"],
+		[[[-4.4, -25.4], [-3.0, -25.2]], Vector3(-2.7, 0.15, -26.25), "label_bucket_4", "bucket"],
+		[[[-4.0, -23.6]], Vector3(-4.0, 1.5, -22.18), "tide_table", "tide table"]]
+	for r in reads5:
+		await walk(r[0])
+		await use(r[1], r[3])
+		check(r[2] in Journal.found, "read " + r[2])
+		game.document_view.close()
+	check(Journal.evidence_count() == 5, "the tape fragment is evidence")
+	await walk([[-4.2, -24.6]])
+	await use(Vector3(-5.2, 0.4, -24.6), "Pour for the crab")
+	check(game.jugs_view.visible, "the crab pool opens")
+	var jv: JugsView = game.jugs_view
+	check(jv.cap_text(0) == "7 cups" and jv.cap_text(1) == "4 cups", "bucket sizes show once the buckets have been read")
+	await _frames(3)
+	var fill_button: Button
+	for b in jv.find_children("*", "Button", true, false):
+		if b.text == "Fill from the tap" and fill_button == null:
+			fill_button = b
+	await _click(fill_button)
+	check(jv.puzzle.level == [7, 0], "clicking Fill fills the first bucket")
+	jv.move("pour_0")
+	jv.move("empty_1")
+	check(jv.puzzle.level == [3, 0] and jv.puzzle.moves == 3, "moves are counted")
+	jv.puzzle.reset()
+	for m in _jugs_path():
+		jv.move(m)
+	check(await _until(func(): return flag.call("pools_solved"), 3.0), "the right amount empties the pool")
+	await _frames(20)
+	check(not GameState.ui_open, "the pool view closes by itself")
+	var pool: CrabPool = game.world.find_child("CrabPool", true, false)
+	check(await _until(func(): return pool.water.position.y < 0.01, 5.0), "the water sinks")
+	check(key.visible, "the key shows on the bed of the pool")
+	await walk([[-4.7, -24.4]])
+	await use(Vector3(-5.9, 0.07, -24.4), "Take key")
+	check(Inventory.has("tide_key"), "the tide key is taken")
+	check(LevelManager.current_objective().text == "Open Door 006", "the objective moves on to Door 006")
+	await walk([[-2.6, -24.6], [0.0, -24.6]])
+	await use(Vector3(1.7, 1.0, -24.6), "door 006")
+	await _frames(130)
+	check(flag.call("door_006_open"), "the tide key opens Door 006")
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.look_toward(Vector3(-4, 1.2, -24.6))
+	player.look_toward(Vector3(4, 1.2, -24.6))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 6.0)
 	Input.action_release("move_forward")

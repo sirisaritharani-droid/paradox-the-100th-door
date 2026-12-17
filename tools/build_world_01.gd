@@ -59,7 +59,8 @@ func _world() -> void:
 	_room_relay(group(root, "Room002_Relay"))
 	_room_archive(group(root, "Room003_Archive"))
 	_room_night_light(group(root, "Room004_NightLight"))
-	_room_light(group(root, "Room005_Beyond"))
+	_room_tide(group(root, "Room005_LowTide"))
+	_room_light(group(root, "Room006_Beyond"))
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -319,12 +320,13 @@ func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
 	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
 	door(r, 4, Vector3(-1.7, 0, -18), 90, {"needs": "flag:clocks_solved,flag:stranger_seen", "opens_flag": "door_004_open", "denied_text": "No handle turns on this one. Not yet."})
 	door(r, 5, Vector3(-1.7, 0, -24.6), 90, {"needs": "flag:breakers_solved", "opens_flag": "door_005_open", "denied_text": "The lamp is red. Nothing behind it has power."})
+	door(r, 6, Vector3(1.7, 0, -24.6), -90, {"needs": "item:tide_key", "opens_flag": "door_006_open", "denied_text": "A key slot under the handle. Something small and green would fit."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
@@ -334,7 +336,7 @@ func _corridor(r: Node3D) -> void:
 	var z := -24.6
 	while z > -59.0:
 		for side in [-1.0, 1.0]:
-			if n > 5:      # Door 005 is a real door, built above
+			if n > 6:      # Doors 005 and 006 are real doors, built above
 				_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, z), -side * 90), "%03d" % n)
 			n += 1
 		z -= 3.1
@@ -713,23 +715,111 @@ func _fuse_cupboard(r: Node, pos: Vector3) -> void:
 	var bp: Node3D = interactive(g, BreakerPanel.new(), "BreakerPanel", {"prompt": "Open breaker panel"}, Vector3(0, 1.18, -0.12))
 	solid(bp, Vector3(0.74, 0.96, 0.12), Vector3.ZERO)
 
-# --- Door 005: the light at the end of what is built so far -------------------------------------------------------------------
+# --- Door 005: Low Tide ---------------------------------------------------------------------------------------------------
+## A service tunnel with the sea in it. West of the corridor, behind Door 005. The player comes in facing west.
+func _room_tide(r: Node3D) -> void:
+	slab(r, "Floor", -7.2, -1.8, -27.0, -22.2, 0, "wet_world")
+	slab(r, "Ceiling", -7.2, -1.8, -27.0, -22.2, 2.8, "wet_world", false)
+	for w in [[-22.1, 0], [-27.1, 0]]:
+		box(r, "Wall", Vector3(5.6, 2.8, 0.2), Vector3(-4.6, 1.4, w[0]), "wet_world", 0.001)
+		solid(r, Vector3(5.6, 2.8, 0.2), Vector3(-4.6, 1.4, w[0]))
+	box(r, "Wall", Vector3(0.2, 2.8, 5.0), Vector3(-7.3, 1.4, -24.6), "wet_world", 0.001)
+	solid(r, Vector3(0.2, 2.8, 5.0), Vector3(-7.3, 1.4, -24.6))
+	# water on the floor, and the kelp that came in with it
+	box(r, "Puddle", Vector3(3.2, 0.008, 2.4), Vector3(-4.3, 0.004, -24.5), "water", 0.002)
+	box(r, "Puddle", Vector3(1.0, 0.008, 1.4), Vector3(-2.6, 0.004, -23.0), "water", 0.002)
+	for i in 14:
+		var x := -7.1 + fposmod(i * 0.83, 1.1)
+		box(r, "Kelp", Vector3(0.05, 0.5 + (i % 4) * 0.22, 0.012), Vector3(x, 1.9 - (i % 4) * 0.1, -22.62 - (i % 7) * 0.62), "kelp", 0.004, Vector3(0, 90, (i % 5) * 4 - 8))
+	for i in 9:
+		box(r, "Kelp", Vector3(0.05, 0.4 + (i % 3) * 0.25, 0.012), Vector3(-5.0 + i * 0.28, 2.30 - (i % 3) * 0.1, -26.95), "kelp", 0.004, Vector3(0, 0, (i % 4) * 5 - 8))
+	# the intake pipe overhead: this is where the sea comes from
+	pipe(r, "Intake", [Vector3(-1.9, 2.55, -26.5), Vector3(-6.9, 2.55, -26.5), Vector3(-6.9, 2.55, -22.6)], 0.11, "steel_dark")
+	label(r, "TIDAL INTAKE", Vector3(-4.4, 2.43, -26.38), Vector3(0, 0, 0), 0.07, Color(0.82, 0.80, 0.70))
+	# the crab pool, in the west end
+	var pool: Node3D = interactive(r, CrabPool.new(), "CrabPool", {"prompt": "Pour for the crab"}, Vector3(-5.9, 0, -24.6))
+	for e in [[Vector3(1.5, 0.45, 0.12), Vector3(0, 0.225, -0.69)], [Vector3(1.5, 0.45, 0.12), Vector3(0, 0.225, 0.69)], [Vector3(0.12, 0.45, 1.26), Vector3(-0.69, 0.225, 0)], [Vector3(0.12, 0.45, 1.26), Vector3(0.69, 0.225, 0)]]:
+		box(pool, "Rim", e[0], e[1], "wet", 0.012)
+		solid(pool, e[0], e[1])
+	box(pool, "Bed", Vector3(1.26, 0.06, 1.26), Vector3(0, 0.0, 0), "wet", 0.004)
+	box(pool, "Water", Vector3(1.26, 0.02, 1.26), Vector3(0, 0.30, 0), "water", 0.002)
+	solid(pool, Vector3(1.26, 0.2, 1.26), Vector3(0, 0.35, 0)).name = "Lid"      # keeps the crosshair on the pool until it drains
+	for i in 5:
+		mesh(pool, "Stone", _ball(0.05 + (i % 3) * 0.02), "wet", Vector3(-0.45 + i * 0.22, 0.05, 0.40 - (i % 2) * 0.8))
+	# the key lies on the bed of the pool, under the water until it drains
+	var key: Node3D = interactive(r, PoolKey.new(), "TideKey", {"prompt": "Take key", "item": "tide_key", "thought": "Green with salt. A tag on it says 6."}, Vector3(-5.9, 0.07, -24.4), 20)
+	box(key, "Shaft", Vector3(0.09, 0.012, 0.014), Vector3(0.0, 0, 0), "brass", 0.002)
+	lathe(key, "Bow", [Vector2(0.018, 0), Vector2(0.032, 0), Vector2(0.032, 0.012), Vector2(0.018, 0.012)], "brass", Vector3(-0.055, -0.006, 0), Vector3.ZERO, 14)
+	box(key, "Teeth", Vector3(0.016, 0.012, 0.03), Vector3(0.04, 0, 0.012), "brass", 0.002)
+	solid(key, Vector3(0.22, 0.1, 0.16), Vector3(0, 0.03, 0))
+	# the tide marker standing in the pool, in a child's hand
+	var marker: Node3D = interactive(r, Readable.new(), "TideMarker", {"prompt": "Look at marker", "clue": "tide_marker"}, Vector3(-6.25, 0.74, -25.0), 90)
+	rod(marker, "Stick", Vector3(0, -0.71, 0), Vector3(0, 0.0, 0), 0.015, "wood", 8)
+	box(marker, "Board", Vector3(0.40, 0.31, 0.012), Vector3(0, 0.0, 0), "wood", 0.004)
+	sheet(marker, "Face", "tide_marker", Vector2(0.36, 0.27), Vector3(0, 0, 0.008), Vector3.ZERO)
+	solid(marker, Vector3(0.42, 0.33, 0.06), Vector3.ZERO)
+	# the tap, the drain and the two buckets on the north side
+	pipe(r, "TapPipe", [Vector3(-3.6, 2.55, -26.9), Vector3(-3.6, 1.0, -26.9), Vector3(-3.6, 0.9, -26.7), Vector3(-3.6, 0.9, -26.45)], 0.03, "chrome")
+	var tap: Node3D = interactive(r, Inspect.new(), "Tap", {"prompt": "Turn tap", "text": "It runs cold, and smells of the sea. It stops the moment you let go."}, Vector3(-3.6, 0.95, -26.8))
+	box(tap, "Handle", Vector3(0.12, 0.03, 0.03), Vector3(0, 0.06, 0), "black", 0.005)
+	solid(tap, Vector3(0.25, 0.3, 0.45), Vector3(0, -0.05, 0.1))
+	box(r, "Drain", Vector3(0.5, 0.012, 0.5), Vector3(-3.6, 0.006, -26.2), "black", 0.003)
+	for i in 5:
+		box(r, "Grate", Vector3(0.5, 0.014, 0.02), Vector3(-3.6, 0.007, -26.4 + i * 0.1), "steel_dark", 0.002)
+	_bucket(r, "BigBucket", Vector3(-4.6, 0, -26.2), 0.17, 0.34, "orange", "7", "label_bucket_7")
+	_bucket(r, "SmallBucket", Vector3(-2.7, 0, -26.25), 0.12, 0.25, "locker", "4", "label_bucket_4")
+	# the tide table, bolted to the south wall
+	var table: Node3D = interactive(r, Readable.new(), "TideTable", {"prompt": "Read tide table", "clue": "tide_table"}, Vector3(-4.0, 1.5, -22.215), 180)
+	box(table, "Board", Vector3(0.62, 0.8, 0.03), Vector3.ZERO, "steel_dark", 0.006)
+	label(table, "TIDE TABLE", Vector3(0, 0.30, 0.018), Vector3.ZERO, 0.07, Color(0.82, 0.80, 0.70))
+	for i in 6:
+		box(table, "Row", Vector3(0.46, 0.008, 0.004), Vector3(0, 0.16 - i * 0.075, 0.017), "steel", 0.001)
+	for x in [-0.27, 0.27]:
+		for y in [-0.35, 0.35]:
+			rod(table, "Bolt", Vector3(x, y, 0.015), Vector3(x, y, 0.03), 0.01, "chrome", 6)
+	solid(table, Vector3(0.64, 0.82, 0.08), Vector3(0, 0, -0.02))
+	# a crate in the north-west corner, and on it the end of a tape
+	var crate := group(r, "Crate", Vector3(-6.5, 0, -26.4))
+	box(crate, "Box", Vector3(0.55, 0.42, 0.45), Vector3(0, 0.21, 0), "wood", 0.01, Vector3(0, 8, 0))
+	solid(crate, Vector3(0.56, 0.42, 0.46), Vector3(0, 0.21, 0), Vector3(0, 8, 0))
+	var tape: Node3D = interactive(r, Readable.new(), "TapeFragment", {"prompt": "Read tape slip", "clue": "tape_voss_10"}, Vector3(-6.5, 0.434, -26.4), 8)
+	box(tape, "Cassette", Vector3(0.10, 0.016, 0.065), Vector3.ZERO, "black", 0.003)
+	box(tape, "Slip", Vector3(0.05, 0.002, 0.03), Vector3(0.0, 0.009, 0.0), "white", 0.0005)
+	solid(tape, Vector3(0.14, 0.05, 0.1), Vector3(0, 0.01, 0))
+	# light: one tube, one cold fill, no shadows
+	fixture(r, "Light", Vector3(-4.3, 2.79, -24.6), 90, "steady", 1.0, false, 5.5)
+	var fill := OmniLight3D.new()
+	fill.light_color = Color(0.55, 0.82, 0.84)
+	fill.omni_range = 5.0
+	fill.light_energy = 0.4
+	put(r, fill, "Fill", Vector3(-5.8, 1.9, -24.6))
+
+## A tin bucket with its size painted on it. Local +z faces the room.
+func _bucket(r: Node, id: String, pos: Vector3, radius: float, height: float, material: String, digit: String, clue: String) -> void:
+	var b: Node3D = interactive(r, Readable.new(), id, {"prompt": "Read bucket", "clue": clue}, pos)
+	lathe(b, "Pail", [Vector2(0.001, 0), Vector2(radius * 0.8, 0), Vector2(radius, height), Vector2(radius * 0.96, height), Vector2(radius * 0.76, 0.012), Vector2(0.001, 0.012)], material, Vector3.ZERO, Vector3.ZERO, 20)
+	pipe(b, "Handle", [Vector3(-radius, height, 0), Vector3(-radius * 0.9, height + radius * 0.9, 0), Vector3(radius * 0.9, height + radius * 0.9, 0), Vector3(radius, height, 0)], 0.006, "steel")
+	label(b, digit, Vector3(0, height * 0.5, radius * 0.9 + 0.004), Vector3.ZERO, height * 0.45, Color(0.92, 0.92, 0.88))
+	solid(b, Vector3(radius * 2.0, height, radius * 2.0), Vector3(0, height * 0.5, 0))
+
+# --- Door 006 (placeholder): the white room at the end of what is built so far -----------------------------------------------
+## It sits east of the corridor, behind Door 006. When Door 006 is built, this room and the Exit trigger are what get replaced.
 func _room_light(r: Node3D) -> void:
-	slab(r, "Floor", -4.2, -1.8, -26.0, -23.2, 0, "white_void")
-	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(-4.2, 1.5, -24.6), "white_void")
+	slab(r, "Floor", 1.8, 4.2, -26.0, -23.2, 0, "white_void")
+	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(4.2, 1.5, -24.6), "white_void")
 	for z in [-26.0, -23.2]:
-		box(r, "Side", Vector3(2.4, 3, 0.1), Vector3(-3.0, 1.5, z), "white_void")
-	box(r, "Top", Vector3(2.4, 0.1, 2.8), Vector3(-3.0, 2.85, -24.6), "white_void")
-	solid(r, Vector3(0.1, 3, 2.8), Vector3(-4.2, 1.5, -24.6))
+		box(r, "Side", Vector3(2.4, 3, 0.1), Vector3(3.0, 1.5, z), "white_void")
+	box(r, "Top", Vector3(2.4, 0.1, 2.8), Vector3(3.0, 2.85, -24.6), "white_void")
+	solid(r, Vector3(0.1, 3, 2.8), Vector3(4.2, 1.5, -24.6))
 	var light := SpotLight3D.new()
 	light.light_color = Color(1, 0.96, 0.88)
 	light.light_energy = 14.0
 	light.spot_range = 9.0
 	light.spot_angle = 48.0
 	light.shadow_enabled = true
-	put(r, light, "Spill", Vector3(-4.0, 1.4, -24.6), Vector3(0, -90, 0))
+	put(r, light, "Spill", Vector3(4.0, 1.4, -24.6), Vector3(0, 90, 0))
 	var exit := Area3D.new()
-	put(root, exit, "Exit", Vector3(-2.7, 1.2, -24.6))
+	put(root, exit, "Exit", Vector3(2.7, 1.2, -24.6))
 	var s := CollisionShape3D.new()
 	s.shape = BoxShape3D.new()
 	s.shape.size = Vector3(1.2, 2.4, 2.4)

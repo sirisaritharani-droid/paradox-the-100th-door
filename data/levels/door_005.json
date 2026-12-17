@@ -1,0 +1,5 @@
+{"id": 5, "title": "Low Tide", "world": 1, "difficulty": "Medium", "complete": "flag:door_006_open",
+ "objectives": [
+  {"text": "Give the crab pool exactly enough", "done": "flag:pools_solved", "hint": "Read the sizes painted on the two buckets and the number on the tide marker. Fill from the tap, empty down the drain, or pour one bucket into the other until one bucket holds the pool's number."},
+  {"text": "Take the key from the pool", "done": "item:tide_key", "hint": "The water has sunk. Look at the bottom of the pool."},
+  {"text": "Open Door 006", "done": "flag:door_006_open", "hint": "On the right side of the corridor, opposite Door 005. It has a key slot."}]}

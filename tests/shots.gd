@@ -24,6 +24,15 @@ const VIEWS := {
 	"photos": [Vector3(4.5, 0, -10.0), Vector3(4.6, 0.75, -8.9), "intro,power_on", "", false],
 	"stranger": [Vector3(0.3, 0, -12.6), Vector3(0, 1.3, -25), "intro,power_on,clocks_solved", "", false],
 	"door4": [Vector3(0.9, 0, -16.2), Vector3(-1.7, 1.2, -18), "intro,power_on,clocks_solved,stranger_seen,door_004_open", "", false],
+	# Door 005
+	"room5_door": [Vector3(-2.4, 0, -23.0), Vector3(-5.0, 1.0, -25.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "flashlight", true],
+	"room5_pool": [Vector3(-3.6, 0, -24.0), Vector3(-6.0, 0.4, -24.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "flashlight", true],
+	"room5_north": [Vector3(-3.4, 0, -24.0), Vector3(-3.6, 0.7, -26.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "flashlight", true],
+	"room5_south": [Vector3(-3.4, 0, -25.0), Vector3(-3.2, 1.2, -22.4), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "flashlight", true],
+	"room5_dry": [Vector3(-3.6, 0, -24.0), Vector3(-6.0, 0.3, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open" + ",pools_solved", "flashlight", true],
+	"door6": [Vector3(0.0, 0, -22.0), Vector3(1.7, 1.2, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open" + ",pools_solved", "tide_key", false],
+	"ui_pool": [Vector3(-4.2, 0, -24.6), Vector3(-5.2, 0.4, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "flashlight", false],
+	"ui_marker": [Vector3(-4.2, 0, -24.6), Vector3(-6.2, 0.7, -25.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "", false],
 	"ui_terminal": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
 	"ui_login": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
 	"ui_network": [Vector3(-7.3, 0, -6.3), Vector3(-9.2, 1.1, -5.6), "intro,power_on", "", false],
@@ -68,6 +77,13 @@ func _stage(id: String, game: Node) -> void:
 			for pair in [["heater", 0], ["kettle", 0], ["radio", 1]]:
 				game.breaker_view.choose(pair[0])
 				game.breaker_view.put(pair[1])
+		"ui_pool":
+			Journal.found = ["label_bucket_7", "label_bucket_4", "tide_marker"]
+			game.jugs_view.puzzle = JugsPuzzle.new()
+			EventBus.open_pool.emit(game.world.find_child("CrabPool", true, false))
+			for m in ["fill_0", "pour_0", "empty_1", "pour_0"]:
+				game.jugs_view.move(m)
+		"ui_marker": game.document_view.show_clue("tide_marker")
 		"ui_note4": game.document_view.show_clue("note_nightlight")
 		"ui_torch": game.document_view.show_clue("evidence_torch")
 		"ui_note": game.document_view.show_clue("note_password")

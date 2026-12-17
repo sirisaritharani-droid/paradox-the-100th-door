@@ -1,7 +1,7 @@
 # PARADOX: The 100th Door
 
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned.
-Doors 001-003 are playable.
+Doors 001-005 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 
