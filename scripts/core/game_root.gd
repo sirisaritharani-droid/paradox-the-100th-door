@@ -14,6 +14,7 @@ var jugs_view := JugsView.new()
 var shadow_view := ShadowView.new()
 var knock_view := KnockView.new()
 var hiding_view := HidingView.new()
+var cipher_view := CipherView.new()
 
 func _ready() -> void:
 	GameState.cutscene = false
@@ -39,7 +40,7 @@ func _ready() -> void:
 	hud = load("res://scripts/ui/hud.gd").new()
 	hud.player = player
 	ui.add_child(hud)
-	for view in [terminal_view, keypad_view, breaker_view, jugs_view, shadow_view, knock_view, hiding_view, pause_view, document_view]:
+	for view in [terminal_view, keypad_view, breaker_view, jugs_view, shadow_view, knock_view, hiding_view, cipher_view, pause_view, document_view]:
 		ui.add_child(view)
 	pause_view.player = player
 	pause_view.quit_to_menu.connect(_leave)

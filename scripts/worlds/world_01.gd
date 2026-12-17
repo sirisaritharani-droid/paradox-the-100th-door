@@ -63,7 +63,11 @@ func _on_flag(flag: String) -> void:
 			_say_later("eva_knock", 2.5)
 		"hiding_found":
 			_say_later("eva_found", 1.0)
-	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open", "rabbit_solved", "door_007_open", "door_007_entered", "knock_solved", "door_008_open", "door_008_entered", "hiding_found", "door_009_open"]:
+		"card_decoded":
+			_say_later("eva_card", 10.5)
+		"dollhouse_solved":
+			_say_later("eva_glass", 1.2)
+	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open", "rabbit_solved", "door_007_open", "door_007_entered", "knock_solved", "door_008_open", "door_008_entered", "hiding_found", "door_009_open", "door_009_entered", "card_decoded", "door_010_open", "door_010_entered", "dollhouse_solved", "door_011_open"]:
 		autosave.call_deferred()
 
 ## Door 004. The light comes on, and E.V.A. says one true thing and leaves the rest out.
@@ -83,7 +87,7 @@ func _rabbit_line() -> void:
 	await _wait(2.0)
 	Narrative.say("eva_rabbit")
 
-## Door 007 and 008. E.V.A. speaks once the room has had its moment.
+## Doors 007 to 010. E.V.A. speaks once the room has had its moment.
 func _say_later(id: String, seconds: float) -> void:
 	await _wait(seconds)
 	Narrative.say(id)
@@ -152,12 +156,12 @@ func _stranger_leaves() -> void:
 	Narrative.say("eva_four")
 
 func _on_exit(body: Node3D) -> void:
-	if body != player or GameState.cutscene or not GameState.has_flag("door_009_open"):
+	if body != player or GameState.cutscene or not GameState.has_flag("door_011_open"):
 		return
 	GameState.cutscene = true
 	GameState.set_flag("prototype_complete")
 	# Save in the house, so Continue does not start inside the light.
-	player.global_position = Vector3(4.2, 0.02, -31.8)
+	player.global_position = Vector3(2.7, 0.02, -35.4)
 	player.rotation.y = -1.2
 	SaveManager.save_game(player)
 	Audio.sfx("white_out", 0.0)

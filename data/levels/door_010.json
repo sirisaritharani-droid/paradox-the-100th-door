@@ -1,0 +1,5 @@
+{"id": 10, "title": "The House in the Box", "world": 1, "difficulty": "Hard", "complete": "flag:door_011_open",
+ "objectives": [
+  {"text": "Open Door 010", "done": "flag:door_010_entered", "hint": "On the right side of the corridor, opposite Door 009."},
+  {"text": "Make the little house match the floor plan", "done": "flag:dollhouse_solved", "hint": "Pick up a miniature, then tap a cell of the little house to set it down. Its twin moves in the big room, and the big room is the little house turned round. The plan on the wall says where everything stood on the day. Two pieces are glued down."},
+  {"text": "Take the way out", "done": "flag:door_011_open", "hint": "When the plan is right, the pale wall gives way. Please do not stand at the glass."}]}

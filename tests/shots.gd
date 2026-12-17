@@ -2,6 +2,7 @@ extends Node
 ## Takes pictures of the game. Run:
 ##   godot res://tests/shots.tscn -- <folder> [name,name...]
 
+const DOOR_9 := "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered,hiding_found,door_009_open"   ## everything up to the pale wall of Door 008
 const VIEWS := {
 	# name: [player position, look at, flags, items, flashlight]
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
@@ -54,6 +55,21 @@ const VIEWS := {
 	"room8_window": [Vector3(5.0, 0, -31.2), Vector3(6.4, 1.4, -28.4), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
 	"room8_open": [Vector3(4.6, 0, -30.8), Vector3(8.8, 1.1, -30.8), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered,hiding_found,door_009_open", "flashlight", false],
 	"ui_hiding": [Vector3(4.6, 0, -30.0), Vector3(4.6, 0.7, -31.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered", "flashlight", false],
+	# Door 009
+	"room9_in": [Vector3(-2.4, 0, -37.0), Vector3(-6.0, 1.2, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
+	"room9_table": [Vector3(-3.4, 0, -36.2), Vector3(-5.0, 0.85, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
+	"room9_banner": [Vector3(-4.0, 0, -37.0), Vector3(-7.4, 2.1, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
+	"room9_corner": [Vector3(-2.6, 0, -35.2), Vector3(-6.8, 1.0, -38.8), DOOR_9 + ",door_009_entered", "flashlight", false],
+	"room9_lit": [Vector3(-3.4, 0, -36.2), Vector3(-5.0, 0.85, -37.0), DOOR_9 + ",door_009_entered,card_decoded,door_010_open", "flashlight", false],
+	"ui_cipher": [Vector3(-3.4, 0, -36.2), Vector3(-5.0, 0.85, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
+	# Door 010
+	"room10_in": [Vector3(2.4, 0, -37.0), Vector3(5.5, 1.0, -37.0), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
+	"room10_house": [Vector3(2.7, 0, -37.0), Vector3(4.0, 0.85, -37.0), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
+	"room10_plan": [Vector3(3.0, 0, -36.2), Vector3(3.2, 1.45, -34.5), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
+	"room10_glass": [Vector3(2.6, 0, -35.8), Vector3(6.4, 1.0, -37.6), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
+	"room10_held": [Vector3(2.7, 0, -37.0), Vector3(4.0, 0.85, -37.0), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
+	"room10_solved": [Vector3(2.7, 0, -37.0), Vector3(5.5, 1.1, -37.2), DOOR_9 + ",card_decoded,door_010_open,door_010_entered,dollhouse_solved,door_011_open,world1_midpoint", "flashlight", false],
+	"room10_wall": [Vector3(3.25, 0, -37.0), Vector3(3.25, 1.2, -39.6), DOOR_9 + ",card_decoded,door_010_open,door_010_entered,dollhouse_solved,door_011_open,world1_midpoint", "flashlight", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
 	"ui_rabbit": [Vector3(3.6, 0, -23.0), Vector3(3.6, 1.6, -21.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "", false],
@@ -121,6 +137,17 @@ func _stage(id: String, game: Node) -> void:
 			hroom.puzzle.toggle("wardrobe")
 			hroom.puzzle.toggle("curtain")
 			EventBus.open_hiding.emit(hroom)
+		"ui_cipher":
+			var party: PartyRoom = game.world.find_child("PartyRoom", true, false)
+			GameState.set_flag("cipher_banner")
+			GameState.set_flag("cipher_present")
+			for ch in "HAPYBIRTD":
+				party.puzzle.assign(ch, ch)
+			EventBus.open_cipher.emit(party)
+			game.cipher_view.select("L")
+		"room10_held":
+			var lroom: LayoutRoom = game.world.find_child("LayoutRoom", true, false)
+			lroom.hold("chair")
 		"ui_rabbit": game.document_view.show_clue("evidence_rabbit")
 		"ui_marker": game.document_view.show_clue("tide_marker")
 		"ui_note4": game.document_view.show_clue("note_nightlight")
@@ -162,6 +189,9 @@ func _ready() -> void:
 		for i in 14:
 			await get_tree().process_frame
 			game.player.look_toward(v[1])
+		if id != "ui_journal" and game.pause_view.visible:
+			game.pause_view.close()      # losing window focus opens the pause menu, which is not what the picture is of
+			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
 		print("shot ", id)

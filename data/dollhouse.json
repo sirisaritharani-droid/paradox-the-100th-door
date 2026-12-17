@@ -1,0 +1,13 @@
+{
+  "columns": 4,
+  "rows": 3,
+  "note": "A model cell (c, r) shows in the real room at (columns - 1 - c, rows - 1 - r). Column 0 is on the left, row 0 is nearest the player. The real room is the model turned round.",
+  "pieces": {
+    "bed": {"name": "bed", "start": [1, 0], "target": [0, 0], "locked": false},
+    "wardrobe": {"name": "wardrobe", "start": [0, 2], "target": [3, 0], "locked": true},
+    "table": {"name": "table", "start": [3, 1], "target": [1, 1], "locked": false},
+    "chair": {"name": "chair", "start": [2, 2], "target": [2, 1], "locked": false},
+    "lamp": {"name": "lamp", "start": [1, 2], "target": [3, 2], "locked": false},
+    "shelf": {"name": "shelf", "start": [3, 0], "target": [0, 2], "locked": true}
+  }
+}

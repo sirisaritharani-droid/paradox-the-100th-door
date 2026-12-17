@@ -156,6 +156,17 @@ Choices made without asking (written down so they can be changed):
 
 ---
 
+### Door 009 and 010 as built
+Choices made without asking (written down so they can be changed):
+- **Corridor.** Doors 009 (left) and 010 (right) sit at z -37.0, one row past 007 and 008. Shut doors now start at 011. Unlocking follows the same pattern: `door_009_open` (set by Door 008's puzzle) opens Door 009, `door_010_open` (set when the card is read) opens Door 010, and using each sets `door_009_entered` or `door_010_entered`.
+- **Door 009 (cipher).** `cipher_puzzle.gd` + `data/cipher.json`; her alphabet is `mara_script.gd` + `data/mara_script.json` (made by `tools/asset_gen/mara_script.py`, 26 shapes, reusable in World 2). The message is FOR THE PERSON WHO ALWAYS COMES BACK. The back of the card gives only W and C. The banner (HAPPY BIRTHDAY), the label on the present (FOR DADDY) and the cake (SEVEN) give most of the rest, and K, L and M must be worked out from the words. Looking at each copies its symbols into the card's view. The player taps a symbol, then a letter; a letter moves if used twice. No typing, so it works on touch. Reading the card lights the candles, restarts the song and opens Door 010 four seconds later. The card then reads as evidence (`evidence_card`). Her letters are yellow because the party is inside her memory.
+- **Door 010 (layout).** `layout_puzzle.gd` + `data/dollhouse.json`. A 4 by 3 house on a table, six miniatures, two glued down (wardrobe, shelf). Moving a miniature moves its twin in the real room beyond the glass, and the real room is the model turned round. A floor plan on the wall shows the target. Pick up a piece, then set it on a cell: both are plain use presses, no dragging. When it matches, the real room lights, the figure in the yellow coat stands behind the glass and does not move, and E.V.A. says "Please step back from the glass." Five seconds later the pale wall in the north wall sinks onto the white alcove with the way out. `world1_midpoint` is set with `door_011_open`. Evidence: the tiny Door 001 with a figure in it (`evidence_miniature`), so evidence is now 10.
+- **Ending.** The prototype ending now needs `door_011_open` and sits in Door 010's alcove. Door 008's alcove is empty, like Door 006's.
+- **Layout fix.** An open corridor door swings a leaf into its room, so the dollhouse table sits far enough from the door to leave a gap to walk past.
+- **Sounds.** `party_song`, `candle_light`, `piece_lift`, `piece_set`, `glass_chime`; voices `eva_card`, `eva_glass`.
+
+---
+
 ## Door 007: Who's There
 
 **Memory.** Mara, about five, at the study door. She knocks, he answers "who's there?", and she makes up a different answer every time. It is a game. Her knock has a pattern: two quick, one slow, then a pause. This is the same hand that will later knock on the first door.

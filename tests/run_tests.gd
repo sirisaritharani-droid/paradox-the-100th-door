@@ -3,7 +3,7 @@ extends Node
 ## The playthrough walks with the real movement keys and only uses what is under the crosshair,
 ## so it fails if a wall, a prop or a missing condition would stop a real player.
 
-const RUN_LIMIT := 300.0   # seconds for the whole run
+const RUN_LIMIT := 420.0   # seconds for the whole run (the full playthrough takes about 215 s with ten doors)
 const WAIT_LIMIT := 20.0   # seconds for any single wait
 var _step := "starting"    # the last thing the test said it was doing
 var _started := 0
@@ -57,6 +57,8 @@ func _ready() -> void:
 	_test_shadow()
 	_test_rhythm()
 	_test_deduction()
+	_test_cipher()
+	_test_layout()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -192,6 +194,57 @@ func _test_deduction() -> void:
 	d.toggle("bath")
 	check(not d.crossed["bath"], "and crossed back in")
 
+func _test_cipher() -> void:
+	var seen := {}
+	for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+		seen[str(MaraScript.path(ch)) + str(MaraScript.dot(ch))] = true
+	check(seen.size() == 26, "every letter of Mara's alphabet has its own shape")
+	check(MaraScript.mesh("HAPPY BIRTHDAY", 0.3, 0.04).get_surface_count() == 1, "a sign of her letters makes one mesh")
+	var message := CipherPuzzle.message()
+	check(CipherPuzzle.words().size() == 7 and CipherPuzzle.symbols().size() == 17, "the card has seven words and seventeen different symbols")
+	var given := {}
+	for id in CipherPuzzle.sources():
+		for ch in CipherPuzzle.sources()[id].text:
+			given[ch] = true
+	for k in CipherPuzzle.known():
+		given[k] = true
+	var missing := CipherPuzzle.symbols().filter(func(s): return not given.has(s))
+	check(missing.size() == 3, "the room and the card's back give all but three letters, left: %s" % [missing])
+	var p := CipherPuzzle.new()
+	check(p.guesses == {"W": "W", "C": "C"} and not p.solved(), "the key on the back is filled in, the rest is not")
+	p.assign("W", "Z")
+	check(p.guesses["W"] == "W", "a letter from the key cannot be changed")
+	p.assign("F", "O")
+	p.assign("O", "O")
+	check(not p.guesses.has("F") and p.guesses["O"] == "O", "a letter stands for one symbol only, so it moves")
+	check(p.reading().begins_with("_O_ "), "the reading shows _ for what is not guessed, got " + p.reading())
+	for s in CipherPuzzle.symbols():
+		p.assign(s, s)
+	check(p.solved() and p.reading() == message, "the right letters read the message")
+	p.clear("L")
+	check(not p.solved(), "taking a letter away unsolves it")
+
+func _test_layout() -> void:
+	check(LayoutPuzzle.pieces().size() == 6 and LayoutPuzzle.columns() * LayoutPuzzle.rows() == 12, "six pieces in a house of twelve cells")
+	check(LayoutPuzzle.twin(LayoutPuzzle.twin(Vector2i(1, 2))) == Vector2i(1, 2), "turning the house round twice puts everything back")
+	check(Journal.catalog["floor_plan"].text.contains(LayoutPuzzle.plan_text()), "the plan on the wall shows the target layout")
+	var p := LayoutPuzzle.new()
+	check(not p.solved() and p.standing() == 2, "at the start only the two glued pieces stand where the plan says")
+	check(not p.place("wardrobe", Vector2i(2, 0)) and p.cells["wardrobe"] == Vector2i(0, 2), "a glued piece cannot move")
+	check(not p.place("lamp", Vector2i(0, 2)), "a cell that is taken is refused")
+	check(not p.place("lamp", Vector2i(4, 0)), "a cell outside the house is refused")
+	check(p.place("lamp", Vector2i(0, 0)) and p.moves == 1, "a free cell takes the piece")
+	for step in [["bed", Vector2i(3, 2)], ["table", Vector2i(2, 1)], ["chair", Vector2i(1, 1)]]:
+		check(not p.solved(), "not solved before the last piece")
+		p.place(step[0], step[1])
+	check(p.solved() and p.standing() == 6, "four moves round the glued pieces solve it")
+	var tries := 0
+	for id in LayoutPuzzle.pieces():
+		var q := LayoutPuzzle.new()
+		q.cells[id] = LayoutPuzzle.twin(LayoutPuzzle.target(id))
+		tries += 1 if q.real_cell(id) == LayoutPuzzle.target(id) else 0
+	check(tries == 6, "each piece's twin stands on its plan cell when the piece is turned round")
+
 func _test_load() -> void:
 	var p := LoadPuzzle.new()
 	check(not p.solved(), "breakers start unsolved")
@@ -226,7 +279,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 8, "eight doors are defined")
+	check(flags.size() == 10, "ten doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -338,6 +391,12 @@ func _until(condition: Callable, seconds: float) -> bool:
 		await get_tree().physics_frame
 	return false
 
+func reals_settled(lr: LayoutRoom) -> bool:
+	for id in lr.reals:
+		if lr.reals[id].position.distance_to(LayoutRoom.real_pos(lr.puzzle.real_cell(id))) > 0.01:
+			return false
+	return true
+
 func walk(points: Array) -> void:
 	for p in points:
 		_step = "walking to %s" % [p]
@@ -352,7 +411,10 @@ func walk(points: Array) -> void:
 			Input.action_press("move_forward")
 			await get_tree().physics_frame
 		Input.action_release("move_forward")
-		check(arrived, "walk to (%.1f, %.1f), stopped at %v" % [p[0], p[1], player.global_position])
+		var hit := ""
+		for k in player.get_slide_collision_count():
+			hit += " " + str(player.get_slide_collision(k).get_collider().get_path())
+		check(arrived, "walk to (%.1f, %.1f), stopped at %v, touching%s" % [p[0], p[1], player.global_position, hit])
 	await _frames(12)
 
 func use(point: Vector3, expected: String) -> void:
@@ -752,11 +814,101 @@ func _playthrough() -> void:
 	game.document_view.close()
 	check(await _until(func(): return flag.call("door_009_open"), 10.0), "the pale wall gives way")
 	check(hr.panel.position.y < -2.0, "the wall has sunk into the floor")
+	# Door 009
+	await walk([[2.6, -30.8], [0.0, -30.8], [0.0, -37.0]])
+	check(LevelManager.current_objective().text == "Open Door 009", "the objective moves on to Door 009")
+	await use(Vector3(-1.7, 1.0, -37.0), "door 009")
+	await _frames(130)
+	check(flag.call("door_009_entered"), "Door 009 opens")
+	await walk([[-2.6, -37.0], [-3.2, -37.0]])
+	check(LevelManager.current_objective().text == "Read the card in her letters", "the objective moves on to the card")
+	var pr: PartyRoom = game.world.find_child("PartyRoom", true, false)
+	await use(Vector3(-7.3, 2.1, -37.0), "banner")
+	check(pr.seen("banner"), "looking at the banner copies its words onto the card")
+	await walk([[-3.6, -37.4]])
+	await use(Vector3(-4.62, 0.84, -37.66), "label")
+	check(pr.seen("present"), "looking at the label copies it too")
+	await walk([[-3.6, -37.0]])
+	await use(Vector3(-5.0, 0.9, -37.0), "cake")
+	check(pr.seen("cake"), "and the cake")
+	await walk([[-3.4, -36.2]])
+	await use(Vector3(-4.72, 0.91, -36.38), "card")
+	var cv: CipherView = game.cipher_view
+	check(cv.visible, "the card opens its view")
+	await _frames(3)
+	cv.select("F")
+	await _frames(3)
+	var f_button: Button = null
+	for b in cv.find_children("*", "Button", true, false):
+		if b.text == "F" and not b.disabled and f_button == null:
+			f_button = b
+	check(f_button != null, "with a symbol chosen the letters can be pressed")
+	await _click(f_button)
+	check(pr.puzzle.guesses.get("F", "") == "F", "pressing a letter puts it under the symbol")
+	cv.select("L")
+	cv.choose("M")
+	check(pr.puzzle.guesses["L"] == "M" and not pr.solved(), "a wrong letter is only written down")
+	cv.choose("L")
+	for s in CipherPuzzle.symbols():
+		cv.select(s)
+		cv.choose(s)
+	check(await _until(func(): return flag.call("card_decoded"), 3.0), "the right letters decode the card")
+	check(await _until(func(): return not GameState.ui_open, 4.0), "the card view closes by itself")
+	check(pr.flames.visible, "the candles are lit")
+	check(await _until(func(): return flag.call("door_010_open"), 8.0), "the song carries on, and Door 010 opens")
+	await use(Vector3(-4.72, 0.91, -36.38), "the card")
+	check("evidence_card" in Journal.found and Journal.evidence_count() == 9, "the decoded card is evidence")
+	game.document_view.close()
+	# Door 010
+	await walk([[-3.0, -37.0], [0.0, -37.0]])
+	check(LevelManager.current_objective().text == "Open Door 010", "the objective moves on to Door 010")
+	await use(Vector3(1.7, 1.0, -37.0), "door 010")
+	await _frames(130)
+	check(flag.call("door_010_entered"), "Door 010 opens")
+	await walk([[2.6, -37.0], [2.6, -36.2]])
+	check(LevelManager.current_objective().text == "Make the little house match the floor plan", "the objective moves on to the dollhouse")
+	await use(Vector3(3.2, 1.45, -34.52), "floor plan")
+	check("floor_plan" in Journal.found, "the floor plan is in the journal")
+	game.document_view.close()
+	await walk([[2.6, -36.9]])
+	await use(Vector3(4.0, 0.9, -36.32), "tiny door")
+	check("evidence_miniature" in Journal.found and Journal.evidence_count() == 10, "the tiny door with the figure in it is evidence")
+	game.document_view.close()
+	var lr: LayoutRoom = game.world.find_child("LayoutRoom", true, false)
+	var lift := func(id: String) -> Vector3:
+		var top: float = {"bed": 0.5, "wardrobe": 1.6, "table": 0.75, "chair": 0.9, "lamp": 1.1, "shelf": 1.3}[id] * 0.17
+		return lr.models[id].global_position + Vector3(0, top, 0)
+	await walk([[2.6, -37.0]])
+	await use(lift.call("wardrobe"), "wardrobe")
+	check(lr.held == "" and lr.puzzle.cells["wardrobe"] == Vector2i(0, 2), "the glued wardrobe does not come away")
+	await use(lift.call("lamp"), "Pick up the lamp")
+	check(lr.held == "lamp", "using the lamp picks it up")
+	var refused := not lr.place(Vector2i(0, 2))
+	check(refused and lr.held == "lamp" and lr.puzzle.cells["lamp"] == Vector2i(1, 2), "the wardrobe's cell is taken, so the lamp stays in hand")
+	lr.release()
+	check(lr.held == "", "putting the lamp back leaves nothing in hand")
+	for move in [["chair", Vector2i(1, 1)], ["bed", Vector2i(3, 2)], ["lamp", Vector2i(0, 0)], ["table", Vector2i(2, 1)]]:
+		var id: String = move[0]
+		await walk([[3.2, -37.0], [3.25, -38.1]])      # off to one side, so the glued shelf and the wardrobe do not stand in the way
+		if lr.held == "":
+			await use(lift.call(id), "Pick up the " + id)
+		check(lr.held == id, "the %s is in hand" % id)
+		var slot_at := LayoutRoom.model_pos(move[1])
+		if id == "table":
+			await walk([[3.2, -36.9]])      # straight along its row, past the chair that now stands at the front
+		await use(Vector3(slot_at.x, 0.83, slot_at.z + lr.global_position.z), "Set the %s here" % id)
+		check(lr.puzzle.cells[id] == move[1], "the %s is set down" % id)
+		check(await _until(func(): return reals_settled(lr), 3.0), "its twin moves in the real room")
+	check(await _until(func(): return flag.call("dollhouse_solved"), 4.0), "the house matches the plan")
+	check(lr.figure.visible, "someone stands behind the glass")
+	check(await _until(func(): return flag.call("door_011_open"), 12.0), "the pale wall gives way")
+	check(lr.panel.position.y < -2.0, "the wall has sunk into the floor")
+	check(LayoutPuzzle.new().standing() == 2, "the rules still start from the scrambled house")
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	await walk([[6.0, -30.8], [6.9, -30.8]])
-	player.look_toward(Vector3(9.5, 1.2, -30.8))
+	await walk([[3.2, -37.0], [3.2, -38.6], [3.25, -38.9]])
+	player.look_toward(Vector3(3.25, 1.2, -42.0))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 6.0)
 	Input.action_release("move_forward")

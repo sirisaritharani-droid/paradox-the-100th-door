@@ -64,7 +64,9 @@ func _world() -> void:
 	_room_light(group(root, "Room006_Beyond"), -24.6, false)
 	_room_study(group(root, "Room007_Study"))
 	_room_house(group(root, "Room008_House"))
-	_room_light(group(root, "Room008_Beyond"), -30.8, true)
+	_room_light(group(root, "Room008_Beyond"), -30.8, false)
+	_room_party(group(root, "Room009_Party"))
+	_room_dollhouse(group(root, "Room010_Dollhouse"))
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -323,8 +325,8 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
-	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28]])
+	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
@@ -333,13 +335,15 @@ func _corridor(r: Node3D) -> void:
 	door(r, 6, Vector3(1.7, 0, -24.6), -90, {"needs": "item:tide_key", "opens_flag": "door_006_open", "denied_text": "A key slot under the handle. Something small and green would fit."})
 	door(r, 7, Vector3(-1.7, 0, -30.8), 90, {"needs": "flag:door_007_open", "opens_flag": "door_007_entered", "denied_text": "The lamp is red. Something in another room has to give way first."})
 	door(r, 8, Vector3(1.7, 0, -30.8), -90, {"needs": "flag:door_008_open", "opens_flag": "door_008_entered", "denied_text": "The lamp is red. The way to this one is opened from the next door along."})
+	door(r, 9, Vector3(-1.7, 0, -37.0), 90, {"needs": "flag:door_009_open", "opens_flag": "door_009_entered", "denied_text": "The lamp is red. Something in the house has to be found first."})
+	door(r, 10, Vector3(1.7, 0, -37.0), -90, {"needs": "flag:door_010_open", "opens_flag": "door_010_entered", "denied_text": "The lamp is red. The way to this one is opened from the card in the next room along."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# everything past the gate
-	var n := 9
-	var z := -34.4
+	var n := 11
+	var z := -40.1
 	while z > -59.0:
 		for side in [-1.0, 1.0]:
 			_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, z), -side * 90), "%03d" % n)
@@ -1101,6 +1105,287 @@ func _room_house(r: Node3D) -> void:
 	put(r, glow, "Glow", Vector3(4.6, 2.2, cz))
 
 
+# --- Door 009: the party ---------------------------------------------------------------------
+## A party room stopped mid-song. Her letters are on the banner, the present's label and the cake. The card is on the table.
+func _room_party(r: Node3D) -> void:
+	var cz := -37.0
+	slab(r, "Floor", -7.4, -1.8, cz - 2.5, cz + 2.5, 0, "wood_world")
+	slab(r, "Ceiling", -7.4, -1.8, cz - 2.5, cz + 2.5, 2.8, "concrete_world", false)
+	wall(r, 0, cz + 2.6, -7.6, -1.7, 2.8)
+	wall(r, 0, cz - 2.6, -7.6, -1.7, 2.8)
+	wall(r, 2, -7.5, cz - 2.7, cz + 2.7, 2.8)
+	box(r, "Rug", Vector3(3.2, 0.012, 2.6), Vector3(-4.8, 0.006, cz), "fabric", 0.004)
+	var room: Node3D = put(r, PartyRoom.new(), "PartyRoom", Vector3(-5.0, 0, cz))
+	# the table, with a cloth
+	var table := group(r, "Table", Vector3(-5.0, 0, cz))
+	box(table, "Top", Vector3(0.95, 0.05, 1.9), Vector3(0, 0.73, 0), "wood", 0.008)
+	box(table, "Cloth", Vector3(1.05, 0.016, 2.0), Vector3(0, 0.763, 0), "white", 0.004)
+	for p in [[-0.4, -0.85], [0.4, -0.85], [-0.4, 0.85], [0.4, 0.85]]:
+		box(table, "Leg", Vector3(0.06, 0.71, 0.06), Vector3(p[0], 0.355, p[1]), "wood", 0.005)
+	solid(table, Vector3(1.0, 0.8, 1.9), Vector3(0, 0.4, 0))
+	# the cake: seven candles, and its word in icing
+	var plate := lathe(room, "Plate", [Vector2(0.0, 0.0), Vector2(0.26, 0.0), Vector2(0.27, 0.012), Vector2(0.0, 0.012)], "chrome", Vector3(0, 0.771, 0), Vector3.ZERO, 32)
+	lathe(room, "Cake", [Vector2(0.0, 0.0), Vector2(0.20, 0.0), Vector2(0.20, 0.085), Vector2(0.0, 0.085)], "white", Vector3(0, 0.783, 0), Vector3.ZERO, 32)
+	lathe(room, "Icing", [Vector2(0.0, 0.0), Vector2(0.206, 0.0), Vector2(0.206, 0.02), Vector2(0.0, 0.02)], "orange", Vector3(0, 0.868, 0), Vector3.ZERO, 32)
+	var flames := group(room, "Flames", Vector3(0, 0.89, 0))
+	for i in 7:
+		var a := TAU * i / 7.0
+		var at := Vector3(cos(a) * 0.12, 0, sin(a) * 0.12)
+		rod(room, "Candle", Vector3(at.x, 0.888, at.z), Vector3(at.x, 0.97, at.z), 0.007, "white", 8)
+		lathe(flames, "Flame", [Vector2(0.001, 0.0), Vector2(0.011, 0.012), Vector2(0.001, 0.045)], "lamp_warm", at + Vector3(0, 0.08, 0), Vector3.ZERO, 8)
+	var warm := OmniLight3D.new()
+	warm.light_color = Color(1.0, 0.78, 0.5)
+	warm.omni_range = 3.0
+	warm.light_energy = 0.9
+	put(flames, warm, "Glow", Vector3(0, 0.3, 0))
+	var cake: Node3D = interactive(room, CipherClue.new(), "CakeSign", {"prompt": "Look at the cake", "source": "cake"}, Vector3(0.0, 0.85, 0.0))
+	solid(cake, Vector3(0.5, 0.2, 0.5), Vector3.ZERO)
+	var tag := group(room, "IcingSign", Vector3(0.30, 0.81, 0.0), 90)
+	box(tag, "Board", Vector3(0.50, 0.10, 0.008), Vector3(0, 0.0, 0), "white", 0.002)
+	_glyphs(tag, "SEVEN", Vector3(0, 0, 0.006), 0.07)
+	# the present, and its label
+	box(room, "Present", Vector3(0.30, 0.22, 0.30), Vector3(0.05, 0.874, -0.65), "locker", 0.01, Vector3(0, 12, 0))
+	box(room, "Ribbon", Vector3(0.31, 0.225, 0.04), Vector3(0.05, 0.874, -0.65), "orange", 0.004, Vector3(0, 12, 0))
+	box(room, "Ribbon", Vector3(0.04, 0.225, 0.31), Vector3(0.05, 0.874, -0.65), "orange", 0.004, Vector3(0, 12, 0))
+	var label_clue: Node3D = interactive(room, CipherClue.new(), "PresentLabel", {"prompt": "Look at the label", "source": "present"}, Vector3(0.38, 0.84, -0.66), 90)
+	box(label_clue, "Board", Vector3(0.50, 0.10, 0.008), Vector3.ZERO, "white", 0.002)
+	_glyphs(label_clue, "FOR DADDY", Vector3(0, 0, 0.006), 0.065)
+	solid(label_clue, Vector3(0.54, 0.14, 0.06), Vector3.ZERO)
+	# the card, standing on the table
+	var card: Node3D = interactive(room, CipherCard.new(), "Card", {}, Vector3(0.28, 0.91, 0.62), 82)
+	box(card, "Paper", Vector3(0.24, 0.30, 0.006), Vector3.ZERO, "white", 0.002, Vector3(-8, 0, 0))
+	for e in [[0.0, 0.14, 0.24, 0.006], [0.0, -0.14, 0.24, 0.006], [-0.115, 0.0, 0.006, 0.28], [0.115, 0.0, 0.006, 0.28]]:
+		box(card, "Edge", Vector3(e[2], e[3], 0.003), Vector3(e[0], e[1], 0.005), "raincoat", 0.001, Vector3(-8, 0, 0))
+	label(card, "7", Vector3(0, 0.0, 0.006), Vector3(-8, 0, 0), 0.20, Color(0.93, 0.70, 0.20), "barlow-condensed-latin-600-normal", false)
+	solid(card, Vector3(0.28, 0.34, 0.08), Vector3.ZERO)
+	var foot := box(room, "CardFoot", Vector3(0.14, 0.012, 0.10), Vector3(0.30, 0.775, 0.62), "white", 0.002, Vector3(0, 82, 0))
+	foot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# paper hats, chairs, balloons: everyone has just got up
+	var hats := [[-5.4, 0.79, cz - 0.3, "orange"], [-4.7, 0.79, cz + 0.2, "locker"], [-5.2, 0.79, cz + 0.8, "white"]]
+	for h in hats:
+		lathe(r, "Hat", [Vector2(0.07, 0.0), Vector2(0.065, 0.01), Vector2(0.0, 0.19)], h[3], Vector3(h[0], h[1] - 0.02, h[2]), Vector3(0, 0, 0), 14)
+	lathe(r, "FallenHat", [Vector2(0.07, 0.0), Vector2(0.065, 0.01), Vector2(0.0, 0.19)], "orange", Vector3(-3.6, 0.07, cz - 0.9), Vector3(0, 0, 80), 14)
+	for c in [[-5.0, cz - 1.45, 0.0], [-5.0, cz + 1.45, 180.0], [-6.0, cz - 0.3, 270.0], [-3.5, cz + 1.6, 100.0]]:
+		_party_chair(r, Vector3(c[0], 0, c[1]), c[2])
+	for b in [[-7.0, 2.4, cz - 2.3, "orange"], [-6.7, 2.25, cz - 2.2, "locker"], [-7.1, 2.1, cz - 2.35, "white"]]:
+		var balloon := mesh(r, "Balloon", _ball(0.17), b[3], Vector3(b[0], b[1], b[2]))
+		balloon.scale = Vector3(0.9, 1.15, 0.9)
+		rod(r, "String", Vector3(b[0], b[1] - 0.2, b[2]), Vector3(-6.9, 1.1, cz - 2.3), 0.0025, "white", 4)
+	# the banner: her letters, one to a flag, on the west wall
+	var banner := group(r, "Banner", Vector3(-7.38, 2.12, cz), 90)
+	var text := "HAPPY BIRTHDAY"
+	var height := 0.27
+	var step := height * 1.13
+	var x := -MaraScript.width(text, height) * 0.5
+	rod(banner, "Line", Vector3(-2.2, 0.26, 0.0), Vector3(2.2, 0.26, 0.0), 0.006, "white", 4)
+	for ch in text:
+		if ch == " ":
+			x += step * 0.6
+			continue
+		box(banner, "Flag", Vector3(height * 0.9, height * 1.15, 0.008), Vector3(x + height * 0.4, 0.0, 0.0), "black" if int(x * 10) % 2 == 0 else "locker", 0.003)
+		x += step
+	_glyphs(banner, text, Vector3(0, 0.0, 0.007), height)
+	var sign_clue: Node3D = interactive(room, CipherClue.new(), "BannerLook", {"prompt": "Look at the banner", "source": "banner"}, Vector3(-2.3, 2.1, 0.0), 90)
+	solid(sign_clue, Vector3(0.16, 0.5, 4.2), Vector3.ZERO)
+	fixture(r, "Light", Vector3(-4.6, 2.79, cz), 90, "steady", 0.9, false, 6.0)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.84, 0.62)
+	glow.omni_range = 5.5
+	glow.light_energy = 0.55
+	put(r, glow, "Glow", Vector3(-4.6, 2.2, cz))
+
+## Mara's letters as one flat yellow shape. Centred on `pos`, facing local +z.
+func _glyphs(at: Node, text: String, pos: Vector3, height: float) -> void:
+	var m := MaraScript.mesh(text, height, height * 0.13)
+	var n := mesh(at, "Letters", m, "raincoat", pos + Vector3(-MaraScript.width(text, height) * 0.5, -height * 0.5, 0))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.material_override = n.material_override.duplicate()
+	n.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	n.material_override.emission_enabled = true
+	n.material_override.emission = Color(0.93, 0.62, 0.10)
+	n.material_override.emission_energy_multiplier = 0.55
+
+func _party_chair(r: Node, pos: Vector3, yaw: float) -> void:
+	var c := group(r, "PartyChair", pos, yaw)
+	box(c, "Seat", Vector3(0.42, 0.04, 0.42), Vector3(0, 0.45, 0), "wood", 0.006)
+	box(c, "Back", Vector3(0.42, 0.45, 0.04), Vector3(0, 0.7, -0.19), "wood", 0.006)
+	for p in [[-0.18, -0.18], [-0.18, 0.18], [0.18, -0.18], [0.18, 0.18]]:
+		box(c, "Leg", Vector3(0.04, 0.44, 0.04), Vector3(p[0], 0.22, p[1]), "wood", 0.004)
+	solid(c, Vector3(0.44, 0.9, 0.44), Vector3(0, 0.45, 0))
+
+# --- Door 010: the house in the box ------------------------------------------------------------
+## A table with a dollhouse, a glass wall, and the real room it was copied from. The real room is the model turned round.
+func _room_dollhouse(r: Node3D) -> void:
+	var cz := -37.0
+	slab(r, "Floor", 1.8, 4.7, cz - 2.5, cz + 2.5, 0, "wood_world")
+	slab(r, "RealFloor", 4.7, 7.4, cz - 2.5, cz + 2.5, 0, "concrete_world")
+	slab(r, "Ceiling", 1.8, 7.4, cz - 2.5, cz + 2.5, 2.8, "concrete_world", false)
+	wall(r, 0, cz + 2.6, 1.7, 7.6, 2.8)
+	wall(r, 0, cz - 2.6, 1.7, 7.6, 2.8, [[3.25, 1.7, 2.3]])
+	wall(r, 2, 7.5, cz - 2.7, cz + 2.7, 2.8)
+	# the glass wall, floor to ceiling, in a steel frame
+	var glass := group(r, "GlassWall", Vector3(4.7, 0, cz))
+	for z in [-2.5, 0.0, 2.5]:
+		box(glass, "Post", Vector3(0.12, 2.8, 0.1), Vector3(0, 1.4, z), "steel_dark", 0.008)
+	for y in [0.06, 2.74]:
+		box(glass, "Rail", Vector3(0.12, 0.12, 5.0), Vector3(0, y, 0), "steel_dark", 0.008)
+	var pane := box(glass, "Pane", Vector3(0.02, 2.6, 4.9), Vector3(0, 1.4, 0), "glass", 0.0005)
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pane.material_override = pane.material_override.duplicate()     # no mirror: the ceiling lights would bloom in it
+	pane.material_override.metallic = 0.0
+	pane.material_override.roughness = 0.5
+	pane.material_override.metallic_specular = 0.1
+	solid(glass, Vector3(0.14, 2.8, 5.0), Vector3(0, 1.4, 0))
+	# the real room: grid painted on the floor
+	for i in 5:
+		box(r, "Line", Vector3(0.012, 0.004, 4.2), Vector3(4.9 + i * 0.8, 0.002, cz), "black", 0.0005)
+	for i in 5:
+		box(r, "Line", Vector3(2.4, 0.004, 0.012), Vector3(6.1, 0.002, cz - 2.1 + i * 1.05), "black", 0.0005)
+	box(r, "Window", Vector3(0.04, 1.3, 1.6), Vector3(7.4, 1.5, cz), "plaster", 0.004)
+	var rl := OmniLight3D.new()
+	rl.light_color = Color(1.0, 0.88, 0.7)
+	rl.omni_range = 6.5
+	rl.light_energy = 0.35
+	var room: Node3D = put(r, LayoutRoom.new(), "LayoutRoom", Vector3(0, 0, cz))
+	put(room, rl, "RealLight", Vector3(6.0, 2.4, 0))
+	# the table and the little house on it
+	var table := group(r, "Table", Vector3(4.05, 0, cz))
+	box(table, "Top", Vector3(0.74, 0.05, 1.8), Vector3(0, 0.76, 0), "wood", 0.008)
+	for p in [[-0.3, -0.8], [0.3, -0.8], [-0.3, 0.8], [0.3, 0.8]]:
+		box(table, "Leg", Vector3(0.06, 0.74, 0.06), Vector3(p[0], 0.37, p[1]), "wood", 0.005)
+	solid(table, Vector3(0.78, 0.8, 1.8), Vector3(0, 0.4, 0))
+	var house := group(r, "Dollhouse", Vector3(0, 0, cz))
+	box(house, "Floor", Vector3(0.52, 0.02, 0.92), Vector3(4.00, 0.80, 0), "white", 0.004)
+	box(house, "Back", Vector3(0.025, 0.24, 0.92), Vector3(4.275, 0.92, 0), "plaster", 0.003)
+	for z in [-0.455, 0.455]:
+		box(house, "Side", Vector3(0.52, 0.22, 0.025), Vector3(4.00, 0.91, z), "plaster", 0.003)
+	box(house, "Window", Vector3(0.012, 0.09, 0.12), Vector3(4.26, 0.95, 0.15), "black", 0.002)
+	for i in 5:
+		box(house, "Line", Vector3(0.002, 0.003, 0.84), Vector3(3.76 + i * 0.16, 0.811, 0), "black", 0.0003)
+	for i in 5:
+		box(house, "Line", Vector3(0.48, 0.003, 0.002), Vector3(4.00, 0.811, -0.42 + i * 0.21), "black", 0.0003)
+	solid(house, Vector3(0.55, 0.05, 0.95), Vector3(4.0, 0.81, 0))
+	# the twelve cells, then the six pieces and their twins
+	for c in LayoutPuzzle.columns():
+		for rw in LayoutPuzzle.rows():
+			var cell := Vector2i(c, rw)
+			var pos := LayoutRoom.model_pos(cell)
+			var slot: Node3D = interactive(room, LayoutSlot.new(), "Slot_%d_%d" % [c, rw], {"cell": cell}, Vector3(pos.x, 0.83, pos.z))
+			solid(slot, Vector3(0.15, 0.03, 0.20), Vector3.ZERO)
+	for id in LayoutPuzzle.pieces():
+		var m: Node3D = interactive(room, LayoutPiece.new(), "M_" + id, {"id": id}, Vector3.ZERO)
+		_doll(m, id, 0.2)
+		var h: float = {"bed": 0.5, "wardrobe": 1.6, "table": 0.75, "chair": 0.9, "lamp": 1.1, "shelf": 1.3}[id]
+		solid(m, Vector3(0.14, h * 0.2, 0.19), Vector3(0, h * 0.1, 0))
+		if LayoutPuzzle.is_locked(id):
+			rod(m, "Pin", Vector3(0, -0.01, 0), Vector3(0, 0.012, 0), 0.009, "brass", 8)
+		_doll(group(room, "R_" + id), id, 1.0)
+	# what is on the table besides the house
+	var note: Node3D = interactive(r, Readable.new(), "DollNote", {"prompt": "Read the note", "clue": "note_dollhouse"}, Vector3(3.7, 0.79, cz - 0.7), 80)
+	box(note, "Paper", Vector3(0.20, 0.004, 0.26), Vector3.ZERO, "white", 0.001)
+	box(note, "Crayon", Vector3(0.012, 0.012, 0.09), Vector3(0.12, 0.01, 0.0), "raincoat", 0.002, Vector3(0, 40, 0))
+	solid(note, Vector3(0.24, 0.05, 0.3), Vector3.ZERO)
+	var mini: Node3D = interactive(r, Readable.new(), "MiniDoor", {"prompt": "Look at the tiny door", "clue": "evidence_miniature"}, Vector3(4.0, 0.79, cz + 0.68))
+	for x in [-0.045, 0.045]:
+		box(mini, "Frame", Vector3(0.012, 0.19, 0.03), Vector3(x, 0.095, 0), "steel_dark", 0.002)
+	box(mini, "Frame", Vector3(0.10, 0.012, 0.03), Vector3(0, 0.196, 0), "steel_dark", 0.002)
+	box(mini, "Leaf", Vector3(0.008, 0.18, 0.08), Vector3(-0.05, 0.095, -0.05), "steel", 0.002, Vector3(0, -80, 0))
+	label(mini, "001", Vector3(0, 0.222, 0.0), Vector3(0, -90, 0), 0.03, Color(0.80, 0.78, 0.68), "barlow-condensed-latin-600-normal", false)
+	lathe(mini, "Body", [Vector2(0.001, 0.0), Vector2(0.012, 0.0), Vector2(0.014, 0.05), Vector2(0.001, 0.07)], "white", Vector3(0, 0.0, 0), Vector3.ZERO, 8)
+	mesh(mini, "Head", _ball(0.011), "white", Vector3(0, 0.082, 0))
+	solid(mini, Vector3(0.12, 0.24, 0.12), Vector3(0, 0.11, 0))
+	# the floor plan on the south wall, drawn the way it looked through the glass
+	var plan: Node3D = interactive(r, Readable.new(), "FloorPlan", {"prompt": "Read the floor plan", "clue": "floor_plan"}, Vector3(3.2, 1.45, cz + 2.48), 180)
+	box(plan, "Sheet", Vector3(0.74, 0.58, 0.01), Vector3.ZERO, "white", 0.003)
+	for c in 4:
+		for rw in 3:
+			var here := ""
+			for id in LayoutPuzzle.pieces():
+				if LayoutPuzzle.target(id) == Vector2i(c, rw):
+					here = id[0].to_upper()
+			var cell_x := -0.255 + c * 0.17
+			var cell_y := -0.17 + rw * 0.17          # row 0 is nearest, drawn at the bottom
+			box(plan, "Cell", Vector3(0.15, 0.15, 0.004), Vector3(cell_x, cell_y, 0.007), "steel_dark" if here != "" else "plastic", 0.002)
+			if here != "":
+				label(plan, here, Vector3(cell_x, cell_y, 0.011), Vector3.ZERO, 0.11, Color(0.92, 0.9, 0.82), "barlow-condensed-latin-600-normal", false)
+	solid(plan, Vector3(0.8, 0.64, 0.06), Vector3.ZERO)
+	# the pale wall, and the figure who stands behind the glass once the house is right
+	var panel := group(room, "Panel", Vector3(3.25, 0, -2.6))
+	box(panel, "Sheet", Vector3(1.76, 2.34, 0.05), Vector3(0, 1.17, 0), "white", 0.002)
+	solid(panel, Vector3(1.76, 2.34, 0.06), Vector3(0, 1.17, 0))
+	_stranger(room, Vector3(5.1, 0, -2.2), "Figure", -90)
+	_alcove_north(r, 3.25, cz - 2.6)
+	fixture(r, "Light", Vector3(3.0, 2.79, cz), 90, "steady", 0.9, false, 6.0)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.86, 0.66)
+	glow.omni_range = 5.0
+	glow.light_energy = 0.5
+	put(r, glow, "Glow", Vector3(3.0, 2.2, cz))
+
+## One piece of furniture, `s` times its real size. Front faces -x. `at` stands on the floor, centred on its cell.
+func _doll(at: Node3D, id: String, s: float) -> void:
+	var b := func(n: String, size: Vector3, pos: Vector3, material: String) -> void:
+		box(at, n, size * s, pos * s, material, 0.01 * s)
+	match id:
+		"bed":
+			b.call("Frame", Vector3(0.62, 0.12, 0.9), Vector3(0, 0.2, 0), "wood")
+			b.call("Mattress", Vector3(0.58, 0.10, 0.84), Vector3(0, 0.31, 0), "white")
+			b.call("Blanket", Vector3(0.40, 0.04, 0.86), Vector3(-0.08, 0.38, 0), "orange")
+			b.call("Pillow", Vector3(0.16, 0.06, 0.34), Vector3(0.22, 0.39, 0), "white")
+			b.call("Head", Vector3(0.04, 0.50, 0.9), Vector3(0.31, 0.25, 0), "wood")
+			for p in [[-0.28, -0.42], [-0.28, 0.42]]:
+				b.call("Leg", Vector3(0.05, 0.16, 0.05), Vector3(p[0], 0.08, p[1]), "wood")
+		"wardrobe":
+			b.call("Body", Vector3(0.56, 1.6, 0.9), Vector3(0, 0.8, 0), "leather")
+			b.call("Seam", Vector3(0.012, 1.5, 0.012), Vector3(-0.285, 0.8, 0), "black")
+			for z in [-0.06, 0.06]:
+				b.call("Knob", Vector3(0.03, 0.03, 0.03), Vector3(-0.30, 0.8, z * 1.2), "brass")
+			b.call("Crown", Vector3(0.6, 0.06, 0.94), Vector3(0, 1.63, 0), "leather")
+		"table":
+			b.call("Top", Vector3(0.62, 0.05, 0.86), Vector3(0, 0.72, 0), "wood")
+			for p in [[-0.26, -0.37], [0.26, -0.37], [-0.26, 0.37], [0.26, 0.37]]:
+				b.call("Leg", Vector3(0.05, 0.70, 0.05), Vector3(p[0], 0.35, p[1]), "wood")
+		"chair":
+			b.call("Seat", Vector3(0.42, 0.04, 0.42), Vector3(0, 0.45, 0), "plastic")
+			b.call("Back", Vector3(0.04, 0.45, 0.42), Vector3(0.19, 0.69, 0), "plastic")
+			for p in [[-0.18, -0.18], [-0.18, 0.18], [0.18, -0.18], [0.18, 0.18]]:
+				b.call("Leg", Vector3(0.04, 0.44, 0.04), Vector3(p[0], 0.22, p[1]), "plastic")
+		"lamp":
+			b.call("Base", Vector3(0.26, 0.04, 0.26), Vector3(0, 0.02, 0), "brass")
+			b.call("Pole", Vector3(0.035, 0.9, 0.035), Vector3(0, 0.5, 0), "brass")
+			lathe(at, "Shade", [Vector2(0.10 * s, 0.0), Vector2(0.20 * s, 0.0), Vector2(0.20 * s, 0.002 * s), Vector2(0.10 * s, 0.30 * s), Vector2(0.09 * s, 0.30 * s)], "white", Vector3(0, 0.82 * s, 0), Vector3.ZERO, 16)
+		"shelf":
+			b.call("SideA", Vector3(0.32, 1.3, 0.03), Vector3(0, 0.65, -0.39), "locker")
+			b.call("SideB", Vector3(0.32, 1.3, 0.03), Vector3(0, 0.65, 0.39), "locker")
+			b.call("Back", Vector3(0.02, 1.3, 0.8), Vector3(0.15, 0.65, 0), "locker")
+			for y in [0.05, 0.4, 0.75, 1.1, 1.29]:
+				b.call("Board", Vector3(0.32, 0.03, 0.8), Vector3(0, y, 0), "locker")
+			for k in 5:
+				b.call("Book", Vector3(0.18, 0.24, 0.05), Vector3(0.02, 0.54, -0.28 + k * 0.1), ["orange", "white", "black", "leather", "orange"][k])
+
+## A small white room off the north wall, with the way out in it.
+func _alcove_north(r: Node3D, cx: float, wz: float) -> void:
+	slab(r, "Floor", cx - 1.4, cx + 1.4, wz - 2.5, wz, 0, "white_void")
+	box(r, "Back", Vector3(2.8, 3, 0.1), Vector3(cx, 1.5, wz - 2.5), "white_void")
+	for x in [cx - 1.4, cx + 1.4]:
+		box(r, "Side", Vector3(0.1, 3, 2.5), Vector3(x, 1.5, wz - 1.25), "white_void")
+		solid(r, Vector3(0.1, 3, 2.5), Vector3(x, 1.5, wz - 1.25))
+	box(r, "Top", Vector3(2.8, 0.1, 2.5), Vector3(cx, 2.85, wz - 1.25), "white_void")
+	solid(r, Vector3(2.8, 3, 0.1), Vector3(cx, 1.5, wz - 2.5))
+	var light := SpotLight3D.new()
+	light.light_color = Color(1, 0.96, 0.88)
+	light.light_energy = 14.0
+	light.spot_range = 9.0
+	light.spot_angle = 48.0
+	light.shadow_enabled = true
+	put(r, light, "Spill", Vector3(cx, 1.4, wz - 2.3), Vector3(0, 180, 0))
+	var exit := Area3D.new()
+	put(root, exit, "Exit", Vector3(cx, 1.2, wz - 1.4))
+	var s := CollisionShape3D.new()
+	s.shape = BoxShape3D.new()
+	s.shape.size = Vector3(2.4, 2.4, 1.2)
+	put(exit, s, "Shape")
+
 func _unshadowed(m: MeshInstance3D) -> MeshInstance3D:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
@@ -1131,8 +1416,8 @@ func _room_light(r: Node3D, cz: float, with_exit: bool) -> void:
 	s.shape.size = Vector3(1.2, 2.4, 2.4)
 	put(exit, s, "Shape")
 
-func _stranger(at: Node) -> void:
-	var s := group(at, "Stranger", Vector3(0.45, 0, -23.4))
+func _stranger(at: Node, pos := Vector3(0.45, 0, -23.4), node_name := "Stranger", yaw := 0.0) -> void:
+	var s := group(at, node_name, pos, yaw)
 	for x in [-0.10, 0.10]:
 		lathe(s, "Boot", [Vector2(0.065, 0.0), Vector2(0.06, 0.12), Vector2(0.055, 0.50)], "rubber", Vector3(x, 0, 0), Vector3.ZERO, 14)
 	lathe(s, "Coat", [Vector2(0.275, 0.40), Vector2(0.25, 0.70), Vector2(0.215, 1.00), Vector2(0.215, 1.22), Vector2(0.185, 1.33), Vector2(0.09, 1.42)], "raincoat", Vector3.ZERO, Vector3.ZERO, 28)

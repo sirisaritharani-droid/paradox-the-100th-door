@@ -14,5 +14,7 @@
   "knock_reply": {"speaker": "???", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Who's there?"},
   "eva_knock": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That is not my voice you hear."},
   "count_hundred": {"speaker": "???", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Ninety-eight. Ninety-nine. One hundred. Ready or not, here I come.", "say": "Ninety-eight. Ninety-nine. One hundred. Ready or not, here I come."},
-  "eva_found": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always find her. Eventually."}
+  "eva_found": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always find her. Eventually."},
+  "eva_card": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That is a child's handwriting. I can read it. I would rather you did."},
+  "eva_glass": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Please step back from the glass."}
 }

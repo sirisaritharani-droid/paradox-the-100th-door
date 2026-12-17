@@ -79,6 +79,16 @@ save('sfx/knock_hit',verb(mixat(.4,(0,bp(nz(.14),70,520)*env(.14,.002,32)+clang(
 d=.5;t=T(d);save('sfx/bolt',verb(mixat(d,(0,bp(nz(.04),900,6000)*env(.04,.001,90)),(.04,clang([210,540,1300],.25,26)*.9),(.2,clang([150,420],.2,30)*.6)),.2),.55)
 d=.9;t=T(d);save('sfx/scribble',bp(nz(d),2500,8000)*(.3+.7*(np.sin(t*70)>0))*(np.sin(np.pi*t/d)**.8)*(.5+.5*np.abs(np.sin(t*9))),.3)
 save('sfx/shoe_drop',mixat(.5,(0,bp(nz(.12),60,420)*env(.12,.003,26)*.9),(.14,bp(nz(.08),80,300)*env(.08,.003,34)*.4)),.5)
+# Door 009: the party. Door 010: the dollhouse
+nt=.4;T0=0;mb=np.zeros(int(11*SR))
+tune=[(.75,392),(.25,392),(1,440),(1,392),(1,523),(2,494),(.75,392),(.25,392),(1,440),(1,392),(1,587),(2,523),(.75,392),(.25,392),(1,784),(1,659),(1,523),(1,494),(1,440),(.75,698),(.25,698),(1,659),(1,523),(1,587),(2,523)]
+for l,f in tune:
+    mb+=mixat(11,(T0*nt,sum(tone(f*m*(1-.004*T0/24),1.6,3.4*m)*a for m,a in((1,1),(2.76,.26),(5.4,.09)))*.6)); T0+=l
+save('sfx/party_song',verb(mb,.5),.45)
+d=1.6;t=T(d);save('sfx/candle_light',verb(mixat(d,(0,bp(nz(.5),900,5000)*np.sin(np.pi*T(.5)/.5)**1.5*.4),(.1,bp(nz(.05),2500,9000)*env(.05,.001,80)*.5),(.5,bp(nz(1.0),1500,6000)*(rng.random(int(SR))>.97)*.3)),.2),.4)
+save('sfx/piece_lift',mixat(.2,(0,bp(nz(.05),500,3000)*env(.05,.002,60)*.6),(.02,tone(420,.1,40)*.3)),.4)
+save('sfx/piece_set',mixat(.3,(0,bp(nz(.05),300,2500)*env(.05,.001,70)*.8),(0,tone(240,.12,40)*.6),(.11,bp(nz(.04),300,2500)*env(.04,.001,80)*.4),(.11,tone(310,.08,50)*.3)),.5)
+d=4.5;t=T(d);save('sfx/glass_chime',verb(sum(tone(f,d,1.1+i*.3)*a for i,(f,a) in enumerate([(293.7,1),(440,.6),(587.3,.5),(880,.3),(1318,.12)]))*np.minimum(t/.4,1),.55),.5)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

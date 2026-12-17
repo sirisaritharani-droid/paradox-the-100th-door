@@ -15,4 +15,5 @@ signal open_pool(pool: Node)
 signal open_shadow(room: Node)
 signal open_knock(room: Node)
 signal open_hiding(room: Node)
+signal open_cipher(room: Node)
 signal settings_changed
