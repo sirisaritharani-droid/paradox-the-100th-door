@@ -33,6 +33,19 @@ const VIEWS := {
 	"door6": [Vector3(0.0, 0, -22.0), Vector3(1.7, 1.2, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open" + ",pools_solved", "tide_key", false],
 	"ui_pool": [Vector3(-4.2, 0, -24.6), Vector3(-5.2, 0.4, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "flashlight", false],
 	"ui_marker": [Vector3(-4.2, 0, -24.6), Vector3(-6.2, 0.7, -25.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open", "", false],
+	# Door 006
+	"room6_door": [Vector3(1.9, 0, -24.0), Vector3(5.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_lamp": [Vector3(2.6, 0, -23.0), Vector3(7.4, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_wall": [Vector3(3.0, 0, -24.6), Vector3(7.4, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + "", "flashlight", false],
+	"room6_bed": [Vector3(5.6, 0, -22.4), Vector3(3.0, 0.6, -27.0), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_shelf": [Vector3(5.0, 0, -23.4), Vector3(6.4, 0.9, -27.4), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_drawing": [Vector3(3.6, 0, -23.0), Vector3(3.6, 1.6, -21.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_marks": [Vector3(3.0, 0, -23.2), Vector3(4.4, 0.0, -24.1), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_pose": [Vector3(3.0, 0, -24.6), Vector3(7.4, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"room6_solved": [Vector3(3.0, 0, -24.6), Vector3(7.4, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved", "flashlight", false],
+	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
+	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
+	"ui_rabbit": [Vector3(3.6, 0, -23.0), Vector3(3.6, 1.6, -21.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "", false],
 	"ui_terminal": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
 	"ui_login": [Vector3(2.2, 0, 2.4), Vector3(3.5, 1.05, 2.3), "intro,power_on", "", false],
 	"ui_network": [Vector3(-7.3, 0, -6.3), Vector3(-9.2, 1.1, -5.6), "intro,power_on", "", false],
@@ -83,6 +96,13 @@ func _stage(id: String, game: Node) -> void:
 			EventBus.open_pool.emit(game.world.find_child("CrabPool", true, false))
 			for m in ["fill_0", "pour_0", "empty_1", "pour_0"]:
 				game.jugs_view.move(m)
+		"room6_pose":
+			var sr: ShadowRoom = game.world.find_child("ShadowRoom", true, false)
+			sr.puzzle.set_solution()
+			sr._place(false)
+		"ui_shadow":
+			EventBus.open_shadow.emit(game.world.find_child("ShadowRoom", true, false))
+		"ui_rabbit": game.document_view.show_clue("evidence_rabbit")
 		"ui_marker": game.document_view.show_clue("tide_marker")
 		"ui_note4": game.document_view.show_clue("note_nightlight")
 		"ui_torch": game.document_view.show_clue("evidence_torch")

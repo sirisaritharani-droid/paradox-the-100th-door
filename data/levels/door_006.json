@@ -1,0 +1,4 @@
+{"id": 6, "title": "Shadow Rabbit", "world": 1, "difficulty": "Medium", "complete": "flag:door_007_open",
+ "objectives": [
+  {"text": "Make the shadow on the pale wall a rabbit", "done": "flag:rabbit_solved", "hint": "Look at the drawing on the wall by the door, and at the marks on the floor. The lamp stands on one mark, and each wooden shape has a right way up. Use the lamp for buttons."},
+  {"text": "Go through the wall", "done": "flag:door_007_open", "hint": "When the shadow is right, the pale wall gives way."}]}

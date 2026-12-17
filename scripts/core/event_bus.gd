@@ -12,4 +12,5 @@ signal open_terminal(terminal: Node)
 signal open_keypad(keypad: Node)
 signal open_breakers(panel: Node)
 signal open_pool(pool: Node)
+signal open_shadow(room: Node)
 signal settings_changed

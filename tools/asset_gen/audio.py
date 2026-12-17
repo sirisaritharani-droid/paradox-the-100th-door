@@ -63,6 +63,17 @@ save('ambient/drone',loop(dr,3),.55,0)
 hum=sum(tone(100*h,6)/h**1.2 for h in(1,2,3,4,6))*.5+bp(nz(6),100,420)*.2; save('ambient/hum',loop(hum,1),.4,0)
 fan=bp(nz(8),120,1400)*.5+bp(nz(8),60,200)*.8+.12*tone(233,8)+.08*tone(349,8); save('ambient/servers',loop(fan,1),.45,0)
 h=bp(nz(6),1500,9000)*.5+bp(nz(6),60,200)*.3; h+=(rng.random(len(h))>.9996)*rng.normal(0,9,len(h)); save('ambient/tape',loop(h,1),.25,0)
+# Door 006: the lamp, the cut-outs, the wall, and the music box
+d=.6;t=T(d);save('sfx/lamp_slide',mixat(d,(0,bp(nz(d),120,1100)*np.sin(np.pi*t/d)**1.4*.6),(.5,bp(nz(.1),60,300)*env(.1,.002,40)*.7),(.5,tone(110,.1,40)*.4)),.5)
+tick=lambda f:bp(nz(.06),700,3200)*env(.06,.001,80)*.7+tone(f,.06,70)*.5
+save('sfx/cutout_turn',mixat(.22,(0,tick(310)),(.09,tick(260)*.8)),.5)
+d=3.6;t=T(d);save('sfx/panel_slide',verb(mixat(d,(0,bp(nz(d),35,190)*np.sin(np.pi*t/d)**.6*1.2),(0,bp(nz(d),500,2600)*(.4+.6*rng.random(len(t)))*np.sin(np.pi*t/d)**1.2*.35),(3.1,clang([70,121,203],.5,9)*1.3)),.2),.45)
+d=19.2;nt=0.6;t=T(d);mb=np.zeros(len(t))
+melody=[(0,659),(1,784),(2,659),(3,523),(4,587),(5,0),(6,523),(7,440),(8,523),(9,587),(10,659),(11,0),(12,784),(13,659),(14,587),(15,523),(16,587),(17,0),(18,523),(19,0),(20,440),(22,523),(24,494),(26,440),(28,392)]
+for k,f in melody:
+    if f: mb+=mixat(d,(k*nt,sum(tone(f*m,1.4,3.2*m)*a for m,a in((1,1),(2.76,.28),(5.4,.1)))*.6))
+mb=verb(mb[:len(t)],.5)[:len(t)]
+save('ambient/nursery',loop(mb,1.5),.35,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -54,6 +54,7 @@ func _ready() -> void:
 	_test_network()
 	_test_load()
 	_test_jugs()
+	_test_shadow()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -111,6 +112,47 @@ func _test_jugs() -> void:
 	check(not q.apply("fill_0"), "no moves once solved")
 	check(Journal.catalog.has("label_bucket_7") and Journal.catalog.has("label_bucket_4") and Journal.catalog.has("tide_marker"), "bucket and marker clues exist")
 
+func _test_shadow() -> void:
+	var p := ShadowPuzzle.new()
+	var n := ShadowPuzzle.lamp_spots()
+	check(not p.solved() and p.match_percent() < 100, "the shadow rabbit starts unsolved")
+	check(p.rolls.all(func(r): return r != 0), "every cut-out starts turned the wrong way")
+	# every lamp spot with every combination of turns: exactly one is the rabbit
+	var winners := []
+	for ui in n.x:
+		for di in n.y:
+			for a in ShadowPuzzle.steps():
+				for b in ShadowPuzzle.steps():
+					for c in ShadowPuzzle.steps():
+						var q := ShadowPuzzle.new()
+						q.lamp = Vector2i(ui, di)
+						q.rolls = [a, b, c]
+						if q.solved():
+							winners.append([ui, di, a, b, c])
+	check(winners == [[3, 1, 0, 0, 0]], "only one lamp spot and one set of turns makes the rabbit, found %s" % [winners])
+	p.set_solution()
+	check(p.solved() and p.match_percent() == 100, "the right pose is solved and reads 100")
+	for i in ShadowPuzzle.piece_count():
+		check(p.shadow_center(i).distance_to(ShadowPuzzle.target_center(i)) < 0.001, "at the right spot each shadow lands on its place")
+		var box := Rect2(p.shadow_polygon(i)[0], Vector2.ZERO)
+		for pt in p.shadow_polygon(i):
+			box = box.expand(pt)
+		check(absf(box.get_center().x - ShadowPuzzle.target_center(i).x) < 0.2, "the shadow of piece %d is around its place" % i)
+		check(Geometry2D.triangulate_polygon(ShadowPuzzle.piece_outline(i)).size() > 0, "cut-out %d has a clean outline" % i)
+	var near := ShadowPuzzle.new()
+	near.set_solution()
+	near.turn(1)
+	check(not near.solved() and near.match_percent() < 100, "one cut-out turned a step wrong is not solved")
+	near.turn(1, -1)
+	check(near.solved(), "turning back puts it right again")
+	near.lamp = Vector2i(2, 1)
+	check(not near.solved() and near.match_percent() > 50, "a lamp one mark away is near, but not solved")
+	var moved := ShadowPuzzle.new()
+	var moves_before := moved.moves
+	check(not moved.move_lamp(moved.lamp) and not moved.move_lamp(Vector2i(-1, 0)) and not moved.move_lamp(Vector2i(0, n.y)), "the lamp cannot go off the marks or stay put")
+	check(moved.moves == moves_before and moved.move_lamp(Vector2i(1, 2)), "a real lamp move counts")
+	check(Journal.catalog.has("evidence_rabbit"), "the rabbit drawing exists")
+
 func _test_load() -> void:
 	var p := LoadPuzzle.new()
 	check(not p.solved(), "breakers start unsolved")
@@ -145,7 +187,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 5, "five doors are defined")
+	check(flags.size() == 6, "six doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -538,10 +580,59 @@ func _playthrough() -> void:
 	await _frames(130)
 	check(flag.call("door_006_open"), "the tide key opens Door 006")
 	check(await _until(func(): return sea._sound.volume_db < -60.0, 4.0), "the sea is silent outside the tunnel")
+	# Door 006
+	await walk([[1.2, -24.4], [3.0, -23.8]])
+	check(LevelManager.current_objective().text == "Make the shadow on the pale wall a rabbit", "the objective moves on to the shadow rabbit")
+	var room: ShadowRoom = game.world.find_child("ShadowRoom", true, false)
+	check(not room.puzzle.solved() and room.meter_text.text.ends_with("%") and room.meter_text.text != "100%", "the wall meter starts below 100")
+	await walk([[3.6, -22.9]])
+	await use(Vector3(3.6, 1.6, -21.62), "drawing")
+	check("evidence_rabbit" in Journal.found and Journal.evidence_count() == 6, "the child's drawing is evidence")
+	game.document_view.close()
+	# the lamp, from the assist view: buttons only
+	await walk([[3.2, -24.7]])
+	await use(room.lamp.global_position + Vector3(0, 0.9, 0), "lamp")
+	var sv: ShadowView = game.shadow_view
+	check(sv.visible, "the lamp opens the assist view")
+	await _frames(3)
+	for step in ["Right", "Right", "Right", "Closer"]:
+		var button: Button
+		for b in sv.find_children("*", "Button", true, false):
+			if b.text == step and not b.disabled and button == null:
+				button = b
+		check(button != null, "an enabled '%s' button" % step)
+		await _click(button)
+		await _frames(2)
+	check(room.puzzle.lamp == Vector2i(3, 1), "the buttons move the lamp to the right spot")
+	check(await _until(func(): return room.lamp.position.distance_to(ShadowRoom.spot_position(Vector2i(3, 1))) < 0.01, 3.0), "the real lamp slides to the spot")
+	var turns := sv.find_children("*", "Button", true, false).filter(func(b): return b.text == "Turn")
+	check(turns.size() == 3, "each cut-out has a Turn button")
+	for k in 6:
+		turns = sv.find_children("*", "Button", true, false).filter(func(b): return b.text == "Turn")
+		await _click(turns[2])
+		await _frames(2)
+	check(room.puzzle.rolls[2] == 0 and not room.puzzle.solved(), "the buttons turn the body right, and the rest is still wrong")
+	await _key(KEY_ESCAPE)
+	check(not sv.visible and not GameState.ui_open, "Esc closes the assist view")
+	# the cut-outs, in the room: stand by each one and use it
+	for i in [0, 1]:
+		var piece: Node3D = room.pieces[i]
+		var standing := Vector2(piece.global_position.x - 1.2, piece.global_position.z + 0.9)
+		await walk([[standing.x, standing.y]])
+		var wanted := (ShadowPuzzle.steps() - int(room.puzzle.rolls[i])) % ShadowPuzzle.steps()
+		for k in wanted:
+			await use(piece.global_position, "Turn the " + ShadowPuzzle.piece_name(i))
+		check(room.puzzle.rolls[i] == 0, "using the %s turns it" % ShadowPuzzle.piece_name(i))
+	check(room.puzzle.solved(), "lamp and cut-outs together make the rabbit")
+	check(await _until(func(): return flag.call("rabbit_solved"), 4.0), "the rabbit solves the puzzle")
+	check(room.meter_text.text == "100%", "the meter reads 100%")
+	check(await _until(func(): return flag.call("door_007_open"), 9.0), "the pale wall opens")
+	check(room.screen.position.y < -2.0, "the wall has sunk into the floor")
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.look_toward(Vector3(4, 1.2, -24.6))
+	await walk([[3.2, -25.2], [6.9, -25.2], [7.0, -24.6]])
+	player.look_toward(Vector3(9.5, 1.2, -24.6))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 6.0)
 	Input.action_release("move_forward")

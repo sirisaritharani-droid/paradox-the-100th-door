@@ -57,7 +57,9 @@ func _on_flag(flag: String) -> void:
 			_breakers_balanced()
 		"clocks_solved":
 			_blackout()
-	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open"]:
+		"rabbit_solved":
+			_rabbit_line()
+	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open", "rabbit_solved", "door_007_open"]:
 		autosave.call_deferred()
 
 ## Door 004. The light comes on, and E.V.A. says one true thing and leaves the rest out.
@@ -71,6 +73,11 @@ func _breakers_balanced() -> void:
 func _tide_line() -> void:
 	await _wait(1.2)
 	Narrative.say("eva_tide")
+
+## Door 006. E.V.A. says one true thing and leaves out what the record says.
+func _rabbit_line() -> void:
+	await _wait(2.0)
+	Narrative.say("eva_rabbit")
 
 func autosave() -> void:
 	SaveManager.save_game(player)
@@ -133,13 +140,13 @@ func _stranger_leaves() -> void:
 	Narrative.say("eva_four")
 
 func _on_exit(body: Node3D) -> void:
-	if body != player or GameState.cutscene or not GameState.has_flag("door_006_open"):
+	if body != player or GameState.cutscene or not GameState.has_flag("door_007_open"):
 		return
 	GameState.cutscene = true
 	GameState.set_flag("prototype_complete")
-	# Save just outside the door, so Continue does not start inside the light.
-	player.global_position = Vector3(-0.6, 0.02, -23.0)
-	player.rotation.y = 0.9
+	# Save in the bedroom, so Continue does not start inside the light.
+	player.global_position = Vector3(6.0, 0.02, -23.4)
+	player.rotation.y = -1.2
 	SaveManager.save_game(player)
 	Audio.sfx("white_out", 0.0)
 	finished.emit()

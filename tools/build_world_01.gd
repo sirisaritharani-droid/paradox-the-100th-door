@@ -60,7 +60,8 @@ func _world() -> void:
 	_room_archive(group(root, "Room003_Archive"))
 	_room_night_light(group(root, "Room004_NightLight"))
 	_room_tide(group(root, "Room005_LowTide"))
-	_room_light(group(root, "Room006_Beyond"))
+	_room_shadow(group(root, "Room006_ShadowRabbit"))
+	_room_light(group(root, "Room007_Beyond"))
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -804,24 +805,127 @@ func _bucket(r: Node, id: String, pos: Vector3, radius: float, height: float, ma
 	label(b, digit, Vector3(0, height * 0.5, radius * 0.9 + 0.004), Vector3.ZERO, height * 0.45, Color(0.92, 0.92, 0.88))
 	solid(b, Vector3(radius * 2.0, height, radius * 2.0), Vector3(0, height * 0.5, 0))
 
-# --- Door 006 (placeholder): the white room at the end of what is built so far -----------------------------------------------
-## It sits east of the corridor, behind Door 006. When Door 006 is built, this room and the Exit trigger are what get replaced.
+# --- Door 006: Shadow Rabbit ---------------------------------------------------------------------------------------------
+## A child's bedroom east of the corridor. The lamp, the cut-outs and the pale wall are one ShadowRoom node, standing at the middle of the wall.
+func _room_shadow(r: Node3D) -> void:
+	var wall_x := 7.4
+	var mid_z := -24.6
+	slab(r, "Floor", 1.8, 7.4, -27.6, -21.6, 0, "wood_world")
+	slab(r, "Ceiling", 1.8, 7.4, -27.6, -21.6, 2.8, "concrete_world", false)
+	wall(r, 0, -27.7, 1.7, 7.6, 2.8)
+	wall(r, 0, -21.5, 1.7, 7.6, 2.8)
+	wall(r, 2, 7.5, -27.7, -21.5, 2.8, [[mid_z, 1.6, 2.15]])
+	box(r, "Rug", Vector3(2.7, 0.012, 2.5), Vector3(4.6, 0.006, mid_z), "fabric", 0.004)
+	_child_bed(r, Vector3(3.0, 0, -27.15))
+	var sr: Node3D = put(r, ShadowRoom.new(), "ShadowRoom", Vector3(wall_x, 0, mid_z))
+	# the pale wall: it sinks into the floor when the rabbit is right
+	var screen := group(sr, "Screen")
+	box(screen, "Sheet", Vector3(0.03, 2.25, 1.7), Vector3(-0.015, 1.125, 0), "white", 0.002)
+	for z in [-0.88, 0.88]:
+		box(screen, "Frame", Vector3(0.05, 2.29, 0.05), Vector3(-0.025, 1.125, z), "wood", 0.006)
+	for y in [0.0, 2.27]:
+		box(screen, "Frame", Vector3(0.05, 0.05, 1.81), Vector3(-0.025, y + 0.0, 0), "wood", 0.006)
+	solid(screen, Vector3(0.06, 2.25, 1.7), Vector3(-0.03, 1.125, 0))
+	# the match meter on the wall, to the left of the screen
+	var meter := group(sr, "Meter", Vector3(-0.02, 0, -1.45))
+	box(meter, "Plate", Vector3(0.02, 1.5, 0.26), Vector3(0.0, 1.25, 0), "black", 0.004)
+	box(meter, "Track", Vector3(0.02, 1.02, 0.07), Vector3(-0.012, 1.2, 0), "steel_dark", 0.003)
+	var pivot := group(meter, "Pivot", Vector3(-0.022, 0.69, 0))
+	var fill := box(pivot, "Fill", Vector3(0.012, 1.0, 0.05), Vector3(0, 0.5, 0), "tube", 0.002)
+	fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	label(meter, "MATCH", Vector3(-0.012, 1.84, 0), Vector3(0, -90, 0), 0.06, Color(0.82, 0.80, 0.70)).name = "Title"
+	label(meter, "0%", Vector3(-0.012, 0.55, 0), Vector3(0, -90, 0), 0.075, Color(0.88, 0.95, 0.92)).name = "Percent"
+	# the three cut-outs, each on a rod from the floor
+	for i in ShadowPuzzle.piece_count():
+		var c := ShadowPuzzle.piece_center(i)
+		var at := Vector3(-ShadowPuzzle.piece_depth(i), c.y, c.x)
+		var piece: Node3D = interactive(sr, ShadowPiece.new(), "Piece%d" % i, {"index": i}, at)
+		var body := StaticBody3D.new()
+		put(piece, body, "Body")
+		var shape := CollisionShape3D.new()
+		shape.shape = SphereShape3D.new()
+		shape.shape.radius = 0.2
+		put(body, shape, "Shape")
+		var stand := group(sr, "Stand%d" % i, Vector3(at.x, 0, at.z))
+		_unshadowed(rod(stand, "Pole", Vector3(0.03, 0.02, 0), Vector3(0.03, at.y, 0), 0.008, "steel_dark", 8))
+		_unshadowed(rod(stand, "Axle", Vector3(0.03, at.y, 0), Vector3(0.0, at.y, 0), 0.006, "steel_dark", 8))
+		_unshadowed(lathe(stand, "Foot", [Vector2(0.001, 0), Vector2(0.11, 0), Vector2(0.11, 0.02), Vector2(0.02, 0.03)], "black", Vector3(0.03, 0, 0)))
+		solid(stand, Vector3(0.22, 1.0, 0.22), Vector3(0.03, 0.5, 0))
+	# the lamp, on a stand
+	var lamp: Node3D = interactive(sr, ShadowLamp.new(), "Lamp", {"prompt": "Use the lamp"}, ShadowRoom.spot_position(Vector2i(0, 2)))
+	_unshadowed(lathe(lamp, "Foot", [Vector2(0.001, 0), Vector2(0.15, 0), Vector2(0.15, 0.03), Vector2(0.03, 0.05)], "black"))
+	_unshadowed(rod(lamp, "Pole", Vector3(0, 0.04, 0), Vector3(0, 0.98, 0), 0.014, "brass", 8))
+	_unshadowed(lathe(lamp, "Shade", [Vector2(0.05, 1.28), Vector2(0.17, 1.02), Vector2(0.16, 1.0), Vector2(0.04, 1.24)], "white", Vector3.ZERO, Vector3.ZERO, 20))
+	_unshadowed(mesh(lamp, "Bulb", _ball(0.045), "lamp_warm", Vector3(0, 1.1, 0)))
+	var spot := SpotLight3D.new()
+	spot.light_color = Color(1.0, 0.88, 0.68)
+	spot.light_energy = 9.0
+	spot.spot_range = 9.0
+	spot.spot_angle = 40.0
+	spot.spot_angle_attenuation = 0.5
+	spot.shadow_enabled = true
+	spot.shadow_bias = 0.02
+	spot.shadow_normal_bias = 1.0
+	put(lamp, spot, "Beam", Vector3(0.06, ShadowPuzzle.lamp_at(Vector2i(0, 0)).y, 0), Vector3(0, -90, 0))
+	solid(lamp, Vector3(0.34, 1.3, 0.34), Vector3(0, 0.65, 0))
+	# the marks on the floor. The one that matters has been scratched a lot
+	var n := ShadowPuzzle.lamp_spots()
+	for ui in n.x:
+		for di in n.y:
+			var at := ShadowRoom.spot_position(Vector2i(ui, di))
+			var mark: Node3D = interactive(sr, ShadowMark.new(), "Mark%d_%d" % [ui, di], {"along": ui, "away": di}, at + Vector3(0, 0.014, 0))
+			lathe(mark, "Disc", [Vector2(0.001, 0), Vector2(0.11, 0), Vector2(0.11, 0.004), Vector2(0.001, 0.004)], "white", Vector3.ZERO, Vector3.ZERO, 24)
+			solid(mark, Vector3(0.34, 0.03, 0.34), Vector3(0, 0.0, 0))
+			if Vector2i(ui, di) == ShadowPuzzle.solution_lamp():
+				for yaw in [45.0, -45.0]:
+					box(mark, "Scratch", Vector3(0.30, 0.003, 0.012), Vector3(0, 0.006, 0), "black", 0.001, Vector3(0, yaw, 0))
+					box(mark, "Scratch", Vector3(0.24, 0.003, 0.006), Vector3(0.02, 0.0065, 0.03), "steel_dark", 0.001, Vector3(0, yaw + 8, 0))
+	# the drawing pinned beside the door, and the shelf of loose shapes
+	var dr: Node3D = interactive(r, Readable.new(), "RabbitDrawing", {"prompt": "Look at drawing", "clue": "evidence_rabbit"}, Vector3(3.6, 1.6, -21.612), 180)
+	box(dr, "Pin", Vector3(0.44, 0.34, 0.006), Vector3(0, 0, -0.004), "white", 0.001)
+	sheet(dr, "Paper", "draw_rabbit", Vector2(0.40, 0.30), Vector3(0, 0, 0.001), Vector3.ZERO)
+	solid(dr, Vector3(0.44, 0.34, 0.06), Vector3(0, 0, -0.02))
+	var shelf := group(r, "Shelf", Vector3(6.4, 0, -27.42))
+	for y in [0.4, 0.9, 1.4]:
+		box(shelf, "Board", Vector3(1.1, 0.03, 0.3), Vector3(0, y, 0), "wood", 0.006)
+	for x in [-0.54, 0.54]:
+		box(shelf, "Side", Vector3(0.03, 1.45, 0.3), Vector3(x, 0.72, 0), "wood", 0.006)
+	var toys := ["orange", "locker", "white", "wood", "locker", "orange", "white"]
+	for i in toys.size():
+		box(shelf, "Shape", Vector3(0.10 + (i % 3) * 0.04, 0.14 + (i % 2) * 0.1, 0.012), Vector3(-0.4 + i * 0.13, 0.48 + (i % 3) * 0.5 + (0.07 + (i % 2) * 0.05) * 0.5, 0.03), toys[i], 0.003, Vector3(0, 0, (i * 23) % 40 - 20))
+	solid(shelf, Vector3(1.14, 1.5, 0.32), Vector3(0, 0.75, 0))
+	# a dim light to see by, and the sound of a music box
+	var dim := OmniLight3D.new()
+	dim.light_color = Color(1.0, 0.82, 0.62)
+	dim.omni_range = 6.0
+	dim.light_energy = 0.3
+	put(r, dim, "Glow", Vector3(3.6, 2.3, -24.6))
+	var song := group(r, "MusicBox", Vector3(4.6, 1.0, mid_z))
+	song.set_script(load("res://scripts/worlds/room_ambience.gd"))
+
+func _unshadowed(m: MeshInstance3D) -> MeshInstance3D:
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m
+
+# --- Door 007 (placeholder): the white room at the end of what is built so far -----------------------------------------------
+## It sits behind the pale wall of Door 006. When Door 007 is built, this room and the Exit trigger are what get replaced.
 func _room_light(r: Node3D) -> void:
-	slab(r, "Floor", 1.8, 4.2, -26.0, -23.2, 0, "white_void")
-	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(4.2, 1.5, -24.6), "white_void")
+	slab(r, "Floor", 7.4, 9.9, -26.0, -23.2, 0, "white_void")
+	box(r, "Back", Vector3(0.1, 3, 2.8), Vector3(9.9, 1.5, -24.6), "white_void")
 	for z in [-26.0, -23.2]:
-		box(r, "Side", Vector3(2.4, 3, 0.1), Vector3(3.0, 1.5, z), "white_void")
-	box(r, "Top", Vector3(2.4, 0.1, 2.8), Vector3(3.0, 2.85, -24.6), "white_void")
-	solid(r, Vector3(0.1, 3, 2.8), Vector3(4.2, 1.5, -24.6))
+		box(r, "Side", Vector3(2.3, 3, 0.1), Vector3(8.75, 1.5, z), "white_void")
+		solid(r, Vector3(2.3, 3, 0.1), Vector3(8.75, 1.5, z))
+	box(r, "Top", Vector3(2.3, 0.1, 2.8), Vector3(8.75, 2.85, -24.6), "white_void")
+	solid(r, Vector3(0.1, 3, 2.8), Vector3(9.9, 1.5, -24.6))
 	var light := SpotLight3D.new()
 	light.light_color = Color(1, 0.96, 0.88)
 	light.light_energy = 14.0
 	light.spot_range = 9.0
 	light.spot_angle = 48.0
 	light.shadow_enabled = true
-	put(r, light, "Spill", Vector3(4.0, 1.4, -24.6), Vector3(0, 90, 0))
+	put(r, light, "Spill", Vector3(9.7, 1.4, -24.6), Vector3(0, 90, 0))
 	var exit := Area3D.new()
-	put(root, exit, "Exit", Vector3(2.7, 1.2, -24.6))
+	put(root, exit, "Exit", Vector3(8.6, 1.2, -24.6))
 	var s := CollisionShape3D.new()
 	s.shape = BoxShape3D.new()
 	s.shape.size = Vector3(1.2, 2.4, 2.4)

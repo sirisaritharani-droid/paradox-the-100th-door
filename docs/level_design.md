@@ -99,10 +99,10 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 - The numbers are hidden in the view (`? cups`) until the player has read them in the room: each bucket has its size painted on it (`label_bucket_7`, `label_bucket_4`) and the tide marker in the pool carries the 5 in Mara's yellow crayon (`tide_marker`). Same idea as the draws in Door 004.
 - Every control is a large button with a label, with no hover, drag or keyboard step, so it works with touch.
 - Solving it drains the pool (the water sinks into the floor) and uncovers `tide_key`. The key opens **Door 006**, the real door opposite Door 005. Door 005's `complete` flag is `door_006_open`.
-- **The prototype's ending moved again.** The white room and the `Exit` trigger now sit behind Door 006, on the east side of the corridor. When Door 006 is built properly, they are the only things to replace.
+- **The prototype's ending moved again.** The white room and the `Exit` trigger now sit behind Door 007's pale wall (see Door 006). When Door 007 is built, they are the only things to replace.
 - New evidence: `tape_voss_10`, a transcript slip on a crate (a written fragment, not a recording). Evidence total is now 5. Other clues: `tide_table` (flavour), `tide_marker`, the two bucket labels.
-- E.V.A.'s line, "Take as much time as you need. The tide is not real.", plays as a subtitle when the player first walks into the tunnel. It has **no recording** and is not in `voice_lines.json`. To add it, record `eva_tide.ogg`, add `eva_tide` to `voice_lines.json`, and play it with `Narrative.say("eva_tide")` in `_tide_line()` in `world_01.gd`.
-- **No sea sound.** The plan asked for the sea to come from a pipe. There is a labelled pipe (TIDAL INTAKE) but no audio, because no tool to encode sound files is installed here.
+- E.V.A.'s line, "Take as much time as you need. The tide is not real.", is the recording `eva_tide`, played when the player first walks into the tunnel.
+- The sea (`sea.ogg`) loops from the TIDAL INTAKE pipe, louder near it and silent outside the tunnel (`sea_pipe.gd`).
 - Walls reuse the dark wet-stone material. The yellow appears only on the tide marker.
 
 ---
@@ -131,6 +131,17 @@ Mara's age drifts upward across the batch, from about three to just seven. This 
 
 **Tests.** Unit: a correct pose passes, a near pose fails. Playthrough: set transforms directly in test, check the flag.
 **Risk.** Needs good lighting in Forward+. Shoot pictures early. Building both views is the most work of any door in this batch. Build the in-room version first, then the overlay.
+
+### Door 006 as built
+- **Room.** A dim bedroom east of the corridor (x 1.8 to 7.4, z -27.6 to -21.6): child's bed, a shelf of loose shapes, a rug, a drawing pinned by the south wall, a lamp on a stand, three cut-outs on rods, and a pale square on the east wall with a MATCH meter beside it. One shadow-casting spotlight (the lamp) and one dim fill. Music box loop (`nursery.ogg`) inside the room only.
+- **Puzzle.** `shadow_puzzle.gd` (rules) + `data/shadow_rabbit.json` (shapes). The lamp stands on one of 15 floor marks (5 along the wall, 3 distances). Each cut-out hangs at a different depth, so a lamp move shifts each shadow by a different amount. Each cut-out turns in 45 degree steps. Exactly one lamp spot with every cut-out turned the right way gives the rabbit (the unit test checks all 7,680 combinations). Shadows are real: the room's light casts them, and the rules use the same projection.
+- **In the room.** Use a floor mark to slide the lamp there. Use a cut-out to turn it one step. Everything is a tap or click on a big target.
+- **Assist view.** Use the lamp to open `shadow_view.gd`: Left / Right / Closer / Further, and Turn back / Turn per cut-out, with a small copy of the wall and the match. It goes through `ShadowRoom`, so both ways always agree. It does not draw the rabbit itself.
+- **Clues.** The child's drawing (`evidence_rabbit`, evidence 6 of 6) shows the right shape, made from the same data as the cut-outs by `tools/asset_gen/door_006.py`. The right floor mark is scratched.
+- **Flags.** `rabbit_solved`, then the pale wall sinks and `door_007_open`. Door 006's `complete` is `flag:door_007_open`. The prototype ending (white room, `Exit`) now needs `door_007_open`.
+- **Sounds.** `lamp_slide`, `cutout_turn`, `panel_slide`, `ambient/nursery`, and E.V.A.'s `eva_rabbit` ("You were better at this than the record says."), all made with `audio.py`.
+
+---
 
 ---
 
