@@ -80,7 +80,9 @@ func _world() -> void:
 	_room_ward(group(root, "Room017_Ward"))
 	_alcove_west(group(root, "Room017_Beyond"), -7.5, -62.6, false)
 	_room_listening(group(root, "Room018_Listening"))
-	_room_light(group(root, "Room018_Beyond"), -65.2, true)
+	_room_light(group(root, "Room018_Beyond"), -65.2, false)
+	_room_evening(group(root, "Room019_Evening"))
+	_alcove_west(group(root, "Room019_Beyond"), -7.5, -71.3, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -339,7 +341,7 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -80, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -80, -0.12, 2.8, "concrete_world", false)
-	wall(r, 2, -1.7, -80, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28]])
+	wall(r, 2, -1.7, -80, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28], [-69.8, 1.38, 2.28]])
 	wall(r, 2, 1.7, -80, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28]])
 	wall(r, 0, -80.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
@@ -356,6 +358,7 @@ func _corridor(r: Node3D) -> void:
 	door(r, 13, Vector3(-1.7, 0, -51.2), 90, {"needs": "flag:door_013_open", "opens_flag": "door_013_entered", "denied_text": "The lamp is red. Someone has to win a game first."})
 	door(r, 14, Vector3(1.7, 0, -51.2), -90, {"needs": "flag:door_014_open", "opens_flag": "door_014_entered", "denied_text": "The lamp is red. Something in the office has to be looked at first."})
 	door(r, 17, Vector3(-1.7, 0, -63.6), 90, {"needs": "flag:door_017_open", "opens_flag": "door_017_entered", "denied_text": "The lamp is red. Something has to be put right in the wing first."})
+	door(r, 19, Vector3(-1.7, 0, -69.8), 90, {"needs": "flag:door_019_open", "opens_flag": "door_019_entered", "denied_text": "The lamp is red. Something on the radio has to be heard first."})
 	door(r, 18, Vector3(1.7, 0, -63.6), -90, {"needs": "flag:door_018_open", "opens_flag": "door_018_entered", "denied_text": "The lamp is red. The way to this one is opened from the ward across the corridor."})
 	door(r, 16, Vector3(1.7, 0, -57.4), -90, {"needs": "flag:door_016_open", "opens_flag": "door_016_entered", "denied_text": "The lamp is red. The director's desk has something to give up first."})
 	door(r, 15, Vector3(-1.7, 0, -57.4), 90, {"needs": "flag:door_015_open", "opens_flag": "door_015_entered", "denied_text": "The lamp is red. Something in the workshop has to go home first."})
@@ -365,6 +368,9 @@ func _corridor(r: Node3D) -> void:
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
 	for row in [[-69.8, 19], [-76.0, 21]]:
+		if row[0] == -69.8:
+			_shut_door(group(r, "Shut020", Vector3(1.58, 0, -69.8), -90), "020")
+			continue
 		for side in [-1.0, 1.0]:
 			var n: int = row[1] + (0 if side < 0 else 1)
 			_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, row[0]), -side * 90), "%03d" % n)
@@ -1893,6 +1899,80 @@ func _room_wing(r: Node3D) -> void:
 		wl.omni_range = 5.5
 		wl.light_energy = 0.9
 		put(r, wl, "Light", Vector3(lamp_at[0], 1.5, lamp_at[1]))
+
+# --- Door 019: the canteen at night -------------------------------------------------------------------------------------------
+## Two plates, one small. A yellow raincoat on one chair. Rain on dark windows. A back door at the west end.
+func _room_evening(r: Node3D) -> void:
+	var cz := -69.8
+	slab(r, "Floor", -7.4, -1.8, cz - 2.5, cz + 2.5, 0, "floor_world")
+	slab(r, "Ceiling", -7.4, -1.8, cz - 2.5, cz + 2.5, 2.8, "ceiling_world", false)
+	wall(r, 0, cz + 2.6, -7.6, -1.7, 2.8)
+	wall(r, 0, cz - 2.6, -7.6, -1.7, 2.8)
+	wall(r, 2, -7.5, cz - 2.7, cz + 2.7, 2.8, [[cz - 1.5, 0.9, 2.1]])
+	var wall_panel: Node3D = put(r, PaleWall.new(), "BackDoorPanel", Vector3(-7.46, 0, cz - 1.5))
+	wall_panel.flag = EveningRoom.OPEN
+	wall_panel.delay = 0.8
+	box(wall_panel, "Sheet", Vector3(0.05, 2.1, 0.9), Vector3(0, 1.05, 0), "white", 0.002)
+	solid(wall_panel, Vector3(0.06, 2.1, 0.9), Vector3(0, 1.05, 0))
+	var room: Node3D = put(r, EveningRoom.new(), "EveningRoom")
+	var rain: RoomAmbience = put(room, RoomAmbience.new(), "Rain")
+	rain.sound = "rain_window"
+	rain.inside = AABB(Vector3(-7.4, 0.0, cz - 2.5), Vector3(5.6, 3.0, 5.0))
+	rain.loudness = -24.0
+	var radio: RoomAmbience = put(room, RoomAmbience.new(), "Radio")
+	radio.sound = "radio_low"
+	radio.inside = rain.inside
+	radio.loudness = -22.0
+	# dark windows in the south wall, with rain on them
+	for wx in [-6.2, -4.6, -3.0]:
+		box(r, "Window", Vector3(1.0, 1.2, 0.04), Vector3(wx, 1.65, cz + 2.47), "void", 0.01)
+		for fx in [-0.5, 0.5]:
+			box(r, "WindowFrame", Vector3(0.04, 1.28, 0.06), Vector3(wx + fx, 1.65, cz + 2.46), "steel_dark", 0.004)
+		for fy in [1.01, 2.29]:
+			box(r, "WindowFrame", Vector3(1.04, 0.04, 0.06), Vector3(wx, fy, cz + 2.46), "steel_dark", 0.004)
+	# the table: two plates, one small, and her drawing
+	var tx := -4.6
+	box(r, "Table", Vector3(1.4, 0.05, 1.1), Vector3(tx, 0.75, cz), "wood", 0.008)
+	for p in [[-0.62, -0.47], [-0.62, 0.47], [0.62, -0.47], [0.62, 0.47]]:
+		box(r, "TableLeg", Vector3(0.05, 0.73, 0.05), Vector3(tx + p[0], 0.365, cz + p[1]), "wood", 0.004)
+	solid(r, Vector3(1.4, 0.78, 1.1), Vector3(tx, 0.39, cz))
+	for plate in [[0.0, 0.36, 0.13], [0.0, -0.36, 0.085]]:
+		lathe(r, "Plate", [Vector2(0.0, 0.0), Vector2(plate[2], 0.0), Vector2(plate[2] + 0.01, 0.014), Vector2(plate[2] * 0.7, 0.012), Vector2(0.0, 0.006)], "white", Vector3(tx + plate[0] + 0.0, 0.775, cz + plate[1] * 1.0), Vector3.ZERO, 20)
+	lathe(r, "Cup", [Vector2(0.0, 0.0), Vector2(0.04, 0.0), Vector2(0.045, 0.09), Vector2(0.0, 0.09)], "white", Vector3(tx + 0.4, 0.775, cz + 0.3), Vector3.ZERO, 14)
+	var drawing: Node3D = interactive(room, Readable.new(), "Drawing", {"prompt": "Look at the drawing", "clue": "evidence_big_door"}, Vector3(tx - 0.35, 0.785, cz))
+	box(drawing, "Paper", Vector3(0.3, 0.004, 0.22), Vector3.ZERO, "white", 0.001, Vector3(0, 12, 0))
+	var bar := box(drawing, "Crayon", Vector3(0.12, 0.002, 0.012), Vector3(0, 0.003, 0.05), "raincoat", 0.0005, Vector3(0, 12, 0))
+	bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	solid(drawing, Vector3(0.34, 0.1, 0.26), Vector3(0, 0.02, 0))
+	# her chair (north) with the yellow raincoat on its back, and the player's chair (south)
+	for side in [-1.0, 1.0]:
+		var cp := Vector3(tx, 0, cz + side * 0.95)
+		box(r, "ChairSeat", Vector3(0.44, 0.04, 0.44), cp + Vector3(0, 0.45, 0), "wood", 0.006)
+		box(r, "ChairBack", Vector3(0.44, 0.45, 0.04), cp + Vector3(0, 0.72, side * 0.2), "wood", 0.006)
+		for q in [[-0.19, -0.19], [-0.19, 0.19], [0.19, -0.19], [0.19, 0.19]]:
+			box(r, "ChairLeg", Vector3(0.04, 0.44, 0.04), cp + Vector3(q[0], 0.22, q[1]), "wood", 0.004)
+	solid(r, Vector3(0.44, 0.9, 0.06), Vector3(tx, 0.7, cz - 0.95 - 0.2))
+	var coat := group(r, "Raincoat", Vector3(tx, 0, cz - 1.19))
+	box(coat, "Back", Vector3(0.40, 0.62, 0.05), Vector3(0, 0.78, 0), "raincoat", 0.02)
+	box(coat, "Hood", Vector3(0.2, 0.16, 0.08), Vector3(0, 1.14, 0), "raincoat", 0.04)
+	box(coat, "Puddle", Vector3(0.4, 0.003, 0.3), Vector3(0, 0.003, 0.2), "wet", 0.001)
+	var chair: Node3D = interactive(room, EveningChair.new(), "Chair", {}, Vector3(tx, 0, cz + 0.95))
+	solid(chair, Vector3(0.46, 0.9, 0.08), Vector3(0, 0.7, 0.2))
+	put(room, Marker3D.new(), "SeatAt", Vector3(tx, 0.02, cz + 0.85))
+	put(room, Marker3D.new(), "LookAt", Vector3(tx, 0.95, cz - 1.19))
+	put(room, Marker3D.new(), "DripAt", Vector3(tx, 0.4, cz - 1.0))
+	# small wet footprints from her chair to the back door
+	var prints := group(room, "Prints")
+	for i in 8:
+		var fx := tx - 0.5 - i * 0.32
+		var fz := cz - 1.2 + (0.5 - float(i % 2)) * 0.14 - (float(i) / 7.0) * 0.3
+		box(prints, "Print%d" % i, Vector3(0.085, 0.003, 0.16), Vector3(fx, 0.003, fz), "wet", 0.001, Vector3(0, 90 + (5 if i % 2 == 0 else -5), 0))
+	# a small radio on a shelf by the north wall, and a counter
+	box(r, "Shelf", Vector3(0.6, 0.03, 0.25), Vector3(-2.6, 1.3, cz - 2.47), "wood", 0.004)
+	box(r, "SmallRadio", Vector3(0.34, 0.2, 0.16), Vector3(-2.6, 1.42, cz - 2.46), "wood", 0.02)
+	box(r, "Counter", Vector3(0.7, 0.95, 1.4), Vector3(-2.2, 0.475, cz + 1.6), "steel", 0.01)
+	solid(r, Vector3(0.7, 0.95, 1.4), Vector3(-2.2, 0.475, cz + 1.6))
+	fixture(r, "DimLight", Vector3(tx, 2.79, cz), 0, "steady", 0.8, false)
 
 # --- Door 018: the listening room -------------------------------------------------------------------------------------------
 ## A valve radio on a desk against the east wall, a wall of tape reels, and one lamp. The door is behind the player.

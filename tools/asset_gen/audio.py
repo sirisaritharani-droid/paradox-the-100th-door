@@ -138,6 +138,19 @@ save('sfx/station_lock',verb(mixat(1.2,(0,tone(880,.25,10)*.4),(.08,tone(1320,.6
 save('sfx/knock_door',verb(mixat(.5,(0,bp(nz(.08),60,500)*env(.08,.002,26)*.9),(0,clang([95,170,260],.2,26)*.5)),.3),.7)
 d=1.1;t=T(d);fl=bp(nz(d),800,6000)*(rng.random(len(t))>.985)*3+tone(100,d)*.05*(rng.random(len(t))>.5)
 save('sfx/lamp_flicker',bp(fl,200,7000)*np.minimum(1,(1.1-t)*8),.4)
+# Door 019: the last ordinary evening
+d=14.;t=T(d);rn=bp(nz(d),1800,9000)*.5+bp(nz(d),300,900)*.25
+rn=rn*(.8+.2*np.sin(2*np.pi*.23*t))
+save('ambient/rain_window',loop(rn,1.5),.4,0)
+d=14.;t=T(d);notes=[262,330,392,330,294,349,440,349];rd=np.zeros(len(t))
+for i,f in enumerate(notes*2):
+    a=int(i*.875*SR); seg=tone(f,.9,3)*.25+tone(f*2,.9,5)*.08
+    n=min(len(seg),len(rd)-a)
+    if n>0: rd[a:a+n]+=seg[:n]
+rd=bp(rd,200,3500)+bp(nz(d),1000,5000)*.05
+save('ambient/radio_low',loop(rd,1.5),.35,0)
+save('sfx/chair_scrape',bp(nz(.55),300,2200)*np.sin(np.pi*T(.55)/.55)*(.6+.4*np.sin(2*np.pi*18*T(.55))),.4)
+save('sfx/drip',verb(mixat(.8,(0,tone(1400,.08,60)*.5),(.01,tone(700,.15,35)*.4)),.35),.5)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -27,5 +27,6 @@
   "voss_tape_09a": {"speaker": "DR. ELIAS VOSS, TAPE 09", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "Every lock in this building knows my hand now. Only mine."},
   "voss_tape_09b": {"speaker": "DR. ELIAS VOSS, TAPE 09", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "She can find a voice in the static faster than I can. I do not know where she learned to listen like that."},
   "voss_tape_09c": {"speaker": "DR. ELIAS VOSS, TAPE 09", "voice": "bm_george", "lang": "en-gb", "speed": 0.84, "text": "If I forget, the building will remember for me. I have seen to that."},
-  "eva_today": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That recording is from today."}
+  "eva_today": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That recording is from today."},
+  "eva_evening": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "I have no record of this evening. Only of the morning after."}
 }

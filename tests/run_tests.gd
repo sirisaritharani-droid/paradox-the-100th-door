@@ -255,7 +255,7 @@ func _only() -> int:
 
 func _quick(n: int) -> void:
 	var shots = load("res://tests/shots.gd")
-	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17, 18: shots.DOOR_18}[n]
+	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17, 18: shots.DOOR_18, 19: shots.DOOR_19}[n]
 	match n:
 		14:
 			_test_tilt()
@@ -280,7 +280,7 @@ func _quick(n: int) -> void:
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6, 18: -63.6}[n])
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6, 18: -63.6, 19: -69.8}[n])
 	await _frames(5)
 	match n:
 		14:
@@ -293,6 +293,8 @@ func _quick(n: int) -> void:
 			await _door_017(ended)
 		18:
 			await _door_018(ended)
+		19:
+			await _door_019(ended)
 	Narrative.clear()
 	game.free()
 
@@ -612,6 +614,47 @@ func _door_018(ended: Array) -> void:
 	await walk([[6.6, -65.0], [7.0, -65.2]])
 	player.look_toward(Vector3(9.5, 1.2, -65.2))
 	Input.action_press("move_forward")
+	await _frames(150)
+	Input.action_release("move_forward")
+	check(not ended[0], "the light behind the radio room is no longer the way out")
+	await walk([[6.0, -64.6], [4.0, -63.6], [1.0, -63.6], [0.0, -63.6]])
+
+func _door_019(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -69.8]])
+	check(LevelManager.current_objective().text == "Open Door 019", "the objective moves on to Door 019")
+	await use(Vector3(-1.7, 1.0, -69.8), "door 019")
+	await _frames(130)
+	check(flag.call("door_019_entered"), "Door 019 opens")
+	await walk([[-2.6, -69.8], [-3.6, -69.0]])
+	check(LevelManager.current_objective().text == "Sit down", "the objective is to sit down")
+	var room: EveningRoom = game.world.find_child("EveningRoom", true, false)
+	var drawing_before := Journal.evidence_count()
+	await use(Vector3(-4.6, 0.7, -68.6), "Sit down")
+	check(flag.call("evening_sat") and GameState.cutscene and player.eye_override > 0.0, "sitting holds the view in the chair")
+	check(room.rain.loudness < -20.0, "the rain is quiet at first")
+	check(await _until(func(): return room.rain.loudness > -16.0, 6.0), "the rain gets louder")
+	check(await _until(func(): return room.radio.loudness < -50.0, 9.0), "the radio fades out")
+	var first: Node3D = room.prints.get_child(0)
+	var last: Node3D = room.prints.get_child(room.prints.get_child_count() - 1)
+	check(not first.visible and not last.visible, "there are no footprints yet")
+	check(await _until(func(): return first.visible, 14.0), "the first footprint appears")
+	check(not last.visible, "and the last has not appeared yet")
+	check(await _until(func(): return last.visible, 10.0), "one by one, the prints reach the back door")
+	check(await _until(func(): return flag.call("evening_seen"), 6.0), "the evening is seen")
+	check(await _until(func(): return not GameState.cutscene, 5.0) and player.eye_override < 0.0, "the player can stand again")
+	check(not flag.call("door_020_open"), "the back door waits for the drawing")
+	await walk([[-3.4, -69.4]])
+	var paper: Vector3 = room.get_node("Drawing").global_position
+	await use(paper, "Look at the drawing")
+	check("evidence_big_door" in Journal.found and Journal.evidence_count() == drawing_before + 1, "her drawing is evidence")
+	game.document_view.close()
+	check(await _until(func(): return flag.call("door_020_open"), 6.0), "the back door opens")
+	var panel: Node3D = game.world.find_child("BackDoorPanel", true, false)
+	check(await _until(func(): return panel.position.y < -2.0, 8.0), "the back door gives way")
+	await walk([[-4.4, -70.6], [-7.0, -71.3]])
+	player.look_toward(Vector3(-9.5, 1.2, -71.3))
+	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 5.0)
 	Input.action_release("move_forward")
 	check(ended[0], "walking into the light ends the prototype")
@@ -676,7 +719,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 18, "eighteen doors are defined")
+	check(flags.size() == 19, "nineteen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1394,6 +1437,7 @@ func _playthrough() -> void:
 	await _door_016(ended)
 	await _door_017(ended)
 	await _door_018(ended)
+	await _door_019(ended)
 	Narrative.clear()
 	game.free()
 

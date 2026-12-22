@@ -1,0 +1,29 @@
+{
+ "id": 19,
+ "title": "The Last Ordinary Evening",
+ "world": 1,
+ "difficulty": "Easy",
+ "complete": "flag:door_020_open",
+ "objectives": [
+  {
+   "text": "Open Door 019",
+   "done": "flag:door_019_entered",
+   "hint": "On the left side of the corridor, opposite Door 018."
+  },
+  {
+   "text": "Sit down",
+   "done": "flag:evening_sat",
+   "hint": "Two chairs at the table. One has a yellow coat on it. Sit in the other."
+  },
+  {
+   "text": "Wait",
+   "done": "flag:evening_seen",
+   "hint": "Nothing to solve. Stay in the chair and watch the room."
+  },
+  {
+   "text": "Go through the back door",
+   "done": "flag:door_020_open",
+   "hint": "The drawing on the table is worth a look first. Then the back door."
+  }
+ ]
+}

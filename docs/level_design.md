@@ -644,6 +644,10 @@ Door 018 (Between Stations) is on the right at z -63.6. A listening room: a valv
 
 ---
 
+### Door 019 as built
+
+Door 019 (The Last Ordinary Evening) is on the left at z -69.8. A story room, no puzzle: the canteen at night, two plates (one small), a yellow raincoat on one chair, rain on dark windows, a radio playing low. One tap on the other chair sits the player down; the rain grows, the radio fades, and small wet footprints appear one by one to the back door. Her drawing on the table (evidence) opens the back door, a pale wall with the white room behind it. Script: `scripts/interaction/evening_room.gd`, `evening_chair.gd`.
+
 ## Door 019: The Last Ordinary Evening
 
 **Kind.** Story room. No puzzle.
