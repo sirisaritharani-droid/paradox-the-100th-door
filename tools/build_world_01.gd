@@ -1107,6 +1107,7 @@ func _room_house(r: Node3D) -> void:
 
 # --- Door 009: the party ---------------------------------------------------------------------
 ## A party room stopped mid-song. Her letters are on the banner, the present's label and the cake. The card is on the table.
+## Three small presents are hidden low around the room: under the balloons, behind a chair, and in the corner by the door.
 func _room_party(r: Node3D) -> void:
 	var cz := -37.0
 	slab(r, "Floor", -7.4, -1.8, cz - 2.5, cz + 2.5, 0, "wood_world")
@@ -1138,7 +1139,7 @@ func _room_party(r: Node3D) -> void:
 	warm.omni_range = 3.0
 	warm.light_energy = 0.9
 	put(flames, warm, "Glow", Vector3(0, 0.3, 0))
-	var cake: Node3D = interactive(room, CipherClue.new(), "CakeSign", {"prompt": "Look at the cake", "source": "cake"}, Vector3(0.0, 0.85, 0.0))
+	var cake: Node3D = interactive(room, Inspect.new(), "CakeSign", {"prompt": "Look at the cake", "text": "Seven candles, and a word in icing, in her letters. You count the candles twice."}, Vector3(0.0, 0.85, 0.0))
 	solid(cake, Vector3(0.5, 0.2, 0.5), Vector3.ZERO)
 	var tag := group(room, "IcingSign", Vector3(0.30, 0.81, 0.0), 90)
 	box(tag, "Board", Vector3(0.50, 0.10, 0.008), Vector3(0, 0.0, 0), "white", 0.002)
@@ -1147,12 +1148,12 @@ func _room_party(r: Node3D) -> void:
 	box(room, "Present", Vector3(0.30, 0.22, 0.30), Vector3(0.05, 0.874, -0.65), "locker", 0.01, Vector3(0, 12, 0))
 	box(room, "Ribbon", Vector3(0.31, 0.225, 0.04), Vector3(0.05, 0.874, -0.65), "orange", 0.004, Vector3(0, 12, 0))
 	box(room, "Ribbon", Vector3(0.04, 0.225, 0.31), Vector3(0.05, 0.874, -0.65), "orange", 0.004, Vector3(0, 12, 0))
-	var label_clue: Node3D = interactive(room, CipherClue.new(), "PresentLabel", {"prompt": "Look at the label", "source": "present"}, Vector3(0.38, 0.84, -0.66), 90)
+	var label_clue: Node3D = interactive(room, Inspect.new(), "PresentLabel", {"prompt": "Look at the label", "text": "A present with a label on it, in her letters. It is wrapped badly, with a lot of tape. It is for someone."}, Vector3(0.38, 0.84, -0.66), 90)
 	box(label_clue, "Board", Vector3(0.50, 0.10, 0.008), Vector3.ZERO, "white", 0.002)
 	_glyphs(label_clue, "FOR DADDY", Vector3(0, 0, 0.006), 0.065)
 	solid(label_clue, Vector3(0.54, 0.14, 0.06), Vector3.ZERO)
 	# the card, standing on the table
-	var card: Node3D = interactive(room, CipherCard.new(), "Card", {}, Vector3(0.28, 0.91, 0.62), 82)
+	var card: Node3D = interactive(room, PartyCard.new(), "Card", {}, Vector3(0.28, 0.91, 0.62), 82)
 	box(card, "Paper", Vector3(0.24, 0.30, 0.006), Vector3.ZERO, "white", 0.002, Vector3(-8, 0, 0))
 	for e in [[0.0, 0.14, 0.24, 0.006], [0.0, -0.14, 0.24, 0.006], [-0.115, 0.0, 0.006, 0.28], [0.115, 0.0, 0.006, 0.28]]:
 		box(card, "Edge", Vector3(e[2], e[3], 0.003), Vector3(e[0], e[1], 0.005), "raincoat", 0.001, Vector3(-8, 0, 0))
@@ -1160,6 +1161,14 @@ func _room_party(r: Node3D) -> void:
 	solid(card, Vector3(0.28, 0.34, 0.08), Vector3.ZERO)
 	var foot := box(room, "CardFoot", Vector3(0.14, 0.012, 0.10), Vector3(0.30, 0.775, 0.62), "white", 0.002, Vector3(0, 82, 0))
 	foot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# three small presents, hidden low: under the balloons, behind a chair, in the corner by the door
+	var spots := [["balloons", Vector3(-7.0, 0.1, cz - 2.05), 20.0, "locker", "orange"], ["chair", Vector3(-6.9, 0.1, cz - 0.3), -15.0, "white", "orange"], ["door", Vector3(-2.3, 0.1, cz - 2.2), 40.0, "orange", "white"]]
+	for sp in spots:
+		var gift: Node3D = interactive(room, HiddenPresent.new(), "Present_" + sp[0], {"prompt": "Take the present", "id": sp[0]}, sp[1] - room.position, sp[2])
+		box(gift, "Box", Vector3(0.22, 0.18, 0.22), Vector3.ZERO, sp[3], 0.01)
+		box(gift, "Ribbon", Vector3(0.225, 0.185, 0.035), Vector3.ZERO, sp[4], 0.004)
+		box(gift, "Ribbon", Vector3(0.035, 0.185, 0.225), Vector3.ZERO, sp[4], 0.004)
+		solid(gift, Vector3(0.4, 0.3, 0.4), Vector3.ZERO)
 	# paper hats, chairs, balloons: everyone has just got up
 	var hats := [[-5.4, 0.79, cz - 0.3, "orange"], [-4.7, 0.79, cz + 0.2, "locker"], [-5.2, 0.79, cz + 0.8, "white"]]
 	for h in hats:
@@ -1185,7 +1194,7 @@ func _room_party(r: Node3D) -> void:
 		box(banner, "Flag", Vector3(height * 0.9, height * 1.15, 0.008), Vector3(x + height * 0.4, 0.0, 0.0), "black" if int(x * 10) % 2 == 0 else "locker", 0.003)
 		x += step
 	_glyphs(banner, text, Vector3(0, 0.0, 0.007), height)
-	var sign_clue: Node3D = interactive(room, CipherClue.new(), "BannerLook", {"prompt": "Look at the banner", "source": "banner"}, Vector3(-2.3, 2.1, 0.0), 90)
+	var sign_clue: Node3D = interactive(room, Inspect.new(), "BannerLook", {"prompt": "Look at the banner", "text": "A banner across the wall, in her letters. One to a flag, in two words. You know what a banner like this says."}, Vector3(-2.3, 2.1, 0.0), 90)
 	solid(sign_clue, Vector3(0.16, 0.5, 4.2), Vector3.ZERO)
 	fixture(r, "Light", Vector3(-4.6, 2.79, cz), 90, "steady", 0.9, false, 6.0)
 	var glow := OmniLight3D.new()

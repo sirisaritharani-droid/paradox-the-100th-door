@@ -22,7 +22,7 @@ Planning only. No code yet. Read `story_bible.md` first. Nothing here may contra
 | 006 | Shadow Rabbit | Puppets on the bedroom wall | Shadow alignment (3D spatial) | Light |
 | 007 | Who's There | Knock-knock game at the study door | Rhythm replication (timing and listening) | Sound |
 | 008 | Counting to a Hundred | Hide and seek | Logic deduction (statements, elimination) | Reasoning |
-| 009 | The Alphabet She Made | Birthday card in her own made-up letters | Substitution cipher (pattern solving) | Language |
+| 009 | The Alphabet She Made | Birthday party, a card in her own made-up letters | Hidden-object search (three presents) | Language |
 | 010 | The House in the Box | Dollhouse of the facility | Model-to-room matching (memory and layout) | Space |
 
 Mara's age drifts upward across the batch, from about three to just seven. This is a loose arc, not a strict timeline. Door 003 already breaks strict order on purpose.
@@ -159,7 +159,7 @@ Choices made without asking (written down so they can be changed):
 ### Door 009 and 010 as built
 Choices made without asking (written down so they can be changed):
 - **Corridor.** Doors 009 (left) and 010 (right) sit at z -37.0, one row past 007 and 008. Shut doors now start at 011. Unlocking follows the same pattern: `door_009_open` (set by Door 008's puzzle) opens Door 009, `door_010_open` (set when the card is read) opens Door 010, and using each sets `door_009_entered` or `door_010_entered`.
-- **Door 009 (cipher).** `cipher_puzzle.gd` + `data/cipher.json`; her alphabet is `mara_script.gd` + `data/mara_script.json` (made by `tools/asset_gen/mara_script.py`, 26 shapes, reusable in World 2). The message is FOR THE PERSON WHO ALWAYS COMES BACK. The back of the card gives only W and C. The banner (HAPPY BIRTHDAY), the label on the present (FOR DADDY) and the cake (SEVEN) give most of the rest, and K, L and M must be worked out from the words. Looking at each copies its symbols into the card's view. The player taps a symbol, then a letter; a letter moves if used twice. No typing, so it works on touch. Reading the card lights the candles, restarts the song and opens Door 010 four seconds later. The card then reads as evidence (`evidence_card`). Her letters are yellow because the party is inside her memory.
+- **Door 009 (present hunt).** `present_hunt.gd` + `data/presents.json`. Three small presents are hidden low in the party room: under the balloons in the far corner, behind a chair against the west wall, and in the corner beside the door. Taking one (`hidden_present.gd`) sets `present_<id>`, shows the slip inside (FOR THE PERSON / WHO ALWAYS / COMES BACK) and says how many are left. The third sets `card_decoded`, which lights the candles, restarts the song and opens Door 010 four seconds later. The card (`party_card.gd`) will not open before that; after it, it reads as evidence (`evidence_card`). Her alphabet (`mara_script.gd` + `data/mara_script.json`, made by `tools/asset_gen/mara_script.py`, reusable in World 2) is now only the lettering on the banner, the present label and the cake. Her letters are yellow because the party is inside her memory. Everything is on the crosshair, so it works on touch, and the presents are on the floor with a 0.4 m target. The open door leaf blocks the south-east corner, so nothing is hidden there. This replaced a substitution cipher that was too hard; no cipher code is left.
 - **Door 010 (layout).** `layout_puzzle.gd` + `data/dollhouse.json`. A 4 by 3 house on a table, six miniatures, two glued down (wardrobe, shelf). Moving a miniature moves its twin in the real room beyond the glass, and the real room is the model turned round. A floor plan on the wall shows the target. Pick up a piece, then set it on a cell: both are plain use presses, no dragging. When it matches, the real room lights, the figure in the yellow coat stands behind the glass and does not move, and E.V.A. says "Please step back from the glass." Five seconds later the pale wall in the north wall sinks onto the white alcove with the way out. `world1_midpoint` is set with `door_011_open`. Evidence: the tiny Door 001 with a figure in it (`evidence_miniature`), so evidence is now 10.
 - **Ending.** The prototype ending now needs `door_011_open` and sits in Door 010's alcove. Door 008's alcove is empty, like Door 006's.
 - **Layout fix.** An open corridor door swings a leaf into its room, so the dollhouse table sits far enough from the door to leave a gap to walk past.
@@ -220,28 +220,30 @@ Choices made without asking (written down so they can be changed):
 
 ## Door 009: The Alphabet She Made
 
-**Memory.** Mara's seventh birthday, the last one. She made her father a card in an alphabet she invented, with a key drawn on the back "so you can read it". The key is incomplete. Children forget things.
+**Memory.** Mara's seventh birthday, the last one. She made her father a card in an alphabet she invented, and hid three presents for him to find. The writing is hers; the game is hers.
 
 **Room.** A party room frozen mid-song. Paper hats, a cake with seven candles, the card on the table, big letters on a banner in the same invented script.
 
-**Puzzle: substitution cipher.** A short message in Mara's symbols. A partial key is on the card's back. The rest is recovered from the banner, the cake, and a label on a present. Pattern-solving with a frequency hint, not an ordering or arithmetic job like Door 003.
-- Puzzle script: `cipher_puzzle.gd` (symbol map, partial key, `decode(guess)`).
-- View: a card overlay with symbol tiles and a typed-guess row, with the key filling in as letters are confirmed.
+**Puzzle: three hidden presents.** Mara hid three small presents around the room, as a party game. Each is low on the floor, wrapped in plain paper with a ribbon, and holds a slip of her crayon: FOR THE PERSON, WHO ALWAYS, COMES BACK. The journal hint says where each one is, so it is a search, not a deduction (Door 008) or a decoding job. It takes two to four minutes, mostly walking.
+- Rules: `present_hunt.gd` (the three ids, their slips, how many are left). Found presents are flags, so there is nothing else to save.
+- World objects: `party_room.gd` (counts them, lights the candles), `hidden_present.gd` (one present), `party_card.gd` (the card on the table).
+- No view: the player uses what is under the crosshair, the same as everywhere else, so it needs no hover and no keyboard-only step.
 
 **Clues.**
-- The banner spells HAPPY BIRTHDAY, which gives most of the key.
-- The cake says the age, which gives the digits.
+- The journal hint names the three places: far corner under the balloons, behind a chair against the far wall, corner beside the door.
+- The card says, in crayon, THEY ARE HIDING. FIND ALL THREE.
+- The banner (HAPPY BIRTHDAY), the label (FOR DADDY) and the cake (SEVEN) are still in her letters; they are story, not clues to a puzzle.
 
-**Items and flags.** `card_decoded`, `door_010_open`.
+**Items and flags.** `present_balloons`, `present_chair`, `present_door`, `card_decoded`, `door_010_open`.
 
 **What the player learns.**
 - The same symbols appear as faint scratches in the corridor and in the margin of the "MARA" drawing from Door 001 (to be added in the build). They are Mara's. (Plants World 2.)
-- The decoded card says "For the person who always comes back." The player cannot yet say who.
+- The three slips fit together as "For the person who always comes back." The player cannot yet say who.
 
 **E.V.A.** "That is a child's handwriting. I can read it. I would rather you did." Every word is true. She omits what it says.
 
-**Tests.** Unit: decoding the message with the complete key gives the plaintext. Playthrough: input the answer.
-**New assets.** The symbols, as a font or sprite sheet, made once and reused in World 2.
+**Tests.** Unit: three presents, the slips read as the card's message, one found leaves two, all three solves it. Playthrough: the card is shut at first, then the three presents are taken one by one from where the hint says, the third lights the candles and opens Door 010.
+**New assets.** None. Her letters were already made for the signs in this room.
 
 ---
 
@@ -278,7 +280,7 @@ Choices made without asking (written down so they can be changed):
 | 006 | A photograph with every adult cut to a silhouette | Faces are being withheld |
 | 007 | Knock pattern note | Ending knock |
 | 008 | Shoe with the name tag cut out | World 4 |
-| 009 | Decoded birthday card | World 2 symbols |
+| 009 | Birthday card, with the three slips from the presents | World 2 symbols |
 | 010 | Miniature Door 001 with a figure inside | The final image |
 
 Evidence totals go from four (current) to eleven. The Door 020 reveal should require six or more of them, so the player can miss a few.

@@ -1,46 +1,31 @@
 class_name PartyRoom
 extends Node3D
-## The party room in Door 009. It holds the card's state. Things the player has looked at are flags, so they are saved.
-## When the card is read, the candles light, the song starts where it stopped, and Door 010 opens.
-## Child it moves: Flames (hidden until the card is read).
-
-signal changed
+## The party room in Door 009. Three presents are hidden low around it; each holds a slip of her writing.
+## When the third is found the card can be read, the candles light, the song starts where it stopped, and Door 010 opens.
+## Child it moves: Flames (hidden until the third present is found).
 
 const SOLVED := "card_decoded"
 const OPEN := "door_010_open"
-var puzzle := CipherPuzzle.new()
 @onready var flames: Node3D = $Flames
 
 func _ready() -> void:
 	flames.visible = solved()
-	if solved():
-		for s in CipherPuzzle.symbols():
-			puzzle.guesses[s] = s
 	EventBus.flag_set.connect(_on_flag)
 
 func solved() -> bool:
 	return GameState.has_flag(SOLVED)
 
-func seen(source: String) -> bool:
-	return GameState.has_flag("cipher_" + source)
-
-func see(source: String) -> void:
-	if not seen(source):
-		GameState.set_flag("cipher_" + source)
-		changed.emit()
-
-func assign(symbol: String, letter: String) -> void:
-	if solved():
+## Called by a HiddenPresent. The flag is what is kept; the thought tells the player how many are left.
+func find_present(id: String) -> void:
+	if PresentHunt.is_found(id):
 		return
-	puzzle.assign(symbol, letter)
-	Audio.sfx("scribble", -8.0)
-	changed.emit()
-	if puzzle.solved():
+	GameState.set_flag(PresentHunt.flag_for(id))
+	Audio.sfx("pickup")
+	if PresentHunt.solved():
+		Narrative.think("Inside, a slip in crayon: \"%s\". That is all three. They go together: %s." % [PresentHunt.slip(id), PresentHunt.message()])
 		GameState.set_flag(SOLVED)
-
-func clear(symbol: String) -> void:
-	puzzle.clear(symbol)
-	changed.emit()
+	else:
+		Narrative.think("Inside, a slip in crayon: \"%s\". %d more." % [PresentHunt.slip(id), PresentHunt.left()])
 
 func _on_flag(f: String) -> void:
 	if f != SOLVED:
@@ -51,4 +36,3 @@ func _on_flag(f: String) -> void:
 	var t := create_tween()
 	t.tween_interval(4.0)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
-	changed.emit()

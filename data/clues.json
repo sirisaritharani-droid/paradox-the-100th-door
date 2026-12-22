@@ -29,7 +29,7 @@
   "hide_note_4": {"title": "Folded on the bath mat", "kind": "note", "text": "\"No water. She will not go near the bath since last week.\""},
   "hide_note_5": {"title": "Left in the stairs cupboard", "kind": "note", "text": "\"Nowhere with a door. She says doors are for people who want to be found.\"\n\nThis one was checked second to last, every time."},
   "evidence_shoe": {"title": "A child's shoe", "kind": "note", "evidence": true, "text": "A small shoe, left foot. The name tag in the heel has been cut out with scissors, very neatly.\n\nThe toe is smeared with yellow crayon."},
-  "evidence_card": {"title": "Birthday card", "kind": "note", "evidence": true, "text": "The card, in her letters, now in yours:\n\nFOR THE PERSON WHO ALWAYS COMES BACK\n\nBelow it, in crayon: a very large 7."},
+  "evidence_card": {"title": "Birthday card", "kind": "note", "evidence": true, "text": "The card, and the three slips from the presents, fitted together:\n\nFOR THE PERSON WHO ALWAYS COMES BACK\n\nBelow it, in crayon: a very large 7."},
   "evidence_miniature": {"title": "A miniature of Door 001", "kind": "note", "evidence": true, "text": "A tiny steel door, built to the screw. It is open.\n\nInside it stands a figure no taller than a thumb, on the wrong side of the door. It is facing out."},
   "note_dollhouse": {"title": "On the table, in crayon", "kind": "note", "text": "THE LITTLE HOUSE\nFACES THE OTHER WAY.\n\nI MOVE IT AND I SAY\nNOW ITS REAL."},
   "floor_plan": {"title": "Floor plan: what it looked like on the day", "kind": "print", "text": "SEEN THROUGH THE GLASS\nfar row first, left to right\n\n  S  .  .  L\n  .  T  C  .\n  B  .  .  W\n\nB bed    W wardrobe\nT table  C chair\nL lamp   S shelf"}

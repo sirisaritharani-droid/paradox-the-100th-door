@@ -60,8 +60,8 @@ const VIEWS := {
 	"room9_table": [Vector3(-3.4, 0, -36.2), Vector3(-5.0, 0.85, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
 	"room9_banner": [Vector3(-4.0, 0, -37.0), Vector3(-7.4, 2.1, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
 	"room9_corner": [Vector3(-2.6, 0, -35.2), Vector3(-6.8, 1.0, -38.8), DOOR_9 + ",door_009_entered", "flashlight", false],
+	"room9_corner_floor": [Vector3(-5.8, 0, -38.2), Vector3(-7.0, 0.12, -39.05), DOOR_9 + ",door_009_entered", "flashlight", false],
 	"room9_lit": [Vector3(-3.4, 0, -36.2), Vector3(-5.0, 0.85, -37.0), DOOR_9 + ",door_009_entered,card_decoded,door_010_open", "flashlight", false],
-	"ui_cipher": [Vector3(-3.4, 0, -36.2), Vector3(-5.0, 0.85, -37.0), DOOR_9 + ",door_009_entered", "flashlight", false],
 	# Door 010
 	"room10_in": [Vector3(2.4, 0, -37.0), Vector3(5.5, 1.0, -37.0), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
 	"room10_house": [Vector3(2.7, 0, -37.0), Vector3(4.0, 0.85, -37.0), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
@@ -137,14 +137,6 @@ func _stage(id: String, game: Node) -> void:
 			hroom.puzzle.toggle("wardrobe")
 			hroom.puzzle.toggle("curtain")
 			EventBus.open_hiding.emit(hroom)
-		"ui_cipher":
-			var party: PartyRoom = game.world.find_child("PartyRoom", true, false)
-			GameState.set_flag("cipher_banner")
-			GameState.set_flag("cipher_present")
-			for ch in "HAPYBIRTD":
-				party.puzzle.assign(ch, ch)
-			EventBus.open_cipher.emit(party)
-			game.cipher_view.select("L")
 		"room10_held":
 			var lroom: LayoutRoom = game.world.find_child("LayoutRoom", true, false)
 			lroom.hold("chair")

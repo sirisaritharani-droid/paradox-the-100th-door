@@ -57,7 +57,7 @@ func _ready() -> void:
 	_test_shadow()
 	_test_rhythm()
 	_test_deduction()
-	_test_cipher()
+	_test_party()
 	_test_layout()
 	_test_data()
 	_test_save()
@@ -194,35 +194,24 @@ func _test_deduction() -> void:
 	d.toggle("bath")
 	check(not d.crossed["bath"], "and crossed back in")
 
-func _test_cipher() -> void:
+func _test_party() -> void:
 	var seen := {}
 	for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
 		seen[str(MaraScript.path(ch)) + str(MaraScript.dot(ch))] = true
 	check(seen.size() == 26, "every letter of Mara's alphabet has its own shape")
 	check(MaraScript.mesh("HAPPY BIRTHDAY", 0.3, 0.04).get_surface_count() == 1, "a sign of her letters makes one mesh")
-	var message := CipherPuzzle.message()
-	check(CipherPuzzle.words().size() == 7 and CipherPuzzle.symbols().size() == 17, "the card has seven words and seventeen different symbols")
-	var given := {}
-	for id in CipherPuzzle.sources():
-		for ch in CipherPuzzle.sources()[id].text:
-			given[ch] = true
-	for k in CipherPuzzle.known():
-		given[k] = true
-	var missing := CipherPuzzle.symbols().filter(func(s): return not given.has(s))
-	check(missing.size() == 3, "the room and the card's back give all but three letters, left: %s" % [missing])
-	var p := CipherPuzzle.new()
-	check(p.guesses == {"W": "W", "C": "C"} and not p.solved(), "the key on the back is filled in, the rest is not")
-	p.assign("W", "Z")
-	check(p.guesses["W"] == "W", "a letter from the key cannot be changed")
-	p.assign("F", "O")
-	p.assign("O", "O")
-	check(not p.guesses.has("F") and p.guesses["O"] == "O", "a letter stands for one symbol only, so it moves")
-	check(p.reading().begins_with("_O_ "), "the reading shows _ for what is not guessed, got " + p.reading())
-	for s in CipherPuzzle.symbols():
-		p.assign(s, s)
-	check(p.solved() and p.reading() == message, "the right letters read the message")
-	p.clear("L")
-	check(not p.solved(), "taking a letter away unsolves it")
+	var ids := PresentHunt.ids()
+	for id in ids:
+		GameState.flags.erase(PresentHunt.flag_for(id))
+	check(ids.size() == 3 and PresentHunt.left() == 3 and not PresentHunt.solved(), "three presents are hidden and none is found at the start")
+	check(PresentHunt.message() == "FOR THE PERSON WHO ALWAYS COMES BACK", "the three slips read as the card's message")
+	GameState.set_flag(PresentHunt.flag_for(ids[0]))
+	check(PresentHunt.is_found(ids[0]) and PresentHunt.left() == 2 and not PresentHunt.solved(), "one found leaves two")
+	for id in ids:
+		GameState.set_flag(PresentHunt.flag_for(id))
+	check(PresentHunt.solved() and PresentHunt.found_count() == 3, "all three found solves it")
+	for id in ids:
+		GameState.flags.erase(PresentHunt.flag_for(id))
 
 func _test_layout() -> void:
 	check(LayoutPuzzle.pieces().size() == 6 and LayoutPuzzle.columns() * LayoutPuzzle.rows() == 12, "six pieces in a house of twelve cells")
@@ -821,43 +810,27 @@ func _playthrough() -> void:
 	await _frames(130)
 	check(flag.call("door_009_entered"), "Door 009 opens")
 	await walk([[-2.6, -37.0], [-3.2, -37.0]])
-	check(LevelManager.current_objective().text == "Read the card in her letters", "the objective moves on to the card")
+	check(LevelManager.current_objective().text == "Find the three hidden presents", "the objective moves on to the presents")
 	var pr: PartyRoom = game.world.find_child("PartyRoom", true, false)
-	await use(Vector3(-7.3, 2.1, -37.0), "banner")
-	check(pr.seen("banner"), "looking at the banner copies its words onto the card")
-	await walk([[-3.6, -37.4]])
-	await use(Vector3(-4.62, 0.84, -37.66), "label")
-	check(pr.seen("present"), "looking at the label copies it too")
-	await walk([[-3.6, -37.0]])
-	await use(Vector3(-5.0, 0.9, -37.0), "cake")
-	check(pr.seen("cake"), "and the cake")
-	await walk([[-3.4, -36.2]])
-	await use(Vector3(-4.72, 0.91, -36.38), "card")
-	var cv: CipherView = game.cipher_view
-	check(cv.visible, "the card opens its view")
-	await _frames(3)
-	cv.select("F")
-	await _frames(3)
-	var f_button: Button = null
-	for b in cv.find_children("*", "Button", true, false):
-		if b.text == "F" and not b.disabled and f_button == null:
-			f_button = b
-	check(f_button != null, "with a symbol chosen the letters can be pressed")
-	await _click(f_button)
-	check(pr.puzzle.guesses.get("F", "") == "F", "pressing a letter puts it under the symbol")
-	cv.select("L")
-	cv.choose("M")
-	check(pr.puzzle.guesses["L"] == "M" and not pr.solved(), "a wrong letter is only written down")
-	cv.choose("L")
-	for s in CipherPuzzle.symbols():
-		cv.select(s)
-		cv.choose(s)
-	check(await _until(func(): return flag.call("card_decoded"), 3.0), "the right letters decode the card")
-	check(await _until(func(): return not GameState.ui_open, 4.0), "the card view closes by itself")
+	await use(Vector3(-4.72, 0.91, -36.38), "the card")
+	check(not pr.solved() and not game.document_view.visible, "the card will not open before the presents are found")
+	# the three presents, each low on the floor, each reachable from a normal standing spot
+	await walk([[-3.0, -37.0], [-2.9, -38.6]])
+	await use(Vector3(-2.3, 0.1, -39.2), "present")
+	check(PresentHunt.is_found("door") and PresentHunt.left() == 2 and not pr.solved(), "the present by the door is found, two to go")
+	await walk([[-3.0, -38.8], [-6.2, -39.1]])
+	await use(Vector3(-7.0, 0.1, -39.05), "present")
+	check(PresentHunt.is_found("balloons") and PresentHunt.left() == 1, "the present under the balloons is found, one to go")
+	await walk([[-6.5, -38.3]])
+	check(not flag.call("card_decoded"), "the card is still shut with one present left")
+	await use(Vector3(-6.9, 0.1, -37.3), "present")
+	check(PresentHunt.solved(), "the present behind the chair is the last one")
+	check(await _until(func(): return flag.call("card_decoded"), 3.0), "the third present opens the card")
 	check(pr.flames.visible, "the candles are lit")
 	check(await _until(func(): return flag.call("door_010_open"), 8.0), "the song carries on, and Door 010 opens")
+	await walk([[-6.2, -39.1], [-3.0, -39.1], [-3.0, -37.0], [-3.4, -36.2]])
 	await use(Vector3(-4.72, 0.91, -36.38), "the card")
-	check("evidence_card" in Journal.found and Journal.evidence_count() == 9, "the decoded card is evidence")
+	check("evidence_card" in Journal.found and Journal.evidence_count() == 9, "the card, with its three slips, is evidence")
 	game.document_view.close()
 	# Door 010
 	await walk([[-3.0, -37.0], [0.0, -37.0]])

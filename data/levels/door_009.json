@@ -1,5 +1,5 @@
-{"id": 9, "title": "The Alphabet She Made", "world": 1, "difficulty": "Medium", "complete": "flag:door_010_open",
+{"id": 9, "title": "The Alphabet She Made", "world": 1, "difficulty": "Easy", "complete": "flag:door_010_open",
  "objectives": [
   {"text": "Open Door 009", "done": "flag:door_009_entered", "hint": "On the left side of the corridor, one row past Door 007. Its lamp turned green when the pale wall sank."},
-  {"text": "Read the card in her letters", "done": "flag:card_decoded", "hint": "Look at everything in the room that is written in her letters: the banner, the present, the cake. Each one says something you can guess. Then open the card, tap a symbol, and tap the letter you think it is."},
-  {"text": "Go back to the corridor", "done": "flag:door_010_open", "hint": "When the card is read, the candles light and the song carries on. Door 010 is on the right side, opposite Door 009."}]}
+  {"text": "Find the three hidden presents", "done": "flag:card_decoded", "hint": "Three small presents are on the floor, tucked into corners. Look down. One is in the far corner under the balloons, one is behind a chair against the far wall, and one is in the corner beside the door. Each holds a slip of her writing."},
+  {"text": "Go back to the corridor", "done": "flag:door_010_open", "hint": "When the third present is found, the candles light and the song carries on. Door 010 is on the right side, opposite Door 009."}]}

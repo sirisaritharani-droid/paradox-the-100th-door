@@ -1,9 +1,0 @@
-{
-  "message": "FOR THE PERSON WHO ALWAYS COMES BACK",
-  "known": ["W", "C"],
-  "sources": {
-    "banner": {"title": "The banner", "text": "HAPPY BIRTHDAY", "look": "A banner across the wall, in her letters. Fourteen of them, in two words. You know what a banner like this says."},
-    "present": {"title": "The label on the present", "text": "FOR DADDY", "look": "A present with a label on it, in her letters. It is wrapped badly, with a lot of tape. It is for someone."},
-    "cake": {"title": "The cake", "text": "SEVEN", "look": "Seven candles, and a word in icing, in her letters. You count the candles twice."}
-  }
-}

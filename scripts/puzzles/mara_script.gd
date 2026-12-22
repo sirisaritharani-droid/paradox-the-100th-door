@@ -1,6 +1,6 @@
 class_name MaraScript
 extends RefCounted
-## Mara's invented alphabet (Door 009, and World 2 later). One glyph per letter, from data/mara_script.json.
+## Mara's invented alphabet. Door 009 uses it for the signs in the party room, and World 2 will use it later. One glyph per letter, from data/mara_script.json.
 ## A glyph is a path through four points of a 3 x 3 grid, and sometimes a dot. Points run 0 to 2, y up.
 
 static var _data := {}
