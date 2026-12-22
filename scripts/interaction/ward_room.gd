@@ -18,6 +18,7 @@ var watch := MirrorWatch.new()
 var _player: Player
 var _world: Node
 var _noticed := 0
+var _dimmed := false
 var _beep_in := 1.0
 var _figure_mat: StandardMaterial3D
 @onready var mirror: Node3D = $Mirror
@@ -82,9 +83,11 @@ func _process(delta: float) -> void:
 	if _world and _world.get("environment") and GameState.has_flag("power_on"):
 		var env: Environment = _world.environment
 		if here and not covered():
+			_dimmed = true
 			env.ambient_light_energy = move_toward(env.ambient_light_energy, DARK, delta * 1.5)
-		elif env.ambient_light_energy < 0.75:
+		elif _dimmed:      # only put back what this room took, other rooms dim the light themselves
 			env.ambient_light_energy = move_toward(env.ambient_light_energy, 0.75, delta * 1.5)
+			_dimmed = env.ambient_light_energy < 0.75
 	if not covered():
 		var looking := looking_at_mirror()
 		if watch.update(looking, delta):
