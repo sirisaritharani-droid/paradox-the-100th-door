@@ -114,6 +114,17 @@ save('sfx/door_creak',verb(cr,.4),.45)
 save('sfx/lamp_click',mixat(.2,(0,bp(nz(.02),1500,8000)*env(.02,.001,150)),(.03,tone(900,.03,120)*.4)),.45)
 d=12.;t=T(d);tick=sum(mixat(d,(i*1.0,bp(nz(.03),1800,6000)*env(.03,.001,120)*(.5 if i%2 else .35))) for i in range(12))
 save('ambient/office_night',loop(tick+sum(tone(60*h,d)/h**1.5 for h in(1,2,3))*.04+bp(nz(d),60,240)*.08,1),.3,0)
+# Door 014: the marble board. Door 015: the orrery. Door 016: wet concrete
+d=1.0;t=T(d);save('sfx/marble_roll',verb(bp(nz(d),500,3200)*(.45+.55*np.abs(np.sin(t*41)))*np.sin(np.pi*t/d)**.7*.5+bp(nz(d),70,380)*np.sin(np.pi*t/d)*.35,.2),.4)
+save('sfx/marble_tap',mixat(.3,(0,clang([1900,3100,4700],.14,38)*.5),(0,bp(nz(.012),2000,9000)*env(.012,.0005,260)*.7)),.4)
+save('sfx/marble_home',verb(mixat(1.0,(0,bp(nz(.06),300,2500)*env(.06,.001,70)*.7),(.05,clang([2200,3300],.12,36)*.4),(.2,tone(880,.6,6)*.3),(.32,tone(1320,.7,6)*.25)),.3),.45)
+save('sfx/crank_turn',mixat(.8,*[(i*.11,bp(nz(.025),700,4200)*env(.025,.001,110)*.6+tone(280+18*i,.025,70)*.25) for i in range(6)],(0,bp(nz(.8),150,700)*np.sin(np.pi*T(.8)/.8)*.22)),.4)
+save('sfx/ring_tick',mixat(.15,(0,clang([2400,3700],.1,55)*.5),(0,bp(nz(.012),2500,7000)*env(.012,.0005,260)*.4)),.3)
+save('sfx/drawer_click',verb(mixat(.6,(0,bp(nz(.03),400,2500)*env(.03,.001,100)*.8),(0,tone(180,.12,36)*.5),(.14,bp(nz(.4),150,900)*env(.4,.02,8)*.3)),.15),.45)
+d=1.3;t=T(d);save('sfx/plastic_flap',bp(nz(d),1500,8500)*(rng.random(len(t))>.955)*3*np.sin(np.pi*t/d)**.7+bp(nz(d),90,520)*(.5+.5*np.sin(t*17))*np.sin(np.pi*t/d)*.2,.4)
+save('sfx/kneel',mixat(.7,(0,bp(nz(.25),200,1600)*np.sin(np.pi*T(.25)/.25)*.35),(.25,bp(nz(.07),60,400)*env(.07,.002,36)*.8),(.27,bp(nz(.05),600,3000)*env(.05,.001,60)*.2)),.45)
+d=16.;t=T(d);wind=bp(nz(d),140,800)*(.5+.5*np.sin(2*np.pi*t/8))*.35;mixer=bp(nz(d),60,260)*(.6+.4*np.sin(2*np.pi*3.1*t))*.22
+save('ambient/building_site',loop(verb(wind+mixer+mixat(d,(5.0,clang([220,610],.5,9)*.08),(11.5,clang([180,470],.5,9)*.06)),.3)[:len(t)],1.5),.3,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

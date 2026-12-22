@@ -71,6 +71,8 @@ func _world() -> void:
 	_room_canteen(group(root, "Room012_Pairs"))
 	_room_light(group(root, "Room012_Beyond"), -45.0, false)
 	_room_office(group(root, "Room013_Coat"))
+	_room_workshop(group(root, "Room014_Marble"))
+	_room_light(group(root, "Room014_Beyond"), -51.2, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -330,7 +332,7 @@ func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
 	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
@@ -344,12 +346,12 @@ func _corridor(r: Node3D) -> void:
 	door(r, 11, Vector3(-1.7, 0, -45.0), 90, {"needs": "flag:door_011_open", "opens_flag": "door_011_entered", "denied_text": "The lamp is red. The little house has to be put right first."})
 	door(r, 12, Vector3(1.7, 0, -45.0), -90, {"needs": "flag:door_012_open", "opens_flag": "door_012_entered", "denied_text": "The lamp is red. The way to this one is opened from the turnstile across the corridor."})
 	door(r, 13, Vector3(-1.7, 0, -51.2), 90, {"needs": "flag:door_013_open", "opens_flag": "door_013_entered", "denied_text": "The lamp is red. Someone has to win a game first."})
+	door(r, 14, Vector3(1.7, 0, -51.2), -90, {"needs": "flag:door_014_open", "opens_flag": "door_014_entered", "denied_text": "The lamp is red. Something in the office has to be looked at first."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
-	_shut_door(group(r, "Shut014", Vector3(1.58, 0, -51.2), -90), "014")
 	var n := 15
 	var z := -54.3
 	while z > -59.0:
@@ -1575,6 +1577,120 @@ func _room_canteen(r: Node3D) -> void:
 	glow.light_energy = 0.45
 	put(r, glow, "Glow", Vector3(4.8, 2.0, cz))
 
+# --- Door 014: Home for the Marble ---------------------------------------------------------------
+## The workshop: a bench, with the marble board on it and four pads to tip it. Tools on a pegboard, offcuts, sawdust.
+## Behind the east wall, a pale panel that sinks once the drawer is open (the prototype's way out).
+func _room_workshop(r: Node3D) -> void:
+	var cz := -51.2
+	slab(r, "Floor", 1.8, 7.4, cz - 2.5, cz + 2.5, 0, "concrete_world")
+	slab(r, "Ceiling", 1.8, 7.4, cz - 2.5, cz + 2.5, 2.8, "ceiling_world", false)
+	wall(r, 0, cz + 2.6, 1.7, 7.6, 2.8)
+	wall(r, 0, cz - 2.6, 1.7, 7.6, 2.8)
+	wall(r, 2, 7.5, cz - 2.7, cz + 2.7, 2.8, [[cz, 1.7, 2.3]])
+	var wall_panel: Node3D = put(r, PaleWall.new(), "WorkshopPanel", Vector3(7.46, 0, cz))
+	wall_panel.flag = TiltRoom.OPEN
+	wall_panel.delay = 0.8
+	box(wall_panel, "Sheet", Vector3(0.05, 2.3, 1.7), Vector3(0, 1.15, 0), "white", 0.002)
+	solid(wall_panel, Vector3(0.06, 2.3, 1.7), Vector3(0, 1.15, 0))
+	# the bench
+	var bx := 5.45
+	var bench := group(r, "Bench", Vector3(bx, 0, cz))
+	box(bench, "Top", Vector3(1.5, 0.05, 2.6), Vector3(0, 0.875, 0), "wood", 0.008)
+	box(bench, "Apron", Vector3(1.4, 0.2, 2.5), Vector3(0, 0.75, 0), "wood", 0.008)
+	for p in [[-0.65, -1.2], [-0.65, 1.2], [0.65, -1.2], [0.65, 1.2]]:
+		box(bench, "Leg", Vector3(0.09, 0.65, 0.09), Vector3(p[0], 0.325, p[1]), "wood", 0.006)
+	box(bench, "Shelf", Vector3(1.3, 0.03, 2.4), Vector3(0, 0.18, 0), "wood", 0.006)
+	solid(bench, Vector3(1.45, 0.9, 2.6), Vector3(0.025, 0.45, 0))      # starts at the apron, so the drawer and the carving can be pointed at
+	# the vice, a pencil, a tin of nails and sawdust: a bench someone worked at
+	box(bench, "Vice", Vector3(0.14, 0.12, 0.2), Vector3(0.45, 0.96, -1.05), "steel_dark", 0.01)
+	rod(bench, "VicePin", Vector3(0.45, 0.99, -1.15), Vector3(0.45, 0.99, -1.4), 0.012, "steel_dark", 8)
+	lathe(bench, "Tin", [Vector2(0.001, 0), Vector2(0.06, 0), Vector2(0.065, 0.08), Vector2(0.001, 0.08)], "steel", Vector3(0.1, 0.9, 1.05))
+	rod(bench, "Pencil", Vector3(-0.3, 0.915, 0.75), Vector3(-0.1, 0.915, 0.9), 0.006, "orange", 6)
+	box(bench, "Sawdust", Vector3(0.5, 0.004, 0.4), Vector3(0.3, 0.902, -0.4), "plastic", 0.001, Vector3(0, 20, 0))
+	# the room node stands at the middle of the board
+	var room: Node3D = put(r, TiltRoom.new(), "TiltRoom", Vector3(bx + 0.05, 0.99, cz))
+	var board := group(room, "Board")
+	box(board, "Base", Vector3(0.66, 0.03, 0.66), Vector3(0, -0.015, 0), "wood", 0.004)
+	for e in [[0.0, -0.3, 0.66, 0.03], [0.0, 0.3, 0.66, 0.03], [-0.3, 0.0, 0.03, 0.57], [0.3, 0.0, 0.03, 0.57]]:
+		box(board, "Rim", Vector3(e[2], 0.04, e[3]), Vector3(e[0], 0.02, e[1]), "wood", 0.004)
+	box(room, "Stand", Vector3(0.3, 0.06, 0.3), Vector3(0, -0.06, 0), "steel_dark", 0.004)
+	var hole_at := TiltRoom.cell_pos(TiltPuzzle.hole())
+	var hole := mesh(board, "Hole", CylinderMesh.new(), "void", hole_at + Vector3(0, 0.003, 0))
+	hole.mesh.top_radius = 0.032
+	hole.mesh.bottom_radius = 0.032
+	hole.mesh.height = 0.002
+	mesh(board, "HoleRing", _torus(0.032, 0.038), "raincoat", hole_at + Vector3(0, 0.003, 0))
+	for c in TiltPuzzle.pegs():
+		var pp := TiltRoom.cell_pos(c)
+		rod(board, "Peg", pp, pp + Vector3(0, 0.05, 0), 0.02, "brass", 12)
+	# her crayon, lying on the board beside the hole: HOME
+	var crayon := group(board, "Crayon", TiltRoom.cell_pos(TiltPuzzle.hole() + Vector2i(0, -1)) + Vector3(0, 0.0035, 0))
+	crayon.rotation_degrees = Vector3(-90, -90, 0)
+	_glyphs(crayon, "HOME", Vector3.ZERO, 0.04)
+	mesh(board, "Marble", _ball(TiltRoom.R), "raincoat", Vector3(0, TiltRoom.R, 0))
+	# the pads: left, up, down, right, and a reset a little apart
+	var pads := {"left": [-0.45, 0.0], "up": [-0.15, 0.0], "down": [0.15, 0.0], "right": [0.45, 0.0], "reset": [0.95, 0.0]}
+	var yaws := {"up": 0.0, "down": 180.0, "left": 90.0, "right": -90.0}
+	for k in pads:
+		var pad: Node3D = interactive(room, TiltButton.new(), "Pad_" + k, {"dir": k}, Vector3(-0.5, -0.07, pads[k][0]))
+		box(pad, "Pad", Vector3(0.14, 0.04, 0.2) if k != "reset" else Vector3(0.1, 0.04, 0.16), Vector3.ZERO, "steel_dark" if k != "reset" else "orange", 0.008)
+		solid(pad, Vector3(0.16, 0.08, 0.22), Vector3(0, 0.01, 0))
+		if k == "reset":
+			label(pad, "RESET", Vector3(0, 0.0215, 0), Vector3(-90, -90, 0), 0.03, Color(0.95, 0.9, 0.8), "barlow-condensed-latin-600-normal", false)
+		else:
+			var dirn := group(pad, "Arrow", Vector3(0, 0.03, 0), yaws[k])
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = 0.035
+			cone.height = 0.1
+			cone.radial_segments = 12
+			mesh(dirn, "Cone", cone, "white", Vector3.ZERO, Vector3(0, 0, -90))
+	# the little drawer in the bench, with the marble's tray
+	var drawer := group(room, "Drawer", Vector3(-0.77, -0.23, 0))
+	box(drawer, "Front", Vector3(0.04, 0.14, 0.5), Vector3.ZERO, "wood", 0.006)
+	rod(drawer, "Knob", Vector3(-0.02, 0, 0), Vector3(-0.06, 0, 0), 0.016, "brass", 10)
+	box(drawer, "Tray", Vector3(0.34, 0.02, 0.46), Vector3(0.19, -0.06, 0), "wood", 0.004)
+	for z in [-0.23, 0.23]:
+		box(drawer, "Side", Vector3(0.34, 0.06, 0.02), Vector3(0.19, -0.03, z), "wood", 0.004)
+	var gift := Pickup.new()
+	var pick: Node3D = interactive(drawer, gift, "Marble", {"item": "yellow_marble", "prompt": "Take the marble", "thought": "Yellow all the way through. It is heavier than it looks."}, Vector3(0.19, -0.04, 0))
+	mesh(pick, "Glass", _ball(TiltRoom.R), "raincoat", Vector3(0, 0.02, 0))
+	solid(pick, Vector3(0.1, 0.08, 0.1), Vector3(0, 0.02, 0))
+	# the carving on the bench's apron, beside the drawer
+	var carve := interactive(room, TiltCarving.new(), "Carving", {}, Vector3(-0.753, -0.24, 0.85))
+	box(carve, "Sanded", Vector3(0.006, 0.07, 0.3), Vector3(0, 0, 0), "plaster", 0.001)
+	label(carve, "FOR M.", Vector3(-0.004, 0.015, 0), Vector3(0, -90, 0), 0.03, Color(0.16, 0.09, 0.04), "caveat-latin-500-normal", false)
+	solid(carve, Vector3(0.08, 0.12, 0.34), Vector3(0, 0, 0))
+	# the rest of the workshop: a pegboard of tools, a shelf of jars, offcuts, a stool, sawdust on the floor
+	var pegboard := group(r, "Pegboard", Vector3(7.4, 1.5, cz + 1.6), -90)
+	box(pegboard, "Board", Vector3(1.6, 1.1, 0.03), Vector3.ZERO, "wood", 0.004)
+	rod(pegboard, "Saw", Vector3(-0.5, 0.3, 0.03), Vector3(-0.5, -0.3, 0.03), 0.012, "steel", 6)
+	box(pegboard, "SawBlade", Vector3(0.05, 0.5, 0.004), Vector3(-0.5, -0.05, 0.034), "steel", 0.001)
+	rod(pegboard, "HammerShaft", Vector3(-0.1, 0.35, 0.03), Vector3(-0.1, -0.15, 0.03), 0.012, "wood", 6)
+	box(pegboard, "HammerHead", Vector3(0.16, 0.06, 0.04), Vector3(-0.1, 0.34, 0.035), "steel_dark", 0.004)
+	for k in 3:
+		rod(pegboard, "Chisel", Vector3(0.25 + k * 0.12, 0.3, 0.03), Vector3(0.25 + k * 0.12, -0.1, 0.03), 0.01, "steel", 6)
+	var shelf := group(r, "JarShelf", Vector3(4.0, 1.6, cz - 2.45))
+	box(shelf, "Plank", Vector3(1.4, 0.03, 0.22), Vector3.ZERO, "wood", 0.004)
+	for k in 5:
+		lathe(shelf, "Jar", [Vector2(0.001, 0), Vector2(0.05, 0), Vector2(0.052, 0.14), Vector2(0.001, 0.14)], "steel_dark", Vector3(-0.5 + k * 0.25, 0.015, 0))
+	for o in [[2.6, cz - 1.7, 15.0], [3.1, cz + 1.9, -25.0], [6.9, cz - 2.0, 40.0]]:
+		box(r, "Offcut", Vector3(0.5, 0.05, 0.12), Vector3(o[0], 0.025, o[1]), "wood", 0.004, Vector3(0, o[2], 0))
+	box(r, "Offcut", Vector3(0.3, 0.05, 0.12), Vector3(2.9, 0.075, cz - 1.75), "wood", 0.004, Vector3(0, 70, 0))
+	for sdust in [[3.8, cz + 0.4, 0.9, 0.7], [4.4, cz - 0.8, 0.6, 0.5]]:
+		box(r, "Sawdust", Vector3(sdust[2], 0.003, sdust[3]), Vector3(sdust[0], 0.0015, sdust[1]), "plastic", 0.001, Vector3(0, sdust[0] * 40, 0))
+	var stool := group(r, "Stool", Vector3(3.4, 0, cz + 1.4))
+	box(stool, "Seat", Vector3(0.34, 0.04, 0.34), Vector3(0, 0.6, 0), "wood", 0.006)
+	for p in [[-0.13, -0.13], [-0.13, 0.13], [0.13, -0.13], [0.13, 0.13]]:
+		rod(stool, "Leg", Vector3(p[0], 0, p[1]), Vector3(p[0] * 1.3, 0.6, p[1] * 1.3), 0.018, "wood", 8)
+	solid(stool, Vector3(0.36, 0.65, 0.36), Vector3(0, 0.33, 0))
+	fixture(r, "Light", Vector3(4.6, 2.79, cz), 90, "steady", 1.0, false, 6.5)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.92, 0.8)
+	glow.omni_range = 4.0
+	glow.light_energy = 0.5
+	put(r, glow, "Glow", Vector3(4.8, 2.0, cz))
+
 # --- Door 013: The Coat on the Hook -------------------------------------------------------------
 ## Her father's office at night: a desk with a lamp that is off, a camp bed with a child's blanket, a shelf, and an inner door
 ## in the west wall with a frosted glass panel. Behind it, dark (and later the white light). The shape with no face stands
@@ -1687,7 +1803,7 @@ func _room_office(r: Node3D) -> void:
 	amb.inside = AABB(Vector3(-7.4, 0.0, cz - 2.5), Vector3(5.6, 3.0, 5.0))
 	amb.loudness = -18.0
 	# behind the inner door: the white light, once the coat has been looked at
-	_alcove_west(group(room, "Beyond"), -7.5, cz, true)
+	_alcove_west(group(room, "Beyond"), -7.5, cz, false)
 
 ## A small white room off the west wall of a room on the left of the corridor.
 func _alcove_west(r: Node3D, wx: float, cz: float, with_exit: bool) -> void:

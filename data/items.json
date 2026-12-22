@@ -4,5 +4,6 @@
   "archive_card": {"name": "Archive card", "text": "Opens Door 003. The photo has been scratched out."},
   "fuse_card": {"name": "Fuse card", "text": "A plastic card with a notch cut in one corner. It opens the cupboard in the little room."},
   "tide_key": {"name": "Tide key", "text": "Small, green with salt, and cold from the water. It fits the door on the right."},
-  "visitor_badge": {"name": "Visitor badge", "text": "A plain white badge on a clip. VISITOR. LEVEL 1 ONLY."}
+  "visitor_badge": {"name": "Visitor badge", "text": "A plain white badge on a clip. VISITOR. LEVEL 1 ONLY."},
+  "yellow_marble": {"name": "Yellow marble", "text": "Glass, yellow all the way through. It is warm, as if it had only just been in someone's hand."}
 }

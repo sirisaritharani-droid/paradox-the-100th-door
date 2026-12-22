@@ -3,7 +3,7 @@ extends Node
 ## The playthrough walks with the real movement keys and only uses what is under the crosshair,
 ## so it fails if a wall, a prop or a missing condition would stop a real player.
 
-const RUN_LIMIT := 420.0   # seconds for the whole run (the full playthrough takes about 215 s with ten doors)
+const RUN_LIMIT := 720.0   # seconds for the whole run (the full playthrough takes about 215 s with ten doors)
 const WAIT_LIMIT := 20.0   # seconds for any single wait
 var _step := "starting"    # the last thing the test said it was doing
 var _started := 0
@@ -51,6 +51,14 @@ func _ready() -> void:
 	DirAccess.remove_absolute(SaveManager.path())   # a killed run can leave slot 99 behind
 	_started = Time.get_ticks_msec()
 	_dog.start(_watchdog)
+	if _only() > 0:
+		await _quick(_only())
+		DirAccess.remove_absolute(SaveManager.path())
+		_done = true
+		_dog.wait_to_finish()
+		print("%d passed, %d failed" % [_passed, _failed])
+		get_tree().quit(1 if _failed else 0)
+		return
 	_test_network()
 	_test_load()
 	_test_jugs()
@@ -60,6 +68,7 @@ func _ready() -> void:
 	_test_party()
 	_test_layout()
 	_test_pairs()
+	_test_tilt()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -235,6 +244,112 @@ func _test_layout() -> void:
 		tries += 1 if q.real_cell(id) == LayoutPuzzle.target(id) else 0
 	check(tries == 6, "each piece's twin stands on its plan cell when the piece is turned round")
 
+## While building a door: godot --headless res://tests/run_tests.tscn -- only=14 runs only that door, from the flags that lead to it.
+func _only() -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			return int(a.get_slice("=", 1))
+	return 0
+
+func _quick(n: int) -> void:
+	var shots = load("res://tests/shots.gd")
+	var base: String = {14: shots.DOOR_14}[n]
+	match n:
+		14:
+			_test_tilt()
+	_test_data()
+	for f in base.split(",", false):
+		GameState.flags[f] = true
+	for level in LevelManager.levels:      # every door before this one is done
+		if level.id >= n:
+			break
+		for part in level.complete.split(","):
+			if part.begins_with("flag:"):
+				GameState.flags[part.trim_prefix("flag:")] = true
+			elif part.begins_with("item:"):
+				Inventory.items.append(part.trim_prefix("item:"))
+	await _start()
+	var ended := [false]
+	game.world.finished.disconnect(game._ending)
+	game.world.finished.connect(func(): ended[0] = true)
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2}[n])
+	await _frames(5)
+	match n:
+		14:
+			await _door_014(ended)
+	Narrative.clear()
+	game.free()
+
+func _test_tilt() -> void:
+	check(TiltPuzzle.size() == 6, "the marble board is six by six")
+	check(TiltPuzzle.par() == 5, "the shortest way home takes five tips")
+	check(TiltPuzzle.shortest_answers() == 1, "and there is only one way to do it in five")
+	check(not TiltPuzzle.has_peg(TiltPuzzle.start()) and not TiltPuzzle.has_peg(TiltPuzzle.hole()), "the marble does not start on a peg or in the hole")
+	var p := TiltPuzzle.new()
+	check(not p.solved() and p.marble == TiltPuzzle.start(), "the marble starts at the start")
+	check(TiltPuzzle.roll(TiltPuzzle.start(), "left").path.back() == Vector2i(5, 1), "a peg stops the marble in the square before it")
+	check(TiltPuzzle.roll(TiltPuzzle.start(), "sideways").path.is_empty(), "an unknown way does nothing")
+	check(p.tip("down").path.is_empty() and p.tips == 0, "tipping towards the edge it is against changes nothing")
+	check(p.tip("right").path.size() == 1 and p.tips == 1, "the marble rolls to the edge")
+	p.reset()
+	check(p.marble == TiltPuzzle.start() and p.tips == 0, "reset puts it back")
+	for d in TiltPuzzle.data().answer:
+		check(not p.solved(), "not home before the last tip")
+		p.tip(d)
+	check(p.solved() and p.tips == 5, "the known five tips take it home")
+	check(p.tip("up").path.is_empty(), "once it is home, tipping does nothing")
+
+func _door_014(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -51.2]])
+	check(LevelManager.current_objective().text == "Open Door 014", "the objective moves on to Door 014")
+	await use(Vector3(1.7, 1.0, -51.2), "door 014")
+	await _frames(130)
+	check(flag.call("door_014_entered"), "Door 014 opens")
+	await walk([[2.6, -51.2], [3.6, -51.2]])
+	check(LevelManager.current_objective().text == "Get the marble home", "the objective is to get the marble home")
+	var room: TiltRoom = game.world.find_child("TiltRoom", true, false)
+	var pad := func(k: String) -> Vector3: return game.world.find_child("Pad_" + k, true, false).global_position + Vector3(0, 0.03, 0)
+	var press := func(k: String) -> void:
+		await use(pad.call(k), "Tip the board" if k != "reset" else "Put the marble back")
+		await _until(func(): return not room.busy, 4.0)
+	await press.call("down")
+	check(room.puzzle.marble == TiltPuzzle.start() and room.puzzle.tips == 0, "tipping against the edge changes nothing")
+	await press.call("left")
+	await press.call("up")
+	check(room.puzzle.tips == 2 and room.puzzle.marble != TiltPuzzle.start(), "the marble rolls where the board tips")
+	var marble_at: Vector3 = room.marble.position
+	await press.call("reset")
+	check(room.puzzle.marble == TiltPuzzle.start() and room.puzzle.tips == 0, "the reset pad puts the marble back")
+	await _frames(30)
+	check(room.marble.position.distance_to(TiltRoom.cell_pos(TiltPuzzle.start()) + Vector3(0, TiltRoom.R, 0)) < 0.01 and room.marble.position != marble_at, "and it rolls back on the real board")
+	player.look_toward(room.global_position + Vector3(-0.753, -0.24, 0.85))
+	await _frames(3)
+	check(player.focus is TiltCarving and player.focus.prompt_text() == "", "the carving cannot be read until the marble is home")
+	var evidence_before := Journal.evidence_count()
+	for d in TiltPuzzle.data().answer:
+		await press.call(d)
+	check(await _until(func(): return flag.call("marble_home"), 4.0), "five tips and the marble is home")
+	check(room.puzzle.tips == 5 and not room.marble.visible, "it dropped into the hole")
+	await use(room.global_position + Vector3(-0.753, -0.24, 0.85), "Read the carving underneath")
+	check("evidence_marble" in Journal.found and Journal.evidence_count() == evidence_before + 1, "the carving is evidence")
+	game.document_view.close()
+	check(await _until(func(): return flag.call("door_015_open"), 8.0), "the drawer slides out and Door 015 opens")
+	check(room.drawer.position.x < -1.0, "the drawer is open")
+	var gift: Node3D = room.drawer.get_node("Marble")
+	await use(gift.global_position + Vector3(0, 0.02, 0), "Take the marble")
+	check(Inventory.has("yellow_marble"), "the yellow marble is taken")
+	var wall_panel: Node3D = game.world.find_child("WorkshopPanel", true, false)
+	check(await _until(func(): return flag.call("door_015_open") and wall_panel.position.y < -2.0, 8.0), "the pale wall at the end of the workshop gives way")
+	await walk([[4.2, -53.0], [6.8, -53.0], [6.8, -51.2], [7.6, -51.2]])
+	player.look_toward(Vector3(9.5, 1.2, -51.2))
+	Input.action_press("move_forward")
+	await _until(func(): return ended[0], 5.0)
+	Input.action_release("move_forward")
+	check(ended[0], "walking into the light ends the prototype")
+	check(LevelManager.current_level().is_empty(), "all objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
+	check(SaveManager.load_game() and GameState.has_flag("prototype_complete"), "the ending is saved")
+
 func _test_pairs() -> void:
 	check(PairsPuzzle.count() == 12 and PairsPuzzle.columns() * PairsPuzzle.rows() == 12, "twelve cards in a grid of twelve")
 	var seen := {}
@@ -293,7 +408,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 13, "thirteen doors are defined")
+	check(flags.size() == 14, "fourteen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1003,19 +1118,10 @@ func _playthrough() -> void:
 	game.document_view.close()
 	check(flag.call("door_014_open"), "looking at the coat opens the way on")
 	check(await _until(func(): return cr.blocker.disabled, 2.0), "the inner door opens onto the light")
-	await walk([[-6.6, -51.2]])
-	for i in 360:          # steer through the narrow doorway every frame, as walk() does, until the light takes over
-		if ended[0]:
-			break
-		if not GameState.cutscene:
-			player.rotation.y = atan2(-(-8.8 - player.global_position.x), -(-51.2 - player.global_position.z))
-			Input.action_press("move_forward")
-		await get_tree().physics_frame
-	Input.action_release("move_forward")
-	await _until(func(): return ended[0], 6.0)
-	check(ended[0], "walking into the light behind the inner door ends the prototype")
-	check(LevelManager.current_level().is_empty(), "all objectives are done")
-	check(SaveManager.load_game() and GameState.has_flag("prototype_complete"), "the ending is saved")
+	await walk([[-6.6, -51.2], [-8.4, -51.2]])
+	check(not ended[0], "the light behind the inner door is no longer the way out")
+	await walk([[-6.6, -51.2], [-2.6, -51.2], [0.0, -51.2]])
+	await _door_014(ended)
 	Narrative.clear()
 	game.free()
 

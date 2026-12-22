@@ -4,6 +4,7 @@ extends Node
 
 const DOOR_9 := "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered,hiding_found,door_009_open"   ## everything up to the pale wall of Door 008
 const DOOR_11 := DOOR_9 + ",door_009_entered,card_decoded,door_010_open,door_010_entered,dollhouse_solved,door_011_open,world1_midpoint"   ## everything up to Door 011
+const DOOR_14 := DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen,door_014_open"   ## everything up to the door of Door 014
 const VIEWS := {
 	# name: [player position, look at, flags, items, flashlight]
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
@@ -90,6 +91,13 @@ const VIEWS := {
 	"room13_lit": [Vector3(-3.0, 0, -52.0), Vector3(-7.4, 1.2, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen", "", false],
 	"room13_room": [Vector3(-6.6, 0, -50.0), Vector3(-3.0, 0.8, -52.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen", "", false],
 	"room13_open": [Vector3(-3.4, 0, -51.2), Vector3(-8.5, 1.2, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen,door_014_open", "", false],
+	# Door 014
+	"room14_in": [Vector3(2.4, 0, -51.2), Vector3(5.5, 1.0, -51.2), DOOR_14 + ",door_014_entered", "", false],
+	"room14_board": [Vector3(3.7, 0, -51.2), Vector3(5.5, 0.95, -51.2), DOOR_14 + ",door_014_entered", "", false],
+	"room14_pads": [Vector3(3.7, 0, -50.4), Vector3(5.05, 0.92, -51.0), DOOR_14 + ",door_014_entered", "", false],
+	"room14_room": [Vector3(2.2, 0, -49.2), Vector3(5.5, 1.0, -52.4), DOOR_14 + ",door_014_entered", "", false],
+	"room14_open": [Vector3(3.6, 0, -50.2), Vector3(4.6, 0.7, -51.2), DOOR_14 + ",door_014_entered,marble_home,door_015_open", "", false],
+	"room14_after": [Vector3(3.8, 0, -51.2), Vector3(8.5, 1.2, -51.2), DOOR_14 + ",door_014_entered,marble_home,door_015_open", "", false],
 	"room11_corridor": [Vector3(0.0, 0, -40.0), Vector3(-0.6, 1.2, -50.0), DOOR_11, "", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],

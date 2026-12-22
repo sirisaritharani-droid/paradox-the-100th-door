@@ -480,6 +480,16 @@ Choices made without asking (written down so they can be changed):
 
 **Tests.** Unit: the par is five, a known sequence solves it, the search finds no shorter answer. Playthrough: press the five tips.
 
+### Door 014 as built
+Choices made without asking (written down so they can be changed):
+- **Room.** The workshop on the right of the corridor, opposite Door 013: x 1.8 to 7.4, z -53.7 to -48.7. A long wooden bench with the marble board in the middle and a drawer in its front, a pegboard of tools, a shelf of jars, offcuts, sawdust, a stool.
+- **Puzzle.** `tilt_puzzle.gd` + `data/marble_board.json`: six by six, eight pegs, one hole. The layout was found by a search for one with a shortest answer of exactly five tips and only one way to do it in five (`shortest_answers()` checks that). Tipping towards a peg or the edge it is already against changes nothing and costs nothing.
+- **No overlay.** As in Doors 010 and 012, everything is in the room. Four big pads on the bench (a cone on each shows the way) tip the real board, and a red pad puts the marble back. Up is away from the player. The board leans and the marble rolls on it.
+- **Clue.** Her crayon HOME lies on the board beside the hole, with a yellow ring round the hole.
+- **After.** The marble drops in (`marble_home`), the drawer slides out with the yellow marble in it (a pickup, `yellow_marble`, story only), and 1.4 seconds later Door 015 opens (`door_015_open`). The carving on the bench's apron ("FOR M.", with the name sanded away) can be read from then on (`evidence_marble`, evidence 14, optional).
+- **Way out.** The prototype ending now sits in the white alcove behind the pale wall in this room's east wall (`pale_wall.gd`, a small script that sinks a panel when a flag is set). Door 013's inner door still opens, but the light behind it is empty.
+- **Sounds.** `marble_roll`, `marble_tap`, `marble_home`. Voice `eva_marble`.
+
 ---
 
 ## Door 015: Planets in a Row

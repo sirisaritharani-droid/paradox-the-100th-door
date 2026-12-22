@@ -1,0 +1,5 @@
+{"id": 14, "title": "Home for the Marble", "world": 1, "difficulty": "Easy", "complete": "flag:door_015_open",
+ "objectives": [
+  {"text": "Open Door 014", "done": "flag:door_014_entered", "hint": "On the right side of the corridor, opposite Door 013."},
+  {"text": "Get the marble home", "done": "flag:marble_home", "hint": "The pads on the bench tip the board. The marble rolls until a peg or the edge stops it, and drops into the dark hole if it rolls over it. Tipping the wrong way costs nothing, and Put the marble back starts again."},
+  {"text": "Let the drawer open", "done": "flag:door_015_open", "hint": "Wait a moment. The little drawer in the bench slides out by itself."}]}

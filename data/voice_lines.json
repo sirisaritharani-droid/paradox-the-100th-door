@@ -19,5 +19,6 @@
   "eva_glass": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Please step back from the glass."},
   "eva_opening": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "This is the day it opened. I was not here yet."},
   "eva_pairs": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "She always won. Somebody made sure of it."},
-  "eva_coat": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It is a coat. It was a coat then, too."}
+  "eva_coat": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It is a coat. It was a coat then, too."},
+  "eva_marble": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It took one afternoon to build. She timed it."}
 }
