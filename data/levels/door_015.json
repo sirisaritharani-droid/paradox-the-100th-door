@@ -1,0 +1,5 @@
+{"id": 15, "title": "Planets in a Row", "world": 1, "difficulty": "Easy", "complete": "flag:door_016_open",
+ "objectives": [
+  {"text": "Open Door 015", "done": "flag:door_015_entered", "hint": "On the left side of the corridor, past Door 013."},
+  {"text": "Put the planets in a row", "done": "flag:orrery_aligned", "hint": "Look at the drawing on the wall: all three planets on the star mark. Each crank turns two rings one step, and the brass plate on it says which two. Turning on past the star just carries round, so nothing can get stuck."},
+  {"text": "Open the drawer", "done": "flag:door_016_open", "hint": "Wait a moment. The desk drawer clicks open by itself."}]}

@@ -69,6 +69,7 @@ func _ready() -> void:
 	_test_layout()
 	_test_pairs()
 	_test_tilt()
+	_test_orrery()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -253,10 +254,12 @@ func _only() -> int:
 
 func _quick(n: int) -> void:
 	var shots = load("res://tests/shots.gd")
-	var base: String = {14: shots.DOOR_14}[n]
+	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15}[n]
 	match n:
 		14:
 			_test_tilt()
+		15:
+			_test_orrery()
 	_test_data()
 	for f in base.split(",", false):
 		GameState.flags[f] = true
@@ -272,11 +275,13 @@ func _quick(n: int) -> void:
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.global_position = Vector3(0.0, 0.02, {14: -51.2}[n])
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4}[n])
 	await _frames(5)
 	match n:
 		14:
 			await _door_014(ended)
+		15:
+			await _door_015(ended)
 	Narrative.clear()
 	game.free()
 
@@ -341,8 +346,87 @@ func _door_014(ended: Array) -> void:
 	check(Inventory.has("yellow_marble"), "the yellow marble is taken")
 	var wall_panel: Node3D = game.world.find_child("WorkshopPanel", true, false)
 	check(await _until(func(): return flag.call("door_015_open") and wall_panel.position.y < -2.0, 8.0), "the pale wall at the end of the workshop gives way")
-	await walk([[4.2, -53.0], [6.8, -53.0], [6.8, -51.2], [7.6, -51.2]])
-	player.look_toward(Vector3(9.5, 1.2, -51.2))
+	await walk([[4.2, -53.0], [6.8, -53.0], [6.8, -51.2], [8.4, -51.2]])
+	check(not ended[0], "the light past the workshop is no longer the way out")
+	await walk([[6.8, -51.2], [6.8, -53.0], [4.2, -53.0], [2.6, -51.2], [0.0, -51.2]])
+
+func _test_orrery() -> void:
+	check(OrreryPuzzle.positions() == 6 and OrreryPuzzle.crank_count() == 3, "three cranks, six positions on each ring")
+	check(OrreryPuzzle.rings_of(0) == [0, 1] and OrreryPuzzle.rings_of(1) == [1, 2] and OrreryPuzzle.rings_of(2) == [2, 0], "each crank turns the two rings on its plate")
+	var p := OrreryPuzzle.new()
+	check(not p.solved() and p.pos == OrreryPuzzle.start(), "the planets start out of line")
+	var from: Array = p.pos.duplicate()
+	check(p.turn(0) and p.pos == [from[0] + 1, from[1] + 1, from[2]], "crank 0 moves the inner and middle rings one step and leaves the outer")
+	p.reset()
+	p.turn(1)
+	check(p.pos == [from[0], from[1] + 1, from[2] + 1], "crank 1 moves the middle and outer rings")
+	p.reset()
+	p.turn(2)
+	check(p.pos == [from[0] + 1, from[1], from[2] + 1], "crank 2 moves the outer and inner rings")
+	p.reset()
+	for i in OrreryPuzzle.positions():
+		p.turn(0)
+	check(p.pos == OrreryPuzzle.start() or p.solved(), "turning on and on carries round to where it began")
+	check(not p.turn(3) and not p.turn(-1), "there are only three cranks")
+	var par := OrreryPuzzle.par()
+	check(par >= 4 and par <= 6, "the shortest answer takes four to six turns (it takes %d)" % par)
+	var shorter := false          # a search of its own, to check par(): every row of turns shorter than par
+	var rows: Array = [[]]
+	for length in par - 1:
+		var next: Array = []
+		for row in rows:
+			for c in 3:
+				var q := OrreryPuzzle.new()
+				for turn_ in row:
+					q.turn(turn_)
+				q.turn(c)
+				if q.solved():
+					shorter = true
+				next.append(row + [c])
+		rows = next
+	check(not shorter or par == 0, "no shorter row of turns lines them up")
+	p.reset()
+	for c in OrreryPuzzle.data().answer:
+		check(not p.solved(), "not in a row before the last turn")
+		p.turn(c)
+	check(p.solved() and p.turns == par, "the known row of turns puts all three on the star")
+	check(not p.turn(0), "once they are in a row, turning does nothing")
+
+func _door_015(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -57.4]])
+	check(LevelManager.current_objective().text == "Open Door 015", "the objective moves on to Door 015")
+	await use(Vector3(-1.7, 1.0, -57.4), "door 015")
+	await _frames(130)
+	check(flag.call("door_015_entered"), "Door 015 opens")
+	await walk([[-2.6, -57.4], [-2.9, -57.4]])
+	check(LevelManager.current_objective().text == "Put the planets in a row", "the objective is to put the planets in a row")
+	var room: OrreryRoom = game.world.find_child("OrreryRoom", true, false)
+	var turn := func(c: int) -> void:
+		await use(room.crank(c).global_position + Vector3(0, 0.08, 0), "Turn the crank")
+		await _until(func(): return not room.busy, 3.0)
+	check(room.puzzle.pos == OrreryPuzzle.start(), "the planets start out of line")
+	player.look_toward(room.global_position + room.drawer.position)
+	await _frames(3)
+	await turn.call(0)
+	check(room.puzzle.pos == OrreryPuzzle.step(OrreryPuzzle.start(), 0), "turning a crank moves two rings")
+	check(is_equal_approx(room.ring(0).rotation.y, room.puzzle.pos[0] * TAU / 6.0) and is_equal_approx(room.ring(2).rotation.y, room.puzzle.pos[2] * TAU / 6.0), "and the rings on the desk have turned the same way")
+	var evidence_before := Journal.evidence_count()
+	for c in [0, 1, 2, 2]:
+		await turn.call(c)
+	check(await _until(func(): return flag.call("orrery_aligned"), 3.0), "all three on the star")
+	check(room.puzzle.turns == OrreryPuzzle.par(), "in the fewest turns there are")
+	for i in 3:
+		check(absf(fposmod(room.ring(i).rotation.y + 0.01, TAU) - 0.01) < 0.02, "ring %d stands at the star" % i)
+	check(await _until(func(): return flag.call("door_016_open"), 8.0), "the drawer clicks open and Door 016 opens")
+	check(room.drawer.position.x > 0.9, "the drawer is open")
+	await use(room.drawer.get_node("Card").global_position, "Look at the director's card")
+	check("evidence_id_card" in Journal.found and Journal.evidence_count() == evidence_before + 1, "the director's card is evidence")
+	game.document_view.close()
+	var wall_panel: Node3D = game.world.find_child("OrreryPanel", true, false)
+	check(await _until(func(): return wall_panel.position.y < -2.0, 8.0), "the pale wall beside the drawing gives way")
+	await walk([[-3.0, -55.8], [-6.6, -55.8], [-6.6, -57.4], [-7.6, -57.4]])
+	player.look_toward(Vector3(-9.5, 1.2, -57.4))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 5.0)
 	Input.action_release("move_forward")
@@ -408,7 +492,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 14, "fourteen doors are defined")
+	check(flags.size() == 15, "fifteen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1122,6 +1206,7 @@ func _playthrough() -> void:
 	check(not ended[0], "the light behind the inner door is no longer the way out")
 	await walk([[-6.6, -51.2], [-2.6, -51.2], [0.0, -51.2]])
 	await _door_014(ended)
+	await _door_015(ended)
 	Narrative.clear()
 	game.free()
 

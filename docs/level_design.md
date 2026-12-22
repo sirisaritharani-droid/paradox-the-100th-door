@@ -516,6 +516,16 @@ Choices made without asking (written down so they can be changed):
 
 **Tests.** Unit: each crank moves the right rings, the par matches the search, the puzzle wraps round. Playthrough: turn the par sequence, take the card.
 
+### Door 015 as built
+Choices made without asking (written down so they can be changed):
+- **Room.** The director's office on the left of the corridor, past Door 013: x -7.4 to -1.8, z -59.9 to -54.9. Wood floor, a rug, two bookshelves, his chair, and a desk with a brass plate that says DIRECTOR (and nothing else). On the west wall, her drawing: a small grey, a middle orange and a big green planet in a row, ending at a yellow star.
+- **Puzzle.** `orrery_puzzle.gd` + `data/orrery.json`: three rings of six positions, three cranks (inner and middle, middle and outer, outer and inner), start at (2, 3, 3). The shortest answer is five turns. The order of the turns does not matter, which keeps it easy. A turn past the last position carries round to the first.
+- **No overlay.** The orrery is in the room, with three big cranks on the desk. The brass plate in front of each says which two rings it turns, and the prompt says it too. The star mark on the base and a thin line out to it show where "in a row" is, on the side of the desk to the player's left.
+- **After.** When all three planets stand at the star (`orrery_aligned`), the desk drawer clicks open after one second and Door 016 opens (`door_016_open`). The director's card lies in the drawer (`evidence_id_card`, evidence 15, optional).
+- **Way out.** The prototype ending now sits behind the pale wall beside her drawing (a `PaleWall` on the west wall). The light behind Door 014's east wall is empty.
+- **Corridor.** Door 015 is on the left at z -57.4. Door 016's place opposite is still a shut door. The shut doors after it (017 and 018) now stand together at z -60.5.
+- **Sounds.** `crank_turn`, `ring_tick`, `drawer_click`. Voice `eva_planets`.
+
 ---
 
 ## Door 016: Wet Concrete
