@@ -553,6 +553,15 @@ Choices made without asking (written down so they can be changed):
 
 **Tests.** Playthrough: use the print, check the flag, read the evidence.
 
+### Door 016 as built
+Choices made without asking (written down so they can be changed):
+- **Room.** The unfinished wing on the right of the corridor, opposite Door 015: x 1.8 to 7.4, z -59.9 to -54.9. Bare concrete floor and ceiling, scaffolding and five plastic sheets along the north wall and the south side, two work lamps on stands, a bucket, cement sacks, a trowel. The sheets sway in a draught (`concrete_room.gd`), with the odd flap of plastic. The ambient sound is a draught and a far-off mixer.
+- **Prints.** In the middle of the floor: a large print, a small print (with a smear of yellow crayon in the palm) and, beside the large one, a square of concrete plainly newer than the floor. The prints are real hand size, fingers pointing away from the door.
+- **What the player does.** Use the large print: the player kneels (eye down to 0.7 m), the hand fits, the draught dies over 2.5 seconds, the sheets fall still, and the building site's sound drops to almost nothing (`hand_matched`). Then the handprints are written up (`evidence_handprints`, evidence 16) and, 2.5 seconds after that, the way on opens (`door_017_open`). The small print and the patch each give a thought. The player's thought is "Your hand fits. Every finger."
+- **The frame.** The tall steel frame stands under a sheet against the east wall, taped down. It can be looked at, not opened.
+- **Way out.** The prototype ending now sits behind the pale wall in this room's east wall. The light behind Door 015's west wall is empty. Past Door 016 the game ends as it did before.
+- **Sounds.** `plastic_flap`, `kneel`, ambient `building_site`. Voice `eva_concrete`.
+
 ---
 
 ## Door 017: The Quiet Ward

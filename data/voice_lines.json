@@ -21,5 +21,6 @@
   "eva_pairs": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "She always won. Somebody made sure of it."},
   "eva_coat": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It is a coat. It was a coat then, too."},
   "eva_marble": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It took one afternoon to build. She timed it."},
-  "eva_planets": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "The planets were never in a row. She did not mind."}
+  "eva_planets": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "The planets were never in a row. She did not mind."},
+  "eva_concrete": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "The concrete set by morning. The patch beside it is years newer."}
 }

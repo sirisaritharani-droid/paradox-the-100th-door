@@ -254,7 +254,7 @@ func _only() -> int:
 
 func _quick(n: int) -> void:
 	var shots = load("res://tests/shots.gd")
-	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15}[n]
+	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16}[n]
 	match n:
 		14:
 			_test_tilt()
@@ -275,13 +275,15 @@ func _quick(n: int) -> void:
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4}[n])
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4}[n])
 	await _frames(5)
 	match n:
 		14:
 			await _door_014(ended)
 		15:
 			await _door_015(ended)
+		16:
+			await _door_016(ended)
 	Narrative.clear()
 	game.free()
 
@@ -425,8 +427,40 @@ func _door_015(ended: Array) -> void:
 	game.document_view.close()
 	var wall_panel: Node3D = game.world.find_child("OrreryPanel", true, false)
 	check(await _until(func(): return wall_panel.position.y < -2.0, 8.0), "the pale wall beside the drawing gives way")
-	await walk([[-3.0, -55.8], [-6.6, -55.8], [-6.6, -57.4], [-7.6, -57.4]])
-	player.look_toward(Vector3(-9.5, 1.2, -57.4))
+	await walk([[-3.0, -55.8], [-6.6, -55.8], [-6.6, -57.4], [-8.4, -57.4]])
+	check(not ended[0], "the light past the drawing is no longer the way out")
+	await walk([[-6.6, -57.4], [-6.6, -58.9], [-3.0, -58.9], [-3.0, -57.4], [0.0, -57.4]])      # round the north side of the desk, clear of the open door
+
+func _door_016(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -57.4]])
+	check(LevelManager.current_objective().text == "Open Door 016", "the objective moves on to Door 016")
+	await use(Vector3(1.7, 1.0, -57.4), "door 016")
+	await _frames(130)
+	check(flag.call("door_016_entered"), "Door 016 opens")
+	await walk([[2.6, -57.4], [3.9, -57.4]])
+	check(LevelManager.current_objective().text == "Kneel at the handprints", "the objective is to kneel at the handprints")
+	var room: ConcreteRoom = game.world.find_child("ConcreteRoom", true, false)
+	check(room.draught == 1.0 and not GameState.has_flag("hand_matched"), "the sheets move in the draught")
+	await use(room.get_node("SmallPrint").global_position + Vector3(0, 0.02, 0), "Look at the small print")
+	await use(room.get_node("Patch").global_position + Vector3(0, 0.02, 0), "Look at the square of newer concrete")
+	await walk([[6.0, -58.4]])
+	await use(Vector3(7.25, 1.3, -59.25), "Look at the shape under the sheet")
+	await walk([[3.9, -57.4]])
+	var evidence_before := Journal.evidence_count()
+	await use(room.large.global_position + Vector3(0, 0.02, 0), "Kneel and lay your hand in the large print")
+	check(GameState.cutscene and player.eye_override >= 0.0, "kneeling at the print")
+	check(await _until(func(): return flag.call("hand_matched"), 8.0), "the hand fits")
+	check(await _until(func(): return room.draught < 0.05, 5.0), "the draught stops and the sheets fall still")
+	check(await _until(func(): return not GameState.cutscene and player.eye_override < 0.0, 6.0), "the player stands up again")
+	check(await _until(func(): return game.document_view.visible, 3.0), "the handprints are written up")
+	check("evidence_handprints" in Journal.found and Journal.evidence_count() == evidence_before + 1, "the handprints are evidence")
+	game.document_view.close()
+	check(await _until(func(): return flag.call("door_017_open"), 8.0), "the way on opens")
+	var wall_panel: Node3D = game.world.find_child("WingPanel", true, false)
+	check(await _until(func(): return wall_panel.position.y < -2.0, 8.0), "the pale wall at the end of the wing gives way")
+	await walk([[4.6, -55.9], [6.6, -55.9], [6.8, -57.4], [7.6, -57.4]])
+	player.look_toward(Vector3(9.5, 1.2, -57.4))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 5.0)
 	Input.action_release("move_forward")
@@ -492,7 +526,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 15, "fifteen doors are defined")
+	check(flags.size() == 16, "sixteen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1207,6 +1241,7 @@ func _playthrough() -> void:
 	await walk([[-6.6, -51.2], [-2.6, -51.2], [0.0, -51.2]])
 	await _door_014(ended)
 	await _door_015(ended)
+	await _door_016(ended)
 	Narrative.clear()
 	game.free()
 

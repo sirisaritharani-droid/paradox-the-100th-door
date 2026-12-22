@@ -74,7 +74,9 @@ func _world() -> void:
 	_room_workshop(group(root, "Room014_Marble"))
 	_room_light(group(root, "Room014_Beyond"), -51.2, false)
 	_room_orrery(group(root, "Room015_Orrery"))
-	_alcove_west(group(root, "Room015_Beyond"), -7.5, -57.4, true)
+	_alcove_west(group(root, "Room015_Beyond"), -7.5, -57.4, false)
+	_room_wing(group(root, "Room016_Concrete"))
+	_room_light(group(root, "Room016_Beyond"), -57.4, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -334,7 +336,7 @@ func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
 	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
@@ -349,13 +351,13 @@ func _corridor(r: Node3D) -> void:
 	door(r, 12, Vector3(1.7, 0, -45.0), -90, {"needs": "flag:door_012_open", "opens_flag": "door_012_entered", "denied_text": "The lamp is red. The way to this one is opened from the turnstile across the corridor."})
 	door(r, 13, Vector3(-1.7, 0, -51.2), 90, {"needs": "flag:door_013_open", "opens_flag": "door_013_entered", "denied_text": "The lamp is red. Someone has to win a game first."})
 	door(r, 14, Vector3(1.7, 0, -51.2), -90, {"needs": "flag:door_014_open", "opens_flag": "door_014_entered", "denied_text": "The lamp is red. Something in the office has to be looked at first."})
+	door(r, 16, Vector3(1.7, 0, -57.4), -90, {"needs": "flag:door_016_open", "opens_flag": "door_016_entered", "denied_text": "The lamp is red. The director's desk has something to give up first."})
 	door(r, 15, Vector3(-1.7, 0, -57.4), 90, {"needs": "flag:door_015_open", "opens_flag": "door_015_entered", "denied_text": "The lamp is red. Something in the workshop has to go home first."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
-	_shut_door(group(r, "Shut016", Vector3(1.58, 0, -57.4), -90), "016")
 	for side in [-1.0, 1.0]:
 		var n := 17 if side < 0 else 18
 		_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, -60.5), -side * 90), "%03d" % n)
@@ -1798,6 +1800,92 @@ func _room_orrery(r: Node3D) -> void:
 	glow.omni_range = 4.0
 	glow.light_energy = 0.5
 	put(r, glow, "Glow", Vector3(-4.6, 2.0, cz))
+
+# --- Door 016: Wet Concrete ----------------------------------------------------------------------
+## The new wing, unfinished: bare concrete, scaffolding, plastic sheets moving in a draught, work lamps. Two handprints lie in
+## the floor, and beside them a square of concrete much newer than the rest. A tall steel door frame stands under a sheet at
+## the far end. The pale panel in the east wall is the prototype's way out.
+func _room_wing(r: Node3D) -> void:
+	var cz := -57.4
+	slab(r, "Floor", 1.8, 7.4, cz - 2.5, cz + 2.5, 0, "concrete_world")
+	slab(r, "Ceiling", 1.8, 7.4, cz - 2.5, cz + 2.5, 2.8, "concrete_world", false)
+	wall(r, 0, cz + 2.6, 1.7, 7.6, 2.8)
+	wall(r, 0, cz - 2.6, 1.7, 7.6, 2.8)
+	wall(r, 2, 7.5, cz - 2.7, cz + 2.7, 2.8, [[cz, 1.7, 2.3]])
+	var wall_panel: Node3D = put(r, PaleWall.new(), "WingPanel", Vector3(7.46, 0, cz))
+	wall_panel.flag = ConcreteRoom.OPEN
+	wall_panel.delay = 0.8
+	box(wall_panel, "Sheet", Vector3(0.05, 2.3, 1.7), Vector3(0, 1.15, 0), "white", 0.002)
+	solid(wall_panel, Vector3(0.06, 2.3, 1.7), Vector3(0, 1.15, 0))
+	var room: Node3D = put(r, ConcreteRoom.new(), "ConcreteRoom")
+	var amb: RoomAmbience = put(room, RoomAmbience.new(), "Ambience")
+	amb.sound = "building_site"
+	amb.inside = AABB(Vector3(1.8, 0.0, cz - 2.5), Vector3(5.6, 3.0, 5.0))
+	amb.loudness = -16.0
+	# the handprints, fingers pointing away from the door: the large one, the small one, and the patch over the writing
+	var px := 4.9
+	var hand_mat := "wet"
+	var finger_len := [0.07, 0.082, 0.076, 0.062]
+	for which in ["large", "small"]:
+		var k := 1.0 if which == "large" else 0.6
+		var pz := cz + 0.05 if which == "large" else cz + 0.34
+		var pr: Node3D = interactive(room, HandPrint.new(), "LargePrint" if which == "large" else "SmallPrint", {"which": which}, Vector3(px, 0.0, pz))
+		box(pr, "Palm", Vector3(0.09 * k, 0.003, 0.10 * k), Vector3.ZERO, hand_mat, 0.001)
+		for f in 4:
+			var fz := (-0.036 + 0.024 * f) * k
+			box(pr, "Finger", Vector3(finger_len[f] * k, 0.003, 0.02 * k), Vector3((0.045 + finger_len[f] * 0.5) * k, 0.0, fz), hand_mat, 0.001)
+		box(pr, "Thumb", Vector3(0.06 * k, 0.003, 0.022 * k), Vector3(0.03 * k, 0.0, -0.07 * k), hand_mat, 0.001, Vector3(0, -35, 0))
+		if which == "small":
+			box(pr, "Crayon", Vector3(0.05, 0.004, 0.045), Vector3(0.0, 0.0015, 0.0), "raincoat", 0.001)
+		solid(pr, Vector3(0.22 * k + 0.04, 0.02, 0.22 * k + 0.04), Vector3(0.05 * k, 0.01, -0.01 * k))
+	var patch: Node3D = interactive(room, HandPrint.new(), "Patch", {"which": "patch"}, Vector3(px, 0.0, cz - 0.5))
+	box(patch, "Square", Vector3(0.5, 0.008, 0.5), Vector3(0.0, 0.004, 0.0), "concrete", 0.002)
+	solid(patch, Vector3(0.5, 0.02, 0.5), Vector3(0, 0.01, 0))
+	var knee := Marker3D.new()
+	put(room, knee, "Knee", Vector3(px - 0.55, 0.0, cz + 0.05))
+	# scaffolding along the north wall, with the plastic sheets hung from the top bar
+	for x in [2.6, 4.4, 6.2]:
+		rod(r, "Upright", Vector3(x, 0, cz - 2.15), Vector3(x, 2.4, cz - 2.15), 0.024, "steel", 8)
+		rod(r, "Upright", Vector3(x, 0, cz - 1.75), Vector3(x, 2.4, cz - 1.75), 0.024, "steel", 8)
+	for y in [1.0, 2.35]:
+		rod(r, "Bar", Vector3(2.6, y, cz - 2.15), Vector3(6.2, y, cz - 2.15), 0.024, "steel", 8)
+		rod(r, "Bar", Vector3(2.6, y, cz - 1.75), Vector3(6.2, y, cz - 1.75), 0.024, "steel", 8)
+	box(r, "Plank", Vector3(3.5, 0.04, 0.4), Vector3(4.4, 1.0, cz - 1.95), "wood", 0.004)
+	var plastic := StandardMaterial3D.new()
+	plastic.albedo_color = Color(0.8, 0.86, 0.9, 0.22)
+	plastic.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	plastic.roughness = 0.3
+	plastic.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var spots := [[2.9, cz - 1.45], [4.0, cz - 1.45], [5.1, cz - 1.45], [6.2, cz + 1.6], [3.4, cz + 2.0]]
+	for i in spots.size():
+		var sheet_pivot := group(room, "Sheet_%d" % i, Vector3(spots[i][0], 2.35, spots[i][1]))
+		var sheet_mesh := box(sheet_pivot, "Plastic", Vector3(1.0, 2.1, 0.004), Vector3(0, -1.05, 0), "white", 0.001)
+		sheet_mesh.material_override = plastic
+		_unshadowed(sheet_mesh)
+	rod(r, "Bar", Vector3(6.2, 2.35, cz + 1.0), Vector3(6.2, 2.35, cz + 2.4), 0.024, "steel", 8)
+	rod(r, "Bar", Vector3(3.4, 2.35, cz + 1.4), Vector3(3.4, 2.35, cz + 2.4), 0.024, "steel", 8)
+	# the steel door frame under its sheet, against the east wall, no door in it yet
+	var frame := interactive(r, Inspect.new(), "SteelFrame", {"prompt": "Look at the shape under the sheet", "text": "A tall steel door frame under a plastic sheet, taped down at the edges. No door in it yet. The tape will not give."}, Vector3(7.25, 0, cz - 1.85))
+	for z in [-0.6, 0.6]:
+		box(frame, "Post", Vector3(0.14, 2.5, 0.12), Vector3(0, 1.25, z), "steel_dark", 0.008)
+	box(frame, "Head", Vector3(0.14, 0.14, 1.32), Vector3(0, 2.45, 0), "steel_dark", 0.008)
+	var cover := box(frame, "Cover", Vector3(0.04, 2.55, 1.4), Vector3(-0.1, 1.28, 0), "white", 0.001)
+	cover.material_override = plastic
+	solid(frame, Vector3(0.3, 2.5, 1.4), Vector3(0, 1.25, 0))
+	# the rest: a mixer bucket, sacks, a trowel, two work lamps on stands
+	lathe(r, "Bucket", [Vector2(0.001, 0), Vector2(0.14, 0), Vector2(0.17, 0.3), Vector2(0.001, 0.3)], "steel_dark", Vector3(2.5, 0, cz + 1.8))
+	for k in 3:
+		box(r, "Sack", Vector3(0.6, 0.14, 0.38), Vector3(2.4 + k * 0.05, 0.07 + k * 0.14, cz + 0.9 - k * 0.0), "plastic", 0.03, Vector3(0, k * 11, 0))
+	box(r, "Trowel", Vector3(0.18, 0.006, 0.08), Vector3(5.7, 0.004, cz + 0.4), "steel", 0.001, Vector3(0, 25, 0))
+	for lamp_at in [[3.0, cz + 1.2], [6.6, cz - 0.9]]:
+		rod(r, "Stand", Vector3(lamp_at[0], 0, lamp_at[1]), Vector3(lamp_at[0], 1.5, lamp_at[1]), 0.015, "black", 8)
+		var bulb := mesh(r, "WorkLamp", _ball(0.07), "lamp_warm", Vector3(lamp_at[0], 1.55, lamp_at[1]))
+		_unshadowed(bulb)
+		var wl := OmniLight3D.new()
+		wl.light_color = Color(1.0, 0.86, 0.66)
+		wl.omni_range = 5.5
+		wl.light_energy = 0.9
+		put(r, wl, "Light", Vector3(lamp_at[0], 1.5, lamp_at[1]))
 
 # --- Door 013: The Coat on the Hook -------------------------------------------------------------
 ## Her father's office at night: a desk with a lamp that is off, a camp bed with a child's blanket, a shelf, and an inner door

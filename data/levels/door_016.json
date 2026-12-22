@@ -1,0 +1,5 @@
+{"id": 16, "title": "Wet Concrete", "world": 1, "difficulty": "Easy", "complete": "flag:door_017_open",
+ "objectives": [
+  {"text": "Open Door 016", "done": "flag:door_016_entered", "hint": "On the right side of the corridor, opposite Door 015."},
+  {"text": "Kneel at the handprints", "done": "flag:hand_matched", "hint": "Two handprints in the middle of the floor. Use the large one."},
+  {"text": "Go on", "done": "flag:door_017_open", "hint": "Wait a moment. Something at the far end of the wing gives way."}]}
