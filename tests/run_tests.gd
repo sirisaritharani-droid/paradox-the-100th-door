@@ -255,7 +255,7 @@ func _only() -> int:
 
 func _quick(n: int) -> void:
 	var shots = load("res://tests/shots.gd")
-	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17}[n]
+	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17, 18: shots.DOOR_18}[n]
 	match n:
 		14:
 			_test_tilt()
@@ -263,6 +263,8 @@ func _quick(n: int) -> void:
 			_test_orrery()
 		17:
 			_test_mirror()
+		18:
+			_test_tuning()
 	_test_data()
 	for f in base.split(",", false):
 		GameState.flags[f] = true
@@ -278,7 +280,7 @@ func _quick(n: int) -> void:
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6}[n])
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6, 18: -63.6}[n])
 	await _frames(5)
 	match n:
 		14:
@@ -289,6 +291,8 @@ func _quick(n: int) -> void:
 			await _door_016(ended)
 		17:
 			await _door_017(ended)
+		18:
+			await _door_018(ended)
 	Narrative.clear()
 	game.free()
 
@@ -542,6 +546,72 @@ func _door_017(ended: Array) -> void:
 	await walk([[-4.4, -62.7], [-7.0, -62.6]])
 	player.look_toward(Vector3(-9.5, 1.2, -62.6))
 	Input.action_press("move_forward")
+	await _frames(150)
+	Input.action_release("move_forward")
+	check(not ended[0], "the light behind the ward is no longer the way out")
+	await walk([[-4.4, -62.6], [-3.0, -63.6], [-1.0, -63.6], [0.0, -63.6]])
+
+func _test_tuning() -> void:
+	var p := TuningPuzzle.new()
+	check(p.stations.size() == 3 and p.max_pos == 40, "three stations on a dial of forty places")
+	for s in p.stations:
+		check(is_equal_approx(p.strength(s), 1.0), "the signal is full on station %d" % s)
+		check(p.strength(s + 3) < p.strength(s + 1) and p.strength(s - 3) < p.strength(s - 1), "it fades with distance from station %d" % s)
+	check(p.strength(0) == 0.0 or p.strength(0) < 0.3, "the start of the dial is faint")
+	check(not p.solved() and p.found_count() == 0, "nothing is found at first")
+	check(p.move(1) == -1 and p.pos == 1, "a small step far from a station finds nothing")
+	var first: int = p.stations[0]
+	check(p.move(first - 1 - p.pos) == 0 and p.pos == first, "coming within one place finds a station, and the dial snaps to it")
+	check(p.move(1) == -1 and p.move(-1) == -1 and p.found_count() == 1, "a found station is not found twice, and stays found")
+	check(p.move(-100) == -1 and p.pos == 0 and p.move(100) == 1 and p.pos == p.stations[1] or p.pos == p.max_pos, "the dial stops at its ends")
+	p = TuningPuzzle.new()
+	for i in p.stations.size():
+		check(p.move(p.stations[i] - p.pos) == i, "station %d is found" % i)
+	check(p.solved(), "three stations solve it")
+
+func _door_018(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -63.6]])
+	check(LevelManager.current_objective().text == "Open Door 018", "the objective moves on to Door 018")
+	await use(Vector3(1.7, 1.0, -63.6), "door 018")
+	await _frames(130)
+	check(flag.call("door_018_entered"), "Door 018 opens")
+	await walk([[2.6, -63.6], [5.4, -63.6]])
+	check(LevelManager.current_objective().text == "Find the three stations", "the objective is to find the stations")
+	var room: ListeningRoom = game.world.find_child("ListeningRoom", true, false)
+	var names := ["Turn the dial down a lot", "Turn the dial down a little", "Turn the dial up a little", "Turn the dial up a lot"]
+	var press := func(i: int, times: int) -> void:
+		for k in times:
+			await use(Vector3(6.885, 0.9, -63.2 + i * 0.2), names[i])
+			await _frames(4)
+	await press.call(0, 1)
+	check(room.puzzle.pos == 0, "the dial stops at the bottom")
+	var weak: float = room.puzzle.current_strength()
+	await press.call(3, 1)
+	check(room.puzzle.pos == 5 and room.puzzle.current_strength() > weak, "the signal grows as the dial nears a station")
+	await _frames(40)
+	check(room.needle.rotation_degrees.x > -ListeningRoom.SWING + 1.0, "and the needle climbs")
+	check(room.hiss.loudness < -10.0, "and the hiss thins")
+	await press.call(2, 1)
+	check(flag.call("station_0_found") and room.puzzle.pos == room.puzzle.stations[0], "the first station is found and the dial snaps to it")
+	check(await _until(func(): return room.hiss.loudness < -26.0, 3.0), "the hiss is thin on a station")
+	await _frames(20)
+	await press.call(3, 2)
+	await press.call(2, 1)
+	check(flag.call("station_1_found") and not flag.call("stations_found"), "the second station is found")
+	await press.call(3, 3)
+	check(flag.call("station_2_found"), "the third station is found")
+	check("tape_voss_09" in Journal.found, "Tape 09 is evidence")
+	check(await _until(func(): return flag.call("stations_found"), 12.0), "the tape ends")
+	await press.call(3, 1)
+	check(room.puzzle.pos == room.puzzle.stations[2], "the buttons do nothing now")
+	check(await _until(func(): return flag.call("door_019_open"), 25.0), "after the knocking, the way on opens")
+	var panel: Node3D = game.world.find_child("ListenPanel", true, false)
+	check(await _until(func(): return panel.position.y < -2.0, 8.0), "the pale wall gives way")
+	check(LevelManager.current_objective().is_empty() or LevelManager.current_level().get("id", 0) != 18, "Door 018 is done")
+	await walk([[6.6, -65.0], [7.0, -65.2]])
+	player.look_toward(Vector3(9.5, 1.2, -65.2))
+	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 5.0)
 	Input.action_release("move_forward")
 	check(ended[0], "walking into the light ends the prototype")
@@ -606,7 +676,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 17, "seventeen doors are defined")
+	check(flags.size() == 18, "eighteen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1323,6 +1393,7 @@ func _playthrough() -> void:
 	await _door_015(ended)
 	await _door_016(ended)
 	await _door_017(ended)
+	await _door_018(ended)
 	Narrative.clear()
 	game.free()
 

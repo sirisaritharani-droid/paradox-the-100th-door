@@ -4,9 +4,9 @@ extends Node3D
 signal finished
 
 ## The way out at the end of what is built so far: the flag it needs, and where to stand in the save it makes.
-const EXIT_NEEDS := "door_018_open"
-const EXIT_SAVE_AT := Vector3(-3.4, 0.02, -63.6)
-const EXIT_SAVE_YAW := 1.57
+const EXIT_NEEDS := "door_019_open"
+const EXIT_SAVE_AT := Vector3(5.4, 0.02, -63.6)
+const EXIT_SAVE_YAW := -1.57
 
 @onready var environment: Environment = $WorldEnvironment.environment
 @onready var stranger: Node3D = $Stranger
@@ -84,7 +84,7 @@ func _on_flag(flag: String) -> void:
 			_say_later("eva_concrete", 6.5)
 		"mirror_covered":
 			_say_later("eva_mirror", 2.5)
-	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open", "rabbit_solved", "door_007_open", "door_007_entered", "knock_solved", "door_008_open", "door_008_entered", "hiding_found", "door_009_open", "door_009_entered", "card_decoded", "door_010_open", "door_010_entered", "dollhouse_solved", "door_011_open", "door_011_entered", "visitor_signed", "turnstile_passed", "door_012_open", "door_012_entered", "pairs_solved", "door_013_open", "door_013_entered", "coat_seen", "door_014_open", "door_014_entered", "marble_home", "door_015_open", "door_015_entered", "orrery_aligned", "door_016_open", "door_016_entered", "hand_matched", "door_017_open", "door_017_entered", "mirror_covered", "door_018_open"]:
+	if flag in ["power_on", "lab_login", "door_001_open", "door_002_open", "relay_solved", "door_003_open", "stranger_seen", "door_004_open", "fuse_cupboard_open", "breakers_solved", "door_005_open", "pools_solved", "door_006_open", "rabbit_solved", "door_007_open", "door_007_entered", "knock_solved", "door_008_open", "door_008_entered", "hiding_found", "door_009_open", "door_009_entered", "card_decoded", "door_010_open", "door_010_entered", "dollhouse_solved", "door_011_open", "door_011_entered", "visitor_signed", "turnstile_passed", "door_012_open", "door_012_entered", "pairs_solved", "door_013_open", "door_013_entered", "coat_seen", "door_014_open", "door_014_entered", "marble_home", "door_015_open", "door_015_entered", "orrery_aligned", "door_016_open", "door_016_entered", "hand_matched", "door_017_open", "door_017_entered", "mirror_covered", "door_018_open", "door_018_entered", "station_0_found", "station_1_found", "station_2_found", "stations_found", "door_019_open"]:
 		autosave.call_deferred()
 
 ## Door 004. The light comes on, and E.V.A. says one true thing and leaves the rest out.

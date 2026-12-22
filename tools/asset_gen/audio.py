@@ -130,6 +130,14 @@ save('sfx/monitor_beep',mixat(.4,(0,tone(1000,.2,9)*.8),(0,tone(2000,.2,11)*.12)
 d=1.4;t=T(d);save('sfx/curtain_rail',verb(bp(nz(d),2500,9000)*(rng.random(len(t))>.94)*2.5*np.sin(np.pi*t/d)+bp(nz(d),150,900)*np.sin(np.pi*t/d)**2*.3,.2),.4)
 save('sfx/coat_hang',mixat(.9,(0,bp(nz(.4),200,2000)*np.sin(np.pi*T(.4)/.4)*.4),(.4,bp(nz(.04),800,5000)*env(.04,.001,90)*.6),(.42,tone(420,.12,36)*.2)),.4)
 d=12.;t=T(d);save('ambient/ward_night',loop(sum(tone(50*h,d)/h**1.5 for h in(1,2,3))*.06+bp(nz(d),60,320)*.05+mixat(d,(3.1,bp(nz(.3),400,1800)*np.sin(np.pi*T(.3)/.3)*.05),(8.4,bp(nz(.4),300,1400)*np.sin(np.pi*T(.4)/.4)*.04)),1),.3,0)
+# Door 018: between stations
+save('sfx/dial_step',mixat(.12,(0,bp(nz(.012),1800,7000)*env(.012,.0005,260)*.7),(0,tone(260,.05,60)*.3)),.35)
+d=14.;t=T(d);hs=bp(nz(d),1500,9000)*(.6+.4*np.sin(2*np.pi*.37*t))+bp(nz(d),300,1200)*.15
+save('ambient/radio_hiss',loop(hs[:len(t)],1.5),.4,0)
+save('sfx/station_lock',verb(mixat(1.2,(0,tone(880,.25,10)*.4),(.08,tone(1320,.6,6)*.3),(.2,tone(1760,.7,6)*.2),(0,bp(nz(.4),2000,7000)*np.exp(-9*T(.4))*.15)),.3),.4)
+save('sfx/knock_door',verb(mixat(.5,(0,bp(nz(.08),60,500)*env(.08,.002,26)*.9),(0,clang([95,170,260],.2,26)*.5)),.3),.7)
+d=1.1;t=T(d);fl=bp(nz(d),800,6000)*(rng.random(len(t))>.985)*3+tone(100,d)*.05*(rng.random(len(t))>.5)
+save('sfx/lamp_flicker',bp(fl,200,7000)*np.minimum(1,(1.1-t)*8),.4)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

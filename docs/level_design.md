@@ -607,6 +607,10 @@ Choices made without asking (written down so they can be changed):
 
 ---
 
+### Door 017 follow-up, Door 018 as built
+
+Door 018 (Between Stations) is on the right at z -63.6. A listening room: a valve radio on a desk against the east wall, a wall of tape reels, one lamp. The dial runs 0-40 with four big buttons (two big steps, two small). The needle and the thinning hiss show how near a station is, so it works on mute. Stations are in `data/stations.json`; a station within one place snaps and stays found; each plays a piece of Tape 09. After the third, the speaker plays the room back, then there is knocking at the door behind the player, the lamp flickers, and E.V.A. speaks. Rules: `scripts/puzzles/tuning_puzzle.gd`. View: `scripts/interaction/listening_room.gd`, `radio_button.gd`. The way out is a pale wall in the east wall, with the white room behind it.
+
 ## Door 018: Between Stations
 
 **Kind.** Puzzle room that ends with a scare.

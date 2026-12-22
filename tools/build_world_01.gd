@@ -78,7 +78,9 @@ func _world() -> void:
 	_room_wing(group(root, "Room016_Concrete"))
 	_room_light(group(root, "Room016_Beyond"), -57.4, false)
 	_room_ward(group(root, "Room017_Ward"))
-	_alcove_west(group(root, "Room017_Beyond"), -7.5, -62.6, true)
+	_alcove_west(group(root, "Room017_Beyond"), -7.5, -62.6, false)
+	_room_listening(group(root, "Room018_Listening"))
+	_room_light(group(root, "Room018_Beyond"), -65.2, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -338,7 +340,7 @@ func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -80, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -80, -0.12, 2.8, "concrete_world", false)
 	wall(r, 2, -1.7, -80, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28]])
-	wall(r, 2, 1.7, -80, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28]])
+	wall(r, 2, 1.7, -80, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28]])
 	wall(r, 0, -80.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
@@ -354,6 +356,7 @@ func _corridor(r: Node3D) -> void:
 	door(r, 13, Vector3(-1.7, 0, -51.2), 90, {"needs": "flag:door_013_open", "opens_flag": "door_013_entered", "denied_text": "The lamp is red. Someone has to win a game first."})
 	door(r, 14, Vector3(1.7, 0, -51.2), -90, {"needs": "flag:door_014_open", "opens_flag": "door_014_entered", "denied_text": "The lamp is red. Something in the office has to be looked at first."})
 	door(r, 17, Vector3(-1.7, 0, -63.6), 90, {"needs": "flag:door_017_open", "opens_flag": "door_017_entered", "denied_text": "The lamp is red. Something has to be put right in the wing first."})
+	door(r, 18, Vector3(1.7, 0, -63.6), -90, {"needs": "flag:door_018_open", "opens_flag": "door_018_entered", "denied_text": "The lamp is red. The way to this one is opened from the ward across the corridor."})
 	door(r, 16, Vector3(1.7, 0, -57.4), -90, {"needs": "flag:door_016_open", "opens_flag": "door_016_entered", "denied_text": "The lamp is red. The director's desk has something to give up first."})
 	door(r, 15, Vector3(-1.7, 0, -57.4), 90, {"needs": "flag:door_015_open", "opens_flag": "door_015_entered", "denied_text": "The lamp is red. Something in the workshop has to go home first."})
 	# the door nobody is meant to read
@@ -361,7 +364,6 @@ func _corridor(r: Node3D) -> void:
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
-	_shut_door(group(r, "Shut018", Vector3(1.58, 0, -63.6), -90), "018")
 	for row in [[-69.8, 19], [-76.0, 21]]:
 		for side in [-1.0, 1.0]:
 			var n: int = row[1] + (0 if side < 0 else 1)
@@ -1891,6 +1893,89 @@ func _room_wing(r: Node3D) -> void:
 		wl.omni_range = 5.5
 		wl.light_energy = 0.9
 		put(r, wl, "Light", Vector3(lamp_at[0], 1.5, lamp_at[1]))
+
+# --- Door 018: the listening room -------------------------------------------------------------------------------------------
+## A valve radio on a desk against the east wall, a wall of tape reels, and one lamp. The door is behind the player.
+func _room_listening(r: Node3D) -> void:
+	var cz := -63.6
+	slab(r, "Floor", 1.8, 7.4, cz - 2.5, cz + 2.5, 0, "wood_world")
+	slab(r, "Ceiling", 1.8, 7.4, cz - 2.5, cz + 2.5, 2.8, "concrete_world", false)
+	wall(r, 0, cz + 2.6, 1.7, 7.6, 2.8)
+	wall(r, 0, cz - 2.6, 1.7, 7.6, 2.8)
+	wall(r, 2, 7.5, cz - 2.7, cz + 2.7, 2.8, [[cz - 1.6, 1.2, 2.3]])
+	var wall_panel: Node3D = put(r, PaleWall.new(), "ListenPanel", Vector3(7.46, 0, cz - 1.6))
+	wall_panel.flag = ListeningRoom.OPEN
+	wall_panel.delay = 0.8
+	box(wall_panel, "Sheet", Vector3(0.05, 2.3, 1.2), Vector3(0, 1.15, 0), "white", 0.002)
+	solid(wall_panel, Vector3(0.06, 2.3, 1.2), Vector3(0, 1.15, 0))
+	var room: Node3D = put(r, ListeningRoom.new(), "ListeningRoom")
+	var amb: RoomAmbience = put(room, RoomAmbience.new(), "Hiss")
+	amb.sound = "radio_hiss"
+	amb.inside = AABB(Vector3(1.8, 0.0, cz - 2.5), Vector3(5.6, 3.0, 5.0))
+	amb.loudness = -10.0
+	put(room, Marker3D.new(), "DoorAt", Vector3(1.7, 1.2, cz))
+	# the desk, against the east wall
+	var rz := cz + 0.7
+	box(r, "DeskTop", Vector3(0.7, 0.05, 1.8), Vector3(7.05, 0.75, rz), "wood", 0.008)
+	for p in [[6.75, rz - 0.8], [6.75, rz + 0.8], [7.3, rz - 0.8], [7.3, rz + 0.8]]:
+		box(r, "DeskLeg", Vector3(0.05, 0.73, 0.05), Vector3(p[0], 0.365, p[1]), "wood", 0.004)
+	solid(r, Vector3(0.7, 0.78, 1.8), Vector3(7.05, 0.39, rz))
+	_lamp(r, Vector3(7.15, 0.775, rz + 0.78))
+	box(r, "PhoneBand", Vector3(0.02, 0.012, 0.2), Vector3(6.8, 0.78, rz - 0.78), "black", 0.004)
+	for z in [-0.1, 0.1]:
+		box(r, "PhoneCup", Vector3(0.05, 0.09, 0.09), Vector3(6.8, 0.8, rz - 0.78 + z), "black", 0.012)
+	# the radio: a wooden case, a glass scale, a needle, and four big buttons
+	var case := group(r, "Radio", Vector3(7.1, 0, rz))
+	box(case, "Case", Vector3(0.36, 0.52, 0.94), Vector3(0, 1.04, 0), "wood", 0.02)
+	box(case, "Cloth", Vector3(0.01, 0.22, 0.78), Vector3(-0.185, 0.89, 0), "fabric", 0.004)
+	solid(case, Vector3(0.38, 0.54, 0.96), Vector3(0, 1.04, 0))
+	var fx := 7.1 - 0.185
+	box(r, "ScalePlate", Vector3(0.01, 0.12, 0.76), Vector3(fx, 1.15, rz), "white", 0.002)
+	box(r, "NeedlePlate", Vector3(0.01, 0.20, 0.30), Vector3(fx, 1.0 + 0.2, rz), "black", 0.004) if false else null
+	for i in 9:
+		var tz := rz - 0.36 + i * 0.09
+		box(r, "Tick", Vector3(0.004, 0.03 if i % 2 == 0 else 0.018, 0.004), Vector3(fx - 0.007, 1.11, tz), "black", 0.001)
+	var d := LevelManager.read_json("res://data/stations.json")
+	var marks := group(room, "Marks")
+	for st in d.stations:
+		box(marks, "Mark", Vector3(0.006, 0.03, 0.012), Vector3(fx - 0.01, 1.2, rz + (float(st) / d.max - 0.5) * 0.72), "brass", 0.002)
+	box(room, "Marker", Vector3(0.012, 0.09, 0.008), Vector3(fx - 0.012, 1.15, rz), "black", 0.002)
+	# the crayon star on the glass, over the first station
+	var sx := fx - 0.012
+	var sz: float = rz + (float(d.stations[0]) / d.max - 0.5) * 0.72
+	for a in [0, 60, 120]:
+		var arm := box(r, "Star", Vector3(0.002, 0.09, 0.011), Vector3(sx - 0.004, 1.19, sz), "raincoat", 0.0005, Vector3(a, 0, 0))
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# a round gauge above the scale, with the needle
+	box(r, "GaugePlate", Vector3(0.01, 0.2, 0.3), Vector3(fx, 1.28, rz), "white", 0.004)
+	for z in [-0.12, -0.06, 0.0, 0.06, 0.12]:
+		box(r, "GaugeTick", Vector3(0.004, 0.02, 0.004), Vector3(fx - 0.007, 1.35, rz + z), "black", 0.001, Vector3(z * 380.0, 0, 0))
+	var needle := group(room, "Needle", Vector3(fx - 0.012, 1.2, rz))
+	box(needle, "Blade", Vector3(0.004, 0.14, 0.006), Vector3(0, 0.07, 0), "black", 0.001)
+	var names := ["Turn the dial down a lot", "Turn the dial down a little", "Turn the dial up a little", "Turn the dial up a lot"]
+	var shows := ["<<", "<", ">", ">>"]
+	var steps := [-5, -1, 1, 5]
+	for i in 4:
+		var bz := rz - 0.3 + i * 0.2
+		var b: Node3D = interactive(room, RadioButton.new(), "Button%d" % i, {"prompt": names[i], "by": steps[i]}, Vector3(fx - 0.03, 0.9, bz))
+		box(b, "Cap", Vector3(0.06, 0.1, 0.15), Vector3.ZERO, "metal", 0.012)
+		solid(b, Vector3(0.1, 0.14, 0.18), Vector3.ZERO)
+		label(b, shows[i], Vector3(-0.032, 0.0, 0.0), Vector3(0, -90, 0), 0.05, Color(0.1, 0.1, 0.1), "barlow-condensed-latin-600-normal", false)
+	# the wall of tape reels, on the north wall
+	for row in 3:
+		box(r, "Shelf", Vector3(0.22, 0.03, 4.0), Vector3(4.6, 0.85 + row * 0.5, cz - 2.48), "wood", 0.004).rotation_degrees.y = 90
+		for col in 8:
+			var reel := lathe(r, "Reel", [Vector2(0.0, -0.012), Vector2(0.095, -0.012), Vector2(0.095, 0.012), Vector2(0.03, 0.012), Vector2(0.03, 0.03), Vector2(0.0, 0.03)], "metal", Vector3(2.9 + col * 0.46, 1.0 + row * 0.5, cz - 2.52 + 0.025), Vector3(90, 0, 0), 14)
+			reel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	solid(r, Vector3(4.0, 1.7, 0.2), Vector3(4.6, 1.3, cz - 2.4))
+	label(r, "TAPE 09", Vector3(4.6, 1.65, cz - 2.52 + 0.03), Vector3(0, 0, 0), 0.08, Color(0.8, 0.78, 0.7), "barlow-condensed-latin-600-normal", false)
+	var lamp_light := OmniLight3D.new()
+	lamp_light.light_color = Color(1.0, 0.78, 0.5)
+	lamp_light.light_energy = 1.6
+	lamp_light.omni_range = 6.0
+	lamp_light.shadow_enabled = false
+	put(room, lamp_light, "Lamp", Vector3(6.6, 1.5, rz + 0.5))
+	fixture(r, "DimLight", Vector3(4.2, 2.79, cz), 0, "steady", 0.7, false)
 
 # --- Door 017: The Quiet Ward ------------------------------------------------------------------
 ## A ward at night: four beds with curtains on rails, a sink under a mirror, a heart monitor, a night light that is off.
