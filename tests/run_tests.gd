@@ -70,6 +70,7 @@ func _ready() -> void:
 	_test_pairs()
 	_test_tilt()
 	_test_orrery()
+	_test_mirror()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -254,12 +255,14 @@ func _only() -> int:
 
 func _quick(n: int) -> void:
 	var shots = load("res://tests/shots.gd")
-	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16}[n]
+	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17}[n]
 	match n:
 		14:
 			_test_tilt()
 		15:
 			_test_orrery()
+		17:
+			_test_mirror()
 	_test_data()
 	for f in base.split(",", false):
 		GameState.flags[f] = true
@@ -275,7 +278,7 @@ func _quick(n: int) -> void:
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4}[n])
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6}[n])
 	await _frames(5)
 	match n:
 		14:
@@ -284,6 +287,8 @@ func _quick(n: int) -> void:
 			await _door_015(ended)
 		16:
 			await _door_016(ended)
+		17:
+			await _door_017(ended)
 	Narrative.clear()
 	game.free()
 
@@ -459,8 +464,83 @@ func _door_016(ended: Array) -> void:
 	check(await _until(func(): return flag.call("door_017_open"), 8.0), "the way on opens")
 	var wall_panel: Node3D = game.world.find_child("WingPanel", true, false)
 	check(await _until(func(): return wall_panel.position.y < -2.0, 8.0), "the pale wall at the end of the wing gives way")
-	await walk([[4.6, -55.9], [6.6, -55.9], [6.8, -57.4], [7.6, -57.4]])
-	player.look_toward(Vector3(9.5, 1.2, -57.4))
+	await walk([[4.6, -55.9], [6.6, -55.9], [6.8, -57.4], [8.4, -57.4]])
+	check(not ended[0], "the light past the wing is no longer the way out")
+	await walk([[6.8, -57.4], [6.6, -55.9], [4.6, -55.9], [3.6, -57.4], [0.0, -57.4]])
+
+func _test_mirror() -> void:
+	var w := MirrorWatch.new()
+	for i in 120:
+		check(not w.update(false, 0.05), "it does not move if the player never looked")
+	check(w.step == 0, "so it stays where it was")
+	for round in MirrorWatch.MAX:
+		for i in 20:
+			check(not w.update(true, 0.05), "it never moves while it is looked at")
+		check(w.step == round, "it has not moved in view")
+		var stepped := false
+		for i in 20:
+			stepped = w.update(false, 0.05) or stepped
+		check(stepped and w.step == round + 1, "it steps once the player has looked away (step %d)" % (round + 1))
+	for i in 20:
+		w.update(true, 0.05)
+	for i in 40:
+		check(not w.update(false, 0.05), "it takes no fourth step")
+	check(w.step == MirrorWatch.MAX, "three steps and no more")
+	var quick := MirrorWatch.new()
+	quick.update(true, 0.1)
+	for i in 20:
+		quick.update(false, 0.05)
+	check(quick.step == 0, "a glance that is too short does not count")
+
+func _door_017(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -63.6]])
+	check(LevelManager.current_objective().text == "Open Door 017", "the objective moves on to Door 017")
+	await use(Vector3(-1.7, 1.0, -63.6), "door 017")
+	await _frames(130)
+	check(flag.call("door_017_entered"), "Door 017 opens")
+	await walk([[-2.6, -63.6], [-3.4, -63.6]])
+	check(LevelManager.current_objective().text == "Cover the mirror", "the objective is to cover the mirror")
+	var room: WardRoom = game.world.find_child("WardRoom", true, false)
+	var mirror_at: Vector3 = room.mirror.global_position
+	check(game.world.environment.ambient_light_energy < 0.4, "the ward is dark")
+	for k in WardRoom.THOUGHTS.size() - 1:
+		player.look_toward(mirror_at)
+		check(await _until(func(): return room.looking_at_mirror(), 1.0), "the mirror is in view")
+		await _frames(60)
+		check(room.watch.step == k, "while it is looked at, the reflection stays where it is (step %d)" % k)
+		player.look_toward(Vector3(-1.7, 1.3, -63.6))
+		check(await _until(func(): return room.watch.step == k + 1, 3.0), "looking away, it comes a step nearer")
+		check(is_equal_approx(room.figure.scale.x, WardRoom.SCALES[k + 1]) or await _until(func(): return is_equal_approx(room.figure.scale.x, WardRoom.SCALES[k + 1]), 1.0), "and it looks bigger in the glass")
+	player.look_toward(mirror_at)
+	await _frames(60)
+	player.look_toward(Vector3(-1.7, 1.3, -63.6))
+	await _frames(60)
+	check(room.watch.step == WardRoom.THOUGHTS.size() - 1, "it comes no nearer than the glass")
+	check(not flag.call("mirror_covered"), "nothing has been covered yet")
+	await walk([[-5.6, -63.6]])
+	player.look_toward(mirror_at)
+	await _frames(3)
+	check(player.focus is WardMirror and player.focus.prompt_text() == "Look in the mirror", "without the coat the mirror can only be looked at")
+	await walk([[-4.0, -63.9]])
+	var coat_at: Vector3 = game.world.find_child("WardChair", true, false).get_node("Coat").global_position + Vector3(0, 0.4, 0)
+	await use(coat_at, "Take the white coat")
+	check(Inventory.has("lab_coat"), "the white coat is taken")
+	await walk([[-5.8, -63.6]])
+	await use(mirror_at, "Hang the coat over the mirror")
+	check(flag.call("mirror_covered") and not Inventory.has("lab_coat"), "the coat hangs over the glass, and is used up")
+	check(room.cover_coat.visible and not room.figure.visible, "the reflection is gone")
+	check(await _until(func(): return room.night_light.light_energy > 0.5, 4.0), "the night light comes on")
+	check(await _until(func(): return flag.call("door_018_open"), 8.0), "the quiet comes and Door 018 opens")
+	var evidence_before := Journal.evidence_count()
+	await walk([[-4.4, -64.0]])
+	await use(room.band.global_position, "Look at the hospital band")
+	check("evidence_band_mara" in Journal.found and Journal.evidence_count() == evidence_before + 1, "her band is evidence")
+	game.document_view.close()
+	var wall_panel: Node3D = game.world.find_child("WardPanel", true, false)
+	check(await _until(func(): return wall_panel.position.y < -2.0, 8.0), "the pale wall beside the mirror gives way")
+	await walk([[-4.4, -62.7], [-7.0, -62.6]])
+	player.look_toward(Vector3(-9.5, 1.2, -62.6))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 5.0)
 	Input.action_release("move_forward")
@@ -526,7 +606,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 16, "sixteen doors are defined")
+	check(flags.size() == 17, "seventeen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1242,6 +1322,7 @@ func _playthrough() -> void:
 	await _door_014(ended)
 	await _door_015(ended)
 	await _door_016(ended)
+	await _door_017(ended)
 	Narrative.clear()
 	game.free()
 

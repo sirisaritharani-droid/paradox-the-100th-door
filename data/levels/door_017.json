@@ -1,0 +1,5 @@
+{"id": 17, "title": "The Quiet Ward", "world": 1, "difficulty": "Easy", "complete": "flag:door_018_open",
+ "objectives": [
+  {"text": "Open Door 017", "done": "flag:door_017_entered", "hint": "On the left side of the corridor, past Door 015."},
+  {"text": "Cover the mirror", "done": "flag:mirror_covered", "hint": "A white coat lies over the chair by the first bed. Take it, and use it on the mirror. If the mirror frightens you, you do not have to look at it."},
+  {"text": "Wait for the quiet", "done": "flag:door_018_open", "hint": "Wait a moment. The light behind the far wall gives way by itself."}]}

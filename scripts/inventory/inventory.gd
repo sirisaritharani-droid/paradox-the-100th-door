@@ -16,3 +16,8 @@ func add(id: String) -> void:
 	items.append(id)
 	EventBus.item_added.emit(id)
 	EventBus.toast.emit("Picked up: " + catalog[id].name)
+
+## Take an item out of the bag once it has been used (Door 017's coat).
+func remove(id: String) -> void:
+	items.erase(id)
+	LevelManager.refresh()

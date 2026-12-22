@@ -7,6 +7,7 @@ const DOOR_11 := DOOR_9 + ",door_009_entered,card_decoded,door_010_open,door_010
 const DOOR_14 := DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen,door_014_open"   ## everything up to the door of Door 014
 const DOOR_15 := DOOR_14 + ",door_014_entered,marble_home,door_015_open"   ## everything up to the door of Door 015
 const DOOR_16 := DOOR_15 + ",door_015_entered,orrery_aligned,door_016_open"   ## everything up to the door of Door 016
+const DOOR_17 := DOOR_16 + ",door_016_entered,hand_matched,door_017_open"   ## everything up to the door of Door 017
 const VIEWS := {
 	# name: [player position, look at, flags, items, flashlight]
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
@@ -115,6 +116,13 @@ const VIEWS := {
 	"room16_frame": [Vector3(5.8, 0, -57.6), Vector3(7.3, 1.2, -59.2), DOOR_16 + ",door_016_entered", "", false],
 	"room16_still": [Vector3(3.9, 0, -57.4), Vector3(4.95, 0.0, -57.2), DOOR_16 + ",door_016_entered,hand_matched", "", false],
 	"room16_after": [Vector3(3.8, 0, -57.4), Vector3(8.5, 1.2, -57.4), DOOR_16 + ",door_016_entered,hand_matched,door_017_open", "", false],
+	# Door 017
+	"room17_in": [Vector3(-2.4, 0, -63.6), Vector3(-6.0, 1.3, -63.9), DOOR_17 + ",door_017_entered", "", false],
+	"room17_mirror": [Vector3(-4.6, 0, -63.8), Vector3(-7.37, 1.5, -63.95), DOOR_17 + ",door_017_entered", "", false],
+	"room17_near": [Vector3(-4.6, 0, -63.8), Vector3(-7.37, 1.5, -63.95), DOOR_17 + ",door_017_entered", "", false],
+	"room17_room": [Vector3(-2.2, 0, -62.0), Vector3(-6.0, 1.0, -65.0), DOOR_17 + ",door_017_entered", "", false],
+	"room17_covered": [Vector3(-4.6, 0, -63.8), Vector3(-7.37, 1.5, -63.95), DOOR_17 + ",door_017_entered,mirror_covered", "", false],
+	"room17_band": [Vector3(-4.2, 0, -64.0), Vector3(-3.8, 0.8, -65.1), DOOR_17 + ",door_017_entered,mirror_covered,door_018_open", "", false],
 	"room11_corridor": [Vector3(0.0, 0, -40.0), Vector3(-0.6, 1.2, -50.0), DOOR_11, "", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
@@ -183,6 +191,10 @@ func _stage(id: String, game: Node) -> void:
 			hroom.puzzle.toggle("wardrobe")
 			hroom.puzzle.toggle("curtain")
 			EventBus.open_hiding.emit(hroom)
+		"room17_near":
+			var wroom: WardRoom = game.world.find_child("WardRoom", true, false)
+			wroom.watch.step = 3
+			wroom._show_step(3, false)
 		"room12_some":
 			var proom: PairsRoom = game.world.find_child("PairsRoom", true, false)
 			for i in [0, PairsPuzzle.partner(0), 5, PairsPuzzle.partner(5), 2]:

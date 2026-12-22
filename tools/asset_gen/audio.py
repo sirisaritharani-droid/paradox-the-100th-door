@@ -125,6 +125,11 @@ d=1.3;t=T(d);save('sfx/plastic_flap',bp(nz(d),1500,8500)*(rng.random(len(t))>.95
 save('sfx/kneel',mixat(.7,(0,bp(nz(.25),200,1600)*np.sin(np.pi*T(.25)/.25)*.35),(.25,bp(nz(.07),60,400)*env(.07,.002,36)*.8),(.27,bp(nz(.05),600,3000)*env(.05,.001,60)*.2)),.45)
 d=16.;t=T(d);wind=bp(nz(d),140,800)*(.5+.5*np.sin(2*np.pi*t/8))*.35;mixer=bp(nz(d),60,260)*(.6+.4*np.sin(2*np.pi*3.1*t))*.22
 save('ambient/building_site',loop(verb(wind+mixer+mixat(d,(5.0,clang([220,610],.5,9)*.08),(11.5,clang([180,470],.5,9)*.06)),.3)[:len(t)],1.5),.3,0)
+# Door 017: the quiet ward
+save('sfx/monitor_beep',mixat(.4,(0,tone(1000,.2,9)*.8),(0,tone(2000,.2,11)*.12)),.3)
+d=1.4;t=T(d);save('sfx/curtain_rail',verb(bp(nz(d),2500,9000)*(rng.random(len(t))>.94)*2.5*np.sin(np.pi*t/d)+bp(nz(d),150,900)*np.sin(np.pi*t/d)**2*.3,.2),.4)
+save('sfx/coat_hang',mixat(.9,(0,bp(nz(.4),200,2000)*np.sin(np.pi*T(.4)/.4)*.4),(.4,bp(nz(.04),800,5000)*env(.04,.001,90)*.6),(.42,tone(420,.12,36)*.2)),.4)
+d=12.;t=T(d);save('ambient/ward_night',loop(sum(tone(50*h,d)/h**1.5 for h in(1,2,3))*.06+bp(nz(d),60,320)*.05+mixat(d,(3.1,bp(nz(.3),400,1800)*np.sin(np.pi*T(.3)/.3)*.05),(8.4,bp(nz(.4),300,1400)*np.sin(np.pi*T(.4)/.4)*.04)),1),.3,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -76,7 +76,9 @@ func _world() -> void:
 	_room_orrery(group(root, "Room015_Orrery"))
 	_alcove_west(group(root, "Room015_Beyond"), -7.5, -57.4, false)
 	_room_wing(group(root, "Room016_Concrete"))
-	_room_light(group(root, "Room016_Beyond"), -57.4, true)
+	_room_light(group(root, "Room016_Beyond"), -57.4, false)
+	_room_ward(group(root, "Room017_Ward"))
+	_alcove_west(group(root, "Room017_Beyond"), -7.5, -62.6, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -333,11 +335,11 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 
 # --- The corridor of a hundred doors ---------------------------------------------
 func _corridor(r: Node3D) -> void:
-	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
-	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
-	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28]])
-	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
+	slab(r, "Floor", -1.6, 1.6, -80, 0, 0, "floor_world")
+	slab(r, "Ceiling", -1.6, 1.6, -80, -0.12, 2.8, "concrete_world", false)
+	wall(r, 2, -1.7, -80, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28]])
+	wall(r, 2, 1.7, -80, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28]])
+	wall(r, 0, -80.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
 	door(r, 4, Vector3(-1.7, 0, -18), 90, {"needs": "flag:clocks_solved,flag:stranger_seen", "opens_flag": "door_004_open", "denied_text": "No handle turns on this one. Not yet."})
@@ -351,6 +353,7 @@ func _corridor(r: Node3D) -> void:
 	door(r, 12, Vector3(1.7, 0, -45.0), -90, {"needs": "flag:door_012_open", "opens_flag": "door_012_entered", "denied_text": "The lamp is red. The way to this one is opened from the turnstile across the corridor."})
 	door(r, 13, Vector3(-1.7, 0, -51.2), 90, {"needs": "flag:door_013_open", "opens_flag": "door_013_entered", "denied_text": "The lamp is red. Someone has to win a game first."})
 	door(r, 14, Vector3(1.7, 0, -51.2), -90, {"needs": "flag:door_014_open", "opens_flag": "door_014_entered", "denied_text": "The lamp is red. Something in the office has to be looked at first."})
+	door(r, 17, Vector3(-1.7, 0, -63.6), 90, {"needs": "flag:door_017_open", "opens_flag": "door_017_entered", "denied_text": "The lamp is red. Something has to be put right in the wing first."})
 	door(r, 16, Vector3(1.7, 0, -57.4), -90, {"needs": "flag:door_016_open", "opens_flag": "door_016_entered", "denied_text": "The lamp is red. The director's desk has something to give up first."})
 	door(r, 15, Vector3(-1.7, 0, -57.4), 90, {"needs": "flag:door_015_open", "opens_flag": "door_015_entered", "denied_text": "The lamp is red. Something in the workshop has to go home first."})
 	# the door nobody is meant to read
@@ -358,23 +361,25 @@ func _corridor(r: Node3D) -> void:
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
-	for side in [-1.0, 1.0]:
-		var n := 17 if side < 0 else 18
-		_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, -60.5), -side * 90), "%03d" % n)
-	var moods := ["steady", "steady", "flicker", "steady", "steady", "dying", "steady", "flicker", "steady", "dying", "steady"]
+	_shut_door(group(r, "Shut018", Vector3(1.58, 0, -63.6), -90), "018")
+	for row in [[-69.8, 19], [-76.0, 21]]:
+		for side in [-1.0, 1.0]:
+			var n: int = row[1] + (0 if side < 0 else 1)
+			_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, row[0]), -side * 90), "%03d" % n)
+	var moods := ["steady", "steady", "flicker", "steady", "steady", "dying", "steady", "flicker", "steady", "dying", "steady", "steady", "flicker", "steady", "steady"]
 	for i in moods.size():
 		fixture(r, "Light%d" % i, Vector3(0, 2.79, -2.6 - i * 5.4), 90, moods[i], 1.15, i < 5, 6.0, 0.4 + i * 0.35)
 	for side in [-1.0, 1.0]:
-		pipe(r, "Pipe", [Vector3(side * 1.42, 2.66, -0.3), Vector3(side * 1.42, 2.66, -61.9)], 0.055 if side > 0 else 0.04, "steel")
-	pipe(r, "Pipe", [Vector3(1.28, 2.70, -0.3), Vector3(1.28, 2.70, -61.9)], 0.025, "brass")
-	box(r, "CableTray", Vector3(0.28, 0.05, 61.0), Vector3(-1.2, 2.70, -31), "metal_world", 0.006)
-	for i in 10:
+		pipe(r, "Pipe", [Vector3(side * 1.42, 2.66, -0.3), Vector3(side * 1.42, 2.66, -79.9)], 0.055 if side > 0 else 0.04, "steel")
+	pipe(r, "Pipe", [Vector3(1.28, 2.70, -0.3), Vector3(1.28, 2.70, -79.9)], 0.025, "brass")
+	box(r, "CableTray", Vector3(0.28, 0.05, 79.0), Vector3(-1.2, 2.70, -40), "metal_world", 0.006)
+	for i in 14:
 		box(r, "Hanger", Vector3(3.2, 0.04, 0.05), Vector3(0, 2.775, -5.3 - i * 5.4), "steel_dark", 0.006)
 	_gate(r, -21.2)
 	for k in [2, 8, 14]:
 		_probe(r, Vector3(0, 1.4, -3.5 - k * 1.0), Vector3(3.5, 2.9, 7.2))
 	# Door 100, at the far end, always lit
-	var d := group(r, "Door100", Vector3(0, 0, -61.96))
+	var d := group(r, "Door100", Vector3(0, 0, -79.96))
 	for x in [-1.0, 1.0]:
 		box(d, "Frame", Vector3(0.22, 2.62, 0.3), Vector3(x, 1.31, 0), "black", 0.02)
 	box(d, "Frame", Vector3(2.22, 0.22, 0.3), Vector3(0, 2.55, 0), "black", 0.02)
@@ -1886,6 +1891,129 @@ func _room_wing(r: Node3D) -> void:
 		wl.omni_range = 5.5
 		wl.light_energy = 0.9
 		put(r, wl, "Light", Vector3(lamp_at[0], 1.5, lamp_at[1]))
+
+# --- Door 017: The Quiet Ward ------------------------------------------------------------------
+## A ward at night: four beds with curtains on rails, a sink under a mirror, a heart monitor, a night light that is off.
+## Bed 1 is the bed from the first room. The reflection in the mirror is a flat dark shape behind the glass that the room's
+## script moves and grows (no real reflection: that would be too heavy). A white coat lies over the chair beside Bed 1.
+## The pale panel in the west wall, beside the mirror, is the prototype's way out.
+func _room_ward(r: Node3D) -> void:
+	var cz := -63.6
+	slab(r, "Floor", -7.4, -1.8, cz - 2.5, cz + 2.5, 0, "floor_world")
+	slab(r, "Ceiling", -7.4, -1.8, cz - 2.5, cz + 2.5, 2.8, "ceiling_world", false)
+	wall(r, 0, cz + 2.6, -7.6, -1.7, 2.8)
+	wall(r, 0, cz - 2.6, -7.6, -1.7, 2.8)
+	wall(r, 2, -7.5, cz - 2.7, cz + 2.7, 2.8, [[cz + 1.0, 0.9, 2.2]])
+	var wall_panel: Node3D = put(r, PaleWall.new(), "WardPanel", Vector3(-7.46, 0, cz + 1.0))
+	wall_panel.flag = WardRoom.OPEN
+	wall_panel.delay = 0.8
+	box(wall_panel, "Sheet", Vector3(0.05, 2.2, 0.9), Vector3(0, 1.1, 0), "white", 0.002)
+	solid(wall_panel, Vector3(0.06, 2.2, 0.9), Vector3(0, 1.1, 0))
+	var room: Node3D = put(r, WardRoom.new(), "WardRoom")
+	var amb: RoomAmbience = put(room, RoomAmbience.new(), "Ambience")
+	amb.sound = "ward_night"
+	amb.inside = AABB(Vector3(-7.4, 0.0, cz - 2.5), Vector3(5.6, 3.0, 5.0))
+	amb.loudness = -20.0
+	# four beds, two against each long wall, with curtains on rails between them. Bed 1 is the north bed nearest the door.
+	var beds := [[-3.8, cz - 2.0, 1], [-6.0, cz - 2.0, 2], [-3.8, cz + 2.0, 3], [-6.0, cz + 2.0, 4]]
+	for b in beds:
+		_bed(r, Vector3(b[0], 0, b[1]))
+		r.get_child(r.get_child_count() - 1).rotation_degrees.y = 90
+		var north: bool = b[1] < cz
+		label(r, "BED %d" % b[2], Vector3(b[0], 1.5, cz - 2.49 if north else cz + 2.49), Vector3(0, 0 if north else 180, 0), 0.07, Color(0.75, 0.78, 0.76), "barlow-condensed-latin-600-normal", false)
+	for rail in [[-4.9, cz - 1.5], [-4.9, cz + 1.5]]:
+		rod(r, "CurtainRail", Vector3(rail[0], 2.35, rail[1] - 0.8), Vector3(rail[0], 2.35, rail[1] + 0.8), 0.012, "steel", 6)
+		var curtain := box(r, "Curtain", Vector3(0.02, 1.6, 1.4), Vector3(rail[0], 1.5, rail[1]), "fabric", 0.01)
+		curtain.scale = Vector3(1, 1, 1)
+	# her sling hangs on Bed 1's rail, and the band appears there when the mirror is covered
+	var sling := interactive(r, Inspect.new(), "Sling", {"prompt": "Look at the sling", "text": "A child's sling, on the rail of Bed 1. The cloth is faded to the colour of the wall."}, Vector3(-4.6, 0.9, cz - 2.43))
+	box(sling, "Cloth", Vector3(0.22, 0.28, 0.02), Vector3.ZERO, "fabric", 0.02, Vector3(0, 0, 8))
+	solid(sling, Vector3(0.26, 0.3, 0.1), Vector3.ZERO)
+	var band: Node3D = interactive(room, Readable.new(), "Band", {"prompt": "Look at the hospital band", "clue": "evidence_band_mara"}, Vector3(-3.8, 0.8, cz - 1.5))
+	box(band, "Strap", Vector3(0.22, 0.012, 0.035), Vector3.ZERO, "white", 0.003, Vector3(0, 20, 0))
+	box(band, "Clasp", Vector3(0.025, 0.02, 0.04), Vector3(0.09, 0.0, 0.0), "steel", 0.004, Vector3(0, 20, 0))
+	solid(band, Vector3(0.26, 0.1, 0.1), Vector3.ZERO)
+	# the chair beside Bed 1, with the white coat over it
+	var chair := group(r, "WardChair", Vector3(-2.9, 0, cz - 1.15), 20)
+	box(chair, "Seat", Vector3(0.42, 0.04, 0.42), Vector3(0, 0.46, 0), "plastic", 0.006)
+	box(chair, "Back", Vector3(0.42, 0.4, 0.04), Vector3(0, 0.7, -0.19), "plastic", 0.006)
+	for p in [[-0.18, -0.18], [-0.18, 0.18], [0.18, -0.18], [0.18, 0.18]]:
+		rod(chair, "Leg", Vector3(p[0], 0, p[1]), Vector3(p[0], 0.44, p[1]), 0.014, "chrome", 6)
+	solid(chair, Vector3(0.44, 0.9, 0.44), Vector3(0, 0.45, 0))
+	var drape: Node3D = interactive(chair, Pickup.new(), "Coat", {"item": "lab_coat", "prompt": "Take the white coat", "thought": "The same white coat. It is your size."}, Vector3(0, 0, 0))
+	box(drape, "Over", Vector3(0.5, 0.05, 0.56), Vector3(0, 0.51, 0.0), "white", 0.02)
+	box(drape, "Hanging", Vector3(0.5, 0.5, 0.05), Vector3(0, 0.27, 0.27), "white", 0.02)
+	box(drape, "Behind", Vector3(0.46, 0.45, 0.04), Vector3(0, 0.68, -0.23), "white", 0.02)
+	solid(drape, Vector3(0.5, 0.5, 0.5), Vector3(0, 0.4, 0.0))
+	# the sink and the mirror on the west wall
+	var sink := group(r, "Sink", Vector3(-7.2, 0, cz - 0.35))
+	box(sink, "Basin", Vector3(0.5, 0.16, 0.55), Vector3(0, 0.88, 0), "white", 0.03)
+	box(sink, "Pedestal", Vector3(0.2, 0.8, 0.26), Vector3(-0.1, 0.4, 0), "white", 0.02)
+	rod(sink, "Tap", Vector3(-0.2, 0.96, 0), Vector3(-0.1, 1.06, 0), 0.015, "chrome", 8)
+	solid(sink, Vector3(0.5, 1.0, 0.55), Vector3(0, 0.5, 0))
+	var mirror := interactive(room, WardMirror.new(), "Mirror", {}, Vector3(-7.37, 1.55, cz - 0.35), 90)
+	box(mirror, "Frame", Vector3(0.94, 1.24, 0.03), Vector3(0, 0, 0.012), "steel", 0.008)
+	var glass_mat := StandardMaterial3D.new()
+	glass_mat.albedo_color = Color(0.30, 0.38, 0.40)
+	glass_mat.emission_enabled = true
+	glass_mat.emission = Color(0.10, 0.14, 0.15)
+	glass_mat.roughness = 0.1
+	var glass := box(mirror, "Glass", Vector3(0.86, 1.16, 0.004), Vector3(0, 0, 0.03), "white", 0.001)
+	glass.material_override = glass_mat
+	_unshadowed(glass)
+	# the reflection: a flat dark bust behind the glass, that the room's script moves and grows
+	var ghost := StandardMaterial3D.new()
+	ghost.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ghost.albedo_color = Color(0.03, 0.04, 0.06, 0.32)
+	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var fig := group(mirror, "Figure", Vector3(0, -0.56, 0.036))
+	var body := lathe(fig, "Body", [Vector2(0.001, 0.0), Vector2(0.27, 0.0), Vector2(0.27, 0.28), Vector2(0.2, 0.44), Vector2(0.07, 0.5), Vector2(0.001, 0.52)], "void", Vector3.ZERO, Vector3.ZERO, 20)
+	body.scale = Vector3(1, 1, 0.03)
+	var head := mesh(fig, "Head", _ball(0.11), "void", Vector3(0, 0.68, 0))
+	head.scale = Vector3(0.9, 1.15, 0.03)
+	var smear_mat := StandardMaterial3D.new()
+	smear_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smear_mat.albedo_color = Color(0.55, 0.6, 0.62, 0.3)
+	smear_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var smear := mesh(fig, "Smear", _ball(0.085), "white", Vector3(0, 0.68, 0.005))
+	smear.scale = Vector3(0.9, 1.15, 0.03)
+	smear.material_override = smear_mat
+	for m in [body, head]:
+		m.material_override = ghost
+		_unshadowed(m)
+	_unshadowed(smear)
+	var cover := group(mirror, "Cover", Vector3(0, 0.1, 0.05))
+	box(cover, "Coat", Vector3(0.9, 1.3, 0.05), Vector3(0, 0, 0), "white", 0.02)
+	box(cover, "Collar", Vector3(0.3, 0.12, 0.07), Vector3(0, 0.62, 0.0), "white", 0.03)
+	cover.visible = false
+	solid(mirror, Vector3(0.94, 1.24, 0.12), Vector3(0, 0, 0.06))
+	# the monitor, the night light and a cold light over the room
+	var mon := group(room, "Monitor", Vector3(-7.0, 1.3, cz - 1.4))
+	box(mon, "Case", Vector3(0.3, 0.24, 0.14), Vector3.ZERO, "black", 0.01)
+	box(mon, "Screen", Vector3(0.26, 0.17, 0.01), Vector3(0, 0.0, 0.075), "screen_on", 0.002)
+	rod(mon, "Pole", Vector3(0, -0.12, 0), Vector3(0, -1.3, 0), 0.015, "steel", 6)
+	box(mon, "Foot", Vector3(0.4, 0.03, 0.4), Vector3(0, -1.3, 0), "steel_dark", 0.006)
+	var mon_light := OmniLight3D.new()
+	mon_light.light_color = Color(0.3, 1.0, 0.6)
+	mon_light.light_energy = 0.25
+	mon_light.omni_range = 2.5
+	put(mon, mon_light, "Glow", Vector3(0, 0, 0.3))
+	var bulb := mesh(room, "NightBulb", _ball(0.045), "white", Vector3(-6.6, 0.5, cz - 2.44))
+	bulb.material_override = StandardMaterial3D.new()
+	bulb.material_override.albedo_color = Color(0.9, 0.85, 0.75)
+	bulb.material_override.emission_enabled = true
+	bulb.material_override.emission = Color(1.0, 0.85, 0.6)
+	bulb.material_override.emission_energy_multiplier = 0.0
+	var nl := OmniLight3D.new()
+	nl.light_color = Color(1.0, 0.82, 0.6)
+	nl.omni_range = 4.5
+	nl.light_energy = 0.0
+	put(room, nl, "NightLight", Vector3(-6.6, 0.7, cz - 2.2))
+	var cold := OmniLight3D.new()
+	cold.light_color = Color(0.7, 0.82, 1.0)
+	cold.omni_range = 6.0
+	cold.light_energy = 0.55
+	put(r, cold, "Cold", Vector3(-4.6, 2.4, cz))
 
 # --- Door 013: The Coat on the Hook -------------------------------------------------------------
 ## Her father's office at night: a desk with a lamp that is off, a camp bed with a child's blanket, a shelf, and an inner door

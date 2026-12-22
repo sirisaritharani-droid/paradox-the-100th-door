@@ -5,5 +5,6 @@
   "fuse_card": {"name": "Fuse card", "text": "A plastic card with a notch cut in one corner. It opens the cupboard in the little room."},
   "tide_key": {"name": "Tide key", "text": "Small, green with salt, and cold from the water. It fits the door on the right."},
   "visitor_badge": {"name": "Visitor badge", "text": "A plain white badge on a clip. VISITOR. LEVEL 1 ONLY."},
-  "yellow_marble": {"name": "Yellow marble", "text": "Glass, yellow all the way through. It is warm, as if it had only just been in someone's hand."}
+  "yellow_marble": {"name": "Yellow marble", "text": "Glass, yellow all the way through. It is warm, as if it had only just been in someone's hand."},
+  "lab_coat": {"name": "White lab coat", "text": "Long and white, and heavy. A badge is clipped to the pocket with the name scratched out. It is your size."}
 }

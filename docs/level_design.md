@@ -596,6 +596,15 @@ If the player never looks at the mirror, nothing frightening happens, and the ro
 
 **Performance.** The mirror is a planar reflection of a small room, which is expensive. Use a cheap fake instead: a second, low-detail copy of the room behind the glass with a stand-in figure. No real reflection is needed.
 
+### Door 017 as built
+Choices made without asking (written down so they can be changed):
+- **Corridor.** Doors 017 to 020 would have stood past the end of the corridor, so it now runs to z -80 (Door 100 moved to the new end, with more ceiling lights, pipes and hangers). Rows of doors are still 6.2 m apart: Doors 017 and 018 at z -63.6, 019 and 020 at -69.8. Shut doors for 021 and 022 stand at -76.0.
+- **Room.** The ward on the left of the corridor, x -7.4 to -1.8, z -66.1 to -61.1: four beds (the first room's bed, turned to lie along the walls) with curtains on rails, BED 1 to BED 4 on the walls, a sink under a mirror on the west wall, a heart monitor, a night light, a chair by Bed 1 with the white coat over it, and her sling on Bed 1's rail. The room is dark while the player is inside, until the mirror is covered. The pale panel beside the mirror is the prototype's way out.
+- **The mirror.** No real reflection. The glass shows a flat dark bust (the reflection) behind it, with a pale smear for a face. It copies the player's side-to-side movement a moment late. `mirror_watch.gd` decides when it steps: each time the player has really looked at the mirror (0.6 s) and then looks away (0.4 s), it stands one step nearer, three steps at most. It never moves in view. Each step also rattles a curtain rail and, when the player looks again, gives a thought ("It is standing against the glass.").
+- **If the player never looks,** nothing frightening happens and the room still finishes.
+- **Covering it.** Take the coat from the chair (item `lab_coat`, used up) and use the mirror. The reflection goes, the monitor slows (1.3 s to 2.8 s between beeps), the night light comes on and the ambient light returns (`mirror_covered`). Three seconds later Door 018 opens (`door_018_open`). Her band appears on Bed 1's rail (`evidence_band_mara`, evidence 17, optional).
+- **Sounds.** `monitor_beep`, `curtain_rail`, `coat_hang`, ambient `ward_night`. Voice `eva_mirror`. `Inventory.remove` is new.
+
 ---
 
 ## Door 018: Between Stations
