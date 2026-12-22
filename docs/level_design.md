@@ -1,4 +1,4 @@
-# Level design: Doors 004 to 010
+# Level design: Doors 004 to 020
 
 Planning only. No code yet. Read `story_bible.md` first. Nothing here may contradict it, and every clue below points at it without saying it aloud.
 
@@ -299,3 +299,402 @@ Evidence totals go from four (current) to eleven. The Door 020 reveal should req
 | Door 006: in the world or an overlay? | Both. In the room first, with an assist overlay. |
 | Door 004: yellow crayon note? | Yes, keep it. |
 | Door 010: E.V.A. at the glass? | One short line only: "Please step back from the glass." No exchange, no silence. |
+
+---
+---
+
+# Doors 011 to 020: the laboratory, and the end of World 1
+
+Planning only. No code yet. Read `story_bible.md` first. The ground rules at the top of this file still apply.
+
+## What this batch is for
+
+Doors 004 to 010 were Mara's home. Doors 011 to 020 are the facility itself, back when it was new and she visited her father at work. The player keeps walking into places he half knows: the reception, the workshop, the sick bay with a bed like his own. Each door leaves one more thing that fits him and nobody else. Door 020 is the central security system. It knows his hand, and it prints the experiment record with his own name on it. That is the World 1 reveal from the bible, and it is the only one in this batch.
+
+**Not revealed here** (save for later worlds): that Mara walked through the door and stayed in (only hinted), that the Stranger is Mara (World 4), what Door 100 costs (World 5), and the Administrator (World 3).
+
+## Rules for this batch
+
+- **Keep it simple.** Every puzzle takes 2 to 5 minutes and can be seen and understood as soon as it is on screen. No ciphers, no decoding, no long reading. Door 020 is the one harder room, at about 6 to 10 minutes.
+- **A mix of rooms.** Five puzzle rooms (012, 014, 015, 018, 020), three story rooms with almost no puzzle (011, 016, 019) and two scary rooms (013, 017). Door 018 also ends on a scare.
+- **No new puzzle copies an old one.** The kinds already used are the lookup password (001), tile routing (002), ordering and arithmetic (003), load balancing (004), measuring with two buckets (005), shadow alignment (006), rhythm (007), deduction (008), the hidden-object search (009) and layout matching (010).
+- **Touch.** The player has no touch controls for walking yet (`player.gd` reads keys and the mouse only). These puzzles never depend on walking to an exact spot or on quick reactions. Every step is a tap on something under the crosshair or on a big button in an overlay. Touch controls for walking are separate work, and it is needed before the game can ship on touch.
+- **Scary rooms never kill or fail the player.** They are scripted. The worst outcome is that the moment plays again. Nothing jumps at the camera with a loud sting in a story room.
+- **Yellow** appears only inside the memory: her coat, her crayon, her marble, the smear in her handprint.
+- **Unlocking** follows the pattern from Door 007. `door_0XX_open` turns the lamp green, using the door sets `door_0XX_entered`, and each door's `complete` flag is the next door's `door_0XX_open`. Door 010 already sets `door_011_open`.
+- **Corridor.** Two doors per row, as now: 011 and 012 at the next row past 009 and 010, and so on. After 019 the corridor ends at the security wing, which is Door 020. The prototype ending (the white room and `Exit`) moves to the end of Door 020 and becomes the end of World 1.
+
+## At a glance
+
+| Door | Title | Kind of room | Memory (Mara) | Puzzle | Time |
+|---|---|---|---|---|---|
+| 011 | Visitor | Story | Opening day at the lab, age 6. A visitor badge | None: take the badge, sign the book | 1-2 min |
+| 012 | Pairs | Puzzle | Lunchtime card games in the canteen. She always won | Memory pairs (12 cards) | 2-3 min |
+| 013 | The Coat on the Hook | **Scary** | A night on a camp bed in his office. A tall shape in the doorway | None: hide and keep still | 2-3 min |
+| 014 | Home for the Marble | Puzzle | A marble board he built her in the workshop | Tilt board, the marble slides until it hits something | 2-4 min |
+| 015 | Planets in a Row | Puzzle | The brass orrery on his desk. "Put them in a row for me" | Linked dials (three rings, three cranks) | 3-4 min |
+| 016 | Wet Concrete | Story | Hands pressed into the new wing's floor | None: put your hand in the print | 1-2 min |
+| 017 | The Quiet Ward | **Scary** | A night in the sick bay with a broken arm. She was afraid of the mirror | None: cover the mirror | 2-3 min |
+| 018 | Between Stations | Puzzle, ends with a scare | His radio in the listening room. She found the voices | Tuning by a signal meter (warmer, colder) | 3-4 min |
+| 019 | The Last Ordinary Evening | Story | Toast in the empty canteen, the evening before | None: sit down and listen | 2 min |
+| 020 | Security | Final challenge | The night she crossed the security hall alone | Turn-based camera route, then the hand scanner | 6-10 min |
+
+Mara is six or seven in every door. Door 019 is the evening before she vanished and Door 020 is that night, so the batch ends where her childhood ends.
+
+---
+
+## Door 011: Visitor
+
+**Kind.** Story room. Almost no puzzle.
+
+**Memory.** The day the facility opened. Mara, six, came to see where her father worked. She got a VISITOR badge on a clip, pressed every lift button, and signed the visitor book in her own letters.
+
+**Room.** The facility's reception, but new: fresh paint, potted plants, a cut ribbon on the floor, a desk with a visitor book and a box of badges. Sunlight through tall windows. It is the same layout as the grey corridor the player has been walking, seventeen years younger. A turnstile blocks the way on.
+
+**What the player does.** Take a badge from the box. Use the visitor book to sign it (the book fills in by itself in a child's hand). The turnstile reads the badge and lets the player through.
+
+**Clues.**
+- The visitor book page (evidence). Her name is in her own letters, as on the banner in Door 009. In the column "HOST" someone has written "Dr. E. V". The rest of the line is a rain blot.
+- The layout matches the corridor outside. The player can feel that this is the same building.
+
+**Items and flags.** `visitor_badge` (item, needed again in Door 020), `turnstile_passed`, `door_012_open`.
+
+**What the player learns.** The facility is older than seventeen years, and Mara has been in it before. Her father worked here.
+
+**E.V.A.** "This is the day it opened. I was not here yet." True. She omits who switched her on later.
+
+**Sounds.** `turnstile`, `badge_beep`, ambient `reception` (a lift chime and people far off, and then the people fade). Voice `eva_opening`.
+
+**Tests.** Playthrough: take the badge, sign, pass the turnstile.
+
+---
+
+## Door 012: Pairs
+
+**Kind.** Puzzle room.
+
+**Memory.** Lunchtime in the canteen. Mara and her father played pairs with cards she had drawn herself. She remembered every card. She always won.
+
+**Room.** A corner of the staff canteen. A table, two chairs (one with a cushion so she could reach), twelve cards face down on the table.
+
+**Puzzle: memory pairs.** Twelve cards in a 3 by 4 grid, six pairs. Tap a card to turn it, tap a second. A pair stays face up. A wrong pair turns back after a second. No limit and no penalty. The pictures echo her earlier memories: the night light, the bucket, the rabbit, the shoe, the cake, and a man with no face.
+- Rules: `pairs_puzzle.gd` (the layout, `flip(i)`, `matched`, `solved()`). The layout is shuffled from a fixed seed in `data/pairs.json`, so tests and hints stay stable.
+- View: in the world. The cards are on the table, each about 0.3 m, so they are big targets under the crosshair. An overlay with the same grid can be opened from the table for players who prefer it. Both use the same rules.
+
+**Clues.** None needed. It is the kind of game everyone knows.
+
+**Items and flags.** `pairs_solved`, `door_013_open`.
+
+**What the player learns.** The faceless man from the drawing in Door 004 is on her cards too. On the back of the last pair, in crayon: "DADDY NEVER FINDS HIMSELF." That card is evidence.
+
+**E.V.A.** "She always won. Somebody made sure of it." True. She omits who.
+
+**Sounds.** `card_flip`, `card_match`. Voice `eva_pairs`.
+
+**Tests.** Unit: six pairs, a matched pair stays matched, a wrong pair turns back, solved after six. Playthrough: flip the pairs from the known layout.
+
+---
+
+## Door 013: The Coat on the Hook
+
+**Kind.** Scary room. No puzzle.
+
+**Memory.** Mara, six, slept on a camp bed in her father's office when he worked late. She woke in the dark and saw a tall man with no face standing in the doorway. She hid under the blanket and did not breathe. In the morning it was his lab coat, hanging on the back of the door.
+
+**Room.** A small office at night. Desk, camp bed with a child's blanket, a door with a frosted glass panel, a hook on the back of the door. Only the light through the frosted glass.
+
+**What happens.**
+1. The player walks in. The door swings almost shut behind them. Footsteps in the corridor stop outside.
+2. The light through the glass goes out. A tall shape stands in the doorway, the outline of a man, no face.
+3. The objective says "Hide". Use the camp bed to hide under the blanket (one tap). The view drops low, and the screen darkens at the edges. The objective says "Keep still". Nothing needs pressing. The player just waits about eight seconds, hearing the shape breathe.
+4. If the player does not hide, the shape stands there, and after a while the light flickers and it is there again. The moment repeats. Nothing hurts the player.
+5. After the wait, the desk lamp comes on by itself. The shape is a long white lab coat on the hook. No one is there.
+
+**Clues.**
+- The coat (evidence). A DIRECTOR badge clipped to the pocket. The name on the badge has been scratched out with a key. Using the coat: "It is your size. Exactly."
+
+**Items and flags.** `coat_seen`, `door_014_open`.
+
+**What the player learns.** The faceless man she feared was her father's coat. The coat fits the player.
+
+**E.V.A.** After the lamp comes on: "It is a coat. It was a coat then, too." True. She omits whose.
+
+**Sounds.** `footsteps_stop`, `breath_door` (slow breathing from the shape), `lamp_click`, ambient `office_night`. Voice `eva_doorway`.
+
+**Tests.** Playthrough: enter, hide, wait (fed as time in the test), check `coat_seen`, read the coat. Also check that not hiding repeats the moment and does not block the door for ever.
+
+**Performance.** One light (the lamp). The shape is a flat cut-out with no shadow. Dark rooms are cheap.
+
+---
+
+## Door 014: Home for the Marble
+
+**Kind.** Puzzle room.
+
+**Memory.** In the workshop, her father built Mara a wooden marble board with pegs on it. She tipped it with both hands to get the marble into the hole she called "home". The marble was yellow.
+
+**Room.** The lab workshop: a bench with tools, offcuts, sawdust. On the bench stands the marble board on a frame that can tip.
+
+**Puzzle: tilt board.** A 6 by 6 board with a few pegs and one hole. Tip the board one way (up, down, left or right), and the marble rolls until it hits a peg or the edge. Get it into the hole. The shortest answer is five tips. Wrong tips cost nothing. A reset button puts the marble back.
+- Rules: `tilt_puzzle.gd` (board, pegs, hole, `tilt(dir)`, `solved()`, and `par()` proved by a small breadth-first search, as in Door 005). Board in `data/marble_board.json`.
+- View: `tilt_view.gd`, four big arrow buttons and a Reset, with the board seen from above. The real board on the bench tips as well, so the room shows it.
+
+**Clues.** None needed. The board is in plain sight. Her crayon arrow beside the hole says HOME.
+
+**Items and flags.** `marble_home`, and the marble drops out of the board's drawer as a pickup (`yellow_marble`, story only). `door_015_open`.
+
+**What the player learns.** Carved underneath the board: "FOR M. FROM HER FATHER." The father's name is carved and then sanded away.
+
+**E.V.A.** "It took one afternoon to build. She timed it." True. She omits who built it.
+
+**Sounds.** `marble_roll`, `marble_tap` (hitting a peg), `marble_home`. Voice `eva_marble`.
+
+**Tests.** Unit: the par is five, a known sequence solves it, the search finds no shorter answer. Playthrough: press the five tips.
+
+---
+
+## Door 015: Planets in a Row
+
+**Kind.** Puzzle room.
+
+**Memory.** A brass orrery on her father's desk, with three planets on rings. Mara, seven, wanted them "all in a row, like us". It never happens in real skies. He let it happen on the desk.
+
+**Room.** The director's office by day. Bookshelves, a desk, the orrery under a lamp, and a child's drawing of three planets in a row, one big, one middle-sized, one small.
+
+**Puzzle: linked dials.** Three rings, each with six positions, and a star mark on the base. Three cranks, each turning two rings one step: crank A turns the inner and middle rings, B the middle and outer, C the outer and inner. Get all three planets onto the star. The start is chosen so the shortest answer is four to six turns (proved by a search, as in Door 014). Turning on past the answer simply carries on round, so nothing can get stuck.
+- Rules: `orrery_puzzle.gd` (positions, which rings each crank moves, `turn(crank)`, `solved()`, `par()`). Data in `data/orrery.json`.
+- View: in the world (the three cranks are big handles under the crosshair), plus `orrery_view.gd` with three big buttons and a top view of the rings.
+
+**Clues.** Her drawing shows where "in a row" is: all three at the star. A small brass plate on each crank shows which two rings it moves.
+
+**Items and flags.** `orrery_aligned`. When the planets line up, the desk drawer clicks open. Inside it is the director's ID card with the photo cut out (evidence, `evidence_id_card`). `door_016_open`.
+
+**What the player learns.** The director's card has a cut-out photo, a hand symbol for ACCESS: HAND, and level 5. It looks just like the one the player will need, but there is no name on it.
+
+**E.V.A.** "The planets were never in a row. She did not mind." True.
+
+**Sounds.** `crank_turn`, `ring_tick`, `drawer_click`. Voice `eva_planets`.
+
+**Tests.** Unit: each crank moves the right rings, the par matches the search, the puzzle wraps round. Playthrough: turn the par sequence, take the card.
+
+---
+
+## Door 016: Wet Concrete
+
+**Kind.** Story room. Almost no puzzle.
+
+**Memory.** The new wing was being built. The floor had just been poured. Her father pressed his hand into the wet concrete and Mara pressed hers beside it. He wrote the date with a nail. She had yellow crayon on her fingers, and it stayed in the print.
+
+**Room.** An unfinished wing. Bare concrete, scaffolding, plastic sheets moving in a draught, work lamps. In the middle of the floor, two handprints, one large and one small. A tall steel door frame stands at the far end under a sheet, with no door in it yet.
+
+**What the player does.** Kneel at the prints and use the large one. The player's hand fits it exactly. The draught stops, and the sheets fall still. That is all.
+
+**Clues.**
+- The handprints (evidence, `evidence_handprints`). The small print has a smear of yellow. The date is seventeen years ago, a few weeks before the run log begins.
+- Beside the large print there was writing, but it is under a square patch of concrete that is plainly much newer than the floor, smoothed by hand. Someone came back, long after, to cover it.
+- The steel frame under the sheet. The player does not need to lift the sheet, and cannot.
+
+**Items and flags.** `hand_matched`, `door_017_open`.
+
+**What the player learns.** His hand and the father's hand are the same size. Someone covered the father's name on purpose.
+
+**E.V.A.** "The concrete set by morning. The patch beside it is years newer." True. She omits who laid it.
+
+**Sounds.** `plastic_flap`, `kneel`, ambient `building_site` (a draught, a far-off mixer). Voice `eva_concrete`.
+
+**Tests.** Playthrough: use the print, check the flag, read the evidence.
+
+---
+
+## Door 017: The Quiet Ward
+
+**Kind.** Scary room. No puzzle.
+
+**Memory.** Mara, six, fell on the lab stairs and broke her arm. She spent a night in the facility's sick bay. She was afraid of the mirror over the sink in the dark. Her father hung his coat over it, and then she slept.
+
+**Room.** A small ward at night: four beds with curtains on rails, a sink and a mirror, one heart monitor beeping slowly, a night light. Bed 1 is the same bed as the one in the player's first room, with the same frame and the same number. A child's sling hangs on its rail.
+
+**What happens.**
+1. The player sees their reflection in the mirror. It moves a moment too late. Its face is a blur.
+2. Each time the player looks away and back, the reflection is standing one step closer to the glass. This happens three times. It never comes out.
+3. The objective says "Cover the mirror". The coat is draped on the chair by Bed 1, the same white lab coat as in Door 013. Take it and use the mirror to hang it over the glass.
+4. The monitor's beeping slows and the night light comes on. On Bed 1's rail hangs her hospital band (evidence).
+
+If the player never looks at the mirror, nothing frightening happens, and the room still finishes. The scare is there for players who look.
+
+**Clues.**
+- Her hospital band (evidence, `evidence_band_mara`): "VOSS, MARA. AGE 6. BED 1. RESPONSIBLE ADULT:" and a signature in the same hand as on the player's wristband from Door 001. The clasp is the same kind.
+- Bed 1 is the player's bed.
+
+**Items and flags.** `lab_coat` (item, used once here), `mirror_covered`, `door_018_open`.
+
+**What the player learns.** Her surname. That the player woke up in the bed where she slept. That the same person signed both bands.
+
+**E.V.A.** "I have no camera in this room. I would like one." True. She omits why.
+
+**Sounds.** `monitor_beep` (loop, slows at the end), `curtain_rail`, `coat_hang`, ambient `ward_night`. Voice `eva_mirror`.
+
+**Tests.** Playthrough: take the coat, cover the mirror, read the band. Unit for the mirror steps: the reflection moves only when it is out of view, and stops after three.
+
+**Performance.** The mirror is a planar reflection of a small room, which is expensive. Use a cheap fake instead: a second, low-detail copy of the room behind the glass with a stand-in figure. No real reflection is needed.
+
+---
+
+## Door 018: Between Stations
+
+**Kind.** Puzzle room that ends with a scare.
+
+**Memory.** Her father's old radio in the listening room. Mara, seven, liked turning the dial past the hiss, "looking for the people". She always found them before he did.
+
+**Room.** A small listening room: a big valve radio on a desk, headphones, a wall of shelves with reels of tape, one lamp. A door behind the player.
+
+**Puzzle: tuning by a signal meter.** The radio has one dial from 0 to 40, turned with four big buttons (one step and five steps each way). A needle shows how close the dial is to a station, and the hiss thins out as it gets close, so it works on mute too. Three stations are hidden on the dial. Each one plays a short part of Tape 09 in Dr. Voss's voice and is marked on the dial once found. No reading, no codes: just warmer and colder.
+- Rules: `tuning_puzzle.gd` (station positions, `strength(pos)`, `found`, `solved()`). Data in `data/stations.json`.
+- View: `tuning_view.gd`, the dial, the needle and the four buttons. The tape fragments show as subtitles.
+
+**Clues.** The meter is the clue. A crayon star on the dial's glass marks the first station, so the player learns how it works at once.
+
+**The scare at the end.** When the third station is found, the needle swings to a fourth place nobody tuned. The hiss clears. The speaker plays the room: the player's own button clicks from a minute ago, then their own footsteps, then three slow knocks on the door behind them. The lamp flickers. When the player turns, the door is open onto the corridor, and no one is there.
+
+**Tape 09 (three fragments, evidence `tape_voss_09`).**
+1. "Every lock in this building knows my hand now. Only mine."
+2. "She can find a voice in the static faster than I can. I do not know where she learned to listen like that."
+3. "If I forget, the building will remember for me. I have seen to that."
+
+**Items and flags.** `stations_found`, `door_019_open`.
+
+**What the player learns.** The locks answer to one hand. The building was made to remember for someone who would forget.
+
+**E.V.A.** After the knocks: "That recording is from today." True. She omits who knocked.
+
+**Sounds.** `dial_step`, `radio_hiss` (loop, thins by strength), `station_lock`, `knock_door` (three slow), `lamp_flicker`. Voices `voss_tape_09a`, `voss_tape_09b`, `voss_tape_09c` (the Tape 11 settings: `bm_george`, `en-gb`, 0.84, tape effect) and `eva_today`.
+
+**Tests.** Unit: strength is highest at each station, found stations stay found, solved after three. Playthrough: step to each station, check the flag and the door.
+
+---
+
+## Door 019: The Last Ordinary Evening
+
+**Kind.** Story room. No puzzle.
+
+**Memory.** The evening before she vanished. Mara, seven, ate toast at the canteen table after everyone had gone home, while her father worked late. Rain on the windows. She asked if she could see the big door. He said "tomorrow".
+
+**Room.** The same canteen as Door 012, at night, empty. Two plates, one small. A yellow raincoat hangs dripping on the back of her chair. Rain on the dark windows. A radio playing low.
+
+**What the player does.** Sit in the other chair (one tap). The view settles. The rain gets louder. The radio stops between songs. After a short pause, one small wet footprint appears on the floor by her chair, then another, leading to the back door, as if someone small has just got up and gone. The player can follow them, or not. On the table, beside her plate, is a drawing.
+
+**Clues.**
+- Her drawing (evidence, `evidence_big_door`). A big steel door, a small figure in a yellow coat in front of it, and three crayon dots on the door. Under it: "TOMORROW."
+- The wet footprints lead to the back door, which opens onto the security wing (Door 020).
+
+**Items and flags.** `evening_seen`, `door_020_open`.
+
+**What the player learns.** The door frame under the sheet in Door 016 is where she wanted to go. Three dots, like the three knocks at the start of the game. Nobody says what that means.
+
+**E.V.A.** "I have no record of this evening. Only of the morning after." True. She omits what the morning held.
+
+**Sounds.** `rain_window` (loop), `chair_scrape`, `radio_low` (fades out), `drip`. Voice `eva_evening`.
+
+**Tests.** Playthrough: sit, wait for the footprints (fed as time), read the drawing, check the door opens.
+
+---
+
+## Door 020: Security
+
+**Kind.** The final challenge of World 1. Harder: about 6 to 10 minutes.
+
+**Memory.** That night. Mara, seven, crossed the security hall alone, in her yellow coat, with wet boots. She knew how the cameras turned because she had watched them every morning, holding her father's hand while he went through. She was small enough to slip under the low desk where no camera could see.
+
+**Room.** Two parts.
+1. **The security hall.** A long dark room with a floor of 5 by 7 steel plates, three cameras on the walls, and low consoles that block their view. Her small wet footprints cross it. At the near end, a security booth with a monitor.
+2. **The core.** A round room behind a heavy door: a badge reader, a hand scanner, a printer, and a wall of monitors.
+
+### Part 1: the camera route
+
+**Puzzle: turn-based route past cameras.** The cameras do not move on their own. They turn one notch each time the player steps onto a plate ("the floor clicks, the cameras turn"). The player taps a neighbouring plate to step to it (the plates they can step to glow), or taps the plate they stand on to wait one click. A camera sees the plates in its cone, and consoles block the cone. If a camera sees the player after a step, its light turns red, a buzzer sounds, and the player is back at the start plate. Nothing else is lost.
+- Each camera turns through four positions. The cycles are fixed, so the hall can be worked out.
+- Her footprints show a safe route for most of the way. Then they go under a low desk that a grown-up cannot fit under. Here the player has to leave her route and wait two clicks behind a console instead. That is the "harder" part, and the plan should make it the only real thinking step.
+- The shortest route is about 12 to 14 steps, proved by a search over (position, click count) in the tests.
+- Rules: `camera_route.gd` (grid, consoles, camera cycles and cones, `step(to)`, `wait()`, `seen()`, `solved()`, `par()`). Data in `data/security_hall.json`.
+- View: in the world. The plates are 1 m wide, so they are big targets under the crosshair. The player is moved onto the plate, as the lamp moves in Door 006.
+- **Assist.** The booth monitor at the near end shows the hall from above with each camera's cone. A button steps it forward one click at a time, so the player can plan the route before walking it. It uses the same rules, so it is always right.
+
+**Clues.** The footprints, the monitor in the booth, and a laminated card on the booth wall: "CAMERAS ADVANCE ON FLOOR CONTACT."
+
+### Part 2: the core
+
+No puzzle, but three beats, each one tap:
+1. **Badge reader.** The player tries the visitor badge from Door 011. "VISITOR. NO ACCESS BEYOND RECEPTION." It is turned away.
+2. **Hand scanner.** The outline on the glass is the same as the large handprint from Door 016. The player puts their hand on it. "ACCESS LEVEL 5. IDENTITY CONFIRMED." No name is shown.
+3. **Printer.** It prints the experiment record. The player reads it.
+
+**The experiment record (evidence `evidence_record`).**
+
+```
+EXPERIMENT RECORD
+
+SUBJECT 000    [SEALED]
+
+SUBJECT 001    VOSS, ELIAS
+ROLE           DIRECTOR
+ADMITTED BY    VOSS, ELIAS
+ADMITTED       17 YEARS AGO
+SESSION        12
+```
+
+That is the World 1 reveal: the record carries the player's own name. Nobody says it. The player puts it together from the wristband ("ADMITTED BY: SUBJECT 001"), the coat, the hand, the band with the same signature, and this page. Subject 000 is sealed and stays sealed until later worlds.
+
+**After the record.** The wall of monitors comes on, one feed per door, all grey corridors. The feed labelled 100 is black. The lights go down, and the World 1 ending card replaces the prototype ending ("97 doors left" becomes the World 1 card).
+
+**Evidence.** The reveal does not depend on how much evidence the player has found: the record always prints the name, so every player learns it. If the player has six or more pieces of evidence, a second sheet prints with the record, listing their evidence beside the line each piece matches. This replaces the earlier idea that the reveal "requires six or more", because the reveal must not be missable.
+
+**Items and flags.** `hall_crossed`, `badge_refused`, `hand_scanned`, `record_read`, `world1_complete`, `door_021_open`.
+
+**E.V.A.** At the hand scanner: "It will say yes. It always has." After the record: "You always read it twice." Both true. She omits everything else.
+
+**Sounds.** `plate_step`, `camera_turn`, `camera_alarm` (short buzzer, not loud), `badge_deny`, `hand_scan`, `printer`, `monitors_on`, ambient `security_hum`. Voices `eva_scanner`, `eva_twice`.
+
+**Tests.** Unit: the route search finds the par, a step into a cone is seen, consoles block cones, waiting turns the cameras, her footprint route fails at the low desk for the player. Playthrough: walk the par route, refuse the badge, scan the hand, read the record, check `world1_complete`.
+
+**Performance.** Camera cones are flat, unlit, see-through shapes, not spotlights. At most two real lights in the hall and two in the core.
+
+---
+
+## New facts this plan adds
+
+Checked against the bible. Four changes were made so nothing contradicts it: Door 017 moved from age five to six (the facility opened when she was six), Tape 09 now says the locks were keyed to one hand afterwards, the patch in Door 016 is years newer than the floor, and E.V.A.'s line in Door 013 is now strictly true. The new facts are:
+- The facility opened when Mara was about six, and she visited it often.
+- Mara spent a night in the facility's sick bay, in Bed 1, the bed the player wakes in.
+- She crossed the security hall alone on the night she vanished (Door 020). The plan does not show what happened at the door.
+- After Mara vanished, the building's locks were keyed to Voss's hand only (Tape 09). Before that night they were not, or she could not have reached the door.
+- Someone covered Voss's name in the concrete and scratched it from his badge, long after the concrete was poured. The game does not say who.
+- The experiment record lists a sealed SUBJECT 000 above Subject 001. The bible does not number Mara, so this stays sealed and unexplained in World 1.
+
+## Evidence and clue ledger for this batch
+
+| Door | New evidence | Plants |
+|---|---|---|
+| 011 | Visitor book page, host "Dr. E. V" | Her father worked here |
+| 012 | Pairs card: "DADDY NEVER FINDS HIMSELF" | Faces withheld; the player is looking for himself |
+| 013 | The director's coat, name scratched off | It fits the player |
+| 014 | (story only: the yellow marble) | The father's name sanded away |
+| 015 | Director's ID card, photo cut out, ACCESS: HAND | Door 020's scanner |
+| 016 | The handprints | The player's hand is the father's |
+| 017 | Mara's hospital band, same signature | Bed 1 is the player's bed |
+| 018 | Tape 09 (three fragments) | The locks know one hand; the building remembers |
+| 019 | Drawing of the big steel door with three dots | The three knocks (Ending C) |
+| 020 | The experiment record | **World 1 reveal** |
+
+Evidence goes from 10 to 19.
+
+## Build order and checks
+
+Same as Doors 004 to 010: one door at a time in number order, JSON in `data/levels/`, texts in `data/`, rules in `scripts/puzzles/`, views in `scripts/ui/`, and the playthrough extended through each new door. Generate each door's sounds and voice lines one at a time with `tools/asset_gen/audio.py`. Take pictures of each room and check that yellow appears only inside the memory. No partial puzzle state is saved (card flips, ring positions, dial, camera clicks all reset when the player leaves), so `SaveManager.VERSION` does not change. The test suite will grow by about a minute.
+
+## Open questions
+
+| Question | Suggested answer |
+|---|---|
+| Touch controls for walking? | Separate work, needed before release on touch. These doors do not wait for it. |
+| Door 020: should getting caught three times turn the footprints into a full route? | Yes, as an easy option. The objective's hint names the low desk. |
+| Door 017: a setting to tone down scary rooms? | Leave it for the settings menu later. Both scares can already be skipped by not looking. |
