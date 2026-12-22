@@ -68,6 +68,8 @@ func _world() -> void:
 	_room_party(group(root, "Room009_Party"))
 	_room_dollhouse(group(root, "Room010_Dollhouse"))
 	_room_reception(group(root, "Room011_Visitor"))
+	_room_canteen(group(root, "Room012_Pairs"))
+	_room_light(group(root, "Room012_Beyond"), -45.0, true)
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -327,7 +329,7 @@ func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
 	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28]])
-	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28]])
+	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
@@ -339,12 +341,12 @@ func _corridor(r: Node3D) -> void:
 	door(r, 9, Vector3(-1.7, 0, -37.0), 90, {"needs": "flag:door_009_open", "opens_flag": "door_009_entered", "denied_text": "The lamp is red. Something in the house has to be found first."})
 	door(r, 10, Vector3(1.7, 0, -37.0), -90, {"needs": "flag:door_010_open", "opens_flag": "door_010_entered", "denied_text": "The lamp is red. The way to this one is opened from the card in the next room along."})
 	door(r, 11, Vector3(-1.7, 0, -45.0), 90, {"needs": "flag:door_011_open", "opens_flag": "door_011_entered", "denied_text": "The lamp is red. The little house has to be put right first."})
+	door(r, 12, Vector3(1.7, 0, -45.0), -90, {"needs": "flag:door_012_open", "opens_flag": "door_012_entered", "denied_text": "The lamp is red. The way to this one is opened from the turnstile across the corridor."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
-	_shut_door(group(r, "Shut012", Vector3(1.58, 0, -45.0), -90), "012")
 	var n := 13
 	var z := -51.2
 	while z > -59.0:
@@ -1500,7 +1502,75 @@ func _room_reception(r: Node3D) -> void:
 	for c in [[gx + 0.45, cz - 0.3, 25.0], [gx + 0.7, cz + 0.45, -40.0]]:
 		box(r, "Ribbon", Vector3(0.5, 0.003, 0.05), Vector3(c[0], 0.003, c[1]), "orange", 0.001, Vector3(0, c[2], 0))
 	fixture(r, "Light", Vector3(-4.6, 2.79, cz), 90, "steady", 0.8, false, 6.0)
-	_alcove_west(r, -7.5, cz, true)
+	_alcove_west(r, -7.5, cz, false)
+
+# --- Door 012: Pairs ----------------------------------------------------------------------------
+## A corner of the staff canteen at lunchtime: a table with twelve cards she drew, two chairs (one with a cushion),
+## other tables with their chairs up, and a menu board. When every pair is up, the pale wall in the east wall sinks.
+func _room_canteen(r: Node3D) -> void:
+	var cz := -45.0
+	slab(r, "Floor", 1.8, 7.4, cz - 2.5, cz + 2.5, 0, "floor_world")
+	slab(r, "Ceiling", 1.8, 7.4, cz - 2.5, cz + 2.5, 2.8, "ceiling_world", false)
+	wall(r, 0, cz + 2.6, 1.7, 7.6, 2.8)
+	wall(r, 0, cz - 2.6, 1.7, 7.6, 2.8)
+	wall(r, 2, 7.5, cz - 2.7, cz + 2.7, 2.8, [[cz, 1.7, 2.3]])
+	var room: Node3D = put(r, PairsRoom.new(), "PairsRoom", Vector3(4.8, 0, cz))
+	# the table, and the twelve cards on it
+	var table := group(r, "Table", Vector3(4.8, 0, cz))
+	box(table, "Top", Vector3(1.1, 0.04, 1.6), Vector3(0, PairsRoom.TABLE_Y - 0.02, 0), "white", 0.008)
+	for p in [[-0.48, -0.72], [0.48, -0.72], [-0.48, 0.72], [0.48, 0.72]]:
+		rod(table, "Leg", Vector3(p[0], 0, p[1]), Vector3(p[0], PairsRoom.TABLE_Y - 0.04, p[1]), 0.022, "chrome", 10)
+	solid(table, Vector3(1.1, PairsRoom.TABLE_Y, 1.6), Vector3(0, PairsRoom.TABLE_Y * 0.5, 0))
+	var back := "card_back"
+	var down := Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))     # face down, its top towards the player, so it reads upright once turned
+	for i in PairsPuzzle.count():
+		var c: Node3D = interactive(room, PairsCard.new(), "Card_%d" % i, {"index": i}, PairsRoom.card_pos(i) + Vector3(0, 0.004, 0))
+		var pivot := group(c, "Pivot")
+		box(pivot, "Card", Vector3(0.24, 0.004, 0.30), Vector3.ZERO, "white", 0.001)
+		var top := sheet(pivot, "Back", back, Vector2(0.235, 0.295), Vector3.ZERO, Vector3.ZERO)
+		top.transform = Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), Vector3(0, 0.0025, 0))
+		var face := sheet(pivot, "Face", "card_" + PairsPuzzle.picture(i), Vector2(0.235, 0.295), Vector3.ZERO, Vector3.ZERO)
+		face.transform = Transform3D(down, Vector3(0, -0.0025, 0))
+		for m in [top, face]:
+			_unshadowed(m)
+		solid(c, Vector3(0.26, 0.03, 0.32), Vector3(0, 0.012, 0))
+	# her chair with a cushion, and his
+	for ch in [[4.8, cz + 1.05, 180.0, true], [4.8, cz - 1.05, 0.0, false]]:
+		_party_chair(r, Vector3(ch[0], 0, ch[1]), ch[2])
+		if ch[3]:
+			box(r, "Cushion", Vector3(0.38, 0.12, 0.38), Vector3(ch[0], 0.53, ch[1]), "orange", 0.04)
+	# the rest of the canteen: tables with their chairs up, a menu, a tray rack
+	for t in [[6.6, cz - 1.6], [6.6, cz + 1.6]]:
+		var o := group(r, "OtherTable", Vector3(t[0], 0, t[1]))
+		box(o, "Top", Vector3(0.9, 0.04, 1.2), Vector3(0, 0.76, 0), "white", 0.008)
+		for p in [[-0.38, -0.52], [0.38, -0.52], [-0.38, 0.52], [0.38, 0.52]]:
+			rod(o, "Leg", Vector3(p[0], 0, p[1]), Vector3(p[0], 0.74, p[1]), 0.02, "chrome", 8)
+		for k in [-0.3, 0.3]:
+			var up_chair := group(o, "ChairUp", Vector3(0, 0.78, k))
+			box(up_chair, "Seat", Vector3(0.4, 0.04, 0.4), Vector3(0, 0.02, 0), "plastic", 0.006)
+			for p in [[-0.17, -0.17], [-0.17, 0.17], [0.17, -0.17], [0.17, 0.17]]:
+				rod(up_chair, "Leg", Vector3(p[0], 0.04, p[1]), Vector3(p[0], 0.46, p[1]), 0.012, "chrome", 6)
+		solid(o, Vector3(0.9, 1.3, 1.2), Vector3(0, 0.65, 0))
+	var menu := group(r, "Menu", Vector3(4.2, 1.75, cz + 2.48), 180)
+	box(menu, "Board", Vector3(1.2, 0.7, 0.02), Vector3.ZERO, "black", 0.004)
+	label(menu, "TODAY", Vector3(0, 0.22, 0.012), Vector3.ZERO, 0.1, Color(0.85, 0.84, 0.78))
+	label(menu, "SOUP   TOAST   JELLY", Vector3(0, 0.02, 0.012), Vector3.ZERO, 0.07, Color(0.85, 0.84, 0.78))
+	label(menu, "CHILDREN EAT FREE", Vector3(0, -0.18, 0.012), Vector3.ZERO, 0.05, Color(0.7, 0.7, 0.66))
+	var rack := group(r, "TrayRack", Vector3(2.4, 0, cz - 2.2))
+	box(rack, "Frame", Vector3(0.5, 1.1, 0.36), Vector3(0, 0.55, 0), "steel", 0.01)
+	for k in 6:
+		box(rack, "Tray", Vector3(0.46, 0.015, 0.34), Vector3(0, 0.3 + k * 0.12, 0.01), "plastic", 0.004)
+	solid(rack, Vector3(0.5, 1.1, 0.36), Vector3(0, 0.55, 0))
+	# the pale wall in the east wall, onto the white room
+	var panel := group(room, "Panel", Vector3(2.65, 0, 0))
+	box(panel, "Sheet", Vector3(0.05, 2.3, 1.7), Vector3(0, 1.15, 0), "white", 0.002)
+	solid(panel, Vector3(0.06, 2.3, 1.7), Vector3(0, 1.15, 0))
+	fixture(r, "Light", Vector3(4.6, 2.79, cz), 90, "steady", 1.0, false, 6.5)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.95, 0.88)
+	glow.omni_range = 4.0
+	glow.light_energy = 0.45
+	put(r, glow, "Glow", Vector3(4.8, 2.0, cz))
 
 ## A small white room off the west wall of a room on the left of the corridor.
 func _alcove_west(r: Node3D, wx: float, cz: float, with_exit: bool) -> void:

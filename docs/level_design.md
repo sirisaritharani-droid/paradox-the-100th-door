@@ -402,6 +402,15 @@ Choices made without asking (written down so they can be changed):
 
 **Tests.** Unit: six pairs, a matched pair stays matched, a wrong pair turns back, solved after six. Playthrough: flip the pairs from the known layout.
 
+### Door 012 as built
+Choices made without asking (written down so they can be changed):
+- **Room.** A corner of the canteen opposite Door 011, x 1.8 to 7.4, z -47.5 to -42.5: the card table in the middle, her chair (with a cushion) and his, two more tables with their chairs up, a menu board (SOUP, TOAST, JELLY, CHILDREN EAT FREE) and a tray rack.
+- **Cards.** `pairs_puzzle.gd` + `data/pairs.json`. Twelve cards in 3 rows of 4, 0.24 by 0.30 m each. The layout is fixed in the data file rather than shuffled, so tests and hints never change. Pictures (`card_<name>.png`) and the back are made by `tools/asset_gen/door_012.py` in her crayon style: night light, bucket, rabbit, shoe, cake, and the man with no face. The night light's yellow is her crayon.
+- **Play.** Use a card to turn it over. A pair stays up. A miss stays showing for 1.1 seconds, or until the next card is turned, then goes back. No limit, nothing to lose, nothing saved part-way. There is **no overlay**: every card is a large target under the crosshair, as in Door 010, so the overlay the plan mentioned was left out.
+- **After.** When all six are up (`pairs_solved`), E.V.A. speaks, the man's two cards can be read (`evidence_pairs`, evidence 12, optional), and 4 seconds later the pale wall in the east wall sinks onto a white alcove (`door_013_open`).
+- **Ending.** The prototype ending now needs `door_013_open` and sits in that alcove. Door 011's west alcove is empty.
+- **Sounds.** `card_flip`, `card_match`, `panel_slide`. Voice `eva_pairs`.
+
 ---
 
 ## Door 013: The Coat on the Hook

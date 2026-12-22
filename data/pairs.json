@@ -1,0 +1,5 @@
+{"pictures": ["night_light", "bucket", "rabbit", "shoe", "cake", "faceless"],
+ "columns": 4, "rows": 3,
+ "layout": ["rabbit", "cake", "night_light", "shoe",
+            "faceless", "bucket", "rabbit", "cake",
+            "shoe", "night_light", "bucket", "faceless"]}

@@ -59,6 +59,7 @@ func _ready() -> void:
 	_test_deduction()
 	_test_party()
 	_test_layout()
+	_test_pairs()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -234,6 +235,30 @@ func _test_layout() -> void:
 		tries += 1 if q.real_cell(id) == LayoutPuzzle.target(id) else 0
 	check(tries == 6, "each piece's twin stands on its plan cell when the piece is turned round")
 
+func _test_pairs() -> void:
+	check(PairsPuzzle.count() == 12 and PairsPuzzle.columns() * PairsPuzzle.rows() == 12, "twelve cards in a grid of twelve")
+	var seen := {}
+	for i in PairsPuzzle.count():
+		seen[PairsPuzzle.picture(i)] = seen.get(PairsPuzzle.picture(i), 0) + 1
+		check(ResourceLoader.exists("res://assets/textures/card_%s.png" % PairsPuzzle.picture(i)), "a picture for card %d" % i)
+	check(seen.size() == 6 and seen.values().all(func(n): return n == 2), "six pictures, each on two cards")
+	check(seen.has("faceless"), "the man with no face is one of the pairs")
+	var p := PairsPuzzle.new()
+	check(not p.solved() and p.pairs_found() == 0, "nothing is up at the start")
+	var a := 0
+	var b := 1 if PairsPuzzle.picture(1) != PairsPuzzle.picture(0) else 2
+	check(p.flip(a) == "first" and p.is_face_up(a), "the first card turns up")
+	check(p.flip(a) == "", "a card that is up cannot be turned again")
+	check(p.flip(b) == "miss" and p.miss_showing(), "two different pictures are a miss, and both stay showing")
+	check(p.flip(PairsPuzzle.partner(a)) == "first" and not p.is_face_up(b) and not p.is_face_up(a), "the next card turns the miss back first")
+	check(p.flip(a) == "pair" and p.pairs_found() == 1, "two cards with the same picture are a pair")
+	check(p.flip(a) == "" and p.flip(99) == "", "a matched card and a card off the table are refused")
+	for i in PairsPuzzle.count():
+		if not p.is_face_up(i):
+			p.flip(i)
+			p.flip(PairsPuzzle.partner(i))
+	check(p.solved() and p.pairs_found() == 6, "turning each card with its partner finds all six")
+
 func _test_load() -> void:
 	var p := LoadPuzzle.new()
 	check(not p.solved(), "breakers start unsolved")
@@ -268,7 +293,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 11, "eleven doors are defined")
+	check(flags.size() == 12, "twelve doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -911,12 +936,48 @@ func _playthrough() -> void:
 	check(flag.call("turnstile_passed"), "the badge works once the book is signed")
 	check(await _until(func(): return ts.blocker.disabled, 3.0), "the turnstile arm swings out of the way")
 	check(await _until(func(): return flag.call("door_012_open"), 9.0), "the day ends and Door 012 opens")
-	await walk([[-6.6, -45.0]])
-	player.look_toward(Vector3(-9.5, 1.2, -45.0))
+	await walk([[-6.6, -45.0], [-8.4, -45.0]])
+	check(not ended[0], "the light past the turnstile is no longer the way out")
+	# Door 012
+	await walk([[-6.6, -45.0], [-5.3, -45.0], [-3.0, -45.0], [0.0, -45.0]])
+	check(LevelManager.current_objective().text == "Open Door 012", "the objective moves on to Door 012")
+	await use(Vector3(1.7, 1.0, -45.0), "door 012")
+	await _frames(130)
+	check(flag.call("door_012_entered"), "Door 012 opens")
+	await walk([[2.6, -45.0], [3.7, -45.0]])
+	check(LevelManager.current_objective().text == "Find all six pairs", "the objective moves on to the pairs")
+	var pairs: PairsRoom = game.world.find_child("PairsRoom", true, false)
+	var card_at := func(i: int) -> Vector3: return pairs.global_position + PairsRoom.card_pos(i) + Vector3(0, 0.01, 0)
+	var other := 1 if PairsPuzzle.picture(1) != PairsPuzzle.picture(0) else 2
+	await use(card_at.call(0), "Turn the card over")
+	await use(card_at.call(other), "Turn the card over")
+	check(pairs.puzzle.miss_showing(), "two different cards stay up for a moment")
+	check(await _until(func(): return not pairs.puzzle.is_face_up(0) and not pairs.puzzle.is_face_up(other), 3.0), "then they turn back by themselves")
+	await use(card_at.call(0), "Turn the card over")
+	player.look_toward(card_at.call(0))
+	await _frames(3)
+	check(player.focus is PairsCard and player.focus.prompt_text() == "", "a card that is up offers nothing to do")
+	player.interact()
+	check(pairs.puzzle.up == [0], "a card that is already up does not turn again")
+	await use(card_at.call(PairsPuzzle.partner(0)), "Turn the card over")
+	check(pairs.puzzle.pairs_found() == 1, "the first pair stays up")
+	for i in PairsPuzzle.count():
+		if not pairs.puzzle.is_face_up(i):
+			await use(card_at.call(i), "Turn the card over")
+			await use(card_at.call(PairsPuzzle.partner(i)), "Turn the card over")
+	check(await _until(func(): return flag.call("pairs_solved"), 3.0), "all six pairs are found")
+	var man := PairsPuzzle.layout().find("faceless")
+	await use(card_at.call(man), "Read the back of the card")
+	check("evidence_pairs" in Journal.found and Journal.evidence_count() == 12, "the man's card is evidence")
+	game.document_view.close()
+	check(await _until(func(): return flag.call("door_013_open"), 10.0), "the pale wall gives way and Door 013 opens")
+	check(pairs.panel.position.y < -2.0, "the wall has sunk into the floor")
+	await walk([[3.6, -43.4], [5.6, -43.4], [5.8, -45.0], [7.2, -45.0]])      # round the table and the chair with the cushion
+	player.look_toward(Vector3(9.5, 1.2, -45.0))
 	Input.action_press("move_forward")
 	await _until(func(): return ended[0], 6.0)
 	Input.action_release("move_forward")
-	check(ended[0], "walking into the light past the turnstile ends the prototype")
+	check(ended[0], "walking into the light past the cards ends the prototype")
 	check(LevelManager.current_level().is_empty(), "all objectives are done")
 	check(SaveManager.load_game() and GameState.has_flag("prototype_complete"), "the ending is saved")
 	Narrative.clear()

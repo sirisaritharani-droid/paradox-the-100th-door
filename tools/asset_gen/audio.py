@@ -99,6 +99,9 @@ for v in range(9):
 steps=sum(mixat(d,(at,bp(nz(.06),200,1800)*env(.06,.002,60)*.25)) for at in np.cumsum(rng.uniform(.45,.7,30)))
 chime=mixat(d,(6.5,tone(659,2.4,1.6)*.35),(6.9,tone(523,2.8,1.4)*.35))
 save('ambient/reception',loop(verb(crowd*.6+steps+chime,.45)[:len(t)],2),.4,0)
+# Door 012: the cards
+d=.35;t=T(d);save('sfx/card_flip',mixat(d,(0,bp(nz(.12),1500,7000)*np.sin(np.pi*T(.12)/.12)*.5),(.12,bp(nz(.05),600,4000)*env(.05,.001,90)*.8)),.4)
+save('sfx/card_match',verb(mixat(.6,(0,tone(784,.3,9)*.5),(.09,tone(1046,.4,8)*.4)),.3),.3)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

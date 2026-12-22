@@ -17,5 +17,6 @@
   "eva_found": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always find her. Eventually."},
   "eva_card": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That is a child's handwriting. I can read it. I would rather you did."},
   "eva_glass": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Please step back from the glass."},
-  "eva_opening": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "This is the day it opened. I was not here yet."}
+  "eva_opening": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "This is the day it opened. I was not here yet."},
+  "eva_pairs": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "She always won. Somebody made sure of it."}
 }

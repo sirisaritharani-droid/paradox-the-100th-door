@@ -79,6 +79,11 @@ const VIEWS := {
 	"room11_directory": [Vector3(-2.9, 0, -44.0), Vector3(-1.8, 1.5, -43.5), DOOR_11 + ",door_011_entered", "", false],
 	"room11_signed": [Vector3(-4.4, 0, -44.0), Vector3(-4.5, 1.08, -43.1), DOOR_11 + ",door_011_entered,visitor_signed", "visitor_badge", false],
 	"room11_after": [Vector3(-3.6, 0, -44.6), Vector3(-8.5, 1.2, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open", "visitor_badge", false],
+	"room12_in": [Vector3(2.4, 0, -45.0), Vector3(6.0, 1.0, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered", "visitor_badge", false],
+	"room12_table": [Vector3(3.7, 0, -45.0), Vector3(4.9, 0.78, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered", "visitor_badge", false],
+	"room12_some": [Vector3(3.7, 0, -45.0), Vector3(4.9, 0.78, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered", "visitor_badge", false],
+	"room12_room": [Vector3(6.8, 0, -43.2), Vector3(3.0, 1.0, -46.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered", "visitor_badge", false],
+	"room12_solved": [Vector3(3.4, 0, -44.0), Vector3(7.5, 1.1, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open", "visitor_badge", false],
 	"room11_corridor": [Vector3(0.0, 0, -40.0), Vector3(-0.6, 1.2, -50.0), DOOR_11, "", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
@@ -147,6 +152,10 @@ func _stage(id: String, game: Node) -> void:
 			hroom.puzzle.toggle("wardrobe")
 			hroom.puzzle.toggle("curtain")
 			EventBus.open_hiding.emit(hroom)
+		"room12_some":
+			var proom: PairsRoom = game.world.find_child("PairsRoom", true, false)
+			for i in [0, PairsPuzzle.partner(0), 5, PairsPuzzle.partner(5), 2]:
+				proom.flip(i)
 		"room10_held":
 			var lroom: LayoutRoom = game.world.find_child("LayoutRoom", true, false)
 			lroom.hold("chair")
