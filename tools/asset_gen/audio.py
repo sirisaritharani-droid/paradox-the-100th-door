@@ -89,6 +89,16 @@ d=1.6;t=T(d);save('sfx/candle_light',verb(mixat(d,(0,bp(nz(.5),900,5000)*np.sin(
 save('sfx/piece_lift',mixat(.2,(0,bp(nz(.05),500,3000)*env(.05,.002,60)*.6),(.02,tone(420,.1,40)*.3)),.4)
 save('sfx/piece_set',mixat(.3,(0,bp(nz(.05),300,2500)*env(.05,.001,70)*.8),(0,tone(240,.12,40)*.6),(.11,bp(nz(.04),300,2500)*env(.04,.001,80)*.4),(.11,tone(310,.08,50)*.3)),.5)
 d=4.5;t=T(d);save('sfx/glass_chime',verb(sum(tone(f,d,1.1+i*.3)*a for i,(f,a) in enumerate([(293.7,1),(440,.6),(587.3,.5),(880,.3),(1318,.12)]))*np.minimum(t/.4,1),.55),.5)
+# Door 011: the reception on opening day
+d=.9;t=T(d);save('sfx/turnstile',verb(mixat(d,*[(i*.07,bp(nz(.03),1200,6000)*env(.03,.001,110)*.5+tone(520,.03,90)*.3) for i in range(9)],(.66,clang([140,330,690],.25,24)*.9),(.66,bp(nz(.08),60,400)*env(.08,.002,40)*.7)),.2),.5)
+save('sfx/badge_beep',mixat(.3,(0,tone(1320,.08,8)),(.1,tone(1760,.12,7))),.3)
+d=20.;t=T(d);crowd=np.zeros(len(t))
+for v in range(9):
+    rate=rng.uniform(3.2,5.2); syl=(np.sin(2*np.pi*rate*t+rng.uniform(0,6))>.1)*(np.sin(2*np.pi*rng.uniform(.08,.2)*t+rng.uniform(0,6))>-.2)
+    crowd+=bp(nz(d),rng.uniform(220,320),rng.uniform(700,1100))*bp(syl.astype(float),None,14)*rng.uniform(.5,1)
+steps=sum(mixat(d,(at,bp(nz(.06),200,1800)*env(.06,.002,60)*.25)) for at in np.cumsum(rng.uniform(.45,.7,30)))
+chime=mixat(d,(6.5,tone(659,2.4,1.6)*.35),(6.9,tone(523,2.8,1.4)*.35))
+save('ambient/reception',loop(verb(crowd*.6+steps+chime,.45)[:len(t)],2),.4,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -367,6 +367,15 @@ Mara is six or seven in every door. Door 019 is the evening before she vanished 
 
 **Tests.** Playthrough: take the badge, sign, pass the turnstile.
 
+### Door 011 as built
+Choices made without asking (written down so they can be changed):
+- **Corridor.** Rows of built doors are now 6.2 m apart from z -45.0, one row further than before, so Door 012's room clears the white alcove behind Door 010. Door 011 is on the left at z -45.0. Door 012 will be on the right of the same row (a shut door for now) and Door 013 on the left at z -51.2. The shut placeholder doors start after the last built row.
+- **Room.** The reception, x -7.4 to -1.8, z -47.5 to -42.5. Three tall bright windows in the north wall and one shadowed spotlight as the sun, a desk under WELCOME against the south wall, three plants, the cut ribbon by the turnstile, and the directory on the corridor wall south of the door ("LEVEL 1. LABORATORIES 001 TO 100." The DIRECTOR line has only screw holes). The ceiling is plain white because it is new; the walls are the facility's own finish, as in Door 004.
+- **Flow.** Take a badge from the box (`visitor_badge`). Sign the book (`visitor_signed`): her name writes itself in her letters, in yellow, and after that the book reads as evidence (`evidence_visitor`, evidence 11). Show the badge to the turnstile in the glass barrier (`turnstile_passed`). Without a badge it says it wants one; without a signature it says VISITORS MUST SIGN IN. Each step is one press on something under the crosshair.
+- **After the turnstile.** The arm swings away, the voices fade, the sun goes grey, and Door 012 opens 5 seconds later (`door_012_open`). E.V.A.'s line plays once when the player first walks in (`reception_seen`).
+- **Ending.** The prototype ending (`Exit`) now needs `door_012_open` and is in a white alcove off the reception's west wall, past the turnstile (`EXIT_NEEDS` in `world_01.gd`). Door 010's alcove is empty now.
+- **Sounds.** `turnstile`, `badge_beep`, ambient `reception` (voices, footsteps and a lift chime, only inside the room, fading when the turnstile turns), `scribble` for the pen. Voice `eva_opening`.
+
 ---
 
 ## Door 012: Pairs

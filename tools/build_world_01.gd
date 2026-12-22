@@ -67,6 +67,7 @@ func _world() -> void:
 	_room_light(group(root, "Room008_Beyond"), -30.8, false)
 	_room_party(group(root, "Room009_Party"))
 	_room_dollhouse(group(root, "Room010_Dollhouse"))
+	_room_reception(group(root, "Room011_Visitor"))
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -325,7 +326,7 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -62, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -62, -0.12, 2.8, "concrete_world", false)
-	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28]])
+	wall(r, 2, -1.7, -62, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28]])
 	wall(r, 2, 1.7, -62, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28]])
 	wall(r, 0, -62.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
@@ -337,13 +338,15 @@ func _corridor(r: Node3D) -> void:
 	door(r, 8, Vector3(1.7, 0, -30.8), -90, {"needs": "flag:door_008_open", "opens_flag": "door_008_entered", "denied_text": "The lamp is red. The way to this one is opened from the next door along."})
 	door(r, 9, Vector3(-1.7, 0, -37.0), 90, {"needs": "flag:door_009_open", "opens_flag": "door_009_entered", "denied_text": "The lamp is red. Something in the house has to be found first."})
 	door(r, 10, Vector3(1.7, 0, -37.0), -90, {"needs": "flag:door_010_open", "opens_flag": "door_010_entered", "denied_text": "The lamp is red. The way to this one is opened from the card in the next room along."})
+	door(r, 11, Vector3(-1.7, 0, -45.0), 90, {"needs": "flag:door_011_open", "opens_flag": "door_011_entered", "denied_text": "The lamp is red. The little house has to be put right first."})
 	# the door nobody is meant to read
 	var blank: Node3D = interactive(r, Inspect.new(), "DoorWithoutNumber", {"prompt": "Open door", "text": "It has no number. You can see where one used to be."}, Vector3(1.58, 0, -6), -90)
 	_shut_door(blank, "")
 	solid(blank, Vector3(1.4, 2.3, 0.2), Vector3(0, 1.15, 0))
-	# everything past the gate
-	var n := 11
-	var z := -40.1
+	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
+	_shut_door(group(r, "Shut012", Vector3(1.58, 0, -45.0), -90), "012")
+	var n := 13
+	var z := -51.2
 	while z > -59.0:
 		for side in [-1.0, 1.0]:
 			_shut_door(group(r, "Shut%03d" % n, Vector3(side * 1.58, 0, z), -side * 90), "%03d" % n)
@@ -1323,7 +1326,7 @@ func _room_dollhouse(r: Node3D) -> void:
 	box(panel, "Sheet", Vector3(1.76, 2.34, 0.05), Vector3(0, 1.17, 0), "white", 0.002)
 	solid(panel, Vector3(1.76, 2.34, 0.06), Vector3(0, 1.17, 0))
 	_stranger(room, Vector3(5.1, 0, -2.2), "Figure", -90)
-	_alcove_north(r, 3.25, cz - 2.6)
+	_alcove_north(r, 3.25, cz - 2.6, false)
 	fixture(r, "Light", Vector3(3.0, 2.79, cz), 90, "steady", 0.9, false, 6.0)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(1.0, 0.86, 0.66)
@@ -1373,7 +1376,7 @@ func _doll(at: Node3D, id: String, s: float) -> void:
 				b.call("Book", Vector3(0.18, 0.24, 0.05), Vector3(0.02, 0.54, -0.28 + k * 0.1), ["orange", "white", "black", "leather", "orange"][k])
 
 ## A small white room off the north wall, with the way out in it.
-func _alcove_north(r: Node3D, cx: float, wz: float) -> void:
+func _alcove_north(r: Node3D, cx: float, wz: float, with_exit := true) -> void:
 	slab(r, "Floor", cx - 1.4, cx + 1.4, wz - 2.5, wz, 0, "white_void")
 	box(r, "Back", Vector3(2.8, 3, 0.1), Vector3(cx, 1.5, wz - 2.5), "white_void")
 	for x in [cx - 1.4, cx + 1.4]:
@@ -1388,11 +1391,140 @@ func _alcove_north(r: Node3D, cx: float, wz: float) -> void:
 	light.spot_angle = 48.0
 	light.shadow_enabled = true
 	put(r, light, "Spill", Vector3(cx, 1.4, wz - 2.3), Vector3(0, 180, 0))
+	if not with_exit:
+		return
 	var exit := Area3D.new()
 	put(root, exit, "Exit", Vector3(cx, 1.2, wz - 1.4))
 	var s := CollisionShape3D.new()
 	s.shape = BoxShape3D.new()
 	s.shape.size = Vector3(2.4, 2.4, 1.2)
+	put(exit, s, "Shape")
+
+# --- Door 011: Visitor --------------------------------------------------------------------------
+## The reception on the day the facility opened: sunlight through tall windows, plants, a cut ribbon,
+## a desk with a box of badges and the visitor book, and a turnstile in a glass barrier.
+## Past the turnstile the memory ends in white light, in an alcove off the west wall.
+func _room_reception(r: Node3D) -> void:
+	var cz := -45.0
+	slab(r, "Floor", -7.4, -1.8, cz - 2.5, cz + 2.5, 0, "floor_world")
+	slab(r, "Ceiling", -7.4, -1.8, cz - 2.5, cz + 2.5, 2.8, "white", false)     # new: nothing has leaked yet
+	wall(r, 0, cz + 2.6, -7.6, -1.7, 2.8)
+	wall(r, 0, cz - 2.6, -7.6, -1.7, 2.8)
+	wall(r, 2, -7.5, cz - 2.7, cz + 2.7, 2.8, [[cz, 1.38, 2.28]])
+	var room: Node3D = put(r, ReceptionRoom.new(), "ReceptionRoom", Vector3(-4.6, 0, cz))
+	# tall windows in the north wall, with the day behind them
+	var day: StandardMaterial3D = mat("white_void").duplicate()
+	day.emission_energy_multiplier = 2.2
+	for x in [-5.0, -3.9, -2.8]:
+		var w := box(r, "Window", Vector3(0.9, 2.0, 0.02), Vector3(x, 1.4, cz - 2.49), "white_void", 0.001)
+		w.material_override = day
+		_unshadowed(w)
+		for e in [[0, 1.02, 0.94, 0.05], [0, -1.02, 0.94, 0.05], [-0.47, 0, 0.05, 2.08], [0.47, 0, 0.05, 2.08], [0, 0.25, 0.9, 0.03]]:
+			box(r, "Mullion", Vector3(e[2], e[3], 0.05), Vector3(x + e[0], 1.4 + e[1], cz - 2.47), "steel_dark", 0.004)
+	var sun := SpotLight3D.new()
+	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.spot_range = 9.0
+	sun.spot_angle = 55.0
+	sun.spot_attenuation = 0.6
+	sun.shadow_enabled = true
+	put(room, sun, "Sun", Vector3(0.7, 2.5, -2.3), Vector3(-38, 180, 0))
+	var amb: RoomAmbience = put(room, RoomAmbience.new(), "Ambience")
+	amb.sound = "reception"
+	amb.inside = AABB(Vector3(-7.4, 0.0, cz - 2.5), Vector3(5.6, 3.0, 5.0))
+	# the reception desk against the south wall, with the badges and the book on it
+	var desk := group(r, "Desk", Vector3(-4.3, 0, cz + 2.0))
+	box(desk, "Front", Vector3(2.0, 1.04, 0.5), Vector3(0, 0.52, 0), "wood", 0.01)
+	box(desk, "Top", Vector3(2.1, 0.04, 0.62), Vector3(0, 1.06, -0.02), "white", 0.006)
+	box(desk, "Kick", Vector3(2.0, 0.1, 0.02), Vector3(0, 0.05, -0.26), "rubber", 0.004)
+	solid(desk, Vector3(2.1, 1.08, 0.62), Vector3(0, 0.54, -0.02))
+	box(desk, "BadgeBox", Vector3(0.26, 0.05, 0.18), Vector3(0.6, 1.105, -0.05), "white", 0.006)
+	for k in 4:
+		box(desk, "Badge", Vector3(0.07, 0.003, 0.1), Vector3(0.52 + k * 0.05, 1.133, -0.06 + (k % 2) * 0.02), "white", 0.001, Vector3(0, k * 9 - 12, 0))
+	var badge: Node3D = interactive(r, Pickup.new(), "VisitorBadge", {"prompt": "Take a visitor badge", "item": "visitor_badge", "thought": "VISITOR. LEVEL 1 ONLY. In the bottom of the box is a smaller one, on a child's clip."}, Vector3(-3.55, 1.14, cz + 1.84), 15)
+	box(badge, "Card", Vector3(0.07, 0.004, 0.1), Vector3.ZERO, "white", 0.001)
+	box(badge, "Stripe", Vector3(0.07, 0.005, 0.02), Vector3(0, 0.0005, -0.035), "steel_dark", 0.001)
+	box(badge, "Clip", Vector3(0.02, 0.006, 0.03), Vector3(0, 0.002, -0.055), "chrome", 0.002)
+	solid(badge, Vector3(0.24, 0.1, 0.22), Vector3(0, 0.03, 0))
+	var book: Node3D = interactive(r, VisitorBook.new(), "VisitorBook", {}, Vector3(-4.5, 1.08, cz + 1.9), 180)
+	for s in [-1.0, 1.0]:
+		box(book, "Page", Vector3(0.22, 0.012, 0.3), Vector3(s * 0.112, 0.008, 0), "white", 0.003, Vector3(0, 0, -s * 3))
+		for k in 7:
+			box(book, "Line", Vector3(0.18, 0.001, 0.003), Vector3(s * 0.112, 0.0155, -0.11 + k * 0.035), "steel_dark", 0.0002)
+	box(book, "Spine", Vector3(0.02, 0.016, 0.3), Vector3(0, 0.004, 0), "leather", 0.003)
+	var letters := group(book, "Letters", Vector3(-0.112, 0.0175, -0.075))
+	letters.rotation_degrees = Vector3(-90, 0, 0)
+	_glyphs(letters, "MARA", Vector3.ZERO, 0.03)
+	rod(book, "Pen", Vector3(0.05, 0.02, 0.06), Vector3(0.19, 0.02, 0.1), 0.004, "black", 6)
+	solid(book, Vector3(0.5, 0.08, 0.36), Vector3(0, 0.02, 0))
+	label(r, "WELCOME", Vector3(-4.3, 2.15, cz + 2.48), Vector3(0, 180, 0), 0.24, Color(0.82, 0.8, 0.72))
+	# the directory on the corridor wall, with one name prised off
+	var dir: Node3D = interactive(r, Inspect.new(), "Directory", {"prompt": "Read the directory", "text": "LEVEL 1. LABORATORIES 001 TO 100. Under DIRECTOR, the letters have been prised off. Only the screw holes are left."}, Vector3(-1.80, 1.5, cz + 1.5), -90)
+	box(dir, "Board", Vector3(0.9, 0.62, 0.02), Vector3(0, 0, 0.01), "black", 0.004)
+	label(dir, "LEVEL 1", Vector3(0, 0.2, 0.022), Vector3.ZERO, 0.09, Color(0.85, 0.84, 0.78))
+	label(dir, "LABORATORIES   001 - 100", Vector3(0, 0.03, 0.022), Vector3.ZERO, 0.06, Color(0.85, 0.84, 0.78))
+	label(dir, "DIRECTOR", Vector3(-0.22, -0.13, 0.022), Vector3.ZERO, 0.06, Color(0.85, 0.84, 0.78))
+	for k in 5:
+		lathe(dir, "Hole", [Vector2(0.004, 0), Vector2(0.001, 0.002)], "chrome", Vector3(0.04 + k * 0.06, -0.13, 0.022), Vector3(90, 0, 0), 6)
+	solid(dir, Vector3(0.9, 0.62, 0.06), Vector3(0, 0, 0.02))
+	# the glass barrier and the turnstile in its gap
+	var gx := -5.8
+	for span in [[cz - 2.5, cz - 0.5], [cz + 0.5, cz + 2.5]]:
+		var mid: float = (span[0] + span[1]) * 0.5
+		var long: float = span[1] - span[0]
+		var pane := box(r, "Pane", Vector3(0.02, 0.9, long - 0.06), Vector3(gx, 0.6, mid), "glass", 0.0005)
+		_unshadowed(pane)
+		box(r, "Rail", Vector3(0.06, 0.05, long), Vector3(gx, 1.08, mid), "steel_dark", 0.006)
+		for zz in [span[0] + 0.03, span[1] - 0.03]:
+			box(r, "Post", Vector3(0.06, 1.1, 0.06), Vector3(gx, 0.55, zz), "steel_dark", 0.006)
+		solid(r, Vector3(0.1, 1.2, long), Vector3(gx, 0.6, mid))
+	var ts: Node3D = interactive(r, Turnstile.new(), "Turnstile", {}, Vector3(gx, 0, cz))
+	box(ts, "Cabinet", Vector3(0.5, 1.0, 0.22), Vector3(0, 0.5, 0.4), "steel", 0.012)
+	box(ts, "CabinetTop", Vector3(0.52, 0.03, 0.24), Vector3(0, 1.015, 0.4), "black", 0.006)
+	box(ts, "Reader", Vector3(0.12, 0.03, 0.09), Vector3(0.12, 1.04, 0.4), "emergency", 0.006)
+	var pivot := group(ts, "Pivot", Vector3(0, 0.88, 0.29))
+	rod(pivot, "Arm", Vector3(0, 0, 0), Vector3(0, 0, -0.76), 0.022, "chrome", 12)
+	mesh(pivot, "Hub", _ball(0.045), "steel_dark", Vector3.ZERO)
+	solid(ts, Vector3(0.5, 1.0, 0.22), Vector3(0, 0.5, 0.4))
+	var blocker := solid(ts, Vector3(0.12, 1.2, 0.78), Vector3(0, 0.6, -0.1))
+	blocker.name = "Blocker"
+	# opening day: plants, and the ribbon on the floor where it was cut
+	for p in [[-2.3, cz - 2.1], [-5.4, cz - 2.1], [-6.9, cz + 2.1]]:
+		var pot := group(r, "Plant", Vector3(p[0], 0, p[1]))
+		lathe(pot, "Pot", [Vector2(0.001, 0), Vector2(0.16, 0), Vector2(0.2, 0.42), Vector2(0.18, 0.44), Vector2(0.001, 0.42)], "white", Vector3.ZERO, Vector3.ZERO, 18)
+		for k in 7:
+			var a := TAU * k / 7.0
+			var leaf := mesh(pot, "Leaf", _ball(0.13), "kelp", Vector3(cos(a) * 0.13, 0.68 + (k % 3) * 0.14, sin(a) * 0.13))
+			leaf.scale = Vector3(0.6, 1.6, 0.35)
+			leaf.rotation_degrees = Vector3(cos(a) * 28, -rad_to_deg(a), sin(a) * 28)
+		solid(pot, Vector3(0.4, 1.1, 0.4), Vector3(0, 0.55, 0))
+	for c in [[gx + 0.45, cz - 0.3, 25.0], [gx + 0.7, cz + 0.45, -40.0]]:
+		box(r, "Ribbon", Vector3(0.5, 0.003, 0.05), Vector3(c[0], 0.003, c[1]), "orange", 0.001, Vector3(0, c[2], 0))
+	fixture(r, "Light", Vector3(-4.6, 2.79, cz), 90, "steady", 0.8, false, 6.0)
+	_alcove_west(r, -7.5, cz, true)
+
+## A small white room off the west wall of a room on the left of the corridor.
+func _alcove_west(r: Node3D, wx: float, cz: float, with_exit: bool) -> void:
+	slab(r, "AlcoveFloor", wx - 2.4, wx, cz - 1.4, cz + 1.4, 0, "white_void")
+	box(r, "AlcoveBack", Vector3(0.1, 3, 2.8), Vector3(wx - 2.4, 1.5, cz), "white_void")
+	solid(r, Vector3(0.1, 3, 2.8), Vector3(wx - 2.4, 1.5, cz))
+	for z in [cz - 1.4, cz + 1.4]:
+		box(r, "AlcoveSide", Vector3(2.4, 3, 0.1), Vector3(wx - 1.2, 1.5, z), "white_void")
+		solid(r, Vector3(2.4, 3, 0.1), Vector3(wx - 1.2, 1.5, z))
+	box(r, "AlcoveTop", Vector3(2.4, 0.1, 2.8), Vector3(wx - 1.2, 2.85, cz), "white_void")
+	var light := SpotLight3D.new()
+	light.light_color = Color(1, 0.96, 0.88)
+	light.light_energy = 14.0
+	light.spot_range = 9.0
+	light.spot_angle = 48.0
+	light.shadow_enabled = true
+	put(r, light, "Spill", Vector3(wx - 2.2, 1.4, cz), Vector3(0, -90, 0))
+	if not with_exit:
+		return
+	var exit := Area3D.new()
+	put(root, exit, "Exit", Vector3(wx - 1.1, 1.2, cz))
+	var s := CollisionShape3D.new()
+	s.shape = BoxShape3D.new()
+	s.shape.size = Vector3(1.2, 2.4, 2.4)
 	put(exit, s, "Shape")
 
 func _unshadowed(m: MeshInstance3D) -> MeshInstance3D:

@@ -3,6 +3,7 @@ extends Node
 ##   godot res://tests/shots.tscn -- <folder> [name,name...]
 
 const DOOR_9 := "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open,rabbit_solved,door_007_open,door_007_entered,knock_solved,door_008_open,door_008_entered,hiding_found,door_009_open"   ## everything up to the pale wall of Door 008
+const DOOR_11 := DOOR_9 + ",door_009_entered,card_decoded,door_010_open,door_010_entered,dollhouse_solved,door_011_open,world1_midpoint"   ## everything up to Door 011
 const VIEWS := {
 	# name: [player position, look at, flags, items, flashlight]
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
@@ -70,6 +71,15 @@ const VIEWS := {
 	"room10_held": [Vector3(2.7, 0, -37.0), Vector3(4.0, 0.85, -37.0), DOOR_9 + ",card_decoded,door_010_open,door_010_entered", "flashlight", false],
 	"room10_solved": [Vector3(2.7, 0, -37.0), Vector3(5.5, 1.1, -37.2), DOOR_9 + ",card_decoded,door_010_open,door_010_entered,dollhouse_solved,door_011_open,world1_midpoint", "flashlight", false],
 	"room10_wall": [Vector3(3.25, 0, -37.0), Vector3(3.25, 1.2, -39.6), DOOR_9 + ",card_decoded,door_010_open,door_010_entered,dollhouse_solved,door_011_open,world1_midpoint", "flashlight", false],
+	# Door 011
+	"room11_in": [Vector3(-2.4, 0, -45.0), Vector3(-6.0, 1.2, -45.0), DOOR_11 + ",door_011_entered", "", false],
+	"room11_desk": [Vector3(-4.2, 0, -44.3), Vector3(-4.2, 1.05, -43.0), DOOR_11 + ",door_011_entered", "", false],
+	"room11_windows": [Vector3(-3.2, 0, -43.4), Vector3(-4.0, 1.5, -47.5), DOOR_11 + ",door_011_entered", "", false],
+	"room11_turnstile": [Vector3(-4.2, 0, -44.0), Vector3(-5.8, 0.8, -45.2), DOOR_11 + ",door_011_entered", "", false],
+	"room11_directory": [Vector3(-2.9, 0, -44.0), Vector3(-1.8, 1.5, -43.5), DOOR_11 + ",door_011_entered", "", false],
+	"room11_signed": [Vector3(-4.4, 0, -44.0), Vector3(-4.5, 1.08, -43.1), DOOR_11 + ",door_011_entered,visitor_signed", "visitor_badge", false],
+	"room11_after": [Vector3(-3.6, 0, -44.6), Vector3(-8.5, 1.2, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open", "visitor_badge", false],
+	"room11_corridor": [Vector3(0.0, 0, -40.0), Vector3(-0.6, 1.2, -50.0), DOOR_11, "", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
 	"ui_rabbit": [Vector3(3.6, 0, -23.0), Vector3(3.6, 1.6, -21.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "", false],
