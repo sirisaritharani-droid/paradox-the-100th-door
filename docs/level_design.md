@@ -443,6 +443,17 @@ Choices made without asking (written down so they can be changed):
 
 **Performance.** One light (the lamp). The shape is a flat cut-out with no shadow. Dark rooms are cheap.
 
+### Door 013 as built
+Choices made without asking (written down so they can be changed):
+- **Room.** Her father's office on the left of the corridor, x -7.4 to -1.8, z -53.7 to -48.7, behind Door 013 at z -51.2. Desk with papers and a lamp, desk chair, camp bed with her blanket, a shelf and a clock. The inner door with the frosted glass is in the west wall. Behind it the white alcove holds the prototype ending, which now needs `door_014_open`. Door 012's east alcove is empty.
+- **The moment.** `coat_room.gd` (`CoatRoom`). Stepping in makes the office go dark (the world's ambient light dims while the player is inside, until the lamp comes on). Footsteps stop behind the inner door, the glass goes dark, the door opens and the shape is standing there. The shape is a dark round figure, not a flat cut-out, with a faint cold haze behind it so it reads as a silhouette.
+- **Hiding.** Use the camp bed ("Hide under the blanket", `camp_bed.gd`). The view drops to 0.5 m (a new `Player.eye_override`, the only change to the player), the torch goes off, and two bands of her blanket close in at the top and bottom of the view. Keep still for 8 seconds with nothing to press. The plan's separate "Keep still" objective was folded into the Hide hint.
+- **Not hiding.** If the player waits 25 seconds or walks within 1.8 m of the shape, the light flickers, it is gone, the door is shut and the glass is lit, and the moment starts again a few seconds later. Nothing hurts the player.
+- **After.** The lamp clicks on (`coat_seen`), the room lights up, and the coat hangs on the back of the inner door. Looking at it (`coat_on_hook.gd`, `evidence_coat`, evidence 13) opens the door onto the light (`door_014_open`). From then on the coat no longer blocks, so the swinging door cannot push the player into the corner.
+- **Door.** The plan's "door swings almost shut behind them" was left out. The corridor door stays open.
+- **Lights.** The cold light behind the inner door (one shadow) and the desk lamp, which never shine together at full strength.
+- **Sounds.** `footsteps_stop`, `breath_door`, `door_creak`, `lamp_click`, ambient `office_night`. The voice is named `eva_coat` (not `eva_doorway`).
+
 ---
 
 ## Door 014: Home for the Marble

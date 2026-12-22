@@ -15,6 +15,7 @@ const EYE_CROUCHED := 0.95
 @onready var shape: CollisionShape3D = $Shape
 
 var focus: Node = null       ## the interactable under the crosshair
+var eye_override := -1.0     ## when 0 or more, a scene holds the eye at this height (Door 013: under the blanket)
 var pitch := 0.0
 var _crouched := false
 var _stride := 0.0
@@ -84,7 +85,8 @@ func _crouch(want: bool, delta: float) -> void:
 	var capsule: CapsuleShape3D = shape.shape
 	capsule.height = 1.0 if _crouched else 1.78
 	shape.position.y = capsule.height * 0.5
-	head.position.y = lerpf(head.position.y, EYE_CROUCHED if _crouched else EYE, 1.0 - exp(-10.0 * delta))
+	var eye := eye_override if eye_override >= 0.0 else (EYE_CROUCHED if _crouched else EYE)
+	head.position.y = lerpf(head.position.y, eye, 1.0 - exp(-10.0 * delta))
 
 func _walk_cycle(delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()

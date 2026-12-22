@@ -293,7 +293,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 12, "twelve doors are defined")
+	check(flags.size() == 13, "thirteen doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -972,12 +972,48 @@ func _playthrough() -> void:
 	game.document_view.close()
 	check(await _until(func(): return flag.call("door_013_open"), 10.0), "the pale wall gives way and Door 013 opens")
 	check(pairs.panel.position.y < -2.0, "the wall has sunk into the floor")
-	await walk([[3.6, -43.4], [5.6, -43.4], [5.8, -45.0], [7.2, -45.0]])      # round the table and the chair with the cushion
-	player.look_toward(Vector3(9.5, 1.2, -45.0))
-	Input.action_press("move_forward")
-	await _until(func(): return ended[0], 6.0)
+	await walk([[3.6, -43.4], [5.6, -43.4], [5.8, -45.0], [7.2, -45.0], [8.4, -45.0]])      # round the table and the chair with the cushion
+	check(not ended[0], "the light past the cards is no longer the way out")
+	# Door 013
+	await walk([[7.2, -45.0], [5.8, -45.0], [5.6, -43.4], [3.6, -43.4], [2.6, -45.0], [0.0, -45.0], [0.0, -51.2]])
+	check(LevelManager.current_objective().text == "Open Door 013", "the objective moves on to Door 013")
+	await use(Vector3(-1.7, 1.0, -51.2), "door 013")
+	await _frames(130)
+	check(flag.call("door_013_entered"), "Door 013 opens")
+	await walk([[-2.6, -51.2], [-3.4, -51.0]])
+	check(LevelManager.current_objective().text == "Hide", "the objective is to hide")
+	var cr: CoatRoom = game.world.find_child("CoatRoom", true, false)
+	check(await _until(func(): return cr.state == CoatRoom.THERE, 16.0), "footsteps, the inner door opens, and something stands there")
+	check(cr.shape.visible, "the shape is in the doorway")
+	check(game.world.environment.ambient_light_energy < 0.3, "the office is dark")
+	await walk([[-5.0, -51.2], [-6.1, -51.2]])
+	check(await _until(func(): return not cr.shape.visible, 2.0), "walking up to it makes it go")
+	check(cr.state != CoatRoom.THERE and not flag.call("coat_seen"), "and the moment starts again, with nothing lost")
+	await walk([[-4.2, -50.6]])
+	check(await _until(func(): return cr.state == CoatRoom.THERE, 16.0), "it comes back")
+	await use(Vector3(-4.2, 0.35, -49.35), "Hide under the blanket")
+	check(GameState.cutscene and player.eye_override >= 0.0, "under the blanket, low, and still")
+	check(await _until(func(): return flag.call("coat_seen"), 14.0), "keeping still is enough: the lamp comes on")
+	await _frames(40)
+	check(not GameState.cutscene and player.eye_override < 0.0, "the player can move again")
+	check(not cr.shape.visible and cr.lamp.light_energy > 1.0 and cr.coat.visible, "the shape is gone, the lamp is on, and the coat hangs on the door")
+	await walk([[-5.8, -51.2]])
+	await use(Vector3(-7.3, 1.3, -51.2), "Look at the coat")
+	check("evidence_coat" in Journal.found and Journal.evidence_count() == 13, "the coat is evidence")
+	game.document_view.close()
+	check(flag.call("door_014_open"), "looking at the coat opens the way on")
+	check(await _until(func(): return cr.blocker.disabled, 2.0), "the inner door opens onto the light")
+	await walk([[-6.6, -51.2]])
+	for i in 360:          # steer through the narrow doorway every frame, as walk() does, until the light takes over
+		if ended[0]:
+			break
+		if not GameState.cutscene:
+			player.rotation.y = atan2(-(-8.8 - player.global_position.x), -(-51.2 - player.global_position.z))
+			Input.action_press("move_forward")
+		await get_tree().physics_frame
 	Input.action_release("move_forward")
-	check(ended[0], "walking into the light past the cards ends the prototype")
+	await _until(func(): return ended[0], 6.0)
+	check(ended[0], "walking into the light behind the inner door ends the prototype")
 	check(LevelManager.current_level().is_empty(), "all objectives are done")
 	check(SaveManager.load_game() and GameState.has_flag("prototype_complete"), "the ending is saved")
 	Narrative.clear()

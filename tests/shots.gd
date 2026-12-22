@@ -84,6 +84,12 @@ const VIEWS := {
 	"room12_some": [Vector3(3.7, 0, -45.0), Vector3(4.9, 0.78, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered", "visitor_badge", false],
 	"room12_room": [Vector3(6.8, 0, -43.2), Vector3(3.0, 1.0, -46.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered", "visitor_badge", false],
 	"room12_solved": [Vector3(3.4, 0, -44.0), Vector3(7.5, 1.1, -45.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open", "visitor_badge", false],
+	"room13_dark": [Vector3(-2.6, 0, -51.0), Vector3(-7.4, 1.3, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered", "", false],
+	"room13_shape": [Vector3(-3.6, 0, -50.8), Vector3(-7.8, 1.4, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered", "", false],
+	"room13_hiding": [Vector3(-3.6, 0, -50.8), Vector3(-7.8, 1.4, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered", "", false],
+	"room13_lit": [Vector3(-3.0, 0, -52.0), Vector3(-7.4, 1.2, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen", "", false],
+	"room13_room": [Vector3(-6.6, 0, -50.0), Vector3(-3.0, 0.8, -52.0), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen", "", false],
+	"room13_open": [Vector3(-3.4, 0, -51.2), Vector3(-8.5, 1.2, -51.2), DOOR_11 + ",door_011_entered,visitor_signed,turnstile_passed,door_012_open,door_012_entered,pairs_solved,door_013_open,door_013_entered,coat_seen,door_014_open", "", false],
 	"room11_corridor": [Vector3(0.0, 0, -40.0), Vector3(-0.6, 1.2, -50.0), DOOR_11, "", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],
@@ -156,6 +162,18 @@ func _stage(id: String, game: Node) -> void:
 			var proom: PairsRoom = game.world.find_child("PairsRoom", true, false)
 			for i in [0, PairsPuzzle.partner(0), 5, PairsPuzzle.partner(5), 2]:
 				proom.flip(i)
+		"room13_dark", "room13_shape", "room13_hiding":
+			var croom: CoatRoom = game.world.find_child("CoatRoom", true, false)
+			croom.state = CoatRoom.COMING      # hold the moment still for the picture
+			game.world.environment.ambient_light_energy = CoatRoom.DARK
+			if id != "room13_dark":
+				croom.shape.visible = true
+				croom._glass(0.0)
+				croom.behind.light_energy = 0.22
+				croom.pivot.rotation.y = deg_to_rad(CoatRoom.DOOR_OPEN)
+			if id == "room13_hiding":
+				croom.state = CoatRoom.THERE
+				croom.hide_player(game.player)
 		"room10_held":
 			var lroom: LayoutRoom = game.world.find_child("LayoutRoom", true, false)
 			lroom.hold("chair")

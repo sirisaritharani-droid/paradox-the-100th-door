@@ -1,0 +1,5 @@
+{"id": 13, "title": "The Coat on the Hook", "world": 1, "difficulty": "Easy", "complete": "flag:door_014_open",
+ "objectives": [
+  {"text": "Open Door 013", "done": "flag:door_013_entered", "hint": "On the left side of the corridor, past Door 011."},
+  {"text": "Hide", "done": "flag:coat_seen", "hint": "Under the blanket, on the camp bed. Then keep still; there is nothing to press. Nothing in here can hurt you."},
+  {"text": "Look at what was in the doorway", "done": "flag:door_014_open", "hint": "The lamp is on now. Look at the back of the door in the far wall."}]}

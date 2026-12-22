@@ -102,6 +102,18 @@ save('ambient/reception',loop(verb(crowd*.6+steps+chime,.45)[:len(t)],2),.4,0)
 # Door 012: the cards
 d=.35;t=T(d);save('sfx/card_flip',mixat(d,(0,bp(nz(.12),1500,7000)*np.sin(np.pi*T(.12)/.12)*.5),(.12,bp(nz(.05),600,4000)*env(.05,.001,90)*.8)),.4)
 save('sfx/card_match',verb(mixat(.6,(0,tone(784,.3,9)*.5),(.09,tone(1046,.4,8)*.4)),.3),.3)
+# Door 013: the office at night
+step=lambda k:mixat(.25,(0,bp(nz(.25),50,300+60*k)*env(.25,.004,22)),(0,bp(nz(.08),600,2400)*env(.08,.003,50)*.15))
+save('sfx/footsteps_stop',verb(mixat(4.4,*[(i*.72,step(i)*(.35+.16*i)) for i in range(5)],(3.6,bp(nz(.5),200,900)*env(.5,.05,6)*.25)),.4),.6)
+d=8.;t=T(d);br=np.zeros(len(t))
+for k in range(4):
+    a0=.2+k*2.0; br+=mixat(d,(a0,bp(nz(.9),300,1600)*np.sin(np.pi*T(.9)/.9)**2*.8),(a0+1.0,bp(nz(1.1),200,1100)*np.sin(np.pi*T(1.1)/1.1)**2*.6))
+save('sfx/breath_door',verb(br,.3)[:len(t)],.45)
+d=2.2;t=T(d);cr=bp(np.sign(np.sin(2*np.pi*np.cumsum(40+30*np.sin(t*2.3)+18*np.sin(t*6.1))/SR))*(.3+.7*rng.random(len(t))),300,2200)*np.sin(np.pi*t/d)**.8
+save('sfx/door_creak',verb(cr,.4),.45)
+save('sfx/lamp_click',mixat(.2,(0,bp(nz(.02),1500,8000)*env(.02,.001,150)),(.03,tone(900,.03,120)*.4)),.45)
+d=12.;t=T(d);tick=sum(mixat(d,(i*1.0,bp(nz(.03),1800,6000)*env(.03,.001,120)*(.5 if i%2 else .35))) for i in range(12))
+save('ambient/office_night',loop(tick+sum(tone(60*h,d)/h**1.5 for h in(1,2,3))*.04+bp(nz(d),60,240)*.08,1),.3,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
