@@ -1,0 +1,132 @@
+{
+ "_note": "For each door: the flag that opening its corridor door sets (flags set before it are the state a replay starts from), where the player stands in the corridor, and the items found inside it.",
+ "doors": {
+  "1": {
+   "entry": "",
+   "items": [
+    "flashlight",
+    "power_cell"
+   ]
+  },
+  "2": {
+   "entry": "door_002_open",
+   "z": -6.0,
+   "side": "west",
+   "items": [
+    "archive_card"
+   ]
+  },
+  "3": {
+   "entry": "door_003_open",
+   "z": -12.0,
+   "side": "east",
+   "items": []
+  },
+  "4": {
+   "entry": "door_004_open",
+   "z": -18.0,
+   "side": "west",
+   "items": [
+    "fuse_card"
+   ]
+  },
+  "5": {
+   "entry": "door_005_open",
+   "z": -24.6,
+   "side": "west",
+   "items": [
+    "tide_key"
+   ]
+  },
+  "6": {
+   "entry": "door_006_open",
+   "z": -24.6,
+   "side": "east",
+   "items": []
+  },
+  "7": {
+   "entry": "door_007_entered",
+   "z": -30.8,
+   "side": "west",
+   "items": []
+  },
+  "8": {
+   "entry": "door_008_entered",
+   "z": -30.8,
+   "side": "east",
+   "items": []
+  },
+  "9": {
+   "entry": "door_009_entered",
+   "z": -37.0,
+   "side": "west",
+   "items": []
+  },
+  "10": {
+   "entry": "door_010_entered",
+   "z": -37.0,
+   "side": "east",
+   "items": []
+  },
+  "11": {
+   "entry": "door_011_entered",
+   "z": -45.0,
+   "side": "west",
+   "items": [
+    "visitor_badge"
+   ]
+  },
+  "12": {
+   "entry": "door_012_entered",
+   "z": -45.0,
+   "side": "east",
+   "items": []
+  },
+  "13": {
+   "entry": "door_013_entered",
+   "z": -51.2,
+   "side": "west",
+   "items": []
+  },
+  "14": {
+   "entry": "door_014_entered",
+   "z": -51.2,
+   "side": "east",
+   "items": [
+    "yellow_marble"
+   ]
+  },
+  "15": {
+   "entry": "door_015_entered",
+   "z": -57.4,
+   "side": "west",
+   "items": []
+  },
+  "16": {
+   "entry": "door_016_entered",
+   "z": -57.4,
+   "side": "east",
+   "items": []
+  },
+  "17": {
+   "entry": "door_017_entered",
+   "z": -63.6,
+   "side": "west",
+   "items": [
+    "lab_coat"
+   ]
+  },
+  "18": {
+   "entry": "door_018_entered",
+   "z": -63.6,
+   "side": "east",
+   "items": []
+  },
+  "19": {
+   "entry": "door_019_entered",
+   "z": -69.8,
+   "side": "west",
+   "items": []
+  }
+ }
+}

@@ -69,6 +69,9 @@ func _leave() -> void:
 	SceneManager.main_menu()
 
 func _ending() -> void:
+	if Replay.active:
+		Replay.leave(not Replay.headless)
+		return
 	Narrative.clear()
 	Audio.stop_all()
 	SceneManager.go("res://scenes/main/ending.tscn", Color(1, 0.98, 0.94), 3.2)

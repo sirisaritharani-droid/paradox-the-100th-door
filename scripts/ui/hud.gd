@@ -9,6 +9,7 @@ var _door := UiKit.shadowed(UiKit.label("", 22, UiKit.DIM, "bold"))
 var _subtitle := UiKit.shadowed(UiKit.label("", 32))
 var _speaker := UiKit.shadowed(UiKit.label("", 22, UiKit.DIM, "bold"))
 var _toasts := UiKit.column(6)
+var _replay := UiKit.shadowed(UiKit.label("", 30, UiKit.TEXT, "bold"))
 var _sub_until := 0.0
 var _objective_tween: Tween
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_toasts.offset_top = 36
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toasts)
+	_place(_replay, 0.5, 0.0, Vector2(-400, 14), Vector2(800, 40))
 	EventBus.subtitle.connect(_on_subtitle)
 	EventBus.toast.connect(_on_toast)
 	EventBus.objective_changed.connect(_on_objective)
@@ -53,6 +55,7 @@ func _place(l: Label, ax: float, ay: float, offset: Vector2, box: Vector2) -> vo
 	add_child(l)
 
 func _process(_delta: float) -> void:
+	_replay.text = "Replaying Door %03d" % Replay.door if Replay.active else ""
 	var text := ""
 	if player and player.focus:
 		text = player.focus.prompt_text()

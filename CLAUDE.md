@@ -20,6 +20,7 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
 - `GameState.flags` is the single source of truth. World objects rebuild themselves from flags in `_ready()`, so saving is only flags + items + clues + position.
 - Conditions are strings: `"flag:power_on"`, `"item:archive_card"`, joined with commas for "and".
+- "Doors" (pause and main menu) replays a finished door. `Replay` (scripts/saving/replay.gd, data/replay.json) starts from the flags set before the door was first opened, keeps the real progress aside, writes no save while it runs, and puts everything back after (evidence found is kept). A new door needs an entry in data/replay.json.
 - Systems talk through `EventBus` signals, not to each other.
 - Anything usable extends `Interactable` and overrides `use()`. It needs a StaticBody3D with a shape below it.
 - Text lives in `data/`, not in scripts: `levels/`, `terminals/`, `clues.json`, `items.json`, `voice_lines.json`.

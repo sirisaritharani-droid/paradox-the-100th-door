@@ -8,6 +8,7 @@ var _time := 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.ui_open = false
+	Replay.restore()       # a replay never outlives the game screen
 	Narrative.clear()
 	Audio.stop_all()
 	Audio.ambience("drone", -12.0)
@@ -38,6 +39,7 @@ func _show_main() -> void:
 	if SaveManager.exists():
 		_main.add_child(UiKit.button("Continue", _continue, 38))
 	_main.add_child(UiKit.button("New game", _new_game, 38))
+	_main.add_child(UiKit.button("Doors", func(): _show_extra(DoorsPanel.make(func(n): Replay.start(n), _continue, 5)), 38))
 	_main.add_child(UiKit.button("Settings", func(): _show_extra(UiKit.settings_panel()), 38))
 	_main.add_child(UiKit.button("Controls", func(): _show_extra(_controls()), 38))
 	_main.add_child(UiKit.button("Quit", func(): get_tree().quit(), 38))

@@ -7,6 +7,8 @@ var player: Player
 var _tabs := UiKit.column(4)
 var _page := UiKit.column(14)
 var _hint_for := ""
+var _back := UiKit.button("Back to my game", func(): Replay.leave(not Replay.headless), 32)
+var _save_button: Button
 
 func build() -> void:
 	pauses = true
@@ -14,8 +16,15 @@ func build() -> void:
 	_tabs.position = Vector2(90, 150)
 	_tabs.custom_minimum_size.x = 260
 	add_child(_tabs)
-	for item in [["Resume", close], ["Journal", func(): show_page("journal")], ["Inventory", func(): show_page("inventory")], ["Settings", func(): show_page("settings")], ["Save game", _save], ["Quit to menu", func(): _save(); quit_to_menu.emit()]]:
-		_tabs.add_child(UiKit.button(item[0], item[1], 32))
+	_back.visible = false
+	for item in [["Resume", close], ["Journal", func(): show_page("journal")], ["Inventory", func(): show_page("inventory")], ["Doors", func(): show_page("doors")], ["Settings", func(): show_page("settings")], ["Save game", _save], ["Quit to menu", _quit]]:
+		var b := UiKit.button(item[0], item[1], 32)
+		b.name = item[0].replace(" ", "")
+		_tabs.add_child(b)
+		if item[0] == "Resume":
+			_tabs.add_child(_back)
+		if item[0] == "Save game":
+			_save_button = b
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_left = 460
@@ -34,6 +43,18 @@ func _input(event: InputEvent) -> void:
 	else:
 		super(event)
 
+func _quit() -> void:
+	Replay.restore()       # leaving in the middle of a replay puts the real progress back first
+	_save()
+	quit_to_menu.emit()
+
+func open() -> void:
+	super()
+	_back.name = "BackToMyGame"
+	_back.visible = Replay.active
+	if _save_button:
+		_save_button.visible = not Replay.active
+
 func _save() -> void:
 	var ok := SaveManager.save_game(player)
 	show_page("saved" if ok else "save_failed")
@@ -46,6 +67,7 @@ func show_page(id: String) -> void:
 		"journal": _journal()
 		"inventory": _inventory()
 		"settings": _page.add_child(UiKit.settings_panel())
+		"doors": _page.add_child(DoorsPanel.make(func(n): Replay.start(n, player, not Replay.headless), close, 4))
 		"saved": _page.add_child(UiKit.label("Game saved.", 32))
 		"save_failed": _page.add_child(UiKit.label("The game could not be saved. Check that your disk has free space.", 32, UiKit.RED))
 

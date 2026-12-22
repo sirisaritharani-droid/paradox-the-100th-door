@@ -30,6 +30,7 @@ Audio="*res://scripts/audio/audio_manager.gd"
 Narrative="*res://scripts/narrative/narrative_manager.gd"
 SaveManager="*res://scripts/saving/save_manager.gd"
 SceneManager="*res://scripts/core/scene_manager.gd"
+Replay="*res://scripts/saving/replay.gd"
 
 [display]
 

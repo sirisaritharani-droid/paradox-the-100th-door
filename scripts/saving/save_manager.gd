@@ -11,6 +11,8 @@ func exists() -> bool:
 	return not _read().is_empty()
 
 func save_game(player: Node3D = null) -> bool:
+	if Replay.active:      # a replay never writes to the real save
+		return false
 	if player:
 		var p := player.global_position
 		GameState.player_transform = [p.x, p.y, p.z, player.rotation.y]
