@@ -449,13 +449,15 @@ Each step ends with something you can play. One change at a time, and no changes
 
 After each door: update this file with "### Door 0XX as built", and update CLAUDE.md ("Doors 001-0XX are playable").
 
-## Open questions
+## Decisions
 
-| Question | Recommendation |
+These were open in the first draft. Each is now settled.
+
+| Question | Decision |
 |---|---|
-| Can the player go back to World 1 in the story? | No. Doors replays it, and that is enough. |
-| Is Calm scares needed? | Yes. Four scary rooms in a row of twenty is a lot for some players, and it costs one flag. |
-| Should the toggle grid (022) and sliding blocks (023) be two doors in a row? | Yes. They are different enough, and the scary room that follows breaks them up. |
-| Should the Guardian ever move toward the player? | No. He turns and looks. Anything more makes a failure state, and a scary room must never fail. |
-| Does Door 040's replay skip the reveal? | No, only the end card. The reveal is part of the door. |
-| When does `doors_left()` reach zero? | It counts level files, so it falls by itself. Check the card says 60 after Door 040. |
+| Can the player go back to World 1 in the story? | **No.** Doors replays it, and that is enough. |
+| Is Calm scares needed? | **Yes.** One Settings switch, off by default. It softens every sting and removes the one jump-cut. |
+| Should 022 and 023 be two doors in a row? | **Yes.** They are different enough, and the scary room that follows breaks them up. |
+| Should the Guardian ever move toward the player? | **No.** He turns and looks. Anything more makes a failure state. |
+| Does Door 040's replay skip the reveal? | **No**, only the end card. The reveal is part of the door. |
+| When does `doors_left()` reach zero? | It counts level files, so it falls by itself. The World 2 card must say 60 after Door 040. |
