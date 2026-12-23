@@ -3,7 +3,7 @@ extends Node
 ## The playthrough walks with the real movement keys and only uses what is under the crosshair,
 ## so it fails if a wall, a prop or a missing condition would stop a real player.
 
-const RUN_LIMIT := 720.0   # seconds for the whole run (the full playthrough takes about 215 s with ten doors)
+const RUN_LIMIT := 1800.0   # seconds for the whole run (the full playthrough takes about 215 s with ten doors)
 const WAIT_LIMIT := 20.0   # seconds for any single wait
 var _step := "starting"    # the last thing the test said it was doing
 var _started := 0
@@ -79,6 +79,7 @@ func _ready() -> void:
 	_test_tilt()
 	_test_orrery()
 	_test_mirror()
+	_test_route()
 	_test_data()
 	_test_save()
 	await _test_keys()
@@ -265,7 +266,7 @@ func _only() -> int:
 
 func _quick(n: int) -> void:
 	var shots = load("res://tests/shots.gd")
-	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17, 18: shots.DOOR_18, 19: shots.DOOR_19}[n]
+	var base: String = {14: shots.DOOR_14, 15: shots.DOOR_15, 16: shots.DOOR_16, 17: shots.DOOR_17, 18: shots.DOOR_18, 19: shots.DOOR_19, 20: shots.DOOR_20}[n]
 	match n:
 		14:
 			_test_tilt()
@@ -275,6 +276,8 @@ func _quick(n: int) -> void:
 			_test_mirror()
 		18:
 			_test_tuning()
+		20:
+			_test_route()
 	_test_data()
 	for f in base.split(",", false):
 		GameState.flags[f] = true
@@ -286,11 +289,15 @@ func _quick(n: int) -> void:
 				GameState.flags[part.trim_prefix("flag:")] = true
 			elif part.begins_with("item:"):
 				Inventory.items.append(part.trim_prefix("item:"))
+		for o in level.objectives:      # what each door asked the player to pick up (the visitor badge is needed again in Door 020)
+			for part in o.done.split(","):
+				if part.begins_with("item:") and not Inventory.items.has(part.trim_prefix("item:")):
+					Inventory.items.append(part.trim_prefix("item:"))
 	await _start()
 	var ended := [false]
 	game.world.finished.disconnect(game._ending)
 	game.world.finished.connect(func(): ended[0] = true)
-	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6, 18: -63.6, 19: -69.8}[n])
+	player.global_position = Vector3(0.0, 0.02, {14: -51.2, 15: -57.4, 16: -57.4, 17: -63.6, 18: -63.6, 19: -69.8, 20: -69.8}[n])
 	await _frames(5)
 	match n:
 		14:
@@ -305,6 +312,8 @@ func _quick(n: int) -> void:
 			await _door_018(ended)
 		19:
 			await _door_019(ended)
+		20:
+			await _door_020(ended)
 	Narrative.clear()
 	game.free()
 
@@ -665,11 +674,11 @@ func _door_019(ended: Array) -> void:
 	await walk([[-4.4, -70.6], [-7.0, -71.3]])
 	player.look_toward(Vector3(-9.5, 1.2, -71.3))
 	Input.action_press("move_forward")
-	await _until(func(): return ended[0], 5.0)
+	await _frames(150)
 	Input.action_release("move_forward")
-	check(ended[0], "walking into the light ends the prototype")
-	check(LevelManager.current_level().is_empty(), "all objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
-	check(SaveManager.load_game() and GameState.has_flag("prototype_complete"), "the ending is saved")
+	check(not ended[0], "the light behind the canteen is no longer the way out")
+	await walk([[-4.4, -70.6], [-3.0, -69.8], [-1.0, -69.8], [0.0, -69.8]])
+
 
 # --- Play a door again ---------------------------------------------------------------------------------------------
 
@@ -812,7 +821,7 @@ func _test_replay() -> void:
 
 	# a story room: Door 019, with the real game finished
 	_progress_at(20, Vector3(-3.4, 0.02, -69.8))
-	Replay.finish_delay = 60.0
+	Replay.finish_delay = 3.0
 	GameState.flags["prototype_complete"] = true
 	Inventory.items = ["flashlight", "power_cell", "archive_card", "fuse_card", "tide_key", "visitor_badge", "yellow_marble"]
 	Journal.found = ["note_password", "evidence_big_door"]
@@ -834,16 +843,138 @@ func _test_replay() -> void:
 	await use(room.get_node("Drawing").global_position, "Look at the drawing")
 	game.document_view.close()
 	check(await _until(func(): return GameState.has_flag("door_020_open"), 8.0), "the back door opens again")
-	await walk([[-4.4, -70.6], [-7.0, -71.3]])
-	player.look_toward(Vector3(-9.5, 1.2, -71.3))
-	Input.action_press("move_forward")
-	check(await _until(func(): return not Replay.active, 12.0), "walking into the light ends the replay, not the game")
-	Input.action_release("move_forward")
+	check(await _until(func(): return not Replay.active, 12.0), "the replay ends by itself when the door is done")
 	game.free()
 	check(GameState.flags.keys() == story_real.keys() and GameState.has_flag("prototype_complete"), "the real progress is back, with the ending flag it had")
 	check(absf(GameState.player_transform[2] + 69.8) < 0.01 and Inventory.items.size() == 7, "and the place and the items")
 	Replay.headless = false
 	Replay.finish_delay = 6.0
+
+func _test_route() -> void:
+	var r := CameraRoute.new()
+	check(r.columns == 7 and r.rows == 5 and r.cameras.size() == 3, "a hall of 5 by 7 plates with three cameras")
+	var data := LevelManager.read_json("res://data/security_hall.json")
+	check(r.par() == int(data.par) and r.par() >= 12 and r.par() <= 14, "the shortest way is 12 to 14 clicks (%d)" % r.par())
+	check(r.par(false, false) == -1, "and it cannot be done without waiting")
+	check(r.par(true) < r.par() - 2, "her way, through the low desk, is shorter")
+	check(r.footprints.has(r.desk), "her footprints go under the low desk")
+	var way := r.solution()
+	var waits := 0
+	for i in range(1, way.size()):
+		waits += 1 if way[i] == way[i - 1] else 0
+	check(waits >= 2, "the way round includes waiting behind a console (%d waits)" % waits)
+	# her footprints are safe for the player up to the desk, and then not walkable
+	var q := CameraRoute.new()
+	var ok := true
+	for i in range(1, q.footprints.find(q.desk)):
+		var to: Vector2i = q.footprints[i]
+		var res := q.wait() if to == q.pos else q.step(to)
+		ok = ok and res in ["ok"]
+	check(ok and q.pos == Vector2i(3, 2), "following her footprints is safe as far as the desk")
+	check(q.step(q.desk) == "" and not q.can_step(q.desk), "and the player cannot step onto the desk")
+	# a step into a cone is seen, and sends the player back
+	var w := CameraRoute.new()
+	check(w.step(Vector2i(0, 1)) == "seen" and w.pos == w.start and w.clicks == 0, "a step into a cone is seen, back to the start with the cameras reset")
+	check(w.step(Vector2i(5, 5)) == "" and w.step(Vector2i(2, 2)) == "" and w.clicks == 0, "a plate that is not next to the player cannot be stepped on")
+	check(w.step(Vector2i(1, 2)) == "" and w.clicks == 0, "and neither can a console")
+	# waiting turns the cameras
+	var before := w.notch(0, w.clicks)
+	w.wait()
+	check(w.clicks == 1 and w.notch(0, w.clicks) == (before + 1) % 4, "waiting is one click, and the cameras turn")
+	# consoles block cones
+	var open_hall := CameraRoute.new()
+	var covered := 0
+	for k in 4:
+		covered += open_hall.watched(k).size()
+	open_hall.consoles.clear()
+	open_hall.desk = Vector2i(-9, -9)
+	var bare := 0
+	for k in 4:
+		bare += open_hall.watched(k).size()
+	check(bare > covered, "consoles hide plates from the cameras")
+	# the solution really works
+	var s := CameraRoute.new()
+	var res := ""
+	for i in range(1, way.size()):
+		res = s.wait() if way[i] == way[i - 1] else s.step(way[i])
+		if res not in ["ok", "goal"]:
+			break
+	check(res == "goal" and s.solved() and s.clicks == way.size() - 1, "the shortest way gets across")
+
+func _door_020(ended: Array) -> void:
+	var flag := GameState.has_flag
+	await walk([[0.0, -69.8]])
+	check(LevelManager.current_objective().text == "Open Door 020", "the objective moves on to Door 020")
+	await use(Vector3(1.7, 1.0, -69.8), "door 020")
+	await _frames(130)
+	check(flag.call("door_020_entered"), "Door 020 opens")
+	await walk([[2.7, -69.8], [2.7, -68.7]])
+	check(LevelManager.current_objective().text == "Cross the security hall", "the objective is to cross the hall")
+	check(LevelManager.current_objective().hint.contains("wait") and LevelManager.current_objective().hint.contains("monitor"), "the hint explains the plates, waiting and the booth monitor")
+	var hall: SecurityHall = game.world.find_child("SecurityHall", true, false)
+	await use(Vector3(2.3, 1.04, -67.8), "next click")
+	check(hall.preview_label.text == "1 CLICK AHEAD", "the monitor can look a click ahead")
+	await use(Vector3(2.8, 1.04, -67.8), "as it is now")
+	check(hall.preview_label.text == "NOW", "and back to now")
+	await use(Vector3(3.1, 1.5, -67.32), "Read the card")
+	# into the hall: the player is put on the start plate and held there
+	await walk([[3.0, -69.8], [3.3, -69.8]])
+	player.look_toward(Vector3(9.0, 1.3, -69.8))
+	Input.action_press("move_forward")
+	check(await _until(func(): return hall.in_grid, 3.0), "walking into the hall puts the player on the first plate")
+	Input.action_release("move_forward")
+	check(player.move_locked and player.global_position.distance_to(hall.plate_pos(Vector2i(0, 2))) < 0.05, "and holds the feet still")
+	# a wrong step: the first plate to the north is watched, so the player is sent back
+	var step_to := func(c: Vector2i, expected: String) -> void:
+		var p := hall.plate_pos(c)
+		await use(p + Vector3(0, 0.0, 0), expected)
+		await _until(func(): return not hall.busy, 8.0)
+	await step_to.call(Vector2i(0, 1), "Step here")
+	check(hall.route.pos == Vector2i(0, 2) and hall.route.clicks == 0 and not flag.call("hall_crossed"), "being seen sends the player back to the start plate")
+	check(player.global_position.distance_to(hall.plate_pos(Vector2i(0, 2))) < 0.1, "and the player stands on it")
+	# the right way across
+	var way: Array[Vector2i] = hall.route.solution()
+	for i in range(1, way.size()):
+		var same: bool = way[i] == way[i - 1]
+		await step_to.call(way[i], "Wait one click" if same else "Step here")
+	check(flag.call("hall_crossed"), "the far plate is reached and the hall is crossed")
+	check(not player.move_locked, "and the player can walk again")
+	var door: Node3D = game.world.find_child("CoreDoor", true, false)
+	check(await _until(func(): return door.position.y < -2.0, 8.0), "the heavy door slides away")
+	# the round room
+	await walk([[10.2, -69.8], [11.6, -69.8]])
+	check(LevelManager.current_objective().text == "Try the badge reader", "the objective is the badge reader")
+	var core: SecurityCore = game.world.find_child("SecurityCore", true, false)
+	await use(core.get_node("Scanner").global_position + Vector3(0, 0.05, 0), "Put your hand")
+	check(not flag.call("hand_scanned"), "the scanner will not work before the reader is tried")
+	await use(core.get_node("Printer").global_position + Vector3(0, 0.1, 0), "Take what it prints")
+	check(not flag.call("record_read"), "and neither will the printer")
+	await use(core.get_node("Reader").global_position + Vector3(0, 0.15, 0), "Try the badge")
+	check(flag.call("badge_refused") and core.screen.text.contains("NO ACCESS BEYOND RECEPTION"), "the visitor badge is refused")
+	check(LevelManager.current_objective().text == "Put your hand on the scanner", "the objective is the hand scanner")
+	await use(core.get_node("Scanner").global_position + Vector3(0, 0.05, 0), "Put your hand")
+	check(await _until(func(): return flag.call("hand_scanned"), 6.0) and core.screen.text.contains("IDENTITY CONFIRMED") and not core.screen.text.contains("VOSS"), "the scanner says yes, and shows no name")
+	check(LevelManager.current_objective().text == "Read the record", "the objective is the record")
+	# the record opens by itself and has to be read; with enough evidence a second sheet prints
+	var evidence_before := Journal.evidence_count()
+	await use(core.get_node("Printer").global_position + Vector3(0, 0.1, 0), "Take what it prints")
+	check(await _until(func(): return game.document_view.visible, 8.0), "the record opens by itself")
+	check("evidence_record" in Journal.found and Journal.evidence_count() == evidence_before + 1, "the record is evidence")
+	var shown: String = Journal.catalog["evidence_record"].text
+	check(shown.contains("SUBJECT 001    VOSS, ELIAS") and shown.contains("SUBJECT 000    [SEALED]") and shown.contains("SESSION        12"), "it carries the player's own name, and the sealed line")
+	check(not flag.call("record_read"), "it is not counted as read until it is closed")
+	game.document_view.close()
+	var many := Journal.evidence_count() >= SecurityCore.SHEET_FROM
+	if many:
+		check(await _until(func(): return game.document_view.visible, 4.0), "with six pieces of evidence a second sheet prints")
+		check(Journal.catalog["evidence_sheet"].text.contains("matches"), "listing the evidence beside the lines it matches")
+		game.document_view.close()
+	check(await _until(func(): return flag.call("record_read"), 4.0), "closing it counts as reading it")
+	check(await _until(func(): return flag.call("world1_complete") and flag.call("door_021_open"), 30.0), "the monitors come on and World 1 is complete")
+	check(core.feeds.get_node("Feed001").material_override == core._on and core.feeds.get_node("Feed100").material_override == core._off, "every feed is lit but the one for door 100")
+	check(await _until(func(): return ended[0], 5.0), "and the end card follows")
+	check(LevelManager.current_level().is_empty(), "all objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
+	check(SaveManager.load_game() and GameState.has_flag("world1_complete"), "the end of World 1 is saved")
 
 func _test_pairs() -> void:
 	check(PairsPuzzle.count() == 12 and PairsPuzzle.columns() * PairsPuzzle.rows() == 12, "twelve cards in a grid of twelve")
@@ -903,7 +1034,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 19, "nineteen doors are defined")
+	check(flags.size() == 20, "twenty doors are defined")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)
@@ -1622,6 +1753,7 @@ func _playthrough() -> void:
 	await _door_017(ended)
 	await _door_018(ended)
 	await _door_019(ended)
+	await _door_020(ended)
 	Narrative.clear()
 	game.free()
 

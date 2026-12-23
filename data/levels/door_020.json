@@ -1,0 +1,34 @@
+{
+ "id": 20,
+ "title": "Security",
+ "world": 1,
+ "difficulty": "Hard",
+ "complete": "flag:door_021_open",
+ "objectives": [
+  {
+   "text": "Open Door 020",
+   "done": "flag:door_020_entered",
+   "hint": "On the right side of the corridor, opposite Door 019."
+  },
+  {
+   "text": "Cross the security hall",
+   "done": "flag:hall_crossed",
+   "hint": "The floor clicks every time you step, and every camera turns one notch. Tap a plate next to you to step onto it, or tap your own plate to wait one click. Plates tinted red will be watched after the next click, so do not stand on one. Consoles and the low desk block a camera's view, so you can hide behind them. Her small footprints show a safe way for most of it, but a grown-up cannot fit under the low desk, so wait behind a console there instead. The monitor in the booth can show the cameras one click ahead, as often as you like. If you are seen, you only go back to the start."
+  },
+  {
+   "text": "Try the badge reader",
+   "done": "flag:badge_refused",
+   "hint": "The round room has a console in the middle. The reader on its left takes a card. You are carrying one from the Visitor door."
+  },
+  {
+   "text": "Put your hand on the scanner",
+   "done": "flag:hand_scanned",
+   "hint": "The glass in the middle of the console has an outline on it. Look at it closely, and at what you have seen in the floor before."
+  },
+  {
+   "text": "Read the record",
+   "done": "flag:record_read",
+   "hint": "The printer on the right is waiting. Tap it, and read what it prints all the way down."
+  }
+ ]
+}

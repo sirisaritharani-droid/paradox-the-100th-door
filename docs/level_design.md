@@ -674,6 +674,12 @@ Door 019 (The Last Ordinary Evening) is on the left at z -69.8. A story room, no
 
 ---
 
+### Door 020 as built
+
+A hall of 7 x 5 floor plates with three turning cameras, three consoles and one low desk. The player steps plate by plate (or waits one click) from the west doorway to the east door. Cameras turn after every click; a plate in a watched cone is lit red the click before. The booth monitor beside the door shows the cones now or up to a few clicks ahead (touch-sized buttons), and a card on the booth explains the rules. Being seen sends the player back to the start. The shortest safe route needs two waits, and a child-sized route runs under the desk. Par is 14 clicks.
+
+Past the hall: a heavy door, the round security core, a badge reader (refuses the visitor badge), a hand scanner (accepts), and a printer that prints the record of Subject 001. Reading it sets `record_read`, E.V.A. says one line, the feeds light up, and the end of World 1 card follows. The card shows time and evidence and says World 2 is coming. Rules: `data/security_hall.json`, `scripts/puzzles/camera_route.gd`. Text: `data/levels/door_020.json`, `data/record_matches.json`.
+
 ## Door 020: Security
 
 **Kind.** The final challenge of World 1. Harder: about 6 to 10 minutes.

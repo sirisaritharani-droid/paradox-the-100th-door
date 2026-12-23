@@ -127,6 +127,12 @@
    "z": -69.8,
    "side": "west",
    "items": []
+  },
+  "20": {
+   "entry": "door_020_entered",
+   "z": -69.8,
+   "side": "east",
+   "items": []
   }
  }
 }

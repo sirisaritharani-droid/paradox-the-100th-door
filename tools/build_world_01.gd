@@ -82,7 +82,8 @@ func _world() -> void:
 	_room_listening(group(root, "Room018_Listening"))
 	_room_light(group(root, "Room018_Beyond"), -65.2, false)
 	_room_evening(group(root, "Room019_Evening"))
-	_alcove_west(group(root, "Room019_Beyond"), -7.5, -71.3, true)
+	_alcove_west(group(root, "Room019_Beyond"), -7.5, -71.3, false)
+	_room_security(group(root, "Room020_Security"))
 	_stranger(root)
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(-2.0, 0.02, 5.3), Vector3(0, -20, 0))
@@ -342,7 +343,7 @@ func _corridor(r: Node3D) -> void:
 	slab(r, "Floor", -1.6, 1.6, -80, 0, 0, "floor_world")
 	slab(r, "Ceiling", -1.6, 1.6, -80, -0.12, 2.8, "concrete_world", false)
 	wall(r, 2, -1.7, -80, -0.2, 2.8, [[-6.0, 1.38, 2.28], [-18.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28], [-69.8, 1.38, 2.28]])
-	wall(r, 2, 1.7, -80, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28]])
+	wall(r, 2, 1.7, -80, -0.2, 2.8, [[-12.0, 1.38, 2.28], [-24.6, 1.38, 2.28], [-30.8, 1.38, 2.28], [-37.0, 1.38, 2.28], [-45.0, 1.38, 2.28], [-51.2, 1.38, 2.28], [-57.4, 1.38, 2.28], [-63.6, 1.38, 2.28], [-69.8, 1.38, 2.28]])
 	wall(r, 0, -80.1, -1.8, 1.8, 2.8)
 	door(r, 2, Vector3(-1.7, 0, -6), 90, {"opens_flag": "door_002_open"})
 	door(r, 3, Vector3(1.7, 0, -12), -90, {"needs": "item:archive_card", "opens_flag": "door_003_open", "denied_text": "There is a card slot under the handle."})
@@ -359,6 +360,7 @@ func _corridor(r: Node3D) -> void:
 	door(r, 14, Vector3(1.7, 0, -51.2), -90, {"needs": "flag:door_014_open", "opens_flag": "door_014_entered", "denied_text": "The lamp is red. Something in the office has to be looked at first."})
 	door(r, 17, Vector3(-1.7, 0, -63.6), 90, {"needs": "flag:door_017_open", "opens_flag": "door_017_entered", "denied_text": "The lamp is red. Something has to be put right in the wing first."})
 	door(r, 19, Vector3(-1.7, 0, -69.8), 90, {"needs": "flag:door_019_open", "opens_flag": "door_019_entered", "denied_text": "The lamp is red. Something on the radio has to be heard first."})
+	door(r, 20, Vector3(1.7, 0, -69.8), -90, {"needs": "flag:door_020_open", "opens_flag": "door_020_entered", "denied_text": "The lamp is red. The way to this one is opened from the canteen across the corridor."})
 	door(r, 18, Vector3(1.7, 0, -63.6), -90, {"needs": "flag:door_018_open", "opens_flag": "door_018_entered", "denied_text": "The lamp is red. The way to this one is opened from the ward across the corridor."})
 	door(r, 16, Vector3(1.7, 0, -57.4), -90, {"needs": "flag:door_016_open", "opens_flag": "door_016_entered", "denied_text": "The lamp is red. The director's desk has something to give up first."})
 	door(r, 15, Vector3(-1.7, 0, -57.4), 90, {"needs": "flag:door_015_open", "opens_flag": "door_015_entered", "denied_text": "The lamp is red. Something in the workshop has to go home first."})
@@ -369,7 +371,6 @@ func _corridor(r: Node3D) -> void:
 	# the doors not built yet. Built doors stand in rows 6.2 m apart from z -45.0, so the shut ones start after the last row.
 	for row in [[-69.8, 19], [-76.0, 21]]:
 		if row[0] == -69.8:
-			_shut_door(group(r, "Shut020", Vector3(1.58, 0, -69.8), -90), "020")
 			continue
 		for side in [-1.0, 1.0]:
 			var n: int = row[1] + (0 if side < 0 else 1)
@@ -1899,6 +1900,190 @@ func _room_wing(r: Node3D) -> void:
 		wl.omni_range = 5.5
 		wl.light_energy = 0.9
 		put(r, wl, "Light", Vector3(lamp_at[0], 1.5, lamp_at[1]))
+
+# --- Door 020: security -------------------------------------------------------------------------------------------------------
+## Part 1: a booth, then a dark hall of 5 by 7 steel plates with cameras and low consoles. Part 2: a round room behind a heavy door.
+func _room_security(r: Node3D) -> void:
+	var cz := -69.8
+	var d := LevelManager.read_json("res://data/security_hall.json")
+	slab(r, "Floor", 1.8, 10.5, cz - 2.5, cz + 2.5, 0, "concrete_world")
+	slab(r, "Ceiling", 1.8, 10.5, cz - 2.5, cz + 2.5, 2.8, "concrete_world", false)
+	wall(r, 0, cz + 2.6, 1.7, 10.7, 2.8)
+	wall(r, 0, cz - 2.6, 1.7, 10.7, 2.8)
+	wall(r, 2, 3.4, cz - 2.7, cz + 2.7, 2.8, [[cz, 1.4, 2.4]])
+	wall(r, 2, 10.6, cz - 2.7, cz + 2.7, 2.8, [[cz, 1.6, 2.4]])
+	var hall: Node3D = put(r, SecurityHall.new(), "SecurityHall")
+	var hum: RoomAmbience = put(hall, RoomAmbience.new(), "Hum")
+	hum.sound = "security_hum"
+	hum.inside = AABB(Vector3(1.8, 0.0, cz - 3.3), Vector3(15.2, 3.0, 6.6))
+	hum.loudness = -22.0
+	# the plates, and the low things on them
+	var plates := group(hall, "Plates")
+	var blocked: Array = d.consoles.duplicate()
+	blocked.append(d.desk)
+	for c in range(int(d.columns)):
+		for rw in range(int(d.rows)):
+			var x := 4.0 + c
+			var z := cz - 2.0 + rw
+			if [c, rw] in blocked:
+				continue
+			var pl: Node3D = interactive(plates, HallPlate.new(), "Plate_%d_%d" % [c, rw], {"cell": Vector2i(c, rw)}, Vector3(x, 0.0, z))
+			box(pl, "Tile", Vector3(0.94, 0.02, 0.94), Vector3(0, 0.01, 0), "steel", 0.003)
+			solid(pl, Vector3(0.94, 0.02, 0.94), Vector3(0, 0.01, 0))
+			var qm := QuadMesh.new()
+			qm.size = Vector2(0.86, 0.86)
+			for kind in ["Glow", "Danger"]:
+				var q := mesh(pl, kind, qm, "void", Vector3(0, 0.024 if kind == "Glow" else 0.027, 0), Vector3(-90, 0, 0))
+				q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				q.visible = false
+	var back: Node3D = interactive(plates, HallPlate.new(), "Plate_back", {"cell": Vector2i(-1, 2)}, Vector3(3.0, 0.0, cz))
+	box(back, "Mark", Vector3(0.7, 0.01, 0.7), Vector3(0, 0.005, 0), "steel_dark", 0.002)
+	solid(back, Vector3(0.7, 0.02, 0.7), Vector3(0, 0.01, 0))
+	for c in d.consoles:
+		var con := interactive(r, Inspect.new(), "Console", {"prompt": "Look at the console", "text": "A low console, waist high. A camera cannot see past it."}, Vector3(4.0 + c[0], 0.0, cz - 2.0 + c[1]))
+		box(con, "Case", Vector3(0.84, 0.9, 0.84), Vector3(0, 0.45, 0), "steel_dark", 0.02)
+		box(con, "Screen", Vector3(0.5, 0.02, 0.3), Vector3(0, 0.91, 0), "black", 0.004, Vector3(0, 0, 0))
+		solid(con, Vector3(0.86, 0.92, 0.86), Vector3(0, 0.46, 0))
+	var dk := interactive(r, Inspect.new(), "LowDesk", {"prompt": "Look at the desk", "text": "A very low desk. A grown-up cannot fit under it. Small boots went in, and came out the other side."}, Vector3(4.0 + d.desk[0], 0.0, cz - 2.0 + d.desk[1]))
+	box(dk, "Top", Vector3(0.9, 0.05, 0.8), Vector3(0, 0.57, 0), "wood", 0.006)
+	for lx in [-0.4, 0.4]:
+		for lz in [-0.34, 0.34]:
+			box(dk, "Leg", Vector3(0.05, 0.55, 0.05), Vector3(lx, 0.275, lz), "wood", 0.004)
+	solid(dk, Vector3(0.9, 0.6, 0.8), Vector3(0, 0.3, 0))
+	# her wet footprints, through the whole hall, under the desk and out again
+	var prints := group(r, "Footprints")
+	var fp: Array = d.footprints
+	for i in fp.size():
+		var cell: Array = fp[i]
+		var nxt: Array = fp[mini(i + 1, fp.size() - 1)]
+		var dir := Vector2(nxt[0] - cell[0], nxt[1] - cell[1])
+		if i == fp.size() - 1 or dir == Vector2.ZERO:
+			dir = Vector2(1, 0)
+		var yaw := rad_to_deg(atan2(dir.x, dir.y))
+		for side in [-1.0, 1.0]:
+			var off: Vector2 = Vector2(-dir.y, dir.x) * 0.09 * side
+			var pr := box(prints, "Print", Vector3(0.07, 0.004, 0.15), Vector3(4.0 + cell[0] + off.x - dir.x * 0.1 * side, 0.026, cz - 2.0 + cell[1] + off.y - dir.y * 0.1 * side), "wet", 0.001, Vector3(0, yaw + 6.0 * side, 0))
+			pr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the cameras, on the walls, each with a lamp
+	var cams := group(hall, "Cameras")
+	var n := 0
+	for cam in d.cameras:
+		var cc: Array = cam.cell
+		var mx := clampf(4.0 + cc[0], 3.55, 10.45)
+		var mz := clampf(cz - 2.0 + cc[1], cz - 2.45, cz + 2.45)
+		var cm := group(cams, "Cam%d" % n, Vector3(mx, 2.35, mz))
+		box(cm, "Bracket", Vector3(0.05, 0.22, 0.05), Vector3(0, 0.12, 0.0), "steel_dark", 0.004)
+		box(cm, "Body", Vector3(0.2, 0.17, 0.36), Vector3(0, 0, -0.2), "steel_dark", 0.02)
+		lathe(cm, "Lens", [Vector2(0.0, 0.0), Vector2(0.06, 0.0), Vector2(0.07, 0.06), Vector2(0.0, 0.06)], "black", Vector3(0, 0, -0.38), Vector3(-90, 0, 0), 14)
+		box(cm, "Lamp", Vector3(0.05, 0.05, 0.05), Vector3(0, 0.1, -0.12), "black", 0.01)
+		n += 1
+	# the booth: a counter, a monitor showing the hall from above, and two buttons
+	box(r, "Counter", Vector3(1.3, 1.0, 0.6), Vector3(2.55, 0.5, cz + 2.2), "steel", 0.01)
+	solid(r, Vector3(1.3, 1.0, 0.6), Vector3(2.55, 0.5, cz + 2.2))
+	box(r, "Panel", Vector3(0.7, 0.55, 0.05), Vector3(2.55, 1.4, cz + 2.3), "black", 0.01)
+	var mon := group(hall, "Monitor")
+	for c in range(int(d.columns)):
+		for rw in range(int(d.rows)):
+			var cell_m := box(mon, "Cell_%d_%d" % [c, rw], Vector3(0.07, 0.07, 0.004), Vector3(2.55 - (rw - 2) * 0.088, 1.4 + (c - 3) * 0.088, cz + 2.27), "black", 0.001)
+			cell_m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pv := label(hall, "NOW", Vector3(2.55, 1.74, cz + 2.268), Vector3(0, 180, 0), 0.05, Color(0.8, 0.85, 0.85), "barlow-condensed-latin-600-normal", false)
+	pv.name = "PreviewLabel"
+	var names := ["Show the next click ahead", "Show the hall as it is now"]
+	for i in 2:
+		var hb: Node3D = interactive(hall, HallButton.new(), "Button%d" % i, {"prompt": names[i], "by": 1 - i}, Vector3(2.3 + i * 0.5, 1.04, cz + 2.0))
+		box(hb, "Cap", Vector3(0.14, 0.05, 0.1), Vector3.ZERO, "metal", 0.01)
+		solid(hb, Vector3(0.2, 0.12, 0.16), Vector3.ZERO)
+		label(hb, "NEXT" if i == 0 else "NOW", Vector3(0, 0.04, 0.0), Vector3(-90, 0, 0), 0.04, Color(0.1, 0.1, 0.1), "barlow-condensed-latin-600-normal", false)
+	var card := interactive(r, Inspect.new(), "BoothCard", {"prompt": "Read the card", "text": "A laminated card taped to the wall. CAMERAS ADVANCE ON FLOOR CONTACT."}, Vector3(3.1, 1.5, cz + 2.48))
+	box(card, "Sheet", Vector3(0.2, 0.28, 0.01), Vector3.ZERO, "white", 0.002)
+	solid(card, Vector3(0.24, 0.32, 0.1), Vector3.ZERO)
+	var bl := OmniLight3D.new()
+	bl.light_color = Color(0.8, 0.95, 1.0)
+	bl.light_energy = 0.9
+	bl.omni_range = 4.5
+	put(r, bl, "BoothLight", Vector3(2.6, 2.0, cz + 1.2))
+	var hl := OmniLight3D.new()
+	hl.light_color = Color(0.7, 0.85, 1.0)
+	hl.light_energy = 0.5
+	hl.omni_range = 8.0
+	put(r, hl, "HallLight", Vector3(7.0, 2.5, cz))
+	_room_core(r, cz)
+
+func _room_core(r: Node3D, cz: float) -> void:
+	var cx := 13.7
+	var rad := 3.2
+	slab(r, "CoreFloor", 10.5, 17.0, cz - 3.3, cz + 3.3, 0, "floor_world")
+	slab(r, "CoreCeiling", 10.5, 17.0, cz - 3.3, cz + 3.3, 2.8, "concrete_world", false)
+	for k in 24:
+		if k in [11, 12, 13]:
+			continue
+		var th := deg_to_rad(k * 15.0)
+		var pos := Vector3(cx + cos(th) * rad, 1.4, cz + sin(th) * rad)
+		box(r, "CoreWall", Vector3(0.2, 2.8, 0.87), pos, "concrete_world", 0.002, Vector3(0, -k * 15.0, 0))
+		solid(r, Vector3(0.2, 2.8, 0.87), pos, Vector3(0, -k * 15.0, 0))
+	# the heavy door, in the hall's east wall
+	var dp: Node3D = put(r, PaleWall.new(), "CoreDoor", Vector3(10.6, 0, cz))
+	dp.flag = SecurityHall.CROSSED
+	dp.delay = 0.4
+	box(dp, "Sheet", Vector3(0.2, 2.4, 1.6), Vector3(0, 1.2, 0), "steel", 0.01)
+	for y in [0.6, 1.8]:
+		box(dp, "Plate", Vector3(0.02, 0.8, 1.3), Vector3(-0.11, y, 0), "steel_dark", 0.01)
+	solid(dp, Vector3(0.2, 2.4, 1.6), Vector3(0, 1.2, 0))
+	var core: Node3D = put(r, SecurityCore.new(), "SecurityCore")
+	# the island with the three things on it
+	var ix := 13.1
+	box(core, "Island", Vector3(0.8, 0.95, 3.0), Vector3(ix, 0.475, cz), "steel_dark", 0.02)
+	solid(core, Vector3(0.8, 0.95, 3.0), Vector3(ix, 0.475, cz))
+	var face := ix - 0.2
+	var reader: Node3D = interactive(core, CoreStation.new(), "Reader", {"kind": "badge", "prompt": "Try the badge"}, Vector3(face, 1.0, cz - 0.95))
+	box(reader, "Body", Vector3(0.1, 0.26, 0.16), Vector3(0, 0.13, 0), "black", 0.01)
+	box(reader, "Slot", Vector3(0.02, 0.012, 0.1), Vector3(-0.055, 0.2, 0), "metal", 0.002)
+	solid(reader, Vector3(0.24, 0.34, 0.3), Vector3(0, 0.15, 0))
+	var scanner: Node3D = interactive(core, CoreStation.new(), "Scanner", {"kind": "hand", "prompt": "Put your hand on the glass", "needs": "flag:badge_refused", "denied_text": "The glass stays dark. The reader has not been tried yet."}, Vector3(face, 0.96, cz))
+	box(scanner, "Frame", Vector3(0.44, 0.03, 0.44), Vector3(0, 0.0, 0), "steel", 0.005)
+	var pad := QuadMesh.new()
+	pad.size = Vector2(0.38, 0.38)
+	mesh(core, "HandGlow", pad, "void", Vector3(face, 0.978, cz), Vector3(-90, 0, 0))
+	# the outline of the large handprint, fingers away from the player, cut out of the glow
+	var hx := face
+	for part in [[Vector3(0.1, 0.004, 0.11), Vector3(-0.035, 0, 0)], [Vector3(0.095, 0.004, 0.026), Vector3(0.095, 0, -0.04)], [Vector3(0.11, 0.004, 0.026), Vector3(0.1, 0, -0.012)], [Vector3(0.1, 0.004, 0.026), Vector3(0.095, 0, 0.016)], [Vector3(0.08, 0.004, 0.024), Vector3(0.085, 0, 0.043)]]:
+		var fb := box(core, "HandShape", part[0], Vector3(hx, 0.981, cz) + part[1], "black", 0.001)
+		fb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var thumb := box(core, "HandShape", Vector3(0.07, 0.004, 0.028), Vector3(hx + 0.01, 0.981, cz + 0.08), "black", 0.001, Vector3(0, 40, 0))
+	thumb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	solid(scanner, Vector3(0.46, 0.1, 0.46), Vector3(0, 0.03, 0))
+	var printer: Node3D = interactive(core, CoreStation.new(), "Printer", {"kind": "printer", "prompt": "Take what it prints", "needs": "flag:hand_scanned", "denied_text": "The printer waits. Nothing has told it who is asking."}, Vector3(face, 0.95, cz + 0.95))
+	box(printer, "Body", Vector3(0.3, 0.2, 0.36), Vector3(0.04, 0.1, 0), "steel", 0.015)
+	box(printer, "Slot", Vector3(0.012, 0.02, 0.26), Vector3(-0.112, 0.14, 0), "black", 0.002)
+	solid(printer, Vector3(0.36, 0.26, 0.42), Vector3(0.02, 0.12, 0))
+	var paper := box(core, "Paper", Vector3(0.24, 0.003, 0.2), Vector3(face - 0.1, 1.09, cz + 0.95), "white", 0.001)
+	paper.visible = false
+	var scr := label(core, "STANDBY", Vector3(face + 0.3, 1.5, cz), Vector3(0, -90, 0), 0.06, Color(0.7, 0.95, 0.88), "barlow-condensed-latin-600-normal", false)
+	scr.name = "Screen"
+	box(core, "ScreenPanel", Vector3(0.04, 0.5, 1.4), Vector3(face + 0.33, 1.5, cz), "black", 0.01)
+	# the wall of monitors: one feed for each door, and the one for 100 that stays black
+	var feeds := group(core, "Feeds")
+	for i in 20:
+		var th2 := deg_to_rad(-50.0 + 100.0 * (i % 10) / 9.0)
+		var yrow := 1.15 if i < 10 else 1.62
+		var fpos := Vector3(cx + cos(th2) * 3.0, yrow, cz + sin(th2) * 3.0)
+		var yaw2 := rad_to_deg(atan2(-cos(th2), -sin(th2)))
+		var fd := box(feeds, "Feed%03d" % (i + 1), Vector3(0.4, 0.27, 0.04), fpos, "black", 0.004, Vector3(0, yaw2, 0))
+		fd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		label(core, "%03d" % (i + 1), fpos + Vector3(-cos(th2), 0, -sin(th2)) * 0.03 + Vector3(0, -0.2, 0), Vector3(0, yaw2, 0), 0.05, Color(0.7, 0.72, 0.7), "barlow-condensed-latin-600-normal", false)
+	var big := box(feeds, "Feed100", Vector3(0.9, 0.55, 0.05), Vector3(cx + 3.0, 2.2, cz), "black", 0.006, Vector3(0, 90, 0))
+	big.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	label(core, "100", Vector3(cx + 2.96, 2.2, cz), Vector3(0, -90, 0), 0.12, Color(0.5, 0.5, 0.48), "barlow-condensed-latin-600-normal", false)
+	var cl := OmniLight3D.new()
+	cl.light_color = Color(0.75, 0.9, 1.0)
+	cl.light_energy = 1.1
+	cl.omni_range = 6.0
+	put(core, cl, "CoreLight", Vector3(cx, 2.5, cz))
+	var lp := OmniLight3D.new()
+	lp.light_color = Color(0.7, 0.95, 0.9)
+	lp.light_energy = 1.0
+	lp.omni_range = 3.0
+	put(core, lp, "CoreLamp", Vector3(face - 0.3, 1.6, cz))
 
 # --- Door 019: the canteen at night -------------------------------------------------------------------------------------------
 ## Two plates, one small. A yellow raincoat on one chair. Rain on dark windows. A back door at the west end.

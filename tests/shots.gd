@@ -10,6 +10,7 @@ const DOOR_16 := DOOR_15 + ",door_015_entered,orrery_aligned,door_016_open"   ##
 const DOOR_17 := DOOR_16 + ",door_016_entered,hand_matched,door_017_open"   ## everything up to the door of Door 017
 const DOOR_18 := DOOR_17 + ",door_017_entered,mirror_covered,door_018_open"   ## everything up to the door of Door 018
 const DOOR_19 := DOOR_18 + ",door_018_entered,station_0_found,station_1_found,station_2_found,stations_found,door_019_open"   ## everything up to the door of Door 019
+const DOOR_20 := DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_open"   ## everything up to the door of Door 020
 const VIEWS := {
 	# name: [player position, look at, flags, items, flashlight]
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
@@ -136,6 +137,14 @@ const VIEWS := {
 	"room19_table": [Vector3(-3.2, 0, -68.6), Vector3(-4.6, 0.8, -69.8), DOOR_19 + ",door_019_entered", "", false],
 	"room19_prints": [Vector3(-4.6, 0, -69.0), Vector3(-6.4, 0.0, -71.2), DOOR_19 + ",door_019_entered,evening_sat,evening_seen", "", false],
 	"room19_after": [Vector3(-4.0, 0, -70.6), Vector3(-8.5, 1.2, -71.3), DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_open", "", false],
+	# Door 020
+	"room20_booth": [Vector3(2.7, 0, -69.0), Vector3(2.6, 1.2, -67.4), DOOR_20 + ",door_020_entered", "", false],
+	"room20_hall": [Vector3(3.8, 0, -69.8), Vector3(8.0, 0.8, -69.8), DOOR_20 + ",door_020_entered", "", false],
+	"room20_monitor": [Vector3(2.6, 0, -68.9), Vector3(2.55, 1.4, -67.5), DOOR_20 + ",door_020_entered", "", false],
+	"room20_prints": [Vector3(5.0, 0, -69.2), Vector3(7.0, 0.2, -70.4), DOOR_20 + ",door_020_entered", "", false],
+	"room20_core": [Vector3(11.2, 0, -69.8), Vector3(13.7, 1.0, -69.8), DOOR_20 + ",door_020_entered,hall_crossed", "", false],
+	"room20_island": [Vector3(11.6, 0, -69.8), Vector3(13.0, 0.95, -69.8), DOOR_20 + ",door_020_entered,hall_crossed", "", false],
+	"room20_feeds": [Vector3(11.4, 0, -69.8), Vector3(16.5, 1.5, -69.8), DOOR_20 + ",door_020_entered,hall_crossed,badge_refused,hand_scanned,record_read,world1_complete,door_021_open", "", false],
 	"room11_corridor": [Vector3(0.0, 0, -40.0), Vector3(-0.6, 1.2, -50.0), DOOR_11, "", false],
 	"room6_open": [Vector3(3.0, 0, -24.6), Vector3(8.5, 1.1, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open" + ",rabbit_solved,door_007_open", "flashlight", false],
 	"ui_shadow": [Vector3(3.4, 0, -23.4), Vector3(4.4, 1.0, -24.6), "intro,power_on,clocks_solved,stranger_seen,door_004_open,fuse_cupboard_open,breakers_solved,door_005_open,pools_solved,door_006_open", "flashlight", false],

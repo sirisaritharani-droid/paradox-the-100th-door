@@ -1,0 +1,23 @@
+{
+ "lines": {
+  "evidence_wristband": "ADMITTED BY",
+  "evidence_band_mara": "SUBJECT 000",
+  "evidence_runlog": "SESSION",
+  "tape_voss_10": "SESSION",
+  "tape_voss_09": "ROLE",
+  "evidence_coat": "ROLE",
+  "evidence_id_card": "ROLE",
+  "evidence_marble": "ROLE",
+  "evidence_handprints": "SUBJECT 001",
+  "evidence_visitor": "SUBJECT 001",
+  "evidence_pairs": "SUBJECT 001",
+  "evidence_photo": "SUBJECT 000",
+  "evidence_torch": "SUBJECT 000",
+  "evidence_rabbit": "SUBJECT 000",
+  "evidence_shoe": "SUBJECT 000",
+  "evidence_card": "SUBJECT 000",
+  "evidence_miniature": "SUBJECT 000",
+  "evidence_big_door": "SUBJECT 000",
+  "evidence_knock": "SUBJECT 000"
+ }
+}

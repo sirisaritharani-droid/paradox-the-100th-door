@@ -15,6 +15,7 @@ const EYE_CROUCHED := 0.95
 @onready var shape: CollisionShape3D = $Shape
 
 var focus: Node = null       ## the interactable under the crosshair
+var move_locked := false     ## a scene holds the feet still but not the eyes (Door 020: the player steps by tapping plates)
 var eye_override := -1.0     ## when 0 or more, a scene holds the eye at this height (Door 013: under the blanket)
 var pitch := 0.0
 var _crouched := false
@@ -55,7 +56,7 @@ func interact() -> void:
 
 func _physics_process(delta: float) -> void:
 	var wish := Vector3.ZERO
-	if active():
+	if active() and not move_locked:
 		var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		wish = global_basis * Vector3(v.x, 0, v.y)
 	_crouch(active() and Input.is_action_pressed("crouch"), delta)

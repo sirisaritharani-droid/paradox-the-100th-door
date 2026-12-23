@@ -1,5 +1,5 @@
 extends Control
-## The card at the end of the prototype.
+## The card at the end of World 1.
 
 const TOTAL_DOORS := 100
 
@@ -16,12 +16,15 @@ func _ready() -> void:
 	var v := UiKit.column(14)
 	v.position = Vector2(140, 190)
 	add_child(v)
-	v.add_child(UiKit.label("%d doors left." % doors_left(), 120, UiKit.INK, "bold"))
+	v.add_child(UiKit.label("WORLD 1   THE FORGOTTEN LABORATORY", 30, Color(0.35, 0.36, 0.34), "bold"))
+	v.add_child(UiKit.label("World 1 is complete.", 120, UiKit.INK, "bold"))
 	var seconds := int(GameState.play_time)
 	v.add_child(UiKit.label("Time  %d:%02d" % [seconds / 60, seconds % 60], 34, UiKit.INK))
 	v.add_child(UiKit.label("Evidence  %d of %d" % [Journal.evidence_count(), Journal.evidence_total()], 34, UiKit.INK))
 	if Journal.evidence_count() < Journal.evidence_total():
 		v.add_child(UiKit.label("Something is still hidden in the rooms behind you. Look low.", 30, Color(0.35, 0.36, 0.34)))
+	v.add_child(UiKit.label("World 2 is coming.", 48, UiKit.INK, "bold"))
+	v.add_child(UiKit.label("%d doors left." % doors_left(), 28, Color(0.35, 0.36, 0.34)))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 40
 	v.add_child(gap)
@@ -30,5 +33,3 @@ func _ready() -> void:
 		b.add_theme_color_override(state, UiKit.INK)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	v.add_child(b)
-	await get_tree().create_timer(4.0).timeout
-	Audio.sfx("knock", -2.0)

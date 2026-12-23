@@ -151,6 +151,28 @@ rd=bp(rd,200,3500)+bp(nz(d),1000,5000)*.05
 save('ambient/radio_low',loop(rd,1.5),.35,0)
 save('sfx/chair_scrape',bp(nz(.55),300,2200)*np.sin(np.pi*T(.55)/.55)*(.6+.4*np.sin(2*np.pi*18*T(.55))),.4)
 save('sfx/drip',verb(mixat(.8,(0,tone(1400,.08,60)*.5),(.01,tone(700,.15,35)*.4)),.35),.5)
+# Door 020: security
+save('sfx/plate_step',mixat(.3,(0,bp(nz(.1),60,420)*env(.1,.002,40)*.9),(0,clang([180,430],.12,45)*.35),(.05,bp(nz(.04),1500,6000)*env(.04,.001,120)*.25)),.5)
+d=.6;t=T(d);ws=np.sin(2*np.pi*(260*t+120*t**2))*np.minimum(t/.05,1)*np.exp(-5*t)
+save('sfx/camera_turn',mixat(.7,(0,bp(nz(d),400,1800)*env(d,.04,6)*.25),(0,ws*.25),(.34,bp(nz(.05),900,5000)*env(.05,.001,90)*.5)),.4)
+d=.7;t=T(d);bz=np.sign(np.sin(2*np.pi*190*t))*.5+np.sin(2*np.pi*95*t)*.3
+bz=bz*(np.sin(2*np.pi*9*t)>-.2)*np.minimum(t/.01,1)*np.minimum((d-t)/.05,1)
+save('sfx/camera_alarm',bp(bz,120,2200),.35)
+save('sfx/badge_deny',mixat(.7,(0,tone(220,.18,6)*.6),(.22,tone(165,.34,5)*.6),(0,bp(nz(.02),800,4000)*env(.02,.001,160)*.3)),.5)
+d=2.2;t=T(d);sw=np.sin(2*np.pi*(300*t+260*t**2))*np.minimum(t/.2,1)*np.minimum((d-t)/.3,1)*.35
+save('sfx/hand_scan',verb(mixat(d+.8,(0,sw),(1.9,tone(880,.5,6)*.4),(2.05,tone(1320,.6,6)*.3)),.2),.45)
+d=3.0;pr=np.zeros(int(d*SR))
+for i in range(int(d/.07)):
+    a=int(i*.07*SR);seg=bp(nz(.025),1500,7000)*env(.025,.001,150)*(.5+.5*rng.random())
+    n=min(len(seg),len(pr)-a)
+    if n>0: pr[a:a+n]+=seg[:n]
+pr+=bp(nz(d),150,600)*.04
+save('sfx/printer',pr,.4)
+d=2.6;t=T(d);hum=np.sin(2*np.pi*60*t)*.25+np.sin(2*np.pi*120*t)*.12+bp(nz(d),2000,9000)*.03
+hum*=np.minimum(t/1.2,1)
+save('sfx/monitors_on',mixat(d,(0,hum),(0,bp(nz(.18),50,300)*env(.18,.002,16)*1.2),(0,clang([90,180],.5,9)*.3)),.5)
+d=14.;t=T(d);sh=(np.sin(2*np.pi*50*t)*.5+np.sin(2*np.pi*100*t+.7)*.25+np.sin(2*np.pi*150*t)*.08+bp(nz(d),400,1500)*.02)*(.85+.15*np.sin(2*np.pi*.17*t))
+save('ambient/security_hum',loop(sh,1.5),.3,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
