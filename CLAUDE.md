@@ -9,7 +9,11 @@ Read `docs/story_bible.md` before writing any story, level or dialogue. It holds
 
 ```sh
 godot --headless --path . --import                    # after adding or changing assets
-godot --headless res://tests/run_tests.tscn           # rules, key presses and a full playthrough (about 2 min)
+godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a full playthrough (about 9 min)
+godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
+godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
+godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
+godot --headless res://tests/run_tests.tscn              # everything, before a release (about 10 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
