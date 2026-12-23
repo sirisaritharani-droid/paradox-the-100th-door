@@ -1,6 +1,6 @@
 # PARADOX: The 100th Door
 
-First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned.
+First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md`; its scene and the way into it are built, its doors are not.
 Doors 001-020 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
@@ -11,12 +11,14 @@ Read `docs/story_bible.md` before writing any story, level or dialogue. It holds
 godot --headless --path . --import                    # after adding or changing assets
 godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a full playthrough (about 9 min)
 godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
+godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (the ruins scene so far)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 10 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
+timeout 120 godot --headless res://tools/build_world_02.tscn   # REBUILDS the World 2 scene (ruins.tscn), same warning
 ```
 On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
@@ -45,6 +47,8 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
 ## Rules
 
+- `tools/build_world_02.gd` overwrites `ruins.tscn` in the same way.
+- Which world the player is in is worked out from the flags (`Worlds.current()`, list in `data/worlds.json`), never saved. A replay therefore switches world by itself.
 - `tools/build_world_01.gd` overwrites `laboratory.tscn`. Once anything in that scene is moved by hand, edit the scene and stop running the builder.
 - Yellow is Mara's colour. Nothing else in the world is yellow.
 - E.V.A. never lies. She leaves things out.

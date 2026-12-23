@@ -6,17 +6,69 @@ extends RefCounted
 const TILE := Vector2(210, 132)     ## big enough for a finger
 
 ## on_replay(n) is called for a finished door; on_current() for the door the player is really on.
+## Once the player has gone on to World 2 there is a tab for each world. Before that there is just the one grid, as it always was.
 static func make(on_replay: Callable, on_current: Callable, columns := 5) -> Control:
 	var box := UiKit.column(14)
 	box.add_child(UiKit.label("Play a door again. Your game stays exactly where it is.", 24, UiKit.DIM))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 12)
+	box.add_child(tabs)
 	var grid := GridContainer.new()
 	grid.columns = columns
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	box.add_child(grid)
-	for level in LevelManager.levels:
-		grid.add_child(tile(int(level.id), level.title, Replay.tile_state(int(level.id)), on_replay, on_current))
+	var shown := visible_worlds()
+	var pick := func(world: int):
+		for c in grid.get_children():
+			c.queue_free()
+			grid.remove_child(c)
+		for t in tabs.get_children():
+			t.disabled = t.get_meta("world") == world     # the open tab looks pressed
+		var any := false
+		for level in LevelManager.levels:
+			if Worlds.of_door(int(level.id)) == world:
+				grid.add_child(tile(int(level.id), level.title, Replay.tile_state(int(level.id)), on_replay, on_current))
+				any = true
+		if not any:
+			grid.add_child(UiKit.label("No doors here yet.", 24, UiKit.DIM))
+	if shown.size() > 1:
+		for w in shown:
+			var t := Button.new()
+			t.name = "TabWorld%d" % w
+			t.text = "World %d   %s" % [w, Worlds.info(w).title]
+			t.custom_minimum_size = Vector2(0, 64)
+			t.focus_mode = Control.FOCUS_ALL
+			t.add_theme_font_override("font", UiKit.font("bold"))
+			t.add_theme_font_size_override("font_size", 24)
+			t.add_theme_color_override("font_color", UiKit.DIM)
+			t.add_theme_color_override("font_hover_color", Color.WHITE)
+			t.add_theme_color_override("font_disabled_color", Color.WHITE)
+			t.add_theme_stylebox_override("normal", UiKit.style(Color(1, 1, 1, 0.05), UiKit.LINE, 2, Vector2(16, 8)))
+			t.add_theme_stylebox_override("hover", UiKit.style(Color(1, 1, 1, 0.14), UiKit.LINE, 2, Vector2(16, 8)))
+			t.add_theme_stylebox_override("disabled", UiKit.style(Color(1, 1, 1, 0.12), UiKit.TEXT, 3, Vector2(16, 8)))
+			t.set_meta("world", w)
+			t.pressed.connect(func(): Audio.sfx("key", -4.0); pick.call(w))
+			tabs.add_child(t)
+	pick.call(Worlds.of_door(_current_door()) if shown.size() > 1 else 1)
 	return box
+
+## The worlds that get a tab: World 1 always, and each later world once the player has gone on to it (judged from the real progress, even mid-replay).
+static func visible_worlds() -> Array:
+	var flags := Replay.real_flags()
+	var out := [1]
+	for w in Worlds.ids():
+		var entry: String = Worlds.info(w).get("entry_flag", "")
+		if w > 1 and entry != "" and flags.has(entry) and Worlds.exists(w):
+			out.append(w)
+	return out
+
+## The door the player is really on, or the last one if all are done.
+static func _current_door() -> int:
+	for level in LevelManager.levels:
+		if Replay.tile_state(int(level.id)) == "current":
+			return int(level.id)
+	return int(LevelManager.levels[-1].id)
 
 static func tile(n: int, title: String, state: String, on_replay: Callable, on_current: Callable) -> Button:
 	var b := Button.new()

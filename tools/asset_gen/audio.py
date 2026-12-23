@@ -173,6 +173,10 @@ hum*=np.minimum(t/1.2,1)
 save('sfx/monitors_on',mixat(d,(0,hum),(0,bp(nz(.18),50,300)*env(.18,.002,16)*1.2),(0,clang([90,180],.5,9)*.3)),.5)
 d=14.;t=T(d);sh=(np.sin(2*np.pi*50*t)*.5+np.sin(2*np.pi*100*t+.7)*.25+np.sin(2*np.pi*150*t)*.08+bp(nz(d),400,1500)*.02)*(.85+.15*np.sin(2*np.pi*.17*t))
 save('ambient/security_hum',loop(sh,1.5),.3,0)
+# World 2: the ruins
+d=16.;t=T(d);gust=(.55+.45*np.sin(2*np.pi*t/7+1)*np.sin(2*np.pi*t/11))
+wd=bp(nz(d),180,900)*.5*gust+bp(nz(d),700,2600)*.12*gust**2+bp(nz(d),40,120)*.35+.05*tone(82.4,d)*(.6+.4*np.sin(2*np.pi*t/13))
+save('ambient/ruin_wind',loop(wd,2),.4,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

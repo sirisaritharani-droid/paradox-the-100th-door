@@ -94,7 +94,7 @@ func _journal() -> void:
 		if c.get("evidence", false):
 			b.add_theme_color_override("font_color", UiKit.YELLOW)
 		_page.add_child(b)
-	_page.add_child(UiKit.label("Evidence: %d of %d" % [Journal.evidence_count(), Journal.evidence_total()], 24, UiKit.YELLOW if Journal.evidence_count() else UiKit.DIM))
+	_page.add_child(UiKit.label("Evidence: %d of %d" % [Journal.evidence_count(Worlds.current()), Journal.evidence_total(Worlds.current())], 24, UiKit.YELLOW if Journal.evidence_count(Worlds.current()) else UiKit.DIM))
 
 func _inventory() -> void:
 	if Inventory.items.is_empty():

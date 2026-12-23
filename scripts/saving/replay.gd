@@ -76,6 +76,8 @@ func start_items(n: int, real: Array) -> Array:
 
 func start_transform(n: int) -> Array:
 	var d := info(n)
+	if d.has("at"):     # World 2 doors: where the arch is, and the way to face it (degrees)
+		return [d.at[0], d.at[1], d.at[2], deg_to_rad(d.get("yaw", 0.0))]
 	if not d.has("z"):
 		return []       # Door 001 starts at the spawn point
 	return [0.0, 0.02, d.z, 1.5708 if d.side == "west" else -1.5708]

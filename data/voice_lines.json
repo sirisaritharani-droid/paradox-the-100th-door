@@ -30,5 +30,6 @@
   "eva_today": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "That recording is from today."},
   "eva_evening": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "I have no record of this evening. Only of the morning after."},
   "eva_scanner": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It will say yes. It always has."},
-  "eva_twice": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always read it twice."}
+  "eva_twice": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always read it twice."},
+  "eva_arrival": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "The signal is different here. Stay near the light."}
 }

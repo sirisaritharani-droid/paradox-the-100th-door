@@ -1,7 +1,6 @@
 extends Node
 ## Puts the world, the player and the screens together.
 
-const WORLD := "res://scenes/worlds/world_01_laboratory/laboratory.tscn"
 var player: Player
 var world: Node3D
 var hud: Control
@@ -18,8 +17,12 @@ var hiding_view := HidingView.new()
 func _ready() -> void:
 	GameState.cutscene = false
 	GameState.ui_open = false
+	if Worlds.card_pending() > 0 and not Replay.active:     # saved on the end card of a world: go back to the card
+		SceneManager.go("res://scenes/main/ending.tscn", Color(1, 0.98, 0.94), 1.0)
+		return
+	Audio.stop_all()      # the ambience of the world just left
 	player = load("res://scenes/player/player.tscn").instantiate()
-	world = load(WORLD).instantiate()
+	world = load(Worlds.scene(Worlds.current())).instantiate()
 	var spawn: Node3D = world.get_node("Spawn")
 	player.transform = spawn.transform
 	add_child(player)      # first, so the world can find the player

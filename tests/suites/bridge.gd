@@ -7,6 +7,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
+	await _test_worlds()
 	await _test_replay()
 	finish()
 
@@ -142,3 +143,80 @@ func _test_replay() -> void:
 	check(absf(GameState.player_transform[2] + 69.8) < 0.01 and Inventory.items.size() == 7, "and the place and the items")
 	Replay.headless = false
 	Replay.finish_delay = 6.0
+
+# --- the worlds meet --------------------------------------------------------------------------------------------------
+func _test_worlds() -> void:
+	SaveManager.new_game()
+	check(Worlds.ids() == [1, 2] and Worlds.exists(1) and Worlds.exists(2), "two worlds are listed and built")
+	check(Worlds.of_door(20) == 1 and Worlds.of_door(21) == 2 and Worlds.of_door(40) == 2, "doors belong to their world")
+	check(Worlds.current() == 1 and Worlds.card_pending() == 0, "a new game is in World 1 with no card due")
+	GameState.flags["world1_complete"] = true
+	check(Worlds.current() == 1 and Worlds.card_pending() == 1, "World 1 finished, not gone on: the end card is due (a save made on the card comes back to it)")
+	# going on
+	Worlds.begin(2, false)
+	check(Worlds.current() == 2 and Worlds.card_pending() == 0, "going on puts the player in World 2 and clears the card")
+	var arrival: Array = Worlds.info(2).arrival
+	check(GameState.player_transform == arrival, "the player stands at the arrival spot")
+	check(SaveManager.exists(), "going on writes the first save of World 2")
+	SaveManager.new_game()
+	check(SaveManager.load_game() and Worlds.current() == 2 and GameState.player_transform == arrival, "loading that save is in World 2, at the arrival spot")
+	check(Worlds.scene(2).ends_with("ruins.tscn") and Worlds.scene(1).ends_with("laboratory.tscn"), "each world has its own scene")
+	# the end card
+	GameState.flags.erase("world2_started")
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	await _frames(3)
+	check(card.find_child("GoOn", true, false) is Button, "the end card of World 1 has a Go on button")
+	check(card.find_child("BackToMenu", true, false) is Button, "and a way back to the menu")
+	card.free()
+	GameState.flags["world2_started"] = true
+	# the evidence is counted by world
+	Journal.catalog["test_w2"] = {"evidence": true, "world": 2}
+	var one := Journal.evidence_total(1)
+	check(Journal.evidence_total() == one + 1 and Journal.evidence_total(2) == 1, "evidence totals are per world")
+	Journal.found.append("test_w2")
+	check(Journal.evidence_count(2) == 1 and Journal.evidence_count(1) == Journal.evidence_count() - 1, "and so is evidence found")
+	Journal.found.erase("test_w2")
+	Journal.catalog.erase("test_w2")
+	# World 2 loads and is light
+	await _start()
+	check(game.world.name == "Ruins" and game.world.has_node("Spawn"), "the game loads the ruins when the flags say World 2")
+	check(player.global_position.distance_to(Vector3(arrival[0], arrival[1], arrival[2])) < 0.3, "and the player is at the arrival spot")
+	for area in ["Landing", "Terrace1_OuterCourt"]:
+		check(game.world.get_node(area).find_children("*", "OmniLight3D", true, false).size() <= 2, "%s has at most two real lights" % area)
+	check(game.world.find_children("*", "", true, false).size() < 12000, "the ruins stay under the node budget")
+	Narrative.clear()
+	game.free()
+	# the Doors screen
+	GameState.flags.erase("world2_started")
+	var panel: Control = DoorsPanel.make(func(_n): pass, func(): pass, 5)
+	check(panel.find_child("TabWorld2", true, false) == null and panel.find_child("Door001", true, false) != null, "before World 2 the Doors screen is the one grid it always was")
+	panel.free()
+	GameState.flags["world2_started"] = true
+	panel = DoorsPanel.make(func(_n): pass, func(): pass, 5)
+	var tab1: Button = panel.find_child("TabWorld1", true, false)
+	var tab2: Button = panel.find_child("TabWorld2", true, false)
+	check(tab1 != null and tab2 != null and tab1.custom_minimum_size.y >= 44, "World 1 and World 2 tabs, big enough for a finger")
+	check(panel.find_child("Door020", true, false) != null and tab1.disabled and not tab2.disabled, "World 1 shows its doors first")
+	tab2.pressed.emit()
+	await _frames(2)
+	check(panel.find_child("Door020", true, false) == null, "the World 2 tab does not show World 1's doors")
+	tab1.pressed.emit()
+	await _frames(2)
+	check(panel.find_child("Door020", true, false) != null, "and back")
+	panel.free()
+	# a replay of a World 1 door from a World 2 game: World 1 for the replay, World 2 again afterwards
+	_progress_at(21)
+	GameState.flags["world1_complete"] = true
+	GameState.flags["world2_started"] = true
+	check(SaveManager.save_game() and Worlds.current() == 2, "a World 2 save to replay from")
+	Replay.start(9, null, false)
+	check(Replay.active and Worlds.current() == 1, "replaying a World 1 door from World 2 loads World 1")
+	Replay.leave(false)
+	check(not Replay.active and Worlds.current() == 2 and GameState.has_flag("world1_complete"), "leaving the replay puts World 2 back")
+	Replay._data["99"] = {"at": [1.0, 2.0, 3.0], "yaw": 90.0}
+	var t: Array = Replay.start_transform(99)
+	check(t.size() == 4 and is_equal_approx(t[2], 3.0) and is_equal_approx(t[3], PI / 2.0), "a World 2 door can start a replay at its arch")
+	Replay._data.erase("99")
+	DirAccess.remove_absolute(SaveManager.path())
+	SaveManager.new_game()
