@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037, 38: _door_038}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -809,3 +809,40 @@ func _door_037() -> void:
 	await _walk_local("Room037_Calling", [[24.0, -7.5], [23.0, -4.2], [20.5, -4.2], [14.0, -10.8], [11.5, -10.8], [5.0, -7.5]])
 	await _go_up(37, "Room037_Calling")
 	await _after_door(37, "voice_followed")
+
+func _door_038() -> void:
+	# the rules
+	var p := TwoWalls.new()
+	check(p.differences.size() == 4, "four differences")
+	check(p.tap(Vector2(0.0, 1.3)) == -1 and p.tap(Vector2(-1.6, 1.35)) == -1 and p.found.is_empty(), "the same things do nothing")
+	for i in 4:
+		check(p.tap(p.at(i)) == i and p.tap(p.at(i)) == -1, "difference %d is found once" % i)
+	check(p.solved(), "and then it is done")
+	_level_checks(38)
+	await _open_door(38)
+	await _go_down(38, "Room038_TwoWalls")
+	var room: WallsRoom = game.world.find_child("WallsRoom", true, false)
+	check(GameState.has_flag("eva_038_said"), "E.V.A. speaks in the hall")
+	var point := func(copy: bool, uv: Vector2, expected: String):
+		var at := WallsRoom.spot(copy, uv)
+		await _walk_local("Room038_TwoWalls", [[at.x, at.z + (-1.3 if copy else 1.3)]])
+		await use(room.to_global(at), expected)
+	await _walk_local("Room038_TwoWalls", [[6.0, -7.5]])
+	await point.call(false, Vector2(-2.05, -0.08), "Read the corner")
+	check("evidence_two_walls" in Journal.found, "her words are evidence")
+	game.document_view.close()
+	await point.call(false, Vector2(0.0, 1.3), "Point at this")
+	await point.call(true, Vector2(-1.6, 1.35), "Point at this")
+	check(room.puzzle.found.is_empty() and not room.get_node("Drawing/Ring0").visible, "pointing at what is the same does nothing")
+	await _walk_local("Room038_TwoWalls", [[8.5, -7.5]])
+	await point.call(false, room.puzzle.at(0), "Point at this")
+	check(room.puzzle.found == [0] and room.get_node("Drawing/Ring0").visible and room.get_node("Copy/Ring0").visible, "a ring marks it on both walls")
+	for i in [1, 2, 3]:
+		await _walk_local("Room038_TwoWalls", [[8.5, -7.5]])
+		await point.call(i % 2 == 1, room.puzzle.at(i), "Point at this")
+		check(room.puzzle.found.size() == i + 1, "difference %d found" % i)
+	check(GameState.has_flag("differences_found"), "all four are found")
+	check(await _until(func(): return room.get_node("Copy").position.y < -3.3, 8.0), "the stone wall opens")
+	await _walk_local("Room038_TwoWalls", [[8.0, -7.5], [5.0, -7.5]])
+	await _go_up(38, "Room038_TwoWalls")
+	await _after_door(38, "differences_found")

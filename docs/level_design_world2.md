@@ -433,6 +433,12 @@ Each dividing wall has three arches and only the one on the way opens. The child
 - **Sounds.** A pencil-on-paper sound for the drawing, stone for the relief, a ring for each difference.
 - **Clue.** `evidence_two_walls` (the drawing, with a corner note: "my city. mine.").
 
+### Door 038 as built
+
+- The drawing is on the left wall and the stone copy on the right. Pointing anywhere on either picture is a tap; only the four differences answer, with a ring on both walls.
+- The stone copy sinks into the floor when all four are found, showing a lit doorway shape behind it. The way out is still the stair.
+- The note "my city. mine." is a slip on the drawing's corner, read by tapping it. That files the evidence.
+
 ### Door 039: Pinned (story, 1-2 min)
 - **Memory.** He pinned every drawing on his wall. The last one, she said, was "so you won't forget me".
 - **Room.** A long hall of pinned sheets, hundreds, each a flat crayon picture of a place in World 2. One pin is empty at the end of the row, and under it is a blank sheet.

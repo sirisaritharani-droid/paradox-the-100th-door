@@ -79,6 +79,7 @@ func _world() -> void:
 	_room_035()
 	_room_036()
 	_room_037()
+	_room_038()
 	_court_3()
 	_stair_3()
 	_court_4()
@@ -975,6 +976,48 @@ func _room_037() -> void:
 	mesh(r, "DoorGlow", QuadMesh.new(), "gallery_door", end + Vector3(0.04, 1.14, 0), Vector3(0, -90, 0)).scale = Vector3(1.06, 2.28, 1)
 	r.get_node("RoomLight").position = Vector3(8.0, low + 3.2, -7.5)
 	r.get_node("RoomLight").omni_range = 14.0
+
+## Door 038: her drawing of the city pinned on one wall, and across the hall its copy carved in stone.
+func _room_038() -> void:
+	var r := _room(38, "Room038_TwoWalls", 9.5, 9.0, "archive_paper", "bed_walls")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(8.5, low + 3.6, -7.5)
+	r.get_node("RoomLight").light_energy = 1.3
+	r.get_node("RoomLight").omni_range = 14.0
+	var room: Node3D = interactive(r, WallsRoom.new(), "WallsRoom", {}, Vector3.ZERO)
+	var puzzle := TwoWalls.new()
+	for copy in [false, true]:
+		var wall := group(room, "Copy" if copy else "Drawing")
+		var face: float = WallsRoom.COPY_Z if copy else WallsRoom.DRAWING_Z
+		var back := 1.0 if copy else -1.0         # which way is into the wall
+		var middle := Vector3(WallsRoom.CENTRE_X, WallsRoom.FOOT + 1.15, face + back * 0.025)
+		box(wall, "Sheet", Vector3(4.9, 2.7, 0.05), middle, "ruin_slate" if copy else "ruin_paper", 0.01)
+		if not copy:
+			for x in [-2.3, 2.3]:
+				mesh(wall, "Pin", SphereMesh.new(), "wax_red", middle + Vector3(x, 1.22, 0.04)).scale = Vector3.ONE * 0.08
+		var shapes: Array = puzzle.common.duplicate()
+		for d in puzzle.differences:
+			shapes.append_array(d.stone if copy else d.drawing)
+		for shape in shapes:
+			for i in shape.points.size() - 1:
+				var a := WallsRoom.spot(copy, Vector2(shape.points[i][0], shape.points[i][1])) - Vector3(0, 0, back * 0.008)
+				var b := WallsRoom.spot(copy, Vector2(shape.points[i + 1][0], shape.points[i + 1][1])) - Vector3(0, 0, back * 0.008)
+				rod(wall, "Stroke", a, b, 0.026 if copy else 0.018, "ruin_marble" if copy else shape.colour, 8)
+		for i in puzzle.differences.size():
+			var ring := TorusMesh.new()
+			var radius := float(puzzle.differences[i].radius)
+			ring.inner_radius = radius - 0.02
+			ring.outer_radius = radius + 0.02
+			mesh(wall, "Ring%d" % i, ring, "moon_fire", WallsRoom.spot(copy, puzzle.at(i)) - Vector3(0, 0, back * 0.04), Vector3(90, 0, 0))
+		var tap: Node3D = interactive(wall, WallTap.new(), "Tap", {"copy": copy}, Vector3.ZERO)
+		solid(tap, Vector3(4.9, 2.7, 0.05), middle)
+	# her words, on a slip in the drawing's corner
+	var note: Node3D = interactive(room, Readable.new(), "Note", {"clue": "evidence_two_walls", "prompt": "Read the corner"}, WallsRoom.spot(false, Vector2(-2.05, -0.08)) + Vector3(0, 0, 0.04))
+	box(note, "Slip", Vector3(0.62, 0.2, 0.012), Vector3.ZERO, "ruin_tape", 0.003)
+	label(note, "my city. mine.", Vector3(0, 0, 0.012), Vector3.ZERO, 0.085, Color(0.1, 0.12, 0.2), "caveat-latin-500-normal", false)
+	solid(note, Vector3(0.64, 0.22, 0.05), Vector3.ZERO)
+	# behind the copy, once it has gone down: the light it was standing in front of
+	mesh(room, "Behind", QuadMesh.new(), "gallery_door", Vector3(WallsRoom.CENTRE_X, low + 1.2, -3.155), Vector3(0, 180, 0)).scale = Vector3(1.4, 2.4, 1)
 
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:

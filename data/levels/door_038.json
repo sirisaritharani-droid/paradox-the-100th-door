@@ -1,0 +1,6 @@
+{"id": 38, "title": "Two Walls", "world": 2, "difficulty": "Story", "complete": "flag:door_039_open",
+ "objectives": [
+  {"text": "Open Door 038", "done": "flag:door_038_entered", "hint": "On the fourth terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Find the four differences", "done": "flag:differences_found", "hint": "Look at the drawing, then the stone. Something is missing, something is added. Tap a difference on either wall."},
+  {"text": "Go back up to the court", "done": "flag:door_039_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

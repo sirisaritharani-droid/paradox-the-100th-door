@@ -280,6 +280,12 @@ d=1.2;save('sfx/wet_steps',verb(mixat(d,*[(.23*i,(bp(nz(.09),250,2200)*env(.09,.
 d=3.0;t=T(d);save('sfx/bridge_groan',verb(bp(np.sign(np.sin(2*np.pi*np.cumsum(31+9*np.sin(t*2.3)+5*np.sin(t*9))/SR))*(.4+.6*rng.random(len(t))),60,500)*np.sin(np.pi*t/d)**1.5,.4),.45)
 d=14.;t=T(d);bed=bp(nz(d),45,150)*.16+bp(nz(d),400,900)*.018*(.5+.5*np.sin(2*np.pi*t/7))
 save('ambient/bed_calling',loop(bed,1.5),.2,0)
+# Door 038: a pencil touching paper, a knuckle on stone, a ring for each difference, and the hall's bed
+d=.22;t=T(d);save('sfx/pencil_tap',bp(nz(d),1500,6000)*(.5+.5*np.sin(2*np.pi*40*t))*np.sin(np.pi*t/d),.3)
+d=.2;save('sfx/stone_tap',verb(mixat(d,(0,bp(nz(.03),600,3000)*env(.03,.001,130)),(0,clang([410,680],.12,40)*.4)),.15),.45)
+d=2.0;t=T(d);save('sfx/difference_ring',verb(clang([880,1760,2640],d,2.2)*np.minimum(t/.004,1),.25),.4)
+d=14.;t=T(d);bed=bp(nz(d),55,200)*.13+.016*tone(146.8,d)*(.6+.4*np.sin(2*np.pi*t/8))
+save('ambient/bed_walls',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
