@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021}
+	var doors := {21: _door_021, 22: _door_022}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -43,7 +43,7 @@ func _progress_w2(n: int, at := []) -> void:
 
 ## A point given in an arch's own frame (x along the wall, -z outward), as a world position.
 func _at(area: String, x: float, z: float, y := 0.0) -> Vector3:
-	var node: Node3D = game.world.find_child(area, true, false)
+	var node: Node3D = game.world.get_node(area) if "/" in area else game.world.find_child(area, true, false)
 	return node.to_global(Vector3(x, y, z))
 
 func _walk_local(area: String, points: Array) -> void:
@@ -147,3 +147,50 @@ func _test_scene() -> void:
 
 func _is_yellow(c: Color) -> bool:
 	return c.s > 0.35 and c.v > 0.25 and c.h > 0.09 and c.h < 0.21
+
+## Down the stair behind an arch, from the replay spot to just inside the room.
+func _go_down(n: int, area: String) -> void:
+	await _walk_local("Terrace1_OuterCourt/Gate%03d" % n, [[0.0, 1.4]])
+	await use(_at("Terrace1_OuterCourt/Gate%03d" % n, 0.0, 0.15, 1.4), "Open Door %03d" % n)
+	await _frames(120)
+	check(GameState.has_flag("door_%03d_entered" % n), "the stone in the arch goes down")
+	await _walk_local(area, [[0.0, -0.6], [0.0, -7.5], [2.5, -7.5], [5.0, -7.5]])
+	check(game.world.get_node(area).visible and absf(player.global_position.y + 3.0) < 0.15, "down in the room of Door %03d" % n)
+
+## Back up the stair to the court, which is what finishes the door.
+func _go_up(n: int, area: String) -> void:
+	await _walk_local(area, [[5.0, -7.5], [0.0, -7.5], [0.0, -0.6], [0.0, 1.6]])
+	await _frames(5)
+	check(GameState.has_flag("door_%03d_open" % (n + 1)), "back up in the court, the next door opens")
+	check(absf(player.global_position.y) < 0.15, "on the court floor again")
+
+func _door_022() -> void:
+	# the rules
+	var p := LampGrid.new()
+	check(p.lit.size() == 9 and not p.solved(), "nine lamps, not all lit")
+	check(p.par() == 5 and p.solution().size() == 5, "five taps is the shortest answer")
+	var before := p.lit.duplicate()
+	check(p.press(4).size() == 5 and p.press(0).size() == 3 and p.press(1).size() == 4, "a lamp flips itself and the ones beside it")
+	for i in [1, 0, 4]:
+		p.press(i)
+	check(p.lit == before and p.press(9).is_empty(), "twice is the same as never, and there is no tenth lamp")
+	for i in p.solution():
+		p.press(i)
+	check(p.solved(), "the solution lights all nine")
+	_level_checks(22)
+	await _open_door(22)
+	await _go_down(22, "Room022_Lamps")
+	var room: LampRoom = game.world.find_child("LampRoom", true, false)
+	check(room != null and room.puzzle.lit == LampGrid.new().lit, "the lamps start as laid out")
+	check(GameState.has_flag("eva_022_said"), "E.V.A. speaks in the room")
+	var aisle := 6.15
+	for i in LampGrid.new().solution():
+		var at := LampRoom.lamp_pos(i)
+		await _walk_local("Room022_Lamps", [[aisle, -8.7], [at.x - 1.2, -8.7], [at.x - 1.2, at.z]])
+		aisle = at.x - 1.2
+		await use(room.get_node("Lamp%d" % i).global_position + Vector3(0, 0.8, 0), "lamp")
+	check(room.puzzle.solved() and GameState.has_flag("lamps_lit"), "all nine are lit")
+	check(range(9).all(func(i): return room.get_node("Lamp%d/Fire" % i).visible), "and all nine burn")
+	await _walk_local("Room022_Lamps", [[aisle, -8.7], [5.5, -8.7]])
+	await _go_up(22, "Room022_Lamps")
+	await _after_door(22, "lamps_lit")

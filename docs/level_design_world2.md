@@ -193,6 +193,12 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Sounds.** A soft whoomph for each lamp (cold flame), a tuning-fork chime when all nine are lit.
 - **Touch.** Nine big stone lamps, 1 m wide.
 
+### Door 022 as built
+- A sunk, open court down a bent stair from the second arch. All nine lamps are pressed in the room; the panel on the far wall shows the goal.
+- The third objective, "Go back up to the court", finishes the door (`door_023_open`). Every room behind an arch works this way (`ROOMS` in `world_02.gd`).
+- Rooms and stairs are built by `stair_room()` in `tools/ruin_kit.gd`. A room is only drawn when the player is at its arch or beyond it.
+- Rules `lamp_grid.gd`, data `data/lamp_grid.json`. Sounds `lamp_whoomph`, `fork_chime`, `bed_lamps`.
+
 ### Door 023: The Stone Gate (puzzle, 3-4 min)
 - **Memory.** A cushion fort in the living room. The big cushion was jammed in the doorway. "Move the big one, Daddy."
 - **Room.** A wall of stone slabs set in a frame like a drawer: a 4 by 5 tray with six blocks. The biggest is a carved sun-stone. The tray has one gap along the bottom edge.

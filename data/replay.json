@@ -142,6 +142,13 @@
    "items": [
     "clay_sun"
    ]
+  },
+  "22": {
+   "world": 2,
+   "entry": "door_022_entered",
+   "at": [-10.39, 0.02, -6.0],
+   "yaw": 60.0,
+   "items": []
   }
  }
 }

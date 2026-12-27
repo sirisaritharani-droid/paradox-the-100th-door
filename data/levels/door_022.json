@@ -1,0 +1,6 @@
+{"id": 22, "title": "Goodnight Lamps", "world": 2, "difficulty": "Easy", "complete": "flag:door_023_open",
+ "objectives": [
+  {"text": "Open Door 022", "done": "flag:door_022_entered", "hint": "The second arch in the court, with the lit eye. Tap the stone in it."},
+  {"text": "Light all nine lamps", "done": "flag:lamps_lit", "hint": "Pressing a lamp also changes the ones beside it. You never need to press the same lamp twice."},
+  {"text": "Go back up to the court", "done": "flag:door_023_open", "hint": "The stair you came down, through the doorway behind you."}
+ ]}

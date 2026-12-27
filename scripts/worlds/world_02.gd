@@ -1,8 +1,13 @@
 extends Node3D
 ## Runs World 2, The Lost Civilization: the ruined hill of Mara's drawings, climbed in four terraces.
-## Rooms come door by door. What is here is the landing, the first court and the way World 2 saves.
+## Rooms come door by door. What is here is the landing, the first court, the rooms behind its arches and the way World 2 saves.
 
 signal finished
+
+## The rooms behind the arches: the group, the flag that says the room's puzzle is done, and the line E.V.A. says on the way in.
+const ROOMS := {
+	22: {"node": "Room022_Lamps", "solved": "lamps_lit", "eva": "eva_022"},
+}
 
 @onready var environment: Environment = $WorldEnvironment.environment
 var player: Player
@@ -50,6 +55,23 @@ func _physics_process(_delta: float) -> void:
 	var first: Node3D = $Terrace1_OuterCourt/Door021
 	if not GameState.has_flag(SunGate.ENTERED) and player.global_position.distance_to(first.global_position) < 4.5:
 		GameState.set_flag(SunGate.ENTERED)
+	for n in ROOMS:
+		_room(n, ROOMS[n])
+
+## A room is only drawn once its arch is open and the player is at the arch or beyond it. Coming in, E.V.A. speaks.
+## Walking back up to the court with the puzzle done finishes the door.
+func _room(n: int, data: Dictionary) -> void:
+	var room: Node3D = get_node(data.node)
+	var at := room.to_local(player.global_position)     # x along the court wall, -z outward and down
+	var entered := GameState.has_flag("door_%03d_entered" % n)
+	room.visible = entered and at.z < 3.0 and at.length() < 26.0
+	if not entered:
+		return
+	if at.x > 3.75 and at.y < -2.0 and not GameState.has_flag(data.eva + "_said"):
+		GameState.set_flag(data.eva + "_said")
+		Narrative.say(data.eva)
+	if at.z > 0.6 and absf(at.x) < 3.0 and at.y > -0.5 and GameState.has_flag(data.solved):
+		GameState.set_flag("door_%03d_open" % (n + 1))
 
 func _on_flag(flag: String) -> void:
 	_light_eyes()

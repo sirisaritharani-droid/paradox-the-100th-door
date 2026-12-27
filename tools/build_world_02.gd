@@ -48,6 +48,7 @@ func _world() -> void:
 	_sky(group(root, "Sky"))
 	_landing(group(root, "Landing"))
 	_court(group(root, "Terrace1_OuterCourt"))
+	_room_022()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -104,6 +105,67 @@ func _clay_sun(at: Node) -> void:
 			rod(at, "Ray", Vector3(cos(t), sin(t), 0) * 0.11, Vector3(cos(t), sin(t), 0) * 0.16, 0.013, "ruin_clay", 6)
 	for x in [-0.04, 0.04]:
 		rod(at, "Leg", Vector3(x, -0.09, 0), Vector3(x * 1.3, -0.17, 0), 0.015, "ruin_clay", 6)
+
+## The room behind an arch of terrace I: the stair down and the walls, with a light on the stair and one over the room.
+func _room(n: int, node_name: String, width: float, depth: float, material: String, ambience: String) -> Node3D:
+	var deg: float = ARCHES[n]
+	var a := deg_to_rad(deg)
+	var r := stair_room(root, node_name, Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -deg, width, depth, 5.0, material)
+	for spot in [["StairLight", Vector3(0, 0.6, -5.0), 0.9, 8.0], ["RoomLight", Vector3(3.75 + width * 0.5, 1.6, -7.5), 1.0, 12.0]]:
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.7, 0.86, 1.0)
+		light.light_energy = spot[2]
+		light.omni_range = spot[3]
+		put(r, light, spot[0], spot[1])
+	# the room's own quiet bed (RoomAmbience checks a box in the world, so the turned room is boxed here)
+	var turn := Transform3D(Basis(Vector3.UP, deg_to_rad(-deg)), r.position)
+	var box_in_world := turn * AABB(Vector3(3.75, -ROOM_DROP - 0.5, -7.5 - depth * 0.5), Vector3(width, 5.0, depth))
+	put(r, RoomAmbience.new(), "Ambience")
+	r.get_node("Ambience").set("sound", ambience)
+	r.get_node("Ambience").set("inside", box_in_world)
+	r.get_node("Ambience").set("loudness", -16.0)
+	return r
+
+## Door 022: nine lamps in the floor, the toys they were lit for, and on the far wall the picture of all nine burning.
+func _room_022() -> void:
+	var r := _room(22, "Room022_Lamps", 12.0, 12.0, "ruin_slate", "bed_lamps")
+	var low := -ROOM_DROP
+	var room: Node3D = interactive(r, LampRoom.new(), "LampRoom", {}, Vector3.ZERO)
+	for i in 9:
+		var lamp: Node3D = interactive(room, FloorLamp.new(), "Lamp%d" % i, {"index": i}, LampRoom.lamp_pos(i) + Vector3(0, low, 0))
+		lathe(lamp, "Bowl", [Vector2(0.28, 0.0), Vector2(0.24, 0.45), Vector2(0.5, 0.78), Vector2(0.5, 0.86), Vector2(0.4, 0.84), Vector2(0.001, 0.74)], "ruin_marble")
+		lathe(lamp, "Coals", [Vector2(0.36, 0.79), Vector2(0.001, 0.82)], "ruin_eye_off")
+		solid(lamp, Vector3(0.95, 0.9, 0.95), Vector3(0, 0.45, 0))
+		var fire := group(lamp, "Fire", Vector3(0, 0.86, 0))
+		for tongue in [[Vector3(0, 0.2, 0), 0.34, 0.5], [Vector3(0.13, 0.12, 0.08), 0.18, 0.26], [Vector3(-0.12, 0.13, -0.09), 0.16, 0.3]]:
+			var m := mesh(fire, "Flame", SphereMesh.new(), "moon_fire", tongue[0])
+			m.scale = Vector3(tongue[1], tongue[2], tongue[1])
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_toy(lamp, i, Vector3(-0.68, 0, 0))
+	# the goal, as a carved panel: nine lamps, all burning
+	var x1 := 3.75 + 12.0 - 0.17
+	box(r, "Panel", Vector3(0.06, 2.0, 2.0), Vector3(x1, low + 2.6, -7.5), "ruin_marble", 0.03)
+	for i in 9:
+		var p := Vector3(x1 - 0.05, low + 2.6 + 0.55 * (1 - i / 3), -7.5 + 0.55 * (i % 3 - 1))
+		box(r, "Cup", Vector3(0.03, 0.07, 0.24), p + Vector3(0, -0.11, 0), "ruin_slate", 0.01)
+		mesh(r, "PanelFire", SphereMesh.new(), "moon_fire", p + Vector3(0, 0.05, 0)).scale = Vector3(0.05, 0.2, 0.14)
+
+## A small stone toy at a lamp's foot. It only decorates.
+func _toy(at: Node, i: int, pos: Vector3) -> void:
+	var t := group(at, "Toy", pos)
+	match i % 3:
+		0:      # a doll: a round head on a cone of a dress
+			lathe(t, "Dress", [Vector2(0.1, 0.0), Vector2(0.03, 0.18), Vector2(0.001, 0.19)], "ruin_brick")
+			mesh(t, "Head", SphereMesh.new(), "ruin_brick", Vector3(0, 0.23, 0)).scale = Vector3.ONE * 0.1
+		1:      # a bear: two ears and a belly
+			mesh(t, "Body", SphereMesh.new(), "ruin_moss", Vector3(0, 0.09, 0)).scale = Vector3.ONE * 0.18
+			mesh(t, "Head", SphereMesh.new(), "ruin_moss", Vector3(0, 0.22, 0)).scale = Vector3.ONE * 0.12
+			for z in [-0.055, 0.055]:
+				mesh(t, "Ear", SphereMesh.new(), "ruin_moss", Vector3(0, 0.29, z)).scale = Vector3.ONE * 0.05
+		_:      # a little boat
+			box(t, "Hull", Vector3(0.14, 0.07, 0.28), Vector3(0, 0.04, 0), "ruin_clay", 0.03)
+			rod(t, "Mast", Vector3(0, 0.07, 0), Vector3(0, 0.27, 0), 0.01, "ruin_clay", 6)
+			box(t, "Flag", Vector3(0.01, 0.07, 0.09), Vector3(0, 0.23, 0.05), "ruin_marble", 0.002)
 
 ## A pale moon, crayon-dot stars, and one cold light from the moon with no shadows (cheap on Fast).
 func _sky(s: Node3D) -> void:

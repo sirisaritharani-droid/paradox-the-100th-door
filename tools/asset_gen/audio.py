@@ -181,6 +181,12 @@ save('ambient/ruin_wind',loop(wd,2),.4,0)
 save('sfx/clay_lift',verb(mixat(.5,(0,bp(nz(.14),500,2600)*env(.14,.005,30)),(.11,clang([410,660],.1,34)*.35),(.13,bp(nz(.05),200,900)*env(.05,.002,60)*.8)),.15),.45)
 d=2.6;t=T(d);gr=bp(nz(d),60,520)*(.6+.4*np.abs(np.sin(t*13+np.sin(t*3.7)*2)))+bp(nz(d),700,2200)*.12*rng.random(len(t))
 save('sfx/gate_grind',verb(gr*np.minimum(t/.25,1)*np.minimum((d-t)/.4,1)+mixat(d,(2.25,clang([72,110,170],.35,11)*1.6)),.3),.65)
+# Door 022: a cold flame catching, the tuning fork, and the room's quiet bed
+d=.9;t=T(d);save('sfx/lamp_whoomph',verb(mixat(d,(0,bp(nz(.5),90,700)*np.sin(np.pi*np.minimum(T(.5)/.5,1))**.6*np.exp(-2.5*T(.5))*1.4),(.04,bp(nz(.6),1800,6000)*env(.6,.08,7)*.25)),.2),.55)
+d=3.2;t=T(d);save('sfx/fork_chime',verb((np.sin(2*np.pi*440*t)+.5*np.sin(2*np.pi*442.5*t)+.18*np.sin(2*np.pi*1320*t)*np.exp(-2*t))*np.minimum(t/.01,1)*np.exp(-1.1*t),.3),.45)
+d=14.;t=T(d);bed=bp(nz(d),60,240)*.18+.05*tone(110,d)*(.6+.4*np.sin(2*np.pi*t/7))+.025*tone(165,d)*(.5+.5*np.sin(2*np.pi*t/11+2))
+for at in (2.1,5.7,9.4,12.2): bed+=mixat(d,(at,bp(nz(.08),1500,5000)*env(.08,.002,60)*.12))
+save('ambient/bed_lamps',loop(bed,1.5),.25,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
