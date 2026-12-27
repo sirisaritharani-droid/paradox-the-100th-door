@@ -258,6 +258,13 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Sounds.** Stone clicks, a torn-paper rip when a piece falls back, a warm chord when done.
 - **Clue.** `evidence_tape` (a strip of tape across the mural's crack, in his handwriting: "Mended. E.").
 
+### Door 026 as built
+- The sixth arch of terrace II has a stone gate, like the arches below, and the hall lies down a stair behind it.
+- Six pieces, three by two, stand in one row on a ledge. Tap a piece (tap again to put it back), then its place.
+- The picture is the sun with legs, with a cloud, birds, a house and a flower, so every piece is its own.
+- The strip of tape appears over a crack only once the mural is whole, and can be read at any time after.
+- Rules `mural_pieces.gd` (`data/mural.json`), scripts `mural_room.gd`, `mural_piece.gd`, `mural_slot.gd`, `mural_tape.gd`. Sounds `mural_click`, `paper_rip`, `warm_chord`, `bed_mural`.
+
 ### Door 027: The Black Gallery (scary, 2 min)
 - **Memory.** The night walk. She was not allowed to wake him, so she drew yellow arrows on the floor from her room to his study and followed them in the dark.
 - **Room.** A long, wide hall of pillars. The light goes out. The flashlight does not work here (it flickers off the moment the door closes). The only things visible are a thin **yellow chalk line** on the floor, glowing a little, and, now and then, the edges of pillars.

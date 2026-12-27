@@ -1,0 +1,6 @@
+{"id": 26, "title": "The Broken Mural", "world": 2, "difficulty": "Story", "complete": "flag:door_027_open",
+ "objectives": [
+  {"text": "Open Door 026", "done": "flag:door_026_entered", "hint": "On the river terrace, the arch with the lit eye, across from the pillars. Tap the stone."},
+  {"text": "Put the mural back together", "done": "flag:mural_done", "hint": "Start with the edges. Tap a piece on the ledge, then tap its place. The wrong piece will not stay."},
+  {"text": "Go back up to the court", "done": "flag:door_027_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

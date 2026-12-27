@@ -49,6 +49,15 @@ func make_ruin_materials() -> void:
 	clay.albedo_color = Color(0.56, 0.36, 0.27)
 	clay.roughness = 0.95
 	ResourceSaver.save(clay, MAT + "ruin_clay.tres")
+	for wax in [["wax_blue", Color(0.18, 0.34, 0.66)], ["wax_green", Color(0.16, 0.42, 0.22)], ["wax_red", Color(0.68, 0.16, 0.2)]]:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = wax[1]
+		m.roughness = 0.7
+		ResourceSaver.save(m, MAT + wax[0] + ".tres")
+	var tape := StandardMaterial3D.new()
+	tape.albedo_color = Color(0.68, 0.68, 0.66)
+	tape.roughness = 0.35
+	ResourceSaver.save(tape, MAT + "ruin_tape.tres")
 	var select := StandardMaterial3D.new()
 	select.albedo_color = Color(0.62, 0.74, 0.86)
 	select.emission_enabled = true

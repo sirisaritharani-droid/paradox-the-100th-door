@@ -11,6 +11,7 @@ const ROOMS := {
 	23: {"node": "Room023_Gate", "solved": "stone_free", "eva": "eva_023"},
 	24: {"node": "Room024_Watchers", "solved": "watchers_passed", "eva": "eva_024", "rect": [-4.0, 22.0, -16.0, 3.0]},
 	25: {"node": "Room025_Boats", "rect": [-4.0, 4.0, -30.0, 3.0]},
+	26: {"node": "Room026_Mural", "solved": "mural_done", "eva": "eva_026"},
 }
 const ROOM_RECT := [-4.0, 18.0, -16.0, 3.0]
 const TERRACE_REACH := 45.0      ## a court is drawn while the player is this near its middle
@@ -86,7 +87,7 @@ func _room(n: int, data: Dictionary) -> void:
 func _terraces() -> void:
 	for terrace: Node3D in [$Terrace1_OuterCourt, $Terrace2_RiverTerrace]:
 		var flat := player.global_position - terrace.global_position
-		terrace.visible = Vector2(flat.x, flat.z).length() < TERRACE_REACH and (terrace.name == "Terrace1_OuterCourt" or GameState.has_flag("door_025_entered"))
+		terrace.visible = Vector2(flat.x, flat.z).length() < TERRACE_REACH and (terrace.name == "Terrace1_OuterCourt" or GameState.has_flag("door_026_open") or GameState.has_flag("door_025_entered"))
 
 func _on_flag(flag: String) -> void:
 	_light_eyes()

@@ -45,5 +45,6 @@
   "evidence_record": {"title": "The experiment record", "kind": "print", "evidence": true, "text": "EXPERIMENT RECORD\n\nSUBJECT 000    [SEALED]\n\nSUBJECT 001    VOSS, ELIAS\nROLE           DIRECTOR\nADMITTED BY    VOSS, ELIAS\nADMITTED       17 YEARS AGO\nSESSION        12"},
   "evidence_sheet": {"title": "Your evidence, beside the record", "kind": "print", "evidence": false, "text": "(printed when the record is)"},
   "evidence_first_sun": {"title": "Scratch, very low on the gate", "kind": "note", "evidence": true, "world": 2, "text": "A sun with two legs, scratched into the stone no higher than your knee.\n\nUnder it, in neat grown-up lettering:\n\nage 4"},
-  "evidence_boat": {"title": "Writing on a paper boat", "kind": "note", "evidence": true, "world": 2, "text": "Wobbly crayon letters along the side:\n\nMARA\n\nThe R is leaning, as if it took two goes."}
+  "evidence_boat": {"title": "Writing on a paper boat", "kind": "note", "evidence": true, "world": 2, "text": "Wobbly crayon letters along the side:\n\nMARA\n\nThe R is leaning, as if it took two goes."},
+  "evidence_tape": {"title": "A strip of tape over the crack", "kind": "note", "evidence": true, "world": 2, "text": "Old tape across the mural, pressed down flat with a thumb.\n\nOn it, in small careful handwriting:\n\nMended. E."}
 }

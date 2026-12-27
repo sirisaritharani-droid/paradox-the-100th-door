@@ -24,6 +24,8 @@ const VIEWS := {
 	"w2_025_arcade": [Vector3(15.3, 0, 7.9), Vector3(32.76, 1.2, 19.26), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,stone_free,door_024_open,door_024_entered,watchers_passed,door_025_open,door_025_entered", "", false],
 	"w2_025_boat": [Vector3(26.45, 0, 15.39), Vector3(26.38, 0.2, 16.61), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,stone_free,door_024_open,door_024_entered,watchers_passed,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived", "", false],
 	"w2_court2": [Vector3(37.5, 4, 21.6), Vector3(52.0, 6.0, 16.0), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open", "", false],
+	"w2_026_room": [Vector3(56.9, 1, 4.65), Vector3(60.5, 2.4, 4.65), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_026_entered,eva_026_said", "", false],
+	"w2_026_done": [Vector3(58.3, 1, 4.65), Vector3(60.5, 2.9, 4.65), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_026_entered,eva_026_said,mural_done", "", false],
 	"w2_021_near": [Vector3(-11.0, 0, 8.6), Vector3(-13.4, 0.9, 6.8), W2, "", false],
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
 	"torch": [Vector3(-2.0, 0, 5.3), Vector3(-1.2, 1.1, 0), "intro", "flashlight", true],

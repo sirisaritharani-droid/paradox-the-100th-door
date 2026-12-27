@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,8 +124,8 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25]:
-		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in the first court" % n)
+	for n in [21, 22, 23, 24, 25, 26]:
+		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	# Yellow is Mara's. Nothing in the ruins may be yellow unless it is in the group mara_yellow.
 	var yellow := 0
@@ -148,21 +148,25 @@ func _test_scene() -> void:
 func _is_yellow(c: Color) -> bool:
 	return c.s > 0.35 and c.v > 0.25 and c.h > 0.09 and c.h < 0.21
 
+func _court_height(n: int) -> float:
+	return 4.0 if n >= 26 else 0.0
+
 ## Down the stair behind an arch, from the replay spot to just inside the room.
 func _go_down(n: int, area: String) -> void:
-	await _walk_local("Terrace1_OuterCourt/Gate%03d" % n, [[0.0, 1.4]])
-	await use(_at("Terrace1_OuterCourt/Gate%03d" % n, 0.0, 0.15, 1.4), "Open Door %03d" % n)
+	var gate := "%s/Gate%03d" % ["Terrace2_RiverTerrace" if n >= 26 else "Terrace1_OuterCourt", n]
+	await _walk_local(gate, [[0.0, 1.4]])
+	await use(_at(gate, 0.0, 0.15, 1.4), "Open Door %03d" % n)
 	await _frames(120)
 	check(GameState.has_flag("door_%03d_entered" % n), "the stone in the arch goes down")
 	await _walk_local(area, [[0.0, -0.6], [0.0, -7.5], [2.5, -7.5], [5.0, -7.5]])
-	check(game.world.get_node(area).visible and absf(player.global_position.y + 3.0) < 0.15, "down in the room of Door %03d" % n)
+	check(game.world.get_node(area).visible and absf(player.global_position.y - _court_height(n) + 3.0) < 0.15, "down in the room of Door %03d" % n)
 
 ## Back up the stair to the court, which is what finishes the door.
 func _go_up(n: int, area: String) -> void:
 	await _walk_local(area, [[5.0, -7.5], [0.0, -7.5], [0.0, -0.6], [0.0, 1.6]])
 	await _frames(5)
 	check(GameState.has_flag("door_%03d_open" % (n + 1)), "back up in the court, the next door opens")
-	check(absf(player.global_position.y) < 0.15, "on the court floor again")
+	check(absf(player.global_position.y - _court_height(n)) < 0.15, "on the court floor again")
 
 func _door_022() -> void:
 	# the rules
@@ -319,3 +323,57 @@ func _door_025() -> void:
 	var eye: MeshInstance3D = game.world.find_child("Arch026", true, false).get_node("Eye")
 	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the sixth arch's eye is lit")
 	await _after_door(25, "boat_floating")
+
+func _door_026() -> void:
+	# the rules: a piece stays only in its own place
+	var r := MuralPieces.new()
+	check(r.cols == 3 and r.rows == 2 and r.placed.size() == 6 and not r.solved(), "six pieces, none placed")
+	var homes := range(6).map(func(i): return r.slot_of(i))
+	homes.sort()
+	check(homes == range(6), "every place on the wall has its own piece")
+	check(not r.place(0, (r.slot_of(0) + 1) % 6) and not r.placed[0], "a wrong place is refused")
+	check(r.place(0, r.slot_of(0)) and not r.place(0, r.slot_of(0)), "a right piece stays, once")
+	for i in range(1, 6):
+		r.place(i, r.slot_of(i))
+	check(r.solved(), "all six make the picture")
+	_level_checks(26)
+	await _open_door(26)
+	await _go_down(26, "Room026_Mural")
+	var room: MuralRoom = game.world.find_child("MuralRoom", true, false)
+	check(GameState.has_flag("eva_026_said"), "E.V.A. speaks in the hall")
+	await _walk_local("Room026_Mural", [[10.3, -7.5]])
+	var piece := func(i: int) -> Node3D: return room.get_node("Piece%d" % i)
+	var slot := func(i: int) -> Vector3: return room.get_node("Slot%d" % i).global_position
+	var tape: Node3D = room.get_node("Tape")
+	check(not tape.visible, "there is no tape yet")
+	var home: Vector3 = piece.call(0).position
+	await use(piece.call(0).global_position, "Pick up the piece")
+	await use(piece.call(0).global_position, "Put it back")
+	await use(piece.call(0).global_position, "Pick up the piece")
+	await use(slot.call((room.puzzle.slot_of(0) + 1) % 6), "Set it here")
+	await _frames(40)
+	check(not room.puzzle.placed[0] and piece.call(0).position.distance_to(home) < 0.02 and room.held < 0, "a wrong piece drops back into the tray")
+	for i in 6:
+		await use(piece.call(i).global_position, "Pick up the piece")
+		await use(slot.call(room.puzzle.slot_of(i)), "Set it here")
+		await _frames(30)
+		check(room.puzzle.placed[i] and GameState.has_flag("mural_piece_%d" % i), "piece %d clicks in and stays" % i)
+	check(GameState.has_flag("mural_done"), "the mural is whole")
+	check(range(6).all(func(i): return piece.call(i).global_position.distance_to(slot.call(room.puzzle.slot_of(i))) < 0.05), "each piece in its place")
+	await _frames(60)
+	await use(tape.global_position, "tape")
+	check("evidence_tape" in Journal.found, "the tape is evidence")
+	game.document_view.close()
+	await _walk_local("Room026_Mural", [[5.0, -7.5]])
+	await _go_up(26, "Room026_Mural")
+	var eye: MeshInstance3D = game.world.find_child("Arch027", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the seventh arch's eye lights")
+	await _after_door(26, "mural_done")
+	# loaded again with the door done: the mural is still whole
+	_progress_w2(27, Replay.start_transform(26))
+	await _start()
+	await _frames(5)
+	room = game.world.find_child("MuralRoom", true, false)
+	check(room.puzzle.solved() and room.get_node("Tape").visible, "a loaded game finds the mural whole")
+	Narrative.clear()
+	game.free()

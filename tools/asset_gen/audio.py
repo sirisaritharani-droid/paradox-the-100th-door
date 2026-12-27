@@ -206,6 +206,12 @@ d=.6;t=T(d);save('sfx/boat_splash',verb(mixat(d,(0,bp(nz(.2),900,6000)*env(.2,.0
 d=14.;t=T(d);rn=bp(nz(d),1200,7000)*.16+bp(nz(d),200,900)*.1
 for k in range(520): rn+=mixat(d,(rng.random()*13.9,bp(nz(.02),2000,8000)*env(.02,.001,220)*rng.random()*.9))
 save('ambient/rain_ruin',loop(rn,1.5),.35,0)
+# Door 026: a stone click, paper tearing, a warm chord, and the hall's bed
+d=.25;save('sfx/mural_click',verb(mixat(d,(0,bp(nz(.04),900,4500)*env(.04,.001,90)),(.012,clang([520,830,1210],.18,26)*.5)),.15),.5)
+d=.5;t=T(d);save('sfx/paper_rip',mixat(d,(0,bp(nz(.34),1800,9000)*(rng.random(len(T(.34)))>.55)*np.sin(np.pi*T(.34)/.34)**.5),(.34,np.sin(2*np.pi*np.cumsum(90*np.exp(-6*T(.15))+40)/SR)*env(.15,.003,22)*1.2)),.4)
+d=3.4;t=T(d);save('sfx/warm_chord',verb(sum((np.sin(2*np.pi*f*t)+.25*np.sin(4*np.pi*f*t)*np.exp(-2*t))*np.minimum(t/(.04+.06*i),1) for i,f in enumerate((196.,246.9,293.7,392.)))*np.exp(-.9*t),.35),.45)
+d=14.;t=T(d);bed=bp(nz(d),70,300)*.18+.035*tone(98,d)*(.6+.4*np.sin(2*np.pi*t/9))+.018*tone(146.8,d)*(.5+.5*np.sin(2*np.pi*t/6+1))
+save('ambient/bed_mural',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

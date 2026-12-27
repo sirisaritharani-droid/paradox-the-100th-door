@@ -172,6 +172,13 @@
    "items": [
     "paper_boat"
    ]
+  },
+  "26": {
+   "world": 2,
+   "entry": "door_026_entered",
+   "at": [48.76, 4.02, 16.15],
+   "yaw": 0.0,
+   "items": []
   }
  }
 }

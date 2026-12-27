@@ -57,6 +57,7 @@ func _world() -> void:
 	_room_024()
 	_room_025()
 	_court_2()
+	_room_026()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -116,9 +117,10 @@ func _clay_sun(at: Node) -> void:
 
 ## The room behind an arch of terrace I: the stair down and the walls, with a light on the stair and one over the room.
 func _room(n: int, node_name: String, width: float, depth: float, material: String, ambience: String) -> Node3D:
-	var deg: float = ARCHES[n]
+	var high: bool = ARCHES_2.has(n)      # behind an arch of terrace II
+	var deg: float = ARCHES_2[n] if high else ARCHES[n]
 	var a := deg_to_rad(deg)
-	var r := stair_room(root, node_name, Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -deg, width, depth, 5.0, material)
+	var r := stair_room(root, node_name, (TERRACE_2 if high else Vector3.ZERO) + Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -deg, width, depth, 5.0, material)
 	for spot in [["StairLight", Vector3(0, 0.6, -5.0), 0.9, 8.0], ["RoomLight", Vector3(3.75 + width * 0.5, 1.6, -7.5), 1.0, 12.0]]:
 		var light := OmniLight3D.new()
 		light.light_color = Color(0.7, 0.86, 1.0)
@@ -304,6 +306,94 @@ func _room_025() -> void:
 	r.get_node("Ambience").set("inside", Transform3D(Basis(Vector3.UP, -a), r.position) * AABB(Vector3(-3, -0.5, -24), Vector3(6, 7, 23.5)))
 	r.get_node("Ambience").set("loudness", -10.0)
 
+## Door 026: a brick hall with a mural in six pieces, the pieces on a ledge under it, and old tape marks on the wall.
+func _room_026() -> void:
+	var r := _room(26, "Room026_Mural", 8.0, 7.0, "ruin_brick", "bed_mural")
+	var low := -ROOM_DROP
+	var wall := 3.75 + 8.0 - 0.15      # the face of the far wall
+	r.get_node("RoomLight").position = Vector3(wall - 2.4, 0.2, -7.5)
+	r.get_node("RoomLight").light_energy = 1.2
+	var room: Node3D = interactive(r, MuralRoom.new(), "MuralRoom", {}, Vector3.ZERO)
+	var middle := Vector3(wall, low + 1.92, -7.5)
+	var cell := MuralRoom.CELL
+	box(room, "Plate", Vector3(0.06, cell * 2.0 + 0.18, cell * 3.0 + 0.18), middle + Vector3(-0.03, 0, 0), "ruin_marble", 0.02)
+	var rules := MuralPieces.new()
+	for s in rules.cols * rules.rows:
+		var u := cell * (s % rules.cols - 1)
+		var v := cell * (0.5 - s / rules.cols)
+		box(room, "Recess", Vector3(0.004, cell - 0.02, cell - 0.02), middle + Vector3(-0.062, v, u), "ruin_slate", 0.001)
+		var slot: Node3D = interactive(room, MuralSlot.new(), "Slot%d" % s, {"index": s}, middle + Vector3(-0.085, v, u))
+		solid(slot, Vector3(0.02, cell - 0.02, cell - 0.02), Vector3.ZERO)
+	for i in rules.cols * rules.rows:
+		var s := rules.slot_of(i)
+		var piece: Node3D = interactive(room, MuralPiece.new(), "Piece%d" % i, {"index": i}, Vector3(wall - 0.55, low + 0.76, -7.5 + 0.5 * (i - 2.5)))
+		piece.scale = Vector3.ONE * MuralRoom.TRAY_SCALE
+		var glow := box(piece, "Glow", Vector3(0.02, cell + 0.08, cell + 0.08), Vector3(0.02, 0, 0), "ruin_select", 0.005)
+		glow.visible = false
+		box(piece, "Tile", Vector3(0.04, cell - 0.012, cell - 0.012), Vector3.ZERO, "ruin_paper", 0.008)
+		solid(piece, Vector3(0.05, cell - 0.01, cell - 0.01), Vector3.ZERO)
+		_mural_strokes(piece, Vector2(cell * (s % rules.cols - 1), cell * (0.5 - s / rules.cols)))
+	# the ledge the loose pieces stand on
+	block(r, "Ledge", Vector3(0.36, 0.1, 3.2), Vector3(wall - 0.52, low + 0.49, -7.5), "ruin_marble")
+	for z in [-1.4, 1.4]:
+		block(r, "LedgeFoot", Vector3(0.3, 0.44, 0.2), Vector3(wall - 0.5, low + 0.22, -7.5 + z), "ruin_slate")
+	# old tape marks carved in the wall, where it was mended before
+	for mark in [[-1.5, 0.55, 35.0], [1.45, 0.68, -28.0], [-1.42, -0.6, -40.0], [1.55, -0.45, 22.0], [0.2, 0.98, 6.0]]:
+		box(r, "TapeMark", Vector3(0.008, 0.08, 0.34), middle + Vector3(-0.004, mark[1], mark[0]), "ruin_marble", 0.002, Vector3(mark[2], 0, 0))
+	# once it is whole: a strip of tape over one crack, in his hand
+	var tape: Node3D = interactive(room, MuralTape.new(), "Tape", {"clue": "evidence_tape", "prompt": "Look at the strip of tape"}, middle + Vector3(-0.132, 0.44, cell * 0.5))
+	box(tape, "Strip", Vector3(0.004, 0.11, 0.36), Vector3.ZERO, "ruin_tape", 0.001, Vector3(-7, 0, 0))
+	label(tape, "Mended. E.", Vector3(-0.005, 0, 0), Vector3(-7, -90, 0), 0.064, Color(0.1, 0.12, 0.2), "caveat-latin-500-normal", false)
+	solid(tape, Vector3(0.012, 0.12, 0.36), Vector3.ZERO)
+
+## The part of her picture that falls on one piece. `at` is the piece's middle in the picture (u to the right, v up).
+## Her first sun with legs (Door 021), and round it things only one piece has: cloud, birds, house, flower.
+func _mural_strokes(piece: Node3D, at: Vector2) -> void:
+	var half := MuralRoom.CELL * 0.5 - 0.02
+	var window := PackedVector2Array([at + Vector2(-half, -half), at + Vector2(half, -half), at + Vector2(half, half), at + Vector2(-half, half)])
+	var lines := []      # [material, width, points]
+	var sun := Vector2(0, 0.14)
+	var ring := []
+	for i in 15:
+		var t := TAU * i / 14.0
+		ring.append(sun + Vector2(cos(t), sin(t)) * (0.26 + 0.022 * sin((i % 14) * 2.3)))
+	lines.append(["mara_crayon", 0.034, ring])
+	for i in 10:
+		var t := TAU * i / 10.0 + 0.1
+		if sin(t) > -0.6:
+			lines.append(["mara_crayon", 0.034, [sun + Vector2(cos(t), sin(t)) * 0.32, sun + Vector2(cos(t), sin(t)) * 0.48]])
+	for x in [-1.0, 1.0]:
+		lines.append(["mara_crayon", 0.034, [Vector2(x * 0.1, -0.11), Vector2(x * 0.15, -0.55), Vector2(x * 0.26, -0.55)]])
+	lines.append(["wax_blue", 0.028, [Vector2(-0.94, 0.30), Vector2(-0.98, 0.35), Vector2(-0.96, 0.41), Vector2(-0.90, 0.43), Vector2(-0.86, 0.42), Vector2(-0.84, 0.49), Vector2(-0.78, 0.54), Vector2(-0.70, 0.54), Vector2(-0.65, 0.49), Vector2(-0.64, 0.45), Vector2(-0.58, 0.47), Vector2(-0.52, 0.44), Vector2(-0.50, 0.38), Vector2(-0.53, 0.32), Vector2(-0.58, 0.30), Vector2(-0.94, 0.30)]])
+	for bird in [[Vector2(0.66, 0.46), 1.0], [Vector2(0.86, 0.22), 0.65]]:
+		var c: Vector2 = bird[0]
+		var k: float = bird[1]
+		lines.append(["ruin_eye_off", 0.022, [c + Vector2(-0.16, 0) * k, c + Vector2(-0.08, 0.08) * k, c, c + Vector2(0.08, 0.08) * k, c + Vector2(0.16, 0) * k]])
+	lines.append(["ruin_clay", 0.032, [Vector2(-0.92, -0.58), Vector2(-0.92, -0.26), Vector2(-0.54, -0.26), Vector2(-0.54, -0.58)]])
+	lines.append(["wax_red", 0.032, [Vector2(-0.97, -0.26), Vector2(-0.73, -0.06), Vector2(-0.49, -0.26), Vector2(-0.97, -0.26)]])
+	lines.append(["ruin_clay", 0.026, [Vector2(-0.78, -0.58), Vector2(-0.78, -0.42), Vector2(-0.68, -0.42), Vector2(-0.68, -0.58)]])
+	var head := Vector2(0.74, -0.24)
+	lines.append(["wax_green", 0.028, [Vector2(0.72, -0.6), head + Vector2(0, -0.1)]])
+	lines.append(["wax_green", 0.028, [Vector2(0.73, -0.46), Vector2(0.86, -0.38), Vector2(0.74, -0.42)]])
+	for i in 5:
+		var t := TAU * i / 5.0 + 0.3
+		lines.append(["wax_red", 0.03, [head, head + Vector2(cos(t - 0.35), sin(t - 0.35)) * 0.13, head + Vector2(cos(t + 0.35), sin(t + 0.35)) * 0.13, head]])
+	var ground := []
+	for i in 23:
+		ground.append(Vector2(-1.04 + 2.08 * i / 22.0, -0.61 + 0.018 * sin(i * 1.9)))
+	lines.append(["wax_green", 0.03, ground])
+	for line in lines:
+		for part in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array(line[2]), window):
+			for k in part.size() - 1:
+				if part[k].distance_to(part[k + 1]) < 0.008:
+					continue
+				var a := Vector3(-0.022, part[k].y - at.y, part[k].x - at.x)
+				var b := Vector3(-0.022, part[k + 1].y - at.y, part[k + 1].x - at.x)
+				if line[0] == "mara_crayon":
+					crayon(piece, a, b, line[1])
+				else:
+					rod(piece, "Wax", a, b, line[1] * 0.5, line[0], 6).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 ## A folded paper boat, long in z, with MARA on the side that faces the walkway (-x), in her crayon.
 func _paper_boat(at: Node) -> void:
 	box(at, "Hull", Vector3(0.18, 0.1, 0.34), Vector3.ZERO, "ruin_paper", 0.004)
@@ -363,6 +453,10 @@ func _court_2() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
+		if n == 26:
+			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
+			gate_stone(gate)
+			continue
 		var behind := Vector3(sin(a) * (COURT + 0.9), 1.7, -cos(a) * (COURT + 0.9))
 		solid(r, Vector3(2.4, 3.4, 0.5), behind, Vector3(0, -deg, 0))
 		box(r, "Sealed%03d" % n, Vector3(2.4, 3.4, 0.2), behind, "ruin_slate", 0.03, Vector3(0, -deg, 0))
