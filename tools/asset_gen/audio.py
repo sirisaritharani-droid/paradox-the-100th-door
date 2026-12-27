@@ -264,6 +264,12 @@ d=.55;t=T(d);save('sfx/crayon_scratch',bp(nz(d),900,3800)*(.45+.55*rng.random(le
 d=4.5;t=T(d);save('sfx/long_note',verb((tone(784,d)+.45*tone(1176,d)+.25*tone(1568,d))*np.minimum(t/.08,1)*np.exp(-.55*t),.35),.4)
 d=14.;t=T(d);bed=bp(nz(d),50,190)*.15+.016*tone(110,d)*(.6+.4*np.sin(2*np.pi*t/10))
 save('ambient/bed_oneline',loop(bed,1.5),.2,0)
+# Door 035: a ring lifted, a hollow ring-down on the pole, a chime, and the tall room's bed
+d=.18;save('sfx/ring_clack',verb(mixat(d,(0,bp(nz(.025),1500,6000)*env(.025,.001,150)),(.003,clang([640,1010],.14,32)*.5)),.1),.45)
+d=.7;t=T(d);save('sfx/ring_down',verb(clang([262,414,690],d,7)*np.minimum(t/.003,1)+mixat(d,(.09,clang([270,430],.2,20)*.4),(.16,clang([268,426],.15,26)*.2)),.18),.5)
+d=1.4;t=T(d);save('sfx/ring_chime',verb((tone(659.3,d,3.5)+.4*tone(1318.5,d,5))*np.minimum(t/.008,1),.3),.4)
+d=14.;t=T(d);bed=bp(nz(d),55,210)*.14+.017*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/11))
+save('ambient/bed_rings',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

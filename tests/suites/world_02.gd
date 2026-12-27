@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -713,3 +713,54 @@ func _door_034() -> void:
 	await _walk_local("Room034_OneLine", [[5.0, -7.5]])
 	await _go_up(34, "Room034_OneLine")
 	await _after_door(34, "house_drawn")
+
+func _hanoi(count: int, from: int, to: int, spare: int, out: Array) -> void:
+	if count == 0:
+		return
+	_hanoi(count - 1, from, spare, to, out)
+	out.append([from, to])
+	_hanoi(count - 1, spare, to, from, out)
+
+func _door_035() -> void:
+	# the rules
+	var p := RingTower.new()
+	check(p.par() == 15, "the fewest moves, found by search, is fifteen")
+	check(p.lift(0) and p.drop(1) and p.moves == 1 and p.lift(0) and not p.drop(1) and p.poles[0] == [4, 3, 2] and p.moves == 1, "a bigger ring will not sit on a smaller one")
+	check(p.lift(0) and p.drop(0) and p.moves == 1 and not p.lift(2), "putting one back is not a move, and an empty pole gives nothing")
+	var answer := []
+	_hanoi(4, 0, 2, 1, answer)
+	var q := RingTower.new()
+	for m in answer:
+		q.lift(m[0])
+		q.drop(m[1])
+	check(q.solved() and q.moves == 15, "fifteen moves finish it")
+	_level_checks(35)
+	await _open_door(35)
+	await _go_down(35, "Room035_Rings")
+	var room: RingRoom = game.world.find_child("RingRoom", true, false)
+	check(GameState.has_flag("eva_035_said"), "E.V.A. speaks in the room")
+	await _walk_local("Room035_Rings", [[RingRoom.TABLE_X - 1.1, -7.5]])
+	var tap := func(pole: int, expected: String):
+		await use(room.get_node("Pole%d" % pole).global_position + Vector3(0, 0.25, 0), expected)
+		await _until(func(): return not room.moving, 3.0)
+		await _frames(2)
+	await tap.call(0, "Lift the top ring")
+	await tap.call(1, "Set the ring here")
+	await tap.call(0, "Lift the top ring")
+	await tap.call(1, "Set the ring here")
+	check(room.puzzle.poles == [[4, 3, 2], [1], []] and room.ring(2).position.distance_to(room.rest(2)) < 0.01, "the bigger ring comes back")
+	await tap.call(1, "Lift the top ring")
+	await tap.call(0, "Set the ring here")
+	check(room.puzzle.poles[0] == [4, 3, 2, 1] and room.get_node("Count").text.contains("Moves: 2") and room.get_node("Count").text.contains("15"), "the counter counts, and shows the fewest")
+	for m in answer:
+		await tap.call(m[0], "Lift the top ring")
+		await tap.call(m[1], "Set the ring here")
+	check(GameState.has_flag("rings_moved") and room.puzzle.poles[2] == [4, 3, 2, 1], "all four rings are on the right pole")
+	var slab: Node3D = game.world.find_child("Slab036", true, false)
+	check(slab.visible, "the stair to the fourth terrace is still shut")
+	await _walk_local("Room035_Rings", [[5.0, -7.5]])
+	await _go_up(35, "Room035_Rings")
+	check(await _until(func(): return not slab.visible, 6.0), "its slab goes down")
+	await walk([[96.0, 41.0], [100.0, 43.0], [100.0, 46.2]])
+	check(absf(player.global_position.y - 8.8) < 0.2, "and the first steps up can be climbed")
+	await _after_door(35, "rings_moved")

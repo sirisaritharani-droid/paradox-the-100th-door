@@ -1,0 +1,6 @@
+{"id": 35, "title": "The Rings", "world": 2, "difficulty": "Story", "complete": "flag:door_036_open",
+ "objectives": [
+  {"text": "Open Door 035", "done": "flag:door_035_entered", "hint": "On the third terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Move all four rings to the right pole", "done": "flag:rings_moved", "hint": "A big ring can never sit on a small one. Move the small ring first, and keep moving it. Tap a pole to lift, then a pole to set down."},
+  {"text": "Go back up to the court", "done": "flag:door_036_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

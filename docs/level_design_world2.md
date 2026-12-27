@@ -391,6 +391,10 @@ Undrawn lines are pale stone and drawn ones light up white. A white ring marks t
 - **Sounds.** Ring clack, a hollow ring-down on the pole, a rising chime for each ring.
 - **Unlocks.** `door_036_open` and the terrace IV stair (the slab slides back).
 
+### Door 035 as built
+
+A bigger ring sent onto a smaller one hovers over it and goes back to its own pole, which is not counted as a move. The slab opens a few steps south of the third terrace that end at a wall, because terrace IV is not built yet. Door 027's gallery walls were lowered to 3.6 m so they no longer rise into the rooms above.
+
 ### Door 036: Crayons (story, 1-2 min)
 - **Memory.** Her crayon box. Every colour was whole except the yellow, worn to a stub.
 - **Room.** A big stone box the size of a table, lid open, filled with huge crayons, each as tall as the player's knee. They are white, blue, pink, green, red-brown and grey. In the corner is one very small thing: a **yellow stub**, worn to a point.
