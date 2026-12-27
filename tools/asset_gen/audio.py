@@ -225,6 +225,16 @@ d=1.4;t=T(d);save('sfx/stone_growl',verb((bp(nz(d),45,220)*1.6+np.sin(2*np.pi*np
 d=2.4;t=T(d);save('sfx/ferry_sigh',verb(bp(nz(d),250,1000,3)*np.sin(np.pi*t/d)**2+.12*(tone(196,d)+tone(293.7,d))*np.sin(np.pi*t/d)**2,.35),.3)
 d=14.;t=T(d);bed=bp(nz(d),50,200)*.2+bp(nz(d),300,900)*.05*(.5+.5*np.sin(2*np.pi*t/6))+.02*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/13))
 save('ambient/bed_ferry',loop(bed,1.5),.2,0)
+# Door 029: cloth rustling as the view rises, and the square: a murmur and a far carousel (an original little waltz)
+d=2.0;t=T(d);save('sfx/cloth_rise',bp(nz(d),700,5000)*(.35+.65*np.abs(np.sin(2*np.pi*3.3*t+2*np.sin(2*np.pi*1.1*t))))**2*np.sin(np.pi*t/d),.3)
+d=14.4;t=T(d);bed=bp(nz(d),250,900)*.09*(.7+.3*np.sin(2*np.pi*t/4.7))+bp(nz(d),900,2200)*.022*(.5+.5*np.sin(2*np.pi*t/3.1+1))
+tune=[523.3,659.3,784,698.5,659.3,587.3,587.3,698.5,880,784,698.5,659.3,523.3,659.3,784,880,784,659.3,698.5,587.3,493.9,523.3,0,0]
+far=np.zeros(len(t))
+for k,f in enumerate(tune):
+    if f: far+=mixat(d,(k*.6,(tone(f,.9,4)+.3*tone(f*2,.9,6))*np.minimum(T(.9)/.012,1)))
+for k in range(24): far+=mixat(d,(k*.6,tone((130.8,196,196)[k%3]*(1,1,1,1.122)[(k//6)%4],.5,7)*.5*np.minimum(T(.5)/.01,1)))
+bed+=verb(bp(far,300,2400),.6)[:len(t)]*.035
+save('ambient/bed_fair',loop(bed,1.2),.25,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

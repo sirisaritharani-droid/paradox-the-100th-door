@@ -308,6 +308,13 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Sounds.** A crowd murmur, a distant carousel tune, rustling cloth as the camera rises.
 - **Clue.** `evidence_mitten` (a small yellow mitten on the figure's hand).
 
+### Door 029 as built
+- The square is down the stair behind the ninth arch, 26 by 12 m, under the open sky, with a little over 200 stone people.
+- Reaching the small figure raises the eye to 2.4 m over about three seconds. It stays up while the player is in the square.
+- "The stair" is the one back to the court: two tall lamps light over its doorway when the eye is lifted.
+- The mitten is looked at by tapping the small figure.
+- The crowd is three batched meshes and one body of posts, so it costs little. Their places are kept by `scatter.gd`, because a MultiMesh built headless keeps none. Scripts `fair_square.gd`, `fair_child.gd`. Sounds `cloth_rise`, `bed_fair`.
+
 ### Door 030: The Rolling Stone (puzzle, 3-4 min)
 - **Memory.** The park hill. She and he raced pebbles down chalk tracks she drew, with leaves for ramps.
 - **Room.** A tall stone board on the wall, 6 columns by 5 rows of slots, like a pinball board. A stone ball waits at the top left. A bowl waits at the bottom right. A tray holds three ramps (two leaning one way, one the other) and one bridge.

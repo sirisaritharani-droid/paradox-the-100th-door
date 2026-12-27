@@ -1,0 +1,6 @@
+{"id": 29, "title": "Shoulders", "world": 2, "difficulty": "Story", "complete": "flag:door_030_open",
+ "objectives": [
+  {"text": "Open Door 029", "done": "flag:door_029_entered", "hint": "On the river terrace, the next arch with the lit eye. Tap the stone."},
+  {"text": "Find the small figure in the crowd", "done": "flag:figure_found", "hint": "It stands alone, towards the far end and to one side. It is the only one with any colour."},
+  {"text": "Walk to the stair", "done": "flag:door_030_open", "hint": "The lamps mark it. Go back through the doorway and up to the court."}
+ ]}

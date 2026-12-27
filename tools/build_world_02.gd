@@ -60,6 +60,7 @@ func _world() -> void:
 	_room_026()
 	_room_027()
 	_room_028()
+	_room_029()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -503,6 +504,80 @@ func _ferry_figure(at: Node, i: int) -> void:
 				var leaf := mesh(at, "Leaf", SphereMesh.new(), "ruin_moss", Vector3(cos(t) * 0.07, 0.08, sin(t) * 0.07), Vector3(0, -rad_to_deg(t), -28.0))
 				leaf.scale = Vector3(0.05, 0.17, 0.13)
 
+## Door 029: a market square full of stone people, as a child draws them, and one small one in a yellow coat.
+func _room_029() -> void:
+	var r := _room(29, "Room029_Square", 26.0, 12.0, "ruin_brick", "bed_fair")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(FairSquare.CHILD.x - 3.0, 1.8, -7.5)
+	r.get_node("RoomLight").omni_range = 20.0
+	r.get_node("RoomLight").light_energy = 1.4
+	var square: Node3D = interactive(r, FairSquare.new(), "FairSquare", {}, Vector3.ZERO)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 29
+	# where they stand: a loose grid, leaving the way from the doorway and room round the small one
+	var spots: Array[Vector2] = []
+	var way := [Vector2(3.75, -7.5), Vector2(FairSquare.CHILD.x, -7.5), FairSquare.CHILD]
+	for col in 23:
+		for row in 11:
+			var p := Vector2(4.9 + 1.08 * col + rng.randf_range(-0.07, 0.07), -12.9 + 1.08 * row + rng.randf_range(-0.07, 0.07))
+			var clear := p.distance_to(FairSquare.CHILD) > 1.9
+			for i in way.size() - 1:
+				clear = clear and p.distance_to(Geometry2D.get_closest_point_to_segment(p, way[i], way[i + 1])) > 0.68
+			if clear:
+				spots.append(p)
+	var crowd := group(square, "Crowd")
+	var body := Geo.lathe([Vector2(0.19, 0.0), Vector2(0.07, 0.85), Vector2(0.09, 1.05), Vector2(0.001, 1.1)])
+	var head := SphereMesh.new()
+	head.radius = 0.5
+	head.height = 1.0
+	head.radial_segments = 12
+	head.rings = 6
+	var arm := CylinderMesh.new()
+	arm.top_radius = 0.02
+	arm.bottom_radius = 0.02
+	arm.height = 0.46
+	arm.radial_segments = 5
+	arm.rings = 1
+	var parts := {"Bodies": [body, "ruin_slate", []], "Heads": [head, "ruin_marble", []], "Arms": [arm, "ruin_slate", []]}
+	var post := CylinderShape3D.new()
+	post.radius = 0.15
+	post.height = 1.7
+	var bodies := StaticBody3D.new()
+	put(crowd, bodies, "Posts")
+	for p in spots:
+		var tall := rng.randf_range(0.85, 1.25)
+		var at := Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)), Vector3(p.x, low, p.y))
+		parts.Bodies[2].append(at * Transform3D(Basis.from_scale(Vector3(1, tall, 1)), Vector3.ZERO))
+		parts.Heads[2].append(at * Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(0.27, 0.36)), Vector3(0, 1.1 * tall + 0.13, 0)))
+		for side in [-1.0, 1.0]:
+			parts.Arms[2].append(at * Transform3D(Basis(Vector3.BACK, side * rng.randf_range(0.6, 2.3)), Vector3(side * 0.2, 0.86 * tall, 0)))
+		var shape := CollisionShape3D.new()
+		shape.shape = post
+		put(bodies, shape, "Post", Vector3(p.x, low + 0.85, p.y))
+	for id in parts:
+		scatter(crowd, id, parts[id][0], parts[id][2]).material_override = mat(parts[id][1])
+	# the small one, alone, facing the way the player comes
+	var child: Node3D = interactive(square, FairChild.new(), "Child", {"clue": "evidence_mitten", "prompt": "Look at the yellow mitten"}, Vector3(FairSquare.CHILD.x, low, FairSquare.CHILD.y), -35.0)
+	var coat := lathe(child, "Coat", [Vector2(0.17, 0.12), Vector2(0.07, 0.6), Vector2(0.075, 0.68), Vector2(0.001, 0.7)], "mara_coat")
+	coat.add_to_group("mara_yellow", true)
+	mesh(child, "Head", SphereMesh.new(), "ruin_marble", Vector3(0, 0.82, 0)).scale = Vector3.ONE * 0.24
+	for z in [-0.06, 0.06]:
+		rod(child, "Leg", Vector3(0, 0.0, z), Vector3(0, 0.16, z), 0.028, "ruin_slate", 6)
+	for z in [-1.0, 1.0]:
+		var sleeve := rod(child, "Sleeve", Vector3(0, 0.56, z * 0.08), Vector3(-0.03, 0.34, z * 0.2), 0.028, "mara_coat", 6)
+		sleeve.add_to_group("mara_yellow", true)
+	var mitten := mesh(child, "Mitten", SphereMesh.new(), "mara_coat", Vector3(-0.04, 0.3, 0.215))
+	mitten.scale = Vector3(0.09, 0.11, 0.08)
+	mitten.add_to_group("mara_yellow", true)
+	solid(child, Vector3(0.4, 0.98, 0.5), Vector3(0, 0.49, 0))
+	# the way up, lit once the player can see it
+	var lamps := group(square, "StairLamps")
+	lamps.visible = false
+	for z in [-9.1, -5.9]:
+		box(lamps, "Stem", Vector3(0.16, 2.9, 0.16), Vector3(4.05, low + 1.45, z), "ruin_marble", 0.02)
+		var flame := mesh(lamps, "Fire", SphereMesh.new(), "moon_fire", Vector3(4.05, low + 3.15, z))
+		flame.scale = Vector3(0.34, 0.5, 0.34)
+
 ## A folded paper boat, long in z, with MARA on the side that faces the walkway (-x), in her crayon.
 func _paper_boat(at: Node) -> void:
 	box(at, "Hull", Vector3(0.18, 0.1, 0.34), Vector3.ZERO, "ruin_paper", 0.004)
@@ -562,7 +637,7 @@ func _court_2() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
-		if n in [26, 27, 28]:
+		if n in [26, 27, 28, 29]:
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue

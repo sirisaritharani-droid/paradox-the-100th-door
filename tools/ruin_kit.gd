@@ -68,6 +68,13 @@ func make_ruin_materials() -> void:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_color = flat[1]
 		ResourceSaver.save(m, MAT + flat[0] + ".tres")
+	var coat := StandardMaterial3D.new()      # her coat (Door 029): yellow, like all that is hers
+	coat.albedo_color = Color(0.93, 0.70, 0.20)
+	coat.roughness = 0.8
+	coat.emission_enabled = true
+	coat.emission = Color(0.93, 0.70, 0.20)
+	coat.emission_energy_multiplier = 0.25
+	ResourceSaver.save(coat, MAT + "mara_coat.tres")
 	var select := StandardMaterial3D.new()
 	select.albedo_color = Color(0.62, 0.74, 0.86)
 	select.emission_enabled = true
@@ -167,6 +174,17 @@ func disc(at: Node, node_name: String, radius: float, material: String) -> void:
 	shape.shape.radius = radius
 	shape.shape.height = 0.2
 	put(body, shape, "Shape")
+
+## Many copies of one mesh, placed when the scene is loaded (see scatter.gd).
+func scatter(at: Node, node_name: String, shape: Mesh, places: Array) -> Scatter:
+	var many := Scatter.new()
+	many.multimesh = MultiMesh.new()
+	many.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	many.multimesh.mesh = shape
+	many.places.assign(places)
+	many.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	put(at, many, node_name)
+	return many
 
 ## A block that stops the player and is seen.
 func block(at: Node, node_name: String, size: Vector3, pos: Vector3, material: String) -> void:

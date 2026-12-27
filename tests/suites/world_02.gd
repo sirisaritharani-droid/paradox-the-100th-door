@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	# Yellow is Mara's. Nothing in the ruins may be yellow unless it is in the group mara_yellow.
@@ -465,3 +465,28 @@ func _door_028() -> void:
 	check(game.world.find_child("FerryRoom", true, false).puzzle.solved(), "a loaded game finds them across")
 	Narrative.clear()
 	game.free()
+
+func _door_029() -> void:
+	_level_checks(29)
+	await _open_door(29)
+	await _go_down(29, "Room029_Square")
+	var square: FairSquare = game.world.find_child("FairSquare", true, false)
+	var crowd: Scatter = square.get_node("Crowd/Bodies")
+	check(crowd.places.size() >= 200 and crowd.multimesh.instance_count == crowd.places.size(), "hundreds of stone people, found %d" % crowd.places.size())
+	check(crowd.places.all(func(t): return t.origin.y < -2.9 and t.origin.x > 3.75), "each standing on the square's floor")
+	check(not GameState.has_flag("eva_029_said") and not square.get_node("StairLamps").visible, "E.V.A. waits, and the way up is unlit")
+	var eye := func() -> float: return player.camera.global_position.y - player.global_position.y
+	check(absf(eye.call() - Player.EYE) < 0.05, "eyes at their usual height")
+	await _walk_local("Room029_Square", [[FairSquare.CHILD.x, -7.5], [FairSquare.CHILD.x, FairSquare.CHILD.y + 1.2]])
+	check(GameState.has_flag("figure_found"), "the small figure is found")
+	check(await _until(func(): return absf(eye.call() - FairSquare.HIGH) < 0.05, 6.0), "and the player is lifted to see over the crowd")
+	check(GameState.has_flag("eva_029_said") and square.get_node("StairLamps").visible, "E.V.A. speaks and the way up is lit")
+	await use(square.get_node("Child").global_position + Vector3(0, 0.75, 0), "mitten")
+	check("evidence_mitten" in Journal.found, "the mitten is evidence")
+	game.document_view.close()
+	await _walk_local("Room029_Square", [[FairSquare.CHILD.x, -7.5], [5.0, -7.5]])
+	await _go_up(29, "Room029_Square")
+	check(await _until(func(): return absf(eye.call() - Player.EYE) < 0.05 and player.eye_override < 0.0, 5.0), "set down again on the way out")
+	var eye_mesh: MeshInstance3D = game.world.find_child("Arch030", true, false).get_node("Eye")
+	check(eye_mesh.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the tenth arch's eye lights")
+	await _after_door(29, "figure_found")
