@@ -29,11 +29,13 @@ func _test_replay() -> void:
 	tiles[9].pressed.emit()
 	check(picked == [9, 0], "a finished door replays; the current door just returns to the game")
 	panel.free()
+	SaveManager.player = 1      # the menu proper is shown once someone is playing; before that it asks who
 	var menu: Node = load("res://scenes/main/main_menu.tscn").instantiate()
 	add_child(menu)
 	await _frames(2)
 	check(menu.find_children("*", "Button", true, false).any(func(b): return b.text == "Doors"), "the main menu has a Doors button")
 	menu.free()
+	SaveManager.player = 0
 
 	# the pause menu, then a replay of Door 009 begun from it
 	await _start()

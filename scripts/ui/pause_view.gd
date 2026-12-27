@@ -17,7 +17,7 @@ func build() -> void:
 	_tabs.custom_minimum_size.x = 260
 	add_child(_tabs)
 	_back.visible = false
-	for item in [["Resume", close], ["Journal", func(): show_page("journal")], ["Inventory", func(): show_page("inventory")], ["Doors", func(): show_page("doors")], ["Settings", func(): show_page("settings")], ["Save game", _save], ["Quit to menu", _quit]]:
+	for item in [["Resume", close], ["Journal", func(): show_page("journal")], ["Inventory", func(): show_page("inventory")], ["Doors", func(): show_page("doors")], ["Settings", func(): show_page("settings")], ["Save game", _save], ["Switch player", _switch], ["Quit to menu", _quit]]:
 		var b := UiKit.button(item[0], item[1], 32)
 		b.name = item[0].replace(" ", "")
 		_tabs.add_child(b)
@@ -46,6 +46,15 @@ func _input(event: InputEvent) -> void:
 func _quit() -> void:
 	Replay.restore()       # leaving in the middle of a replay puts the real progress back first
 	_save()
+	quit_to_menu.emit()
+
+## Saves first, and stays put if the game could not be saved.
+func _switch() -> void:
+	Replay.restore()
+	if not SaveManager.save_game(player):
+		show_page("save_failed")
+		return
+	Profiles.ask = true
 	quit_to_menu.emit()
 
 func open() -> void:

@@ -1,14 +1,16 @@
 extends Node
-## Writes one JSON file per slot. Bump VERSION and extend _upgrade() when the format changes.
+## Writes one JSON file per player (see profiles.gd). Bump VERSION and extend _upgrade() when the format changes.
 
 const VERSION := 1
+var root := "user://"     ## the folder saves live in: the tests and the picture tool use their own
+var player := 0           ## whose game this is (Profiles). 0: nobody, and the numbered slot is used
 var slot := 0
 
-func path(s := slot) -> String:
-	return "user://save_%d.json" % s
+func path() -> String:
+	return root + ("player_%d.json" % player if player > 0 else "save_%d.json" % slot)
 
 func exists() -> bool:
-	return not _read().is_empty()
+	return not read().is_empty()
 
 func save_game(player: Node3D = null) -> bool:
 	if Replay.active:      # a replay never writes to the real save
@@ -34,7 +36,7 @@ func save_game(player: Node3D = null) -> bool:
 	return DirAccess.rename_absolute(path() + ".tmp", path()) == OK
 
 func load_game() -> bool:
-	var data := _read()
+	var data := read()
 	if data.is_empty():
 		return false
 	new_game()
@@ -52,11 +54,12 @@ func new_game() -> void:
 	Journal.found = []
 	Narrative.clear()
 
-func _read() -> Dictionary:
-	if not FileAccess.file_exists(path()):
+## A save file's contents, or nothing if it is not there or cannot be read.
+func read(file := path()) -> Dictionary:
+	if not FileAccess.file_exists(file):
 		return {}
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path())) != OK or not json.data is Dictionary:
+	if json.parse(FileAccess.get_file_as_string(file)) != OK or not json.data is Dictionary:
 		return {}
 	for key in ["version", "flags", "items", "clues", "play_time", "player"]:
 		if not json.data.has(key):

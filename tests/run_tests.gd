@@ -18,7 +18,9 @@ const ORDER := ["shared", "world_01", "world_02", "bridge"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	SaveManager.slot = 99      # never touch a real save
+	SaveManager.root = "user://tests/"      # never touch a real save or the real list of players
+	DirAccess.make_dir_recursive_absolute(SaveManager.root)
+	SaveManager.slot = 99
 	DirAccess.remove_absolute(SaveManager.path())   # a killed run can leave slot 99 behind
 	var only := 0
 	var wanted: Array = []

@@ -283,9 +283,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var args := OS.get_cmdline_user_args()
 	var folder: String = args[0]
-	var wanted: Array = Array(args[1].split(",")) if args.size() > 1 else VIEWS.keys() + ["menu", "ending"]
+	SaveManager.root = "user://shots/"      # the worlds save by themselves: never over a real game
+	DirAccess.make_dir_recursive_absolute(SaveManager.root)
+	var wanted: Array = Array(args[1].split(",")) if args.size() > 1 else VIEWS.keys() + ["menu", "players", "ending"]
 	for id in wanted:
-		if id in ["menu", "ending"]:
+		if id in ["menu", "players", "ending"]:
 			await _screen(folder, id)
 			continue
 		SaveManager.new_game()
@@ -318,7 +320,8 @@ func _ready() -> void:
 	get_tree().quit()
 
 func _screen(folder: String, id: String) -> void:
-	var menu: Node = load("res://scenes/main/%s.tscn" % {"menu": "main_menu", "ending": "ending"}[id]).instantiate()
+	_pretend_players(id == "menu")
+	var menu: Node = load("res://scenes/main/%s.tscn" % {"menu": "main_menu", "players": "main_menu", "ending": "ending"}[id]).instantiate()
 	add_child(menu)
 	for i in 14:
 		await get_tree().process_frame
@@ -326,3 +329,16 @@ func _screen(folder: String, id: String) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
 	print("shot ", id)
 	menu.free()
+
+## Two made-up players for the menu pictures; `chosen` puts the first one in play.
+func _pretend_players(chosen: bool) -> void:
+	for f in DirAccess.get_files_at(SaveManager.root):
+		DirAccess.remove_absolute(SaveManager.root + f)
+	SaveManager.player = 0
+	var ids := [Profiles.add("Player 1"), Profiles.add("Sixteen letters!")]
+	SaveManager.player = ids[0]
+	SaveManager.new_game()
+	GameState.flags["intro"] = true
+	GameState.play_time = 4300.0
+	SaveManager.save_game()
+	SaveManager.player = ids[0] if chosen else 0
