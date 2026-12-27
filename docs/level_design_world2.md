@@ -405,6 +405,10 @@ A bigger ring sent onto a smaller one hovers over it and goes back to its own po
 - **Clue.** `evidence_crayon_stub` (item and clue). It is the only usable item in World 2: it is shown in the inventory and is used in Door 039.
 - **Yellow.** The stub is the only yellow in the room.
 
+### Door 036 as built
+
+Terrace IV (the Archive) was built as part of this door: its court, the arches for 036 to 040 (040 is still sealed) and the long stair and bridge south from terrace III. The sky now follows the player, so the moon stays in view from the far terrace. Door 034's walls were lowered to 3 m so the stair can pass over them. The stub is never used up, because replaying Door 039 needs it.
+
 ### Door 037: Where Are You (scary, 2-3 min)
 - **Memory.** A party at the lab. She lost him in an empty hall and called for him.
 - **Room.** Three big, empty, echoing chambers one after the other, joined by arches. A child's voice calls "Daddy?" from somewhere ahead.

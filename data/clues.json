@@ -48,5 +48,6 @@
   "evidence_boat": {"title": "Writing on a paper boat", "kind": "note", "evidence": true, "world": 2, "text": "Wobbly crayon letters along the side:\n\nMARA\n\nThe R is leaning, as if it took two goes."},
   "evidence_tape": {"title": "A strip of tape over the crack", "kind": "note", "evidence": true, "world": 2, "text": "Old tape across the mural, pressed down flat with a thumb.\n\nOn it, in small careful handwriting:\n\nMended. E."},
   "evidence_flower": {"title": "A pressed flower", "kind": "note", "evidence": true, "world": 2, "text": "A flower, pressed flat, on a little card at the foot of the plinth.\n\nIn wobbly letters:\n\nfor Daddy"},
+  "evidence_crayon_stub": {"title": "A yellow stub", "kind": "note", "evidence": true, "world": 2, "text": "Every other crayon in the box is whole.\n\nThe yellow one is shorter than your thumb."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

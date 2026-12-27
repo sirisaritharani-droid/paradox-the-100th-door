@@ -270,6 +270,11 @@ d=.7;t=T(d);save('sfx/ring_down',verb(clang([262,414,690],d,7)*np.minimum(t/.003
 d=1.4;t=T(d);save('sfx/ring_chime',verb((tone(659.3,d,3.5)+.4*tone(1318.5,d,5))*np.minimum(t/.008,1),.3),.4)
 d=14.;t=T(d);bed=bp(nz(d),55,210)*.14+.017*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/11))
 save('ambient/bed_rings',loop(bed,1.5),.2,0)
+# Door 036: wax drawn across stone, big crayons rolling against each other, and the room's bed
+d=.5;t=T(d);save('sfx/wax_stroke',bp(nz(d),400,2400)*(.5+.5*rng.random(len(t)))*np.sin(np.pi*t/d),.3)
+d=1.3;save('sfx/crayon_roll',verb(mixat(d,*[(.09*i+.05*rng.random(),(bp(nz(.1),300,1800)*env(.1,.002,45)+clang([rng.uniform(180,320)],.1,40)*.4)*(1-i/14)) for i in range(11)]),.2),.45)
+d=14.;t=T(d);bed=bp(nz(d),55,230)*.14+.016*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/9))
+save('ambient/bed_crayons',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

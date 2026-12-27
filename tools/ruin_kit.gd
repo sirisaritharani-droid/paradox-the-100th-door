@@ -14,7 +14,8 @@ func make_ruin_materials() -> void:
 		"ruin_slate": ["concrete", 0.45, Color(0.50, 0.58, 0.66)], "ruin_floor": ["floor", 0.4, Color(0.46, 0.53, 0.60)],
 		"ruin_moss": ["concrete", 0.5, Color(0.34, 0.50, 0.36)], "ruin_brick": ["plaster", 0.5, Color(0.60, 0.34, 0.28)],
 		"ruin_marble": ["plaster", 0.4, Color(0.86, 0.88, 0.94)],
-		"ruin_garden": ["concrete", 0.5, Color(0.56, 0.72, 0.60)]}
+		"ruin_garden": ["concrete", 0.5, Color(0.56, 0.72, 0.60)],
+		"archive_paper": ["plaster", 0.6, Color(0.58, 0.60, 0.64)]}
 	for id in stone:
 		var s: Array = stone[id]
 		var m := StandardMaterial3D.new()

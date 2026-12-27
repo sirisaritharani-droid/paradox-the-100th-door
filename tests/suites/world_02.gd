@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -39,6 +39,8 @@ func _progress_w2(n: int, at := []) -> void:
 				if part.begins_with("flag:"):
 					GameState.flags[part.trim_prefix("flag:")] = true
 		GameState.flags[level.complete.trim_prefix("flag:")] = true
+	if n > 36:
+		Inventory.add("crayon_stub")     # carried from Door 036 on
 	GameState.player_transform = at if not at.is_empty() else Replay.start_transform(n)
 
 ## A point given in an arch's own frame (x along the wall, -z outward), as a world position.
@@ -124,7 +126,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -152,11 +154,11 @@ func _is_yellow(c: Color) -> bool:
 	return c.s > 0.35 and c.v > 0.25 and c.h > 0.09 and c.h < 0.21
 
 func _court_height(n: int) -> float:
-	return 8.0 if n >= 31 else (4.0 if n >= 26 else 0.0)
+	return 12.0 if n >= 36 else (8.0 if n >= 31 else (4.0 if n >= 26 else 0.0))
 
 ## Down the stair behind an arch, from the replay spot to just inside the room.
 func _go_down(n: int, area: String) -> void:
-	var gate := "%s/Gate%03d" % ["Terrace3_MovingHalls" if n >= 31 else ("Terrace2_RiverTerrace" if n >= 26 else "Terrace1_OuterCourt"), n]
+	var gate := "%s/Gate%03d" % ["Terrace4_Archive" if n >= 36 else ("Terrace3_MovingHalls" if n >= 31 else ("Terrace2_RiverTerrace" if n >= 26 else "Terrace1_OuterCourt")), n]
 	await _walk_local(gate, [[0.0, 1.4]])
 	await use(_at(gate, 0.0, 0.15, 1.4), "Open Door %03d" % n)
 	await _frames(120)
@@ -761,6 +763,24 @@ func _door_035() -> void:
 	await _walk_local("Room035_Rings", [[5.0, -7.5]])
 	await _go_up(35, "Room035_Rings")
 	check(await _until(func(): return not slab.visible, 6.0), "its slab goes down")
-	await walk([[96.0, 41.0], [100.0, 43.0], [100.0, 46.2]])
-	check(absf(player.global_position.y - 8.8) < 0.2, "and the first steps up can be climbed")
+	await walk([[96.0, 41.0], [100.0, 43.0], [100.0, 52.0], [100.0, 64.0], [100.0, 80.0]])
+	check(absf(player.global_position.y - 12.0) < 0.2 and game.world.get_node("Terrace4_Archive").visible, "up the long stair and onto the fourth terrace")
 	await _after_door(35, "rings_moved")
+
+func _door_036() -> void:
+	_level_checks(36)
+	await _open_door(36)
+	await _go_down(36, "Room036_Crayons")
+	var room: CrayonRoom = game.world.find_child("CrayonRoom", true, false)
+	check(GameState.has_flag("eva_036_said"), "E.V.A. speaks in the room")
+	var strokes: Array = room.get_node("Drawings").get_children()
+	check(strokes.size() > 30 and strokes.all(func(s): return not s.visible), "the walls are bare")
+	await _walk_local("Room036_Crayons", [[7.5, -6.9]])
+	await use(room.get_node("Stub").global_position, "Take the yellow stub")
+	check(Inventory.has("crayon_stub") and "evidence_crayon_stub" in Journal.found and not room.get_node("Stub").visible, "the stub is taken, and is evidence")
+	await _frames(100)
+	check(room.drawing and strokes[0].visible and not strokes[-1].visible, "the drawing starts slowly")
+	check(await _until(func(): return not room.drawing, 20.0) and strokes.all(func(s): return s.visible), "and finishes, and stops")
+	await _walk_local("Room036_Crayons", [[5.0, -7.5]])
+	await _go_up(36, "Room036_Crayons")
+	await _after_door(36, "stub_taken")

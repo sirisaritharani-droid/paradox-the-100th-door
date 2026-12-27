@@ -1,7 +1,7 @@
 # PARADOX: The 100th Door
 
-First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md`; its scene, the way into it and Doors 021-035 are built.
-Doors 001-035 are playable.
+First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md`; its scene, the way into it and Doors 021-036 are built.
+Doors 001-036 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 
@@ -11,7 +11,7 @@ Read `docs/story_bible.md` before writing any story, level or dialogue. It holds
 godot --headless --path . --import                    # after adding or changing assets
 godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a full playthrough (about 9 min)
 godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
-godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-035 so far)
+godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-036 so far)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 10 min)

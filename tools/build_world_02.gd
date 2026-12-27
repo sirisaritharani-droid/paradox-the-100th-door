@@ -19,6 +19,9 @@ const TERRACE_3 := Vector3(100.0, 8.0, 28.15)
 const ARCHES_3 := {31: 330.0, 32: 30.0, 33: 90.0, 34: 150.0, 35: 210.0}
 const ENTRY_3 := 270.0
 const EXIT_3 := 180.0
+const TERRACE_4 := Vector3(100.0, 12.0, 92.0)
+const ARCHES_4 := {36: 60.0, 37: 120.0, 38: 180.0, 39: 240.0, 40: 300.0}
+const ENTRY_4 := 0.0
 const GALLERY_H := 3.6      ## Door 027's walls: low enough to stay under the court above it
 const EXIT_2 := 90.0
 
@@ -74,8 +77,10 @@ func _world() -> void:
 	_room_033()
 	_room_034()
 	_room_035()
+	_room_036()
 	_court_3()
 	_stair_3()
+	_court_4()
 	_stair_4()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
@@ -144,6 +149,9 @@ func _room(n: int, node_name: String, width: float, depth: float, material: Stri
 	elif ARCHES_3.has(n):
 		terrace = TERRACE_3
 		deg = ARCHES_3[n]
+	elif ARCHES_4.has(n):
+		terrace = TERRACE_4
+		deg = ARCHES_4[n]
 	var a := deg_to_rad(deg)
 	var r := stair_room(root, node_name, terrace + Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -deg, width, depth, wall_h, material)
 	for spot in [["StairLight", Vector3(0, 0.6, -5.0), 0.9, 8.0], ["RoomLight", Vector3(3.75 + width * 0.5, 1.6, -7.5), 1.0, 12.0]]:
@@ -804,7 +812,7 @@ func _flower(at: Node, head: Vector3, colour: String) -> void:
 
 ## Door 034: a marble hall with a house laid into its floor, to be drawn in one line.
 func _room_034() -> void:
-	var r := _room(34, "Room034_OneLine", 9.0, 7.5, "ruin_pale", "bed_oneline")
+	var r := _room(34, "Room034_OneLine", 9.0, 7.5, "ruin_pale", "bed_oneline", 3.0)
 	var low := -ROOM_DROP
 	r.get_node("RoomLight").position = Vector3(8.4, low + 3.6, -7.5)
 	r.get_node("RoomLight").light_energy = 1.2
@@ -855,6 +863,57 @@ func _room_035() -> void:
 		var ring := mesh(room, "Ring%d" % size, torus, ["wax_blue", "ruin_tape", "wax_green", "wax_red"][size - 1], RingRoom.pole_spot(0) + Vector3(0, RingRoom.THICK * (4.5 - size), 0))
 		ring.scale = Vector3(1, RingRoom.THICK / (outer - 0.04), 1)
 	label(room, "Moves: 0", Vector3(11.55, low + 2.0, -7.5), Vector3(0, -90, 0), 0.18, Color(0.08, 0.12, 0.18)).name = "Count"
+
+## Door 036: a great stone box of huge crayons, one very small yellow stub, and drawings waiting on the walls.
+func _room_036() -> void:
+	var r := _room(36, "Room036_Crayons", 8.0, 8.0, "archive_paper", "bed_crayons")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(6.6, low + 3.2, -7.5)
+	r.get_node("RoomLight").light_energy = 1.2
+	var room: Node3D = interactive(r, CrayonRoom.new(), "CrayonRoom", {}, Vector3.ZERO)
+	var mid := Vector3(8.6, low, -7.5)
+	block(room, "BoxBase", Vector3(1.1, 0.66, 1.7), mid + Vector3(0, 0.33, 0), "ruin_slate")
+	for x in [-0.51, 0.51]:
+		box(room, "Rim", Vector3(0.08, 0.14, 1.7), mid + Vector3(x, 0.72, 0), "ruin_slate", 0.015)
+	for z in [-0.81, 0.81]:
+		box(room, "Rim", Vector3(0.94, 0.14, 0.08), mid + Vector3(0, 0.72, z), "ruin_slate", 0.015)
+	box(room, "Lid", Vector3(0.08, 0.95, 1.7), mid + Vector3(0.79, 1.2, 0), "ruin_slate", 0.02, Vector3(0, 0, -20))
+	# the crayons, standing, each as tall as a knee; the front right corner is left for the small one
+	var colours := ["ruin_tape", "wax_blue", "wax_pink", "wax_green", "wax_red", "ruin_slate"]
+	var n := 0
+	for x in [-0.2, 0.03, 0.26]:
+		for k in 8:
+			var z := -0.66 + 0.19 * k
+			if x < 0.0 and z > 0.2:
+				continue
+			var at := mid + Vector3(x, 0.66, z)
+			var colour: String = colours[(n * 5 + n / 6) % colours.size()]
+			n += 1
+			rod(room, "Crayon", at, at + Vector3(0, 0.42, 0), 0.075, colour, 10)
+			lathe(room, "Tip", [Vector2(0.072, 0.0), Vector2(0.025, 0.09), Vector2(0.001, 0.1)], colour, at + Vector3(0, 0.42, 0))
+	var stub: Node3D = interactive(room, CrayonStub.new(), "Stub", {}, mid + Vector3(-0.3, 0.69, 0.55), 35.0)
+	rod(stub, "Body", Vector3(-0.05, 0, 0), Vector3(0.03, 0, 0), 0.028, "mara_crayon", 10).add_to_group("mara_yellow", true)
+	rod(stub, "Point", Vector3(0.03, 0, 0), Vector3(0.065, 0, 0), 0.012, "mara_crayon", 8).add_to_group("mara_yellow", true)
+	solid(stub, Vector3(0.22, 0.1, 0.22), Vector3.ZERO)
+	_drawings(group(room, "Drawings"))
+
+## A flower, a boat and a house, in strokes, on three walls. Each list is [across, up] pairs, joined in order.
+func _drawings(at: Node) -> void:
+	var low := -ROOM_DROP
+	var flower := [[[0.0, 0.0], [0.05, 0.5], [0.0, 1.0]], [[0.02, 0.45], [0.35, 0.65], [0.05, 0.7]],
+		[[0.0, 1.0], [-0.3, 1.1], [-0.25, 1.4], [0.0, 1.25], [0.05, 1.55], [0.3, 1.4], [0.15, 1.2], [0.4, 0.95], [0.0, 1.0]]]
+	var boat := [[[-0.9, 0.5], [-0.55, 0.05], [0.55, 0.05], [0.9, 0.5], [-0.9, 0.5]], [[0.0, 0.5], [0.0, 1.5]], [[0.0, 1.5], [0.65, 0.75], [0.0, 0.75]],
+		[[-1.1, -0.1], [-0.7, -0.22], [-0.3, -0.08], [0.1, -0.22], [0.5, -0.08], [0.9, -0.22], [1.2, -0.1]]]
+	var house := [[[-0.6, 0.0], [0.6, 0.0], [0.6, 0.9], [-0.6, 0.9], [-0.6, 0.0]], [[-0.75, 0.9], [0.0, 1.55], [0.75, 0.9]],
+		[[-0.15, 0.0], [-0.15, 0.45], [0.15, 0.45], [0.15, 0.0]], [[0.25, 0.5], [0.45, 0.5], [0.45, 0.7], [0.25, 0.7], [0.25, 0.5]]]
+	# [strokes, where (the drawing's foot), along the wall, colour]
+	for d in [[flower, Vector3(8.2, low + 0.8, -11.33), Vector3(1, 0, 0), "wax_pink"], [boat, Vector3(11.58, low + 1.5, -8.6), Vector3(0, 0, 1), "wax_blue"],
+			[house, Vector3(8.6, low + 0.8, -3.67), Vector3(-1, 0, 0), "wax_red"]]:
+		for line in d[0]:
+			for i in line.size() - 1:
+				var from: Vector3 = d[1] + d[2] * line[i][0] + Vector3(0, line[i][1], 0)
+				var to: Vector3 = d[1] + d[2] * line[i + 1][0] + Vector3(0, line[i + 1][1], 0)
+				rod(at, "Stroke", from, to, 0.028, d[3], 6)
 
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:
@@ -912,24 +971,88 @@ func _stair_3() -> void:
 	box(stone, "Slab", Vector3(0.35, 3.4, 4.2), Vector3(0, 1.7, 0), "ruin_slate", 0.05)
 	solid(stone, Vector3(0.35, 3.4, 4.2), Vector3(0, 1.7, 0))
 
-## The first steps up from terrace III, southward, with their slab. Terrace IV is not built yet, so they end at a wall.
+## The long stair and bridge from terrace III south to IV, with its slab.
 func _stair_4() -> void:
 	var r := group(root, "Stair_III_IV", TERRACE_3 + Vector3(0, 0, COURT))
-	var run := 1.8
-	var rise := 0.8
+	var run := 7.0
+	var rise := TERRACE_4.y - TERRACE_3.y
+	var far: float = TERRACE_4.z - TERRACE_3.z - COURT * 2.0      # from III's wall to IV's
 	var slope := atan2(rise, run)
 	solid(r, Vector3(4.0, 0.2, Vector2(run, rise).length()), Vector3(0, rise * 0.5 - 0.1 / cos(slope), run * 0.5), Vector3(-rad_to_deg(slope), 0, 0))
-	for i in 5:
-		box(r, "Step", Vector3(4.0, 0.2, run / 5.0), Vector3(0, rise / 5.0 * (i + 1) - 0.1, run / 5.0 * (i + 0.5)), "ruin_floor", 0.01)
-	block(r, "Head", Vector3(4.0, 0.2, 0.5), Vector3(0, rise - 0.1, run + 0.25), "ruin_floor")
-	block(r, "EndWall", Vector3(4.8, rise + 3.4, 0.3), Vector3(0, (rise + 3.4) * 0.5, run + 0.65), "ruin_pale")
+	for i in 16:
+		box(r, "Step", Vector3(4.0, 0.25, run / 16.0), Vector3(0, rise / 16.0 * (i + 1) - 0.125, run / 16.0 * (i + 0.5)), "ruin_floor", 0.01)
+	block(r, "Bridge", Vector3(4.0, 0.2, far - run), Vector3(0, rise - 0.1, (run + far) * 0.5), "ruin_floor")
 	for x in [-2.2, 2.2]:
-		block(r, "StairSide", Vector3(0.4, rise + 1.2, run + 0.6), Vector3(x, (rise + 1.2) * 0.5, (run + 0.6) * 0.5), "ruin_pale")
+		block(r, "Rail", Vector3(0.4, 1.2, far - run), Vector3(x, rise + 0.6, (run + far) * 0.5), "archive_paper")
+		block(r, "StairSide", Vector3(0.4, rise + 1.2, run), Vector3(x, (rise + 1.2) * 0.5, run * 0.5), "archive_paper")
 		block(r, "Gatepost", Vector3(1.2, WALL_H, 0.9), Vector3(x * 1.2, WALL_H * 0.5, 0), "ruin_brick")
 	var slab: Node3D = interactive(r, StairSlab.new(), "Slab036", {"flag": "door_036_open"}, Vector3(0, 0, 0.35))
 	var stone := group(slab, "Stone")
 	box(stone, "Slab", Vector3(4.2, 3.4, 0.35), Vector3(0, 1.7, 0), "ruin_slate", 0.05)
 	solid(stone, Vector3(4.2, 3.4, 0.35), Vector3(0, 1.7, 0))
+
+## Terrace IV, the Archive: paper walls, rolled sheets for pillars and on the shelves, tall lamps.
+func _court_4() -> void:
+	var r := group(root, "Terrace4_Archive", TERRACE_4)
+	disc(r, "Floor", COURT + 0.3, "ruin_floor")
+	var arch_at := {}
+	for n in ARCHES_4:
+		arch_at[int(round(ARCHES_4[n] / 7.5)) % SEGMENTS] = n
+	var length := TAU * COURT / SEGMENTS + 0.12
+	var roll := CylinderMesh.new()
+	roll.top_radius = 0.11
+	roll.bottom_radius = 0.11
+	roll.height = 1.0
+	roll.radial_segments = 10
+	roll.rings = 1
+	var rolls: Array[Transform3D] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 36
+	for k in SEGMENTS:
+		var deg := 360.0 / SEGMENTS * k
+		if absf(deg - ENTRY_4) < 10.0 or absf(deg - 360.0) < 10.0 or arch_at.has(k):
+			continue
+		var a := deg_to_rad(deg)
+		var out := Vector3(sin(a), 0, -cos(a))
+		var along := Vector3(cos(a), 0, sin(a))
+		box(r, "Wall", Vector3(length, WALL_H, 0.6), out * COURT + Vector3(0, WALL_H * 0.5, 0), "archive_paper", 0.01, Vector3(0, -deg, 0))
+		solid(r, Vector3(length, WALL_H, 0.9), out * COURT + Vector3(0, WALL_H * 0.5, 0), Vector3(0, -deg, 0))
+		for shelf in 3:
+			var y := 0.7 + 0.9 * shelf
+			box(r, "Shelf", Vector3(length - 0.3, 0.06, 0.4), out * (COURT - 0.45) + Vector3(0, y, 0), "ruin_slate", 0.008, Vector3(0, -deg, 0))
+			for i in 7:
+				if rng.randf() < 0.2:
+					continue
+				var thick := rng.randf_range(0.7, 1.1)
+				var at := out * (COURT - 0.45) + along * (-0.75 + 0.25 * i) + Vector3(0, y + 0.03 + 0.11 * thick, 0)
+				# each roll lies on the shelf with its end toward the court
+				var lie := Basis(along, out, along.cross(out))
+				rolls.append(Transform3D(lie.scaled_local(Vector3(thick, rng.randf_range(0.3, 0.42), thick)), at))
+	scatter(r, "Rolls", roll, rolls).material_override = mat("ruin_paper")
+	for n in ARCHES_4:
+		var deg: float = ARCHES_4[n]
+		var a := deg_to_rad(deg)
+		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
+		arch(r, n, centre, -deg, false)
+		if n < 40:
+			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
+			gate_stone(gate)
+		else:      # Door 040 is not built yet
+			var behind := Vector3(sin(a) * (COURT + 0.9), 1.7, -cos(a) * (COURT + 0.9))
+			solid(r, Vector3(2.4, 3.4, 0.5), behind, Vector3(0, -deg, 0))
+			box(r, "Sealed%03d" % n, Vector3(2.4, 3.4, 0.2), behind, "archive_paper", 0.03, Vector3(0, -deg, 0))
+	for i in 6:      # pillars of rolled paper
+		var a := deg_to_rad(60.0 * i + 30.0)
+		var at := Vector3(sin(a) * 10.0, 0, -cos(a) * 10.0)
+		rod(r, "Pillar%d" % i, at, at + Vector3(0, 4.6, 0), 0.45, "ruin_paper", 20)
+		for turn in [0.16, 0.3]:
+			var ring := TorusMesh.new()
+			ring.inner_radius = turn - 0.012
+			ring.outer_radius = turn + 0.012
+			mesh(r, "Curl", ring, "ruin_slate", at + Vector3(0, 4.6, 0))
+		solid(r, Vector3(0.8, 4.6, 0.8), at + Vector3(0, 2.3, 0))
+	moon_lamp(r, "LampWest", Vector3(-6.0, 0, 3.0), true)
+	moon_lamp(r, "LampEast", Vector3(6.0, 0, -5.0), true)
 
 ## A folded paper boat, long in z, with MARA on the side that faces the walkway (-x), in her crayon.
 func _paper_boat(at: Node) -> void:

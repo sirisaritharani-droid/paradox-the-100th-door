@@ -21,9 +21,10 @@ const ROOMS := {
 	33: {"node": "Room033_Garden", "solved": "flower_placed", "eva": "eva_033"},
 	34: {"node": "Room034_OneLine", "solved": "house_drawn", "eva": "eva_034"},
 	35: {"node": "Room035_Rings", "solved": "rings_moved", "eva": "eva_035"},
+	36: {"node": "Room036_Crayons", "solved": "stub_taken", "eva": "eva_036"},
 }
 const ROOM_RECT := [-4.0, 18.0, -16.0, 3.0]
-const TERRACE_REACH := 45.0      ## a court is drawn while the player is this near its middle
+const TERRACE_REACH := [45.0, 45.0, 55.0, 55.0]      ## a court is drawn while the player is this near its middle
 
 @onready var environment: Environment = $WorldEnvironment.environment
 var player: Player
@@ -80,6 +81,7 @@ func _physics_process(_delta: float) -> void:
 	var first: Node3D = $Terrace1_OuterCourt/Door021
 	if not GameState.has_flag(SunGate.ENTERED) and player.global_position.distance_to(first.global_position) < 4.5:
 		GameState.set_flag(SunGate.ENTERED)
+	$Sky.position = Vector3(player.global_position.x, 0, player.global_position.z)     # the moon never gets any nearer
 	for n in ROOMS:
 		_room(n, ROOMS[n])
 	_terraces()
@@ -103,11 +105,11 @@ func _room(n: int, data: Dictionary) -> void:
 
 ## Only the courts near the player are drawn, and each not before the way to it has been opened.
 func _terraces() -> void:
-	var open := [true, GameState.has_flag("door_026_open") or GameState.has_flag("door_025_entered"), GameState.has_flag("door_031_open")]
-	var courts: Array[Node3D] = [$Terrace1_OuterCourt, $Terrace2_RiverTerrace, $Terrace3_MovingHalls]
+	var open := [true, GameState.has_flag("door_026_open") or GameState.has_flag("door_025_entered"), GameState.has_flag("door_031_open"), GameState.has_flag("door_036_open")]
+	var courts: Array[Node3D] = [$Terrace1_OuterCourt, $Terrace2_RiverTerrace, $Terrace3_MovingHalls, $Terrace4_Archive]
 	for i in courts.size():
 		var flat := player.global_position - courts[i].global_position
-		courts[i].visible = open[i] and Vector2(flat.x, flat.z).length() < TERRACE_REACH + (10.0 if i == 2 else 0.0)
+		courts[i].visible = open[i] and Vector2(flat.x, flat.z).length() < TERRACE_REACH[i]
 
 func _on_flag(flag: String) -> void:
 	_light_eyes()
