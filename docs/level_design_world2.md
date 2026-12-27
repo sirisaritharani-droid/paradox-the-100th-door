@@ -275,6 +275,13 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Sounds.** Dry footsteps that are not the player's, soft breath, a far door.
 - **Yellow.** Only the line.
 
+### Door 027 as built
+- The eighth stone on the terrace, then a stair down to a roofed hall 58 m long with three turns in the line.
+- Inside, the torch is put out and the moonlight goes with it. Both come back on the way out.
+- The pale door at the far end fades out and comes back at the arch in the court, so nobody walks the dark twice.
+- The tall shape crosses twice, well off the line. Nothing in the room is a sting, so Calm scares changes nothing.
+- Rules `chalk_line.gd` (`data/gallery.json`), scripts `gallery_hall.gd`, `gallery_door.gd`. Sounds `gallery_whisper`, `dry_step`, `gallery_breath`, `far_door`, `bed_gallery`.
+
 ### Door 028: The Ferryman (puzzle, 2-3 min)
 - **Memory.** The bedtime story he told her: a ferryman with a boat that holds only one passenger, a rabbit, a fox and a lettuce. She always corrected his rules.
 - **Room.** A black stone river between two banks in a brick hall. A stone boat, a stone ferryman (small, faceless) at the oar, and three stone figures, a rabbit, a fox and a lettuce, on the near bank.

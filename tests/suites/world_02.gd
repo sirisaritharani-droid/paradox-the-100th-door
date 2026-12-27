@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26]:
+	for n in [21, 22, 23, 24, 25, 26, 27]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	# Yellow is Mara's. Nothing in the ruins may be yellow unless it is in the group mara_yellow.
@@ -377,3 +377,42 @@ func _door_026() -> void:
 	check(room.puzzle.solved() and room.get_node("Tape").visible, "a loaded game finds the mural whole")
 	Narrative.clear()
 	game.free()
+
+func _door_027() -> void:
+	# the rules: how far off the line a point is
+	var line := ChalkLine.new()
+	check(line.points.size() >= 5 and line.length() > 55.0, "a long line with three turns")
+	check(line.distance(line.points[0]) < 0.001 and line.distance((line.points[1] + line.points[2]) * 0.5) < 0.001, "on the line is no distance")
+	check(absf(line.distance(Vector2(10.0, -4.5)) - 3.0) < 0.001, "three metres beside it is three metres")
+	check(line.brightness(0.3) < line.brightness(2.0) and line.brightness(2.0) < line.brightness(4.0), "it glows brighter the further you stray")
+	_level_checks(27)
+	await _open_door(27)
+	Inventory.add("flashlight")
+	player.light.visible = true
+	var world: Node = game.world
+	var usual: float = world.environment.ambient_light_energy
+	await _go_down(27, "Room027_Gallery")
+	var hall: GalleryHall = world.find_child("GalleryHall", true, false)
+	await _frames(90)
+	check(GameState.has_flag("eva_027_said"), "E.V.A. speaks in the gallery")
+	check(not player.light.visible and player.light_out, "the torch goes out")
+	check(world.environment.ambient_light_energy < 0.05, "and the gallery is black")
+	await _walk_local("Room027_Gallery", [[12.0, -7.5]])
+	await _frames(20)
+	var on_line := hall.glow()
+	await _walk_local("Room027_Gallery", [[12.0, -4.0]])
+	await _frames(20)
+	check(hall.glow() > on_line + 1.0, "off the line it brightens")
+	var points := []
+	for i in range(1, line.points.size()):
+		points.append([line.points[i].x, line.points[i].y])
+	await _walk_local("Room027_Gallery", [[13.0, -7.5]] + points)
+	check(hall.passes == 2, "something tall passed twice")
+	await use(_at("Room027_Gallery", GalleryHall.DOOR_X, -7.5, -1.6), "pale door")
+	check(await _until(func(): return GameState.has_flag("door_028_open"), 6.0), "the pale door leads back up to the court")
+	await _frames(90)
+	check(absf(player.global_position.y - 4.0) < 0.15 and not GameState.cutscene, "standing in the court")
+	check(player.light.visible and not player.light_out and absf(world.environment.ambient_light_energy - usual) < 0.01, "with the torch and the moonlight back")
+	var eye: MeshInstance3D = world.find_child("Arch028", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the eighth arch's eye lights")
+	await _after_door(27, "gallery_crossed")

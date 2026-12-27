@@ -212,6 +212,13 @@ d=.5;t=T(d);save('sfx/paper_rip',mixat(d,(0,bp(nz(.34),1800,9000)*(rng.random(le
 d=3.4;t=T(d);save('sfx/warm_chord',verb(sum((np.sin(2*np.pi*f*t)+.25*np.sin(4*np.pi*f*t)*np.exp(-2*t))*np.minimum(t/(.04+.06*i),1) for i,f in enumerate((196.,246.9,293.7,392.)))*np.exp(-.9*t),.35),.45)
 d=14.;t=T(d);bed=bp(nz(d),70,300)*.18+.035*tone(98,d)*(.6+.4*np.sin(2*np.pi*t/9))+.018*tone(146.8,d)*(.5+.5*np.sin(2*np.pi*t/6+1))
 save('ambient/bed_mural',loop(bed,1.5),.2,0)
+# Door 027: a whisper, a step that is not the player's, a soft breath, a far door, and the gallery's bed
+d=1.3;t=T(d);save('sfx/gallery_whisper',verb(bp(nz(d),1400,4200)*(.5+.5*np.sin(2*np.pi*7*t+3*np.sin(2*np.pi*2.3*t)))**2*np.sin(np.pi*t/d),.45),.3)
+d=.3;save('sfx/dry_step',verb(mixat(d,(0,bp(nz(.07),700,3500)*env(.07,.002,55)),(0,bp(nz(.1),60,240)*env(.1,.003,40)*1.4)),.3),.45)
+d=2.4;t=T(d);save('sfx/gallery_breath',bp(nz(d),300,1300,3)*(np.sin(np.pi*np.minimum(t/1.0,1))**2+.6*np.sin(np.pi*np.clip((t-1.25)/1.1,0,1))**2),.22)
+d=1.6;save('sfx/far_door',verb(mixat(d,(0,bp(nz(.4),50,400)*env(.4,.004,11)),(.03,clang([88,131],.6,7)*.5)),.8),.5)
+d=14.;t=T(d);bed=bp(nz(d),30,110)*.25+.02*tone(55,d)*(.6+.4*np.sin(2*np.pi*t/9))
+save('ambient/bed_gallery',loop(bed,1.5),.18,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

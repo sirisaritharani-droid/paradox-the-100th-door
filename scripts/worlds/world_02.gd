@@ -12,6 +12,7 @@ const ROOMS := {
 	24: {"node": "Room024_Watchers", "solved": "watchers_passed", "eva": "eva_024", "rect": [-4.0, 22.0, -16.0, 3.0]},
 	25: {"node": "Room025_Boats", "rect": [-4.0, 4.0, -30.0, 3.0]},
 	26: {"node": "Room026_Mural", "solved": "mural_done", "eva": "eva_026"},
+	27: {"node": "Room027_Gallery", "solved": "gallery_crossed", "eva": "eva_027", "rect": [-4.0, 64.0, -16.0, 3.0]},
 }
 const ROOM_RECT := [-4.0, 18.0, -16.0, 3.0]
 const TERRACE_REACH := 45.0      ## a court is drawn while the player is this near its middle
@@ -19,10 +20,14 @@ const TERRACE_REACH := 45.0      ## a court is drawn while the player is this ne
 @onready var environment: Environment = $WorldEnvironment.environment
 var player: Player
 var _autosave := {}
+var _moonlight := Vector2.ZERO    ## the usual ambient and moon strength
 var _eyes: Array = []     ## the eye over each arch: lit once that door is open
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
+	environment = environment.duplicate()     # Door 027 darkens it, and the scene's own copy must stay as built
+	$WorldEnvironment.environment = environment
+	_moonlight = Vector2(environment.ambient_light_energy, $Sky/MoonLight.light_energy)
 	EventBus.flag_set.connect(_on_flag)
 	EventBus.settings_changed.connect(func(): Settings.apply_environment(environment))
 	Settings.apply_environment(environment)
@@ -56,6 +61,11 @@ func _light_eyes() -> void:
 		for c in eye.get_parent().get_children():
 			if c is Label3D:
 				c.modulate.a = 0.95 if lit else 0.35
+
+## 0 is the usual moonlight, 1 is no light at all (Door 027's gallery).
+func set_darkness(k: float) -> void:
+	environment.ambient_light_energy = lerpf(_moonlight.x, 0.006, k)
+	$Sky/MoonLight.light_energy = lerpf(_moonlight.y, 0.0, k)
 
 ## Walking up to the first arch counts as finding it.
 func _physics_process(_delta: float) -> void:

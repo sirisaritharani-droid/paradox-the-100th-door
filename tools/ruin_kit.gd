@@ -58,6 +58,16 @@ func make_ruin_materials() -> void:
 	tape.albedo_color = Color(0.68, 0.68, 0.66)
 	tape.roughness = 0.35
 	ResourceSaver.save(tape, MAT + "ruin_tape.tres")
+	# Door 027's black gallery: a ceiling that shows nothing, pillar edges, the tall shape and the pale door
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.albedo_color = Color(0.0, 0.0, 0.0)
+	ResourceSaver.save(black, MAT + "gallery_black.tres")
+	for flat in [["gallery_edge", Color(0.07, 0.10, 0.14)], ["gallery_figure", Color(0.045, 0.06, 0.085)], ["gallery_door", Color(0.55, 0.64, 0.74)]]:
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = flat[1]
+		ResourceSaver.save(m, MAT + flat[0] + ".tres")
 	var select := StandardMaterial3D.new()
 	select.albedo_color = Color(0.62, 0.74, 0.86)
 	select.emission_enabled = true

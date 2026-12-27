@@ -58,6 +58,7 @@ func _world() -> void:
 	_room_025()
 	_court_2()
 	_room_026()
+	_room_027()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -394,6 +395,53 @@ func _mural_strokes(piece: Node3D, at: Vector2) -> void:
 				else:
 					rod(piece, "Wax", a, b, line[1] * 0.5, line[0], 6).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+## Door 027: a long black gallery of pillars with a chalk line on its floor and a pale door at the end.
+func _room_027() -> void:
+	var r := _room(27, "Room027_Gallery", 58.0, 12.0, "ruin_slate", "bed_gallery")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").free()
+	box(r, "Ceiling", Vector3(58.3, 0.2, 12.3), Vector3(32.75, low + 5.1, -7.5), "gallery_black", 0.001)
+	var hall: Node3D = interactive(r, GalleryHall.new(), "GalleryHall", {}, Vector3.ZERO)
+	var line := ChalkLine.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 27
+	# her line: short, unsteady strokes of chalk
+	var strokes := group(hall, "Line")
+	for i in line.points.size() - 1:
+		var a: Vector2 = line.points[i]
+		var b: Vector2 = line.points[i + 1]
+		var n := int(ceil(a.distance_to(b) / 0.55))
+		var last := a
+		for k in range(1, n + 1):
+			var at := a.lerp(b, float(k) / n)
+			if k < n:
+				at += (b - a).orthogonal().normalized() * rng.randf_range(-0.035, 0.035)
+			crayon(strokes, Vector3(last.x, low + 0.004, last.y), Vector3(at.x, low + 0.004, at.y), rng.randf_range(0.04, 0.065))
+			last = at
+	# pillars either side, never nearer the line than a stride and a half
+	var edges := group(hall, "Edges")
+	var count := 0
+	for x in range(8, 59, 5):
+		for z in [-12.2, -9.4, -5.6, -2.8]:
+			var p := Vector2(x + rng.randf_range(-1.2, 1.2), z + rng.randf_range(-0.5, 0.5))
+			if line.distance(p) < 1.7:
+				continue
+			box(r, "Pillar", Vector3(0.7, 5.0, 0.7), Vector3(p.x, low + 2.5, p.y), "ruin_slate", 0.05)
+			solid(r, Vector3(0.7, 5.0, 0.7), Vector3(p.x, low + 2.5, p.y))
+			box(edges, "Edge%d" % count, Vector3(0.015, 3.6, 0.015), Vector3(p.x - 0.36, low + 2.0, p.y + (0.36 if p.y < -7.5 else -0.36)), "gallery_edge", 0.001)
+			count += 1
+	# the tall one, who only ever walks past
+	var tall := group(hall, "Tall", Vector3(0, low, -7.5))
+	lathe(tall, "Body", [Vector2(0.3, 0.0), Vector2(0.17, 1.2), Vector2(0.24, 2.0), Vector2(0.07, 2.25), Vector2(0.001, 2.3)], "gallery_figure")
+	mesh(tall, "Head", SphereMesh.new(), "gallery_figure", Vector3(0, 2.5, 0)).scale = Vector3(0.26, 0.38, 0.26)
+	tall.visible = false
+	var door: Node3D = interactive(hall, GalleryDoor.new(), "PaleDoor", {}, Vector3(GalleryHall.DOOR_X, low, -7.5))
+	box(door, "Leaf", Vector3(0.1, 2.75, 1.3), Vector3(0, 1.375, 0), "gallery_door", 0.02)
+	for z in [-0.75, 0.75]:
+		box(door, "Post", Vector3(0.2, 2.75, 0.2), Vector3(0, 1.375, z), "ruin_marble", 0.03)
+	box(door, "Top", Vector3(0.2, 0.2, 1.7), Vector3(0, 2.85, 0), "ruin_marble", 0.03)
+	solid(door, Vector3(0.3, 2.9, 1.7), Vector3(0, 1.45, 0))
+
 ## A folded paper boat, long in z, with MARA on the side that faces the walkway (-x), in her crayon.
 func _paper_boat(at: Node) -> void:
 	box(at, "Hull", Vector3(0.18, 0.1, 0.34), Vector3.ZERO, "ruin_paper", 0.004)
@@ -453,7 +501,7 @@ func _court_2() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
-		if n == 26:
+		if n in [26, 27]:
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue

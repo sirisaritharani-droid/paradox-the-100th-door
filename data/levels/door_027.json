@@ -1,0 +1,6 @@
+{"id": 27, "title": "The Black Gallery", "world": 2, "difficulty": "Story", "complete": "flag:door_028_open",
+ "objectives": [
+  {"text": "Open Door 027", "done": "flag:door_027_entered", "hint": "On the river terrace, the next arch with the lit eye. Tap the stone."},
+  {"text": "Follow the line", "done": "flag:gallery_crossed", "hint": "It is the only thing you can see. Walk along it to the pale door at its end, then tap the door."},
+  {"text": "Come back up to the court", "done": "flag:door_028_open", "hint": "The pale door brings you out in the court."}
+ ]}

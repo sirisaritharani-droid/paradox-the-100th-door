@@ -15,6 +15,7 @@ const EYE_CROUCHED := 0.95
 @onready var shape: CollisionShape3D = $Shape
 
 var focus: Node = null       ## the interactable under the crosshair
+var light_out := false       ## a scene has put the torch out and it will not come on (Door 027)
 var move_locked := false     ## a scene holds the feet still but not the eyes (Door 020: the player steps by tapping plates)
 var eye_override := -1.0     ## when 0 or more, a scene holds the eye at this height (Door 013: under the blanket)
 var pitch := 0.0
@@ -46,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pitch = clampf(pitch - event.relative.y * speed, -1.5, 1.5)
 	elif event.is_action_pressed("interact"):
 		interact()
-	elif event.is_action_pressed("flashlight") and Inventory.has("flashlight"):
+	elif event.is_action_pressed("flashlight") and Inventory.has("flashlight") and not light_out:
 		light.visible = not light.visible
 		Audio.sfx("switch", -8.0)
 
