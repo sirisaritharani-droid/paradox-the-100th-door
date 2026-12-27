@@ -667,20 +667,13 @@ func _sky(s: Node3D) -> void:
 	put(s, sun, "MoonLight", Vector3.ZERO, Vector3(-48, 22, 0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.9, 0.9)
-	mm.mesh = quad
-	mm.instance_count = 320
-	for i in mm.instance_count:
+	var places := []
+	for i in 320:
 		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.12, 1.0), rng.randf_range(-1, 1)).normalized()
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.5, 1.6)), dir * 130.0))
-	var stars := MultiMeshInstance3D.new()
-	stars.multimesh = mm
-	stars.material_override = mat("ruin_star")
-	stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	put(s, stars, "Stars")
+		places.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * rng.randf_range(0.5, 1.6)), dir * 130.0))
+	scatter(s, "Stars", quad, places).material_override = mat("ruin_star")
 
 ## The stone landing south of the court, where the player arrives. Low walls keep the way narrow.
 func _landing(r: Node3D) -> void:

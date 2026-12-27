@@ -48,6 +48,7 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 ## Rules
 
 - `tools/build_world_02.gd` overwrites `ruins.tscn` in the same way.
+- A `MultiMesh` built by a headless builder keeps no positions. Use `scatter()` in `tools/ruin_kit.gd` (`scripts/worlds/scatter.gd`).
 - Which world the player is in is worked out from the flags (`Worlds.current()`, list in `data/worlds.json`), never saved. A replay therefore switches world by itself.
 - `tools/build_world_01.gd` overwrites `laboratory.tscn`. Once anything in that scene is moved by hand, edit the scene and stop running the builder.
 - Yellow is Mara's colour. Nothing else in the world is yellow.

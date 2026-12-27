@@ -127,6 +127,9 @@ func _test_scene() -> void:
 	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
+	var stars: Scatter = world.get_node("Sky/Stars")
+	check(stars.places.size() == 320 and stars.places.all(func(t): return t.origin.length() > 100.0), "the stars are up in the sky")
+	check(world.find_children("*", "MultiMeshInstance3D", true, false).all(func(m): return m is Scatter and not m.places.is_empty()), "every batched mesh keeps its places")
 	# Yellow is Mara's. Nothing in the ruins may be yellow unless it is in the group mara_yellow.
 	var yellow := 0
 	for m in world.find_children("*", "MeshInstance3D", true, false):
