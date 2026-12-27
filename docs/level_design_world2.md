@@ -363,6 +363,10 @@ A pebble is named by picking it up and putting it on the bell beside the shelf, 
 - **Sounds.** Night insects, a soft chime for each flower that turns, a vase ring.
 - **Clue.** `evidence_flower` (a pressed flower, with a note card: "for Daddy").
 
+### Door 033 as built
+
+The flower is picked up and carried as an item. The pressed flower and its card lean against the foot of the vase's plinth. The garden has four lamps.
+
 ### Door 034: One Line (puzzle, 2-3 min)
 - **Memory.** The kitchen-table game: draw the house without lifting the crayon. He always got it wrong first.
 - **Room.** A huge mosaic on the floor of a marble hall: a house shape of nine glowing stone lines joining five points. One point glows (the start).

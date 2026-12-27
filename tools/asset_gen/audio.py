@@ -253,6 +253,12 @@ d=.4;save('sfx/stone_thump',verb(mixat(d,(0,bp(nz(.12),50,260)*env(.12,.002,34))
 d=2.2;t=T(d);save('sfx/small_bell',verb(clang([1568,3136,4186],d,2.4)*np.minimum(t/.003,1),.25),.45)
 d=14.;t=T(d);bed=bp(nz(d),55,220)*.16+.018*tone(98,d)*(.6+.4*np.sin(2*np.pi*t/7))
 save('ambient/bed_seesaw',loop(bed,1.5),.2,0)
+# Door 033: night insects, a soft chime for each lamp that turns, the vase's ring
+d=1.6;t=T(d);save('sfx/flower_chime',verb((tone(880,d,3)+.5*tone(1318.5,d,3.5))*np.minimum(t/.01,1),.3),.4)
+d=2.6;t=T(d);save('sfx/vase_ring',verb(clang([392,987,1568],d,1.8)*np.minimum(t/.006,1),.25),.5)
+d=14.;t=T(d);bed=bp(nz(d),60,200)*.1
+for f,rate,off in((4100,5.3,0),(4650,3.9,.4),(3600,2.7,.8)): bed+=.012*tone(f,d)*(np.sin(2*np.pi*rate*t+off)>.4)*np.clip(np.sin(2*np.pi*t/(d/int(3+off*5))+off*9),0,1)
+save('ambient/bed_garden',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

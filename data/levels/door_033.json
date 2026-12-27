@@ -1,0 +1,6 @@
+{"id": 33, "title": "The Night Garden", "world": 2, "difficulty": "Story", "complete": "flag:door_034_open",
+ "objectives": [
+  {"text": "Open Door 033", "done": "flag:door_033_entered", "hint": "On the third terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Find the last flower and put it in the vase", "done": "flag:flower_placed", "hint": "Look low, in the grass, away from the vase. Then tap the vase."},
+  {"text": "Go back up to the court", "done": "flag:door_034_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

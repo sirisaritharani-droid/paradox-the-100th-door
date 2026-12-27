@@ -18,6 +18,7 @@ const ROOMS := {
 	30: {"node": "Room030_Rolling", "solved": "stone_in_bowl", "eva": "eva_030"},
 	31: {"node": "Room031_Narrowing", "solved": "narrow_crossed", "eva": "eva_031", "rect": [-4.0, 34.0, -16.0, 3.0]},
 	32: {"node": "Room032_Seesaw", "solved": "heavy_found", "eva": "eva_032"},
+	33: {"node": "Room033_Garden", "solved": "flower_placed", "eva": "eva_033"},
 }
 const ROOM_RECT := [-4.0, 18.0, -16.0, 3.0]
 const TERRACE_REACH := 45.0      ## a court is drawn while the player is this near its middle

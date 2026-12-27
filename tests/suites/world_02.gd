@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -646,3 +646,28 @@ func _door_032() -> void:
 	await _walk_local("Room032_Seesaw", [[5.0, -7.5]])
 	await _go_up(32, "Room032_Seesaw")
 	await _after_door(32, "heavy_found")
+
+func _door_033() -> void:
+	_level_checks(33)
+	await _open_door(33)
+	await _go_down(33, "Room033_Garden")
+	var garden: GardenRoom = game.world.find_child("GardenRoom", true, false)
+	check(GameState.has_flag("eva_033_said"), "E.V.A. speaks in the garden")
+	var vase: Vector3 = garden.get_node("Vase").global_position
+	await _walk_local("Room033_Garden", [[8.1, -7.5]])
+	await use(vase + Vector3(0, 0.3, 0), "Look at the vase")
+	check(not GameState.has_flag("flower_placed") and not garden.get_node("Vase/Set").visible, "the vase waits for its flower")
+	await use(garden.get_node("PressedFlower").global_position, "pressed flower")
+	check("evidence_flower" in Journal.found, "the pressed flower is evidence")
+	game.document_view.close()
+	await _walk_local("Room033_Garden", [[8.1, -9.6], [10.3, -10.0]])
+	await use(garden.get_node("Loose").global_position, "Pick up the flower")
+	check(Inventory.has("stone_flower") and GameState.has_flag("flower_taken") and not garden.get_node("Loose").visible, "the loose flower is picked up")
+	await _walk_local("Room033_Garden", [[8.1, -9.6], [8.1, -7.5]])
+	await use(vase + Vector3(0, 0.3, 0), "Put the flower in the vase")
+	check(not Inventory.has("stone_flower") and GameState.has_flag("flower_placed") and garden.get_node("Vase/Set").visible, "it goes back in the vase")
+	await _frames(300)
+	check(garden.lamps().all(func(l): return absf(wrapf(l.rotation.y - garden.toward_vase(l), -PI, PI)) < 0.05), "every lamp turns toward the vase")
+	await _walk_local("Room033_Garden", [[5.0, -7.5]])
+	await _go_up(33, "Room033_Garden")
+	await _after_door(33, "flower_placed")

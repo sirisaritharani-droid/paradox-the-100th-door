@@ -69,6 +69,7 @@ func _world() -> void:
 	_room_030()
 	_room_031()
 	_room_032()
+	_room_033()
 	_court_3()
 	_stair_3()
 	var arrival: Array = Worlds.info(2).arrival
@@ -704,6 +705,98 @@ func _room_032() -> void:
 	label(bell, "Name it", Vector3(-0.08, -0.16, 0), Vector3(0, -90, 0), 0.08, Color(0.9, 0.95, 1.0))
 	label(room, "Weighings left: 3", Vector3(r.get_node("RoomLight").position.x + 4.7, low + 1.9, -7.5), Vector3(0, -90, 0), 0.2, Color(0.08, 0.12, 0.18)).name = "Count"
 
+## Door 033: a walled garden of stone flowers under the moon, a vase with one stalk cut, and the flower lying in the grass.
+func _room_033() -> void:
+	var r := _room(33, "Room033_Garden", 10.0, 10.0, "ruin_moss", "bed_garden")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(8.6, low + 3.4, -7.5)
+	r.get_node("RoomLight").light_energy = 1.6
+	var garden: Node3D = interactive(r, GardenRoom.new(), "GardenRoom", {}, Vector3.ZERO)
+	var vase_at := Vector3(9.4, low + 0.62, -7.5)
+	block(r, "Plinth", Vector3(0.7, 0.62, 0.7), Vector3(vase_at.x, low + 0.31, vase_at.z), "ruin_pale")
+	# the beds: flat crayon flowers on stalks, all round the walls, leaving the middle and the way in
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 33
+	var stalks: Array[Transform3D] = []
+	var centres: Array[Transform3D] = []
+	var petals := {"ruin_tape": [], "wax_blue": [], "wax_pink": []}
+	var blades: Array[Transform3D] = []
+	for n in 420:
+		var at := Vector3(rng.randf_range(4.1, 13.4), low, rng.randf_range(-12.15, -2.85))
+		if at.x < 6.0 and absf(at.z + 7.5) < 1.8 or Vector2(at.x - vase_at.x, at.z - vase_at.z).length() < 1.5:
+			continue
+		for b in 2:
+			var tip := at + Vector3(rng.randf_range(-0.12, 0.12), 0.06, rng.randf_range(-0.12, 0.12))
+			blades.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))), tip))
+		var edge := at.x > 12.2 or absf(at.z + 7.5) > 3.6
+		if not edge or n % 3 == 0:
+			continue
+		var tall := rng.randf_range(0.28, 0.6)
+		stalks.append(Transform3D(Basis.from_scale(Vector3(1, tall, 1)), at + Vector3(0, tall * 0.5, 0)))
+		var head := at + Vector3(0, tall, 0)
+		var face := Basis(Vector3.UP, atan2(vase_at.x - at.x, vase_at.z - at.z))     # flat, like a drawing, turned to the middle
+		var kind: String = petals.keys()[rng.randi() % 3]
+		for k in 5:
+			var turn := TAU * k / 5.0
+			petals[kind].append(Transform3D(face.scaled_local(Vector3(0.075, 0.075, 0.02)), head + face * Vector3(cos(turn) * 0.05, sin(turn) * 0.05, 0)))
+		centres.append(Transform3D(face.scaled_local(Vector3(0.05, 0.05, 0.035)), head))
+	var stick := CylinderMesh.new()
+	stick.top_radius = 0.008
+	stick.bottom_radius = 0.012
+	stick.height = 1.0
+	stick.radial_segments = 6
+	scatter(garden, "Stalks", stick, stalks).material_override = mat("wax_green")
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.012, 0.13, 0.004)
+	scatter(garden, "Grass", blade, blades).material_override = mat("ruin_moss")
+	var ball := SphereMesh.new()
+	ball.radial_segments = 8
+	ball.rings = 4
+	for kind in petals:
+		scatter(garden, "Petals_" + kind, ball, petals[kind]).material_override = mat(kind)
+	scatter(garden, "Centres", ball, centres).material_override = mat("ruin_slate")
+	# the vase, with three flowers and the cut stalk
+	var vase: Node3D = interactive(garden, GardenVase.new(), "Vase", {}, vase_at)
+	lathe(vase, "Pot", [Vector2(0.09, 0.0), Vector2(0.19, 0.16), Vector2(0.08, 0.34), Vector2(0.13, 0.42), Vector2(0.001, 0.4)], "ruin_marble")
+	for f in [[-0.16, 0.8, "wax_blue"], [0.0, 0.9, "ruin_tape"], [0.17, 0.76, "wax_pink"]]:
+		var head := Vector3(-0.02, f[1], f[0])
+		rod(vase, "Stalk", Vector3(0, 0.38, f[0] * 0.3), head, 0.012, "wax_green", 6)
+		_flower(vase, head, f[2])
+	rod(vase, "CutStalk", Vector3(-0.04, 0.38, 0), Vector3(-0.13, 0.62, 0.08), 0.012, "wax_green", 6)
+	var put_back := group(vase, "Set")
+	rod(put_back, "Stalk", Vector3(-0.13, 0.62, 0.08), Vector3(-0.15, 0.7, 0.1), 0.012, "wax_green", 6)
+	_flower(put_back, Vector3(-0.15, 0.7, 0.1), "wax_pink")
+	solid(vase, Vector3(0.42, 0.62, 0.5), Vector3(0, 0.31, 0))
+	# the loose one, low in the grass at the far corner
+	var loose: Node3D = interactive(garden, GardenFlower.new(), "Loose", {}, Vector3(11.3, low + 0.07, -10.4), 30.0)
+	rod(loose, "Stalk", Vector3(0, 0, 0), Vector3(0.3, -0.01, 0), 0.012, "wax_green", 6)
+	var lying := group(loose, "Head")
+	lying.rotation_degrees = Vector3(0, 0, 90)
+	_flower(lying, Vector3.ZERO, "wax_pink")
+	solid(loose, Vector3(0.5, 0.14, 0.34), Vector3(0.12, 0.0, 0))
+	# four garden lamps, each looking somewhere else until the vase is whole
+	var spots := [Vector3(6.4, low, -10.9), Vector3(12.4, low, -10.9), Vector3(12.4, low, -4.1), Vector3(6.4, low, -4.1)]
+	for i in 4:
+		var lamp := group(garden, "Lamp%d" % i, spots[i], [35.0, 160.0, 250.0, 300.0][i])
+		box(lamp, "Post", Vector3(0.08, 1.3, 0.08), Vector3(0, 0.65, 0), "ruin_slate", 0.015)
+		box(lamp, "Hood", Vector3(0.3, 0.24, 0.24), Vector3(0, 1.4, 0), "ruin_slate", 0.05)
+		mesh(lamp, "Face", SphereMesh.new(), "moon_fire", Vector3(0, 1.4, -0.12)).scale = Vector3(0.18, 0.15, 0.06)
+	# the pressed flower and its card, against the foot of the plinth
+	var card: Node3D = interactive(garden, Readable.new(), "PressedFlower", {"clue": "evidence_flower", "prompt": "Look at the pressed flower"}, Vector3(vase_at.x - 0.37, low + 0.2, vase_at.z + 0.14))
+	box(card, "Card", Vector3(0.008, 0.2, 0.28), Vector3.ZERO, "ruin_paper", 0.002, Vector3(0, 0, -8))
+	label(card, "for Daddy", Vector3(-0.018, -0.042, 0), Vector3(0, -90, 0), 0.05, Color(0.1, 0.12, 0.2), "caveat-latin-500-normal", false)
+	for k in 5:
+		var turn := TAU * k / 5.0
+		mesh(card, "Petal", SphereMesh.new(), "wax_pink", Vector3(-0.008, 0.04 + sin(turn) * 0.028, cos(turn) * 0.028)).scale = Vector3(0.006, 0.042, 0.042)
+	solid(card, Vector3(0.04, 0.22, 0.3), Vector3.ZERO)
+
+## One flat five-petal flower facing -x.
+func _flower(at: Node, head: Vector3, colour: String) -> void:
+	for k in 5:
+		var turn := TAU * k / 5.0
+		mesh(at, "Petal", SphereMesh.new(), colour, head + Vector3(0, sin(turn) * 0.05, cos(turn) * 0.05)).scale = Vector3(0.02, 0.075, 0.075)
+	mesh(at, "Middle", SphereMesh.new(), "ruin_slate", head + Vector3(-0.008, 0, 0)).scale = Vector3(0.035, 0.05, 0.05)
+
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:
 	var r := group(root, "Terrace3_MovingHalls", TERRACE_3)
@@ -726,7 +819,7 @@ func _court_3() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
-		if n in [31, 32]:
+		if n in [31, 32, 33]:
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue
