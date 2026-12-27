@@ -20,10 +20,11 @@ static func read_json(path: String) -> Dictionary:
 	push_error("Could not read " + path)
 	return {}
 
+## The first door not finished, if it is in the world the player is in. At the end of a world there is none until they go on.
 func current_level() -> Dictionary:
 	for level in levels:
 		if not GameState.check(level.complete):
-			return level
+			return level if Worlds.of_door(int(level.id)) == Worlds.current() else {}
 	return {}
 
 func current_objective() -> Dictionary:

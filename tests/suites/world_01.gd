@@ -752,7 +752,8 @@ func _door_020(ended: Array) -> void:
 	check(await _until(func(): return flag.call("world1_complete") and flag.call("door_021_open"), 30.0), "the monitors come on and World 1 is complete")
 	check(core.feeds.get_node("Feed001").material_override == core._on and core.feeds.get_node("Feed100").material_override == core._off, "every feed is lit but the one for door 100")
 	check(await _until(func(): return ended[0], 5.0), "and the end card follows")
-	check(Worlds.of_door(int(LevelManager.current_level().get("id", 21))) == 2, "all of World 1's objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
+	check(LevelManager.current_level().is_empty(), "all of World 1's objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
+	check(game.hud.get("_objective").text == "" and game.hud.get("_door").text != "DOOR 021", "nothing from World 2 is shown before the end card, got '%s %s'" % [game.hud.get("_door").text, game.hud.get("_objective").text])
 	check(SaveManager.load_game() and GameState.has_flag("world1_complete"), "the end of World 1 is saved")
 
 func _test_pairs() -> void:
