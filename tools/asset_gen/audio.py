@@ -291,6 +291,11 @@ d=.7;t=T(d);save('sfx/paper_flutter',bp(nz(d),900,7000)*(.4+.6*np.abs(np.sin(2*n
 d=.25;save('sfx/pin_press',verb(mixat(d,(0,bp(nz(.012),2500,8000)*env(.012,.001,300)),(.02,clang([300,520],.1,60)*.5)),.12),.45)
 d=14.;t=T(d);bed=bp(nz(d),120,500)*.07*(.6+.4*np.sin(2*np.pi*t/7))+.015*tone(110,d)
 save('ambient/bed_pinned',loop(bed,1.5),.2,0)
+# Door 040: the Guardian's lamp drawing breath, his stone moving, and the hall's deep bed
+d=2.6;t=T(d);save('sfx/lamp_flame',verb(bp(nz(d),150,1800)*np.sin(np.pi*t/d)**2*(.8+.2*np.sin(2*np.pi*11*t))+tone(98,d)*.25*np.sin(np.pi*t/d),.3)[:len(t)],.5)
+d=2.4;t=T(d);save('sfx/guardian_move',verb(bp(nz(d),35,240)*(.7+.3*np.sin(2*np.pi*7*t))*np.sin(np.pi*t/d),.35)[:len(t)],.7)
+d=14.;t=T(d);bed=bp(nz(d),40,140)*.16+.02*tone(73.4,d)*(.65+.35*np.sin(2*np.pi*t/9))+.008*tone(220,d)*(.5+.5*np.sin(2*np.pi*t/6))
+save('ambient/bed_guardian',loop(bed,1.5),.24,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

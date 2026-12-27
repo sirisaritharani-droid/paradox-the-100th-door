@@ -81,6 +81,7 @@ func _world() -> void:
 	_room_037()
 	_room_038()
 	_room_039()
+	_room_040()
 	_court_3()
 	_stair_3()
 	_court_4()
@@ -1106,6 +1107,87 @@ func _room_039() -> void:
 	for n in drawing.get_children():
 		n.add_to_group("mara_yellow", true)
 
+## Door 040: the Guardian's hall, taller than any room so far. It runs straight out from the court, to the player's left as
+## they come in: x 3.75 to 16.75, from z -3 to the round door at z -35.5.
+const HALL_X := 10.25          ## the middle of the hall
+const HALL_H := 9.0
+const HALL_END := -35.5
+
+func _room_040() -> void:
+	var a := deg_to_rad(ARCHES_4[40])
+	var r := stair_room(root, "Room040_Guardian", TERRACE_4 + Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -ARCHES_4[40], 13.0, 6.0, HALL_H, "ruin_slate", false)
+	var low := -ROOM_DROP
+	var wy := low + HALL_H * 0.5
+	var mid_z := (-3.0 + HALL_END) * 0.5
+	var long := -3.0 - HALL_END
+	block(r, "HallFloor", Vector3(13.3, 0.2, long + 0.3), Vector3(HALL_X, low - 0.1, mid_z), "ruin_floor")
+	block(r, "HallWall", Vector3(0.3, HALL_H, long + 0.3), Vector3(16.75, wy, mid_z), "ruin_slate")
+	block(r, "HallWall", Vector3(13.3, HALL_H, 0.3), Vector3(HALL_X, wy, -3.0), "ruin_slate")
+	for span in [[-3.0, -6.3], [-8.7, HALL_END]]:
+		var d: float = span[0] - span[1]
+		block(r, "HallWall", Vector3(0.3, HALL_H, d), Vector3(3.75, wy, span[0] - d * 0.5), "ruin_slate")
+	block(r, "Lintel", Vector3(0.3, HALL_H - 2.8, 2.4), Vector3(3.75, low + 2.8 + (HALL_H - 2.8) * 0.5, -7.5), "ruin_slate")
+	# the end wall, with the way through in its middle
+	for x in [[3.75, 8.75], [11.75, 16.75]]:
+		block(r, "EndOfHall", Vector3(x[1] - x[0], HALL_H, 0.3), Vector3((x[0] + x[1]) * 0.5, wy, HALL_END), "ruin_slate")
+	block(r, "EndOfHall", Vector3(3.0, HALL_H - 3.2, 0.3), Vector3(HALL_X, low + 3.2 + (HALL_H - 3.2) * 0.5, HALL_END), "ruin_slate")
+	# tall pillars down both sides
+	for z in [-6.0, -12.0, -18.0, -24.0, -30.0]:
+		for x in [4.25, 16.25]:
+			if x < 5.0 and z > -10.0:
+				continue
+			lathe(r, "Column", [Vector2(0.5, 0.0), Vector2(0.34, 0.3), Vector2(0.3, HALL_H - 0.6), Vector2(0.48, HALL_H)], "ruin_marble", Vector3(x, low, z))
+			solid(r, Vector3(0.7, 3.0, 0.7), Vector3(x, low + 1.5, z))
+	for spot in [["StairLight", Vector3(0, 0.6, -5.0), 0.9, 8.0], ["RoomLight", Vector3(HALL_X, low + 6.0, -18.0), 1.2, 22.0]]:
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.7, 0.86, 1.0)
+		light.light_energy = spot[2]
+		light.omni_range = spot[3]
+		put(r, light, spot[0], spot[1])
+	var turn := Transform3D(Basis(Vector3.UP, deg_to_rad(-ARCHES_4[40])), r.position)
+	put(r, RoomAmbience.new(), "Ambience")
+	r.get_node("Ambience").set("sound", "bed_guardian")
+	r.get_node("Ambience").set("inside", turn * AABB(Vector3(3.75, low - 0.5, HALL_END), Vector3(13.0, 6.0, long)))
+	r.get_node("Ambience").set("loudness", -14.0)
+	var room: Node3D = interactive(r, GuardianRoom.new(), "GuardianRoom", {}, Vector3.ZERO)
+	_guardian(room, Vector3(HALL_X, low, -32.0))
+
+## The tall man in a long coat with a lamp for a head, on his dais. He faces +z, down the hall.
+func _guardian(room: Node3D, at: Vector3) -> void:
+	block(room, "Dais", Vector3(4.4, 0.4, 3.0), at + Vector3(0, 0.2, 0), "ruin_marble")
+	block(room, "DaisTop", Vector3(3.6, 0.4, 2.4), at + Vector3(0, 0.6, -0.1), "ruin_marble")
+	box(room, "Chair", Vector3(2.4, 1.2, 0.9), at + Vector3(0, 1.4, -0.7), "ruin_slate", 0.08)
+	var g := group(room, "Guardian", at + Vector3(0, 0.8, 0))
+	solid(g, Vector3(2.4, 3.4, 1.6), Vector3(0, 1.7, 0))
+	# the skirt of the coat is a metre tall here, and stretched to his height as he rises
+	var skirt := group(g, "Skirt")
+	lathe(skirt, "Coat", [Vector2(1.25, 0.0), Vector2(1.0, 0.35), Vector2(0.75, 1.0)], "ruin_slate")
+	for x in [-0.45, 0.45]:
+		box(g, "Boot", Vector3(0.55, 0.3, 0.9), Vector3(x, 0.15, 1.05), "ruin_marble", 0.1)
+	var torso := group(g, "Torso", Vector3(0, 0.7, 0))
+	lathe(torso, "Body", [Vector2(0.75, 0.0), Vector2(0.68, 0.8), Vector2(0.95, 1.8), Vector2(0.55, 2.15), Vector2(0.22, 2.3)], "ruin_slate")
+	for x in [-1.0, 1.0]:
+		rod(torso, "Arm", Vector3(x * 0.85, 1.8, 0), Vector3(x * 1.05, 0.85, 0.25), 0.2, "ruin_slate")
+		rod(torso, "Forearm", Vector3(x * 1.05, 0.85, 0.25), Vector3(x * 0.55, 0.3, 0.85), 0.16, "ruin_slate")
+		mesh(torso, "Hand", SphereMesh.new(), "ruin_marble", Vector3(x * 0.55, 0.3, 0.85)).scale = Vector3(0.36, 0.3, 0.44)
+		box(torso, "Lapel", Vector3(0.16, 1.3, 0.06), Vector3(x * 0.26, 1.35, 0.8), "ruin_marble", 0.02, Vector3(8, 0, -x * 14))
+	for i in 3:
+		mesh(torso, "Button", SphereMesh.new(), "ruin_marble", Vector3(0, 0.45 + 0.35 * i, 0.74 + 0.04 * i)).scale = Vector3.ONE * 0.13
+	# the lamp that is his head
+	var head := group(torso, "Head", Vector3(0, 2.75, 0))
+	box(head, "LampBase", Vector3(1.0, 0.16, 1.0), Vector3(0, -0.42, 0), "ruin_marble", 0.05)
+	box(head, "LampCap", Vector3(1.15, 0.18, 1.15), Vector3(0, 0.48, 0), "ruin_marble", 0.06)
+	lathe(head, "Chimney", [Vector2(0.45, 0.0), Vector2(0.14, 0.3), Vector2(0.2, 0.42), Vector2(0.001, 0.55)], "ruin_slate", Vector3(0, 0.55, 0))
+	for x in [-0.42, 0.42]:
+		for z in [-0.42, 0.42]:
+			box(head, "LampPost", Vector3(0.09, 0.8, 0.09), Vector3(x, 0.03, z), "ruin_slate", 0.015)
+	mesh(head, "Glow", SphereMesh.new(), "ruin_eye_off", Vector3(0, 0.02, 0)).scale = Vector3(0.55, 0.65, 0.55)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.75, 0.88, 1.0)
+	light.light_energy = 0.0
+	light.omni_range = 14.0
+	put(head, light, "LampLight", Vector3(0, 0.05, 0.7))
+
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:
 	var r := group(root, "Terrace3_MovingHalls", TERRACE_3)
@@ -1225,13 +1307,8 @@ func _court_4() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
-		if n < 40:
-			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
-			gate_stone(gate)
-		else:      # Door 040 is not built yet
-			var behind := Vector3(sin(a) * (COURT + 0.9), 1.7, -cos(a) * (COURT + 0.9))
-			solid(r, Vector3(2.4, 3.4, 0.5), behind, Vector3(0, -deg, 0))
-			box(r, "Sealed%03d" % n, Vector3(2.4, 3.4, 0.2), behind, "archive_paper", 0.03, Vector3(0, -deg, 0))
+		var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
+		gate_stone(gate)
 	for i in 6:      # pillars of rolled paper
 		var a := deg_to_rad(60.0 * i + 30.0)
 		var at := Vector3(sin(a) * 10.0, 0, -cos(a) * 10.0)

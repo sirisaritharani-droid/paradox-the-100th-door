@@ -1,0 +1,5 @@
+{"id": 40, "title": "The Guardian of the Archive", "world": 2, "difficulty": "Final challenge", "complete": "flag:door_041_open",
+ "objectives": [
+  {"text": "Open Door 040", "done": "flag:door_040_entered", "hint": "On the fourth terrace, the last arch with a lit eye. Tap the stone."},
+  {"text": "Cross the hall to the Guardian", "done": "flag:guardian_woken", "hint": "Down the stair, through the doorway, then left. Walk toward him."}
+ ]}

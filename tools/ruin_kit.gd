@@ -219,7 +219,7 @@ func gate_stone(gate: Node) -> Node3D:
 ## The way from an arch down to its room, and the room's walls and floor. All in the arch's own frame:
 ## x along the court wall, -z outward. A stair goes down, turns right at the bottom, and the room is through a doorway,
 ## so it is never seen before it is entered. The room spans x 3.75 to 3.75 + width and is centred on z = -7.5.
-func stair_room(at: Node, node_name: String, centre: Vector3, yaw_deg: float, width: float, depth: float, wall_h := 5.0, material := "ruin_slate") -> Node3D:
+func stair_room(at: Node, node_name: String, centre: Vector3, yaw_deg: float, width: float, depth: float, wall_h := 5.0, material := "ruin_slate", shell := true) -> Node3D:
 	var r := group(at, node_name, centre, yaw_deg)
 	var low := -ROOM_DROP
 	block(r, "TopStep", Vector3(2.4, 0.2, 0.9), Vector3(0, -0.1, -0.45), "ruin_floor")
@@ -240,6 +240,8 @@ func stair_room(at: Node, node_name: String, centre: Vector3, yaw_deg: float, wi
 	block(r, "LandingWall", Vector3(0.3, h, 2.7), Vector3(-1.35, cy, -7.65), "ruin_brick")
 	block(r, "EndWall", Vector3(5.4, h, 0.3), Vector3(1.2, cy, -8.85), "ruin_brick")
 	block(r, "TurnWall", Vector3(2.4, h, 0.3), Vector3(2.7, cy, -6.15), "ruin_brick")
+	if not shell:      # Door 040 builds its own hall
+		return r
 	# the room
 	var x0 := 3.75
 	var x1 := x0 + width

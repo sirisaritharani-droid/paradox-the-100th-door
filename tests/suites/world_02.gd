@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037, 38: _door_038, 39: _door_039}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037, 38: _door_038, 39: _door_039, 40: _door_040}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -57,7 +57,7 @@ func _walk_local(area: String, points: Array) -> void:
 
 func _level_checks(n: int) -> void:
 	var level: Dictionary = LevelManager.levels[n - 1]
-	check(int(level.id) == n and level.objectives.size() == 3, "door %d has three objectives" % n)
+	check(int(level.id) == n and level.objectives.size() >= (3 if n < 40 else 2), "door %d has its objectives" % n)
 	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
 	check(Replay.info(n).get("world", 1) == 2 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
 
@@ -870,3 +870,17 @@ func _door_039() -> void:
 	await _walk_local("Room039_Pinned", [[8.0, -7.5], [5.0, -7.5]])
 	await _go_up(39, "Room039_Pinned")
 	await _after_door(39, "sheet_pinned")
+
+func _door_040() -> void:
+	_level_checks(40)
+	await _open_door(40)
+	await _go_down(40, "Room040_Guardian")
+	var room: GuardianRoom = game.world.find_child("GuardianRoom", true, false)
+	check(GameState.has_flag("eva_040_said"), "E.V.A. speaks in the hall")
+	check(not GameState.has_flag("guardian_woken") and room.lamp.light_energy == 0.0, "his lamp is dark")
+	await _walk_local("Room040_Guardian", [[7.0, -7.5], [7.0, -11.0]])
+	await _frames(90)
+	check(absf(room.neck.rotation.y) > 0.05, "his head turns to follow")
+	await _walk_local("Room040_Guardian", [[9.0, -17.0]])
+	await _frames(200)
+	check(GameState.has_flag("guardian_woken") and room.lamp.light_energy > 1.0, "crossing to him wakes the lamp")
