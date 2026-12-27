@@ -1,0 +1,6 @@
+{
+ "_note": "Door 034. Points are [across, up] in squares of the house. Exactly two points have an odd number of lines: the start and the end.",
+ "points": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.5, 1.6]],
+ "lines": [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3], [3, 4], [2, 4], [0, 4]],
+ "start": 1
+}

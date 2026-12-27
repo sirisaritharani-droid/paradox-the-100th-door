@@ -70,6 +70,7 @@ func _world() -> void:
 	_room_031()
 	_room_032()
 	_room_033()
+	_room_034()
 	_court_3()
 	_stair_3()
 	var arrival: Array = Worlds.info(2).arrival
@@ -797,6 +798,33 @@ func _flower(at: Node, head: Vector3, colour: String) -> void:
 		mesh(at, "Petal", SphereMesh.new(), colour, head + Vector3(0, sin(turn) * 0.05, cos(turn) * 0.05)).scale = Vector3(0.02, 0.075, 0.075)
 	mesh(at, "Middle", SphereMesh.new(), "ruin_slate", head + Vector3(-0.008, 0, 0)).scale = Vector3(0.035, 0.05, 0.05)
 
+## Door 034: a marble hall with a house laid into its floor, to be drawn in one line.
+func _room_034() -> void:
+	var r := _room(34, "Room034_OneLine", 9.0, 9.0, "ruin_pale", "bed_oneline")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(8.4, low + 3.6, -7.5)
+	r.get_node("RoomLight").light_energy = 1.2
+	var drawing: Node3D = interactive(r, StrokeFloor.new(), "StrokeFloor", {}, Vector3.ZERO)
+	var p := OneStroke.new()
+	for i in p.lines.size():
+		var a := StrokeFloor.spot(p.points[p.lines[i][0]])
+		var b := StrokeFloor.spot(p.points[p.lines[i][1]])
+		var mid := (a + b) * 0.5
+		var turn := Vector3(0, rad_to_deg(atan2(b.x - a.x, b.z - a.z)), 0)
+		box(r, "Stone%d" % i, Vector3(0.07, 0.008, a.distance_to(b)), mid + Vector3(0, 0.004 + i * 0.0002, 0), "ruin_marble", 0.002, turn)
+		box(drawing, "Line%d" % i, Vector3(0.11, 0.008, a.distance_to(b)), mid + Vector3(0, 0.012 + i * 0.0002, 0), "moon_fire", 0.002, turn)
+	for i in p.points.size():
+		var point: Node3D = interactive(drawing, StrokePoint.new(), "Point%d" % i, {"index": i}, StrokeFloor.spot(p.points[i]))
+		lathe(point, "Disc", [Vector2(0.21, 0.0), Vector2(0.19, 0.022), Vector2(0.001, 0.028)], "ruin_marble")
+		if i == p.here():      # where she always began
+			lathe(point, "Start", [Vector2(0.13, 0.028), Vector2(0.11, 0.034), Vector2(0.001, 0.036)], "mara_crayon").add_to_group("mara_yellow", true)
+		solid(point, Vector3(0.5, 0.04, 0.5), Vector3.ZERO)
+	# a ring round the point the line has reached
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.23
+	ring.outer_radius = 0.28
+	mesh(drawing, "Here", ring, "moon_fire", StrokeFloor.spot(p.points[p.here()]))
+
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:
 	var r := group(root, "Terrace3_MovingHalls", TERRACE_3)
@@ -819,7 +847,7 @@ func _court_3() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
-		if n in [31, 32, 33]:
+		if n in [31, 32, 33, 34]:
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue

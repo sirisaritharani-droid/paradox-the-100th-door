@@ -1,0 +1,6 @@
+{"id": 34, "title": "One Line", "world": 2, "difficulty": "Story", "complete": "flag:door_035_open",
+ "objectives": [
+  {"text": "Open Door 034", "done": "flag:door_034_entered", "hint": "On the third terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Draw every line once", "done": "flag:house_drawn", "hint": "Start at the glowing point. Do not use the same line twice. Step back if you get stuck: tap the point you came from."},
+  {"text": "Go back up to the court", "done": "flag:door_035_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

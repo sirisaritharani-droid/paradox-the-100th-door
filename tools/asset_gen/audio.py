@@ -259,6 +259,11 @@ d=2.6;t=T(d);save('sfx/vase_ring',verb(clang([392,987,1568],d,1.8)*np.minimum(t/
 d=14.;t=T(d);bed=bp(nz(d),60,200)*.1
 for f,rate,off in((4100,5.3,0),(4650,3.9,.4),(3600,2.7,.8)): bed+=.012*tone(f,d)*(np.sin(2*np.pi*rate*t+off)>.4)*np.clip(np.sin(2*np.pi*t/(d/int(3+off*5))+off*9),0,1)
 save('ambient/bed_garden',loop(bed,1.5),.2,0)
+# Door 034: a crayon scratching on stone, one long bright note, and the hall's bed
+d=.55;t=T(d);save('sfx/crayon_scratch',bp(nz(d),900,3800)*(.45+.55*rng.random(len(t)))*(.6+.4*np.sin(2*np.pi*34*t))*np.minimum(t/.03,1)*np.minimum((d-t)/.1,1),.35)
+d=4.5;t=T(d);save('sfx/long_note',verb((tone(784,d)+.45*tone(1176,d)+.25*tone(1568,d))*np.minimum(t/.08,1)*np.exp(-.55*t),.35),.4)
+d=14.;t=T(d);bed=bp(nz(d),50,190)*.15+.016*tone(110,d)*(.6+.4*np.sin(2*np.pi*t/10))
+save('ambient/bed_oneline',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

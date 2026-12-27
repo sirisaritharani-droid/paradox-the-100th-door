@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -671,3 +671,45 @@ func _door_033() -> void:
 	await _walk_local("Room033_Garden", [[5.0, -7.5]])
 	await _go_up(33, "Room033_Garden")
 	await _after_door(33, "flower_placed")
+
+## Every way of finishing the drawing from where it stands, by trying them all.
+func _stroke_answer(p: OneStroke) -> Array:
+	if p.solved():
+		return p.path.duplicate()
+	for to in p.points.size():
+		if p.can_go(to):
+			p.path.append(to)
+			var found := _stroke_answer(p)
+			p.path.pop_back()
+			if not found.is_empty():
+				return found
+	return []
+
+func _door_034() -> void:
+	# the rules
+	var p := OneStroke.new()
+	check(p.points.size() == 5 and p.lines.size() == 9, "nine lines joining five points")
+	var odd := range(5).filter(func(i): return p.lines.filter(func(l): return i in l).size() % 2 == 1)
+	check(odd.size() == 2 and p.here() in odd, "two points are odd, and the lit start is one")
+	var answer := _stroke_answer(p)
+	check(answer.size() == 10 and answer[-1] in odd and answer[-1] != answer[0], "there is a way from the lit start, ending at the other: %s" % [answer])
+	check(p.go(answer[1]) and not p.go(p.here()) and p.go(answer[0]) and p.path.size() == 1, "a line cannot be drawn twice, and going back takes it away")
+	_level_checks(34)
+	await _open_door(34)
+	await _go_down(34, "Room034_OneLine")
+	var drawing: StrokeFloor = game.world.find_child("StrokeFloor", true, false)
+	check(GameState.has_flag("eva_034_said"), "E.V.A. speaks in the hall")
+	var tap := func(i: int, expected: String):
+		var at := StrokeFloor.spot(drawing.puzzle.points[i])
+		await _walk_local("Room034_OneLine", [[at.x - 0.9, at.z]])
+		await use(drawing.get_node("Point%d" % i).global_position + Vector3(0, 0.02, 0), expected)
+	await tap.call(answer[1], "Draw a line to here")
+	await tap.call(answer[0], "Take the last line back")
+	check(drawing.puzzle.path.size() == 1, "one line taken back")
+	for i in range(1, answer.size()):
+		await tap.call(answer[i], "Draw a line to here")
+	check(GameState.has_flag("house_drawn"), "the house is drawn")
+	check(range(9).all(func(i): return drawing.get_node("Line%d" % i).visible), "every line is lit")
+	await _walk_local("Room034_OneLine", [[5.0, -7.5]])
+	await _go_up(34, "Room034_OneLine")
+	await _after_door(34, "house_drawn")

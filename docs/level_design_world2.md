@@ -377,6 +377,10 @@ The flower is picked up and carried as an item. The pressed flower and its card 
 - **Sounds.** A crayon-scratch on stone for every line, a long bright note at the end.
 - **Yellow.** The line you draw is white. Only the very first point glows yellow, as she did.
 
+### Door 034 as built
+
+Undrawn lines are pale stone and drawn ones light up white. A white ring marks the point the line has reached. The house is about 2.6 m wide and the player walks round it to reach each point.
+
 ### Door 035: The Rings (puzzle, 3-4 min)
 - **Memory.** Her stacking-ring toy, age three. She would not let anyone move two rings at once.
 - **Room.** A tall room with a stone table. Three poles stand on it, and four stone rings of different sizes sit on the left pole, largest at the bottom.
