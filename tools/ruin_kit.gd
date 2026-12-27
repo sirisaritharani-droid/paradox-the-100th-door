@@ -49,6 +49,12 @@ func make_ruin_materials() -> void:
 	clay.albedo_color = Color(0.56, 0.36, 0.27)
 	clay.roughness = 0.95
 	ResourceSaver.save(clay, MAT + "ruin_clay.tres")
+	var select := StandardMaterial3D.new()
+	select.albedo_color = Color(0.62, 0.74, 0.86)
+	select.emission_enabled = true
+	select.emission = Color(0.55, 0.75, 1.0)
+	select.emission_energy_multiplier = 0.45
+	ResourceSaver.save(select, MAT + "ruin_select.tres")
 	var star := StandardMaterial3D.new()
 	star.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	star.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED

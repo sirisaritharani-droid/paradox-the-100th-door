@@ -187,6 +187,12 @@ d=3.2;t=T(d);save('sfx/fork_chime',verb((np.sin(2*np.pi*440*t)+.5*np.sin(2*np.pi
 d=14.;t=T(d);bed=bp(nz(d),60,240)*.18+.05*tone(110,d)*(.6+.4*np.sin(2*np.pi*t/7))+.025*tone(165,d)*(.5+.5*np.sin(2*np.pi*t/11+2))
 for at in (2.1,5.7,9.4,12.2): bed+=mixat(d,(at,bp(nz(.08),1500,5000)*env(.08,.002,60)*.12))
 save('ambient/bed_lamps',loop(bed,1.5),.25,0)
+# Door 023: heavy stone on stone, the boom of the sun-stone dropping out, and the room's quiet bed
+d=.45;t=T(d);save('sfx/stone_slide',verb((bp(nz(d),70,600)+bp(nz(d),900,2600)*.14*rng.random(len(t)))*np.sin(np.pi*t/d)**.5+mixat(d,(.34,clang([95,150],.1,30)*.9)),.15),.6)
+d=2.2;t=T(d);save('sfx/stone_boom',verb(mixat(d,(0,np.sin(2*np.pi*np.cumsum(70*np.exp(-1.5*T(1.6))+28)/SR)*np.exp(-2.6*T(1.6))*1.6),(0,bp(nz(.5),40,300)*env(.5,.003,9)*1.3),(.05,clang([58,97,143],1.2,3.5)*.6),(.45,bp(nz(.3),300,1800)*env(.3,.01,14)*.25)),.4),.85)
+d=14.;t=T(d);bed=bp(nz(d),35,130)*.3*(.7+.3*np.sin(2*np.pi*t/9))+.04*tone(73.4,d)
+for at in (3.4,8.8): bed+=mixat(d,(at,bp(nz(1.2),90,420)*np.sin(np.pi*T(1.2)/1.2)*.16))
+save('ambient/bed_gate',loop(bed,1.5),.25,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

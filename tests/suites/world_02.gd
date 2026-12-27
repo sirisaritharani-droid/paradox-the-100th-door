@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -194,3 +194,53 @@ func _door_022() -> void:
 	await _walk_local("Room022_Lamps", [[aisle, -8.7], [5.5, -8.7]])
 	await _go_up(22, "Room022_Lamps")
 	await _after_door(22, "lamps_lit")
+
+func _door_023() -> void:
+	# the rules
+	var p := StoneSlide.new()
+	check(p.blocks.size() == 6 and p.width == 4 and p.height == 5 and not p.solved(), "six stones in a tray of four by five")
+	check(p.blocks[0].w == 2 and p.blocks[0].h == 2, "the sun-stone is the big one")
+	var par := p.par()
+	check(par >= 14 and par <= 18 and p.solution().size() == par, "the shortest way out is 14 to 18 moves, found %d" % par)
+	check(not p.can_move(0, Vector2i(-1, 0)) and not p.can_move(0, Vector2i(0, -1)), "no stone leaves the tray")
+	check(not p.can_move(0, Vector2i(1, 0)) and not p.move(0, Vector2i(1, 0)) and p.moves == 0, "or moves into another")
+	for m in p.solution():
+		check(p.move(m[0], m[1]), "each move of the solution is allowed")
+	check(p.solved() and p.moves == par and p.block_at(Vector2i(1, 4)) == 0, "the sun-stone ends over the gap")
+	_level_checks(23)
+	await _open_door(23)
+	GameState.flags.erase("eva_022_said")
+	await _go_down(23, "Room023_Gate")
+	check(not GameState.has_flag("eva_022_said"), "the room next door stays quiet")
+	check(not game.world.get_node("Room022_Lamps").visible, "and is not drawn")
+	var room: SlideRoom = game.world.find_child("SlideRoom", true, false)
+	check(room.counter.text == "Moves 0   Fewest %d" % par, "the frame counts the moves and shows the fewest")
+	check(GameState.has_flag("eva_023_said"), "E.V.A. speaks in the room")
+	await _walk_local("Room023_Gate", [[10.3, -7.5]])
+	var cell := func(c: Vector2i) -> Vector3: return room.get_node("Cell%d_%d" % [c.x, c.y]).global_position
+	var first := true
+	for m in StoneSlide.new().solution():
+		var b: Dictionary = room.puzzle.blocks[m[0]]
+		var dir: Vector2i = m[1]
+		await use(cell.call(Vector2i(b.x, b.y)), "Choose the stone")
+		if first:
+			await use(cell.call(Vector2i(b.x, b.y)), "Let go")
+			await use(cell.call(Vector2i(b.x, b.y)), "Choose the stone")
+			first = false
+		var into := Vector2i(b.x + (b.w if dir.x > 0 else (-1 if dir.x < 0 else 0)), b.y + (b.h if dir.y > 0 else (-1 if dir.y < 0 else 0)))
+		await use(cell.call(into), "Slide it here")
+		await _frames(20)
+	check(room.puzzle.solved() and room.puzzle.moves == par and GameState.has_flag("stone_free"), "the sun-stone is free in %d moves" % par)
+	await _frames(100)
+	await _walk_local("Room023_Gate", [[5.0, -7.5]])
+	await _go_up(23, "Room023_Gate")
+	var eye: MeshInstance3D = game.world.find_child("Arch024", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the fourth arch's eye lights")
+	await _after_door(23, "stone_free")
+	# loaded again with the door done: the sun-stone is still out
+	_progress_w2(24, Replay.start_transform(23))
+	await _start()
+	await _frames(5)
+	check(game.world.find_child("SlideRoom", true, false).puzzle.solved(), "a loaded game finds the sun-stone already out")
+	Narrative.clear()
+	game.free()

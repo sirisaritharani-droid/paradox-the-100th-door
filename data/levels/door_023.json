@@ -1,0 +1,6 @@
+{"id": 23, "title": "The Stone Gate", "world": 2, "difficulty": "Medium", "complete": "flag:door_024_open",
+ "objectives": [
+  {"text": "Open Door 023", "done": "flag:door_023_entered", "hint": "The third arch in the court, with the lit eye. Tap the stone in it."},
+  {"text": "Slide the sun-stone out through the gap", "done": "flag:stone_free", "hint": "Tap a stone, then the empty space beside it. Move the small stones first, and clear the gap before you move the big one."},
+  {"text": "Go back up to the court", "done": "flag:door_024_open", "hint": "The stair you came down, through the doorway behind you."}
+ ]}

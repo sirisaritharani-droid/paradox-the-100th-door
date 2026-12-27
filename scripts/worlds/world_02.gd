@@ -7,6 +7,7 @@ signal finished
 ## The rooms behind the arches: the group, the flag that says the room's puzzle is done, and the line E.V.A. says on the way in.
 const ROOMS := {
 	22: {"node": "Room022_Lamps", "solved": "lamps_lit", "eva": "eva_022"},
+	23: {"node": "Room023_Gate", "solved": "stone_free", "eva": "eva_023"},
 }
 
 @onready var environment: Environment = $WorldEnvironment.environment
@@ -64,8 +65,9 @@ func _room(n: int, data: Dictionary) -> void:
 	var room: Node3D = get_node(data.node)
 	var at := room.to_local(player.global_position)     # x along the court wall, -z outward and down
 	var entered := GameState.has_flag("door_%03d_entered" % n)
-	room.visible = entered and at.z < 3.0 and at.length() < 26.0
-	if not entered:
+	var near := at.x > -4.0 and at.x < 18.0 and at.z > -16.0 and at.z < 3.0     # this room's own stair and floor, no other's
+	room.visible = entered and near
+	if not entered or not near:
 		return
 	if at.x > 3.75 and at.y < -2.0 and not GameState.has_flag(data.eva + "_said"):
 		GameState.set_flag(data.eva + "_said")

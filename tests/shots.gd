@@ -17,6 +17,8 @@ const VIEWS := {
 	"w2_021_gate": [Vector3(-9.3, 0, 5.4), Vector3(-13.6, 1.3, 7.9), W2, "", false],
 	"w2_022_room": [Vector3(-18.25, -3, -15.4), Vector3(-15.0, -2.9, -21.0), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,eva_022_said", "", false],
 	"w2_022_down": [Vector3(-16.6, -0.9, -9.6), Vector3(-20.0, -3.0, -11.6), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,eva_022_said", "", false],
+	"w2_023_room": [Vector3(6.6, -3, -23.5), Vector3(11.5, -1.6, -23.5), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,eva_023_said", "", false],
+	"w2_023_tray": [Vector3(10.0, -3, -23.5), Vector3(11.5, -1.3, -23.5), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,eva_023_said", "", false],
 	"w2_021_near": [Vector3(-11.0, 0, 8.6), Vector3(-13.4, 0.9, 6.8), W2, "", false],
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
 	"torch": [Vector3(-2.0, 0, 5.3), Vector3(-1.2, 1.1, 0), "intro", "flashlight", true],

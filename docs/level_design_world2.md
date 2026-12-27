@@ -208,6 +208,13 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **E.V.A.** "Some of these stones are meant to move." *Leaves out:* who put them there.
 - **Sounds.** Heavy stone on stone, a deep boom when the sun-stone drops out.
 
+### Door 023 as built
+- The tray is in the far wall of a moss court behind the third arch. Six stones; the shortest answer is 17 moves. A test proves it.
+- Tapping a chosen stone again lets it go, and after each slide nothing is chosen.
+- A load after the door is done shows the sun-stone already out.
+- Rules `stone_slide.gd`, data `data/stone_slide.json`. Sounds `stone_slide`, `stone_boom`, `bed_gate`.
+- The arch to Door 024 lights when this door is done. Its room is not built.
+
 ### Door 024: The Watchers (scary, 2-3 min)
 - **Memory.** Age six. She drew a row of big eyes on the bedroom wall to keep the monsters out. Then the eyes began to look at her.
 - **Room.** A long hall of eight tall stone figures with eyes for faces, four down each side. A pale arch at the far end.
