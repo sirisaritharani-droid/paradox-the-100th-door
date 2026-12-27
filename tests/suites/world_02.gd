@@ -57,7 +57,7 @@ func _walk_local(area: String, points: Array) -> void:
 
 func _level_checks(n: int) -> void:
 	var level: Dictionary = LevelManager.levels[n - 1]
-	check(int(level.id) == n and level.objectives.size() >= (3 if n < 40 else 2), "door %d has its objectives" % n)
+	check(int(level.id) == n and level.objectives.size() >= 3, "door %d has its objectives" % n)
 	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
 	check(Replay.info(n).get("world", 1) == 2 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
 
@@ -871,7 +871,63 @@ func _door_039() -> void:
 	await _go_up(39, "Room039_Pinned")
 	await _after_door(39, "sheet_pinned")
 
+## Stands the player 1.1 m on one side of a floor spot, whichever side is clear, and uses it.
+func _use_on_floor(room: GuardianRoom, node: Node3D, height: float, expected: String) -> void:
+	var there := node.position
+	var taken: Array = room.puzzle.pillars() + room.puzzle.crystals()
+	for i in room.puzzle.at.size():
+		taken.append(room.puzzle.mirror_cell(i))
+	for side in [Vector3(0, 0, 1.15), Vector3(0, 0, -1.15), Vector3(1.15, 0, 0), Vector3(-1.15, 0, 0)]:
+		var stand: Vector3 = there + side
+		if taken.any(func(c): return GuardianRoom.spot(c).distance_to(stand) < 0.75):
+			continue
+		game.player.global_position = room.to_global(Vector3(stand.x, GuardianRoom.FLOOR + 0.05, stand.z))
+		game.player.velocity = Vector3.ZERO
+		await _frames(6)
+		game.player.look_toward(room.to_global(there + Vector3(0, height, 0)))
+		await _frames(3)
+		if game.player.focus and game.player.focus.prompt_text().contains(expected):
+			break
+	await use(room.to_global(there + Vector3(0, height, 0)), expected)
+
+func _solve_stage(room: GuardianRoom, stage: int) -> void:
+	check(await _until(func(): return room.puzzle.stage == stage and room.playing(), 20.0), "stage %d is set out" % (stage + 1))
+	var goal: Array = room.puzzle.stages[stage].solution
+	var fewest := room.puzzle.par()
+	check(fewest == [2, 3, 4][stage], "stage %d takes %d moves at the fewest" % [stage + 1, fewest])
+	for i in goal.size():
+		var target := int(goal[i])
+		if room.puzzle.at[i] == target:
+			continue
+		var number: int = room.puzzle.mirrors()[i].stops.map(func(s): return int(s)).find(target)
+		await _use_on_floor(room, room.get_node("Mirrors/Mirror%d" % i), 0.7, "Choose this mirror")
+		check(room.chosen == i and room.get_node("Stops/Stop0").visible, "mirror %d is chosen and its stops show" % i)
+		await _use_on_floor(room, room.get_node("Stops/Stop%d" % number), 0.02, "Slide the mirror here")
+		await _until(func(): return room.puzzle.at[i] == target, 3.0)
+		await _frames(70)
+	check(room.puzzle.moves == fewest or GameState.has_flag("guardian_lit"), "solved in the fewest moves")
+	check(await _until(func(): return GameState.has_flag(GuardianRoom.SOLVED[stage]), 5.0), "stage %d is solved" % (stage + 1))
+
+func _mirror_rules() -> void:
+	var p := MirrorHall.new()
+	for stage in 3:
+		p.start(stage)
+		check(not p.solved() and p.par() == [2, 3, 4][stage], "stage %d starts unsolved, with par %d" % [stage + 1, [2, 3, 4][stage]])
+		var routes := {}
+		var list := p.mirrors()
+		for n in int(pow(5, list.size())):
+			var k := n
+			var cells := {}
+			for i in list.size():
+				p.at[i] = int(list[i].stops[k % 5])
+				k /= 5
+				cells[p.mirror_cell(i)] = true
+			if cells.size() == list.size() and p.solved():
+				routes[str(p.trace().points)] = true
+		check(routes.size() == 1, "stage %d has one path of light that solves it" % (stage + 1))
+
 func _door_040() -> void:
+	_mirror_rules()
 	_level_checks(40)
 	await _open_door(40)
 	await _go_down(40, "Room040_Guardian")
@@ -884,3 +940,10 @@ func _door_040() -> void:
 	await _walk_local("Room040_Guardian", [[9.0, -17.0]])
 	await _frames(200)
 	check(GameState.has_flag("guardian_woken") and room.lamp.light_energy > 1.0, "crossing to him wakes the lamp")
+	check(room.puzzle.stage == 0 and not room.puzzle.solved() and room.get_node("Beam/Strip0").visible, "a beam crosses the floor")
+	check(room.get_node("Stops/Stop0").prompt_text() == "", "no stops until a mirror is chosen")
+	var last: Vector3 = room.beam_points()[-1]
+	check(absf(last.z - (GuardianRoom.FIRST_ROW_Z + 0.7)) < 0.01, "the beam runs right to the edge of the floor")
+	for stage in 3:
+		await _solve_stage(room, stage)
+	check(GameState.has_flag("guardian_lit"), "all three stages are done")

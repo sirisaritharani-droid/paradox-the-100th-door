@@ -1151,6 +1151,56 @@ func _room_040() -> void:
 	r.get_node("Ambience").set("loudness", -14.0)
 	var room: Node3D = interactive(r, GuardianRoom.new(), "GuardianRoom", {}, Vector3.ZERO)
 	_guardian(room, Vector3(HALL_X, low, -32.0))
+	_mirror_floor(room)
+
+## The floor of seven by seven, and what stands on it. The room sets them out; here they are only made.
+func _mirror_floor(room: Node3D) -> void:
+	var low := -ROOM_DROP
+	for c in 8:      # the joints of the great slabs
+		var x := HALL_X + (c - 3.5) * GuardianRoom.CELL
+		box(room, "Joint", Vector3(0.05, 0.012, 9.8), Vector3(x, low + 0.004, GuardianRoom.FIRST_ROW_Z - 4.2), "ruin_slate", 0.001)
+		var z := GuardianRoom.FIRST_ROW_Z + (0.5 - c) * GuardianRoom.CELL
+		box(room, "Joint", Vector3(9.8, 0.012, 0.05), Vector3(HALL_X, low + 0.004, z), "ruin_slate", 0.001)
+	var rails := group(room, "Rails")
+	for i in 4:      # a strip a metre long and wide, stretched along the rail
+		var rail := group(rails, "Rail%d" % i)
+		box(rail, "Strip", Vector3(1, 0.012, 1), Vector3.ZERO, "ruin_clay", 0.001)
+	var mirrors := group(room, "Mirrors")
+	for i in 4:
+		var m: Node3D = interactive(mirrors, MirrorStone.new(), "Mirror%d" % i, {"index": i}, Vector3.ZERO)
+		var turn := group(m, "Turn")
+		box(turn, "Foot", Vector3(1.05, 0.14, 0.3), Vector3(0, 0.07, 0), "ruin_slate", 0.03)
+		box(turn, "Face", Vector3(1.0, 1.0, 0.07), Vector3(0, 0.66, 0), "ruin_mirror", 0.01)
+		for x in [-0.53, 0.53]:
+			box(turn, "Side", Vector3(0.09, 1.12, 0.14), Vector3(x, 0.66, 0), "ruin_marble", 0.02)
+		box(turn, "Top", Vector3(1.15, 0.09, 0.14), Vector3(0, 1.23, 0), "ruin_marble", 0.02)
+		mesh(m, "Chosen", SphereMesh.new(), "moon_fire", Vector3(0, 1.48, 0)).scale = Vector3.ONE * 0.14
+		solid(m, Vector3(0.8, 1.3, 0.8), Vector3(0, 0.65, 0))
+	var stops := group(room, "Stops")
+	for n in 5:
+		var plate: Node3D = interactive(stops, MirrorStop.new(), "Stop%d" % n, {"number": n}, Vector3.ZERO)
+		box(plate, "Plate", Vector3(0.95, 0.03, 0.95), Vector3(0, 0.015, 0), "ruin_select", 0.005)
+		solid(plate, Vector3(0.95, 0.04, 0.95), Vector3(0, 0.005, 0))
+	var crystals := group(room, "Crystals")
+	for i in 3:
+		var c := group(crystals, "Crystal%d" % i)
+		box(c, "Post", Vector3(0.14, 0.6, 0.14), Vector3(0, 0.3, 0), "ruin_marble", 0.03)
+		lathe(c, "Shine", [Vector2(0.001, 0.0), Vector2(0.24, 0.36), Vector2(0.001, 0.72)], "ruin_tape", Vector3(0, 0.6, 0), Vector3.ZERO, 6)
+		solid(c, Vector3(0.45, 1.3, 0.45), Vector3(0, 0.65, 0))
+	var pillar := group(room, "Pillar")
+	lathe(pillar, "Stone", [Vector2(0.52, 0.0), Vector2(0.4, 0.2), Vector2(0.4, 1.9), Vector2(0.52, 2.2), Vector2(0.001, 2.2)], "ruin_brick")
+	solid(pillar, Vector3(0.9, 2.2, 0.9), Vector3(0, 1.1, 0))
+	var beam := group(room, "Beam")
+	for k in 16:
+		var strip := box(beam, "Strip%d" % k, Vector3(1, 0.014, 0.11), Vector3.ZERO, "moon_fire", 0.001)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the count, cut in a slab at the near left corner of the floor, facing the way the player comes
+	var slab := Vector3(5.6, low + 1.3, -16.4)
+	box(room, "Slab", Vector3(1.6, 1.3, 0.16), slab, "ruin_marble", 0.03)
+	box(room, "SlabFoot", Vector3(0.5, 0.7, 0.14), slab + Vector3(0, -0.95, 0), "ruin_slate", 0.03)
+	solid(room, Vector3(1.6, 2.6, 0.2), slab + Vector3(0, -0.6, 0))
+	label(room, "", slab + Vector3(0, 0, 0.09), Vector3.ZERO, 0.24, Color(0.1, 0.15, 0.22), "barlow-condensed-latin-600-normal", false)
+	room.get_child(room.get_child_count() - 1).name = "Counter"
 
 ## The tall man in a long coat with a lamp for a head, on his dais. He faces +z, down the hall.
 func _guardian(room: Node3D, at: Vector3) -> void:

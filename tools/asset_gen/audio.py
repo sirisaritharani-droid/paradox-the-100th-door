@@ -296,6 +296,9 @@ d=2.6;t=T(d);save('sfx/lamp_flame',verb(bp(nz(d),150,1800)*np.sin(np.pi*t/d)**2*
 d=2.4;t=T(d);save('sfx/guardian_move',verb(bp(nz(d),35,240)*(.7+.3*np.sin(2*np.pi*7*t))*np.sin(np.pi*t/d),.35)[:len(t)],.7)
 d=14.;t=T(d);bed=bp(nz(d),40,140)*.16+.02*tone(73.4,d)*(.65+.35*np.sin(2*np.pi*t/9))+.008*tone(220,d)*(.5+.5*np.sin(2*np.pi*t/6))
 save('ambient/bed_guardian',loop(bed,1.5),.24,0)
+# Door 040: a mirror dragged along its groove, and a crystal answering the light
+d=.8;t=T(d);save('sfx/mirror_slide',verb(mixat(d,(0,bp(nz(.75),90,900)*np.sin(np.pi*T(.75)/.75)*(.7+.3*np.sin(2*np.pi*23*T(.75)))),(.72,clang([170,290],.08,50)*.3)),.2)[:len(t)],.55)
+d=2.4;t=T(d);save('sfx/crystal_chord',verb((clang([523.25,659.25,783.99],d,1.6)+clang([1046.5],d,2.4)*.4)*np.minimum(t/.02,1),.35),.4)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

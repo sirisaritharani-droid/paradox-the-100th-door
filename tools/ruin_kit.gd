@@ -47,6 +47,14 @@ func make_ruin_materials() -> void:
 	crayon_mat.emission = Color(0.93, 0.70, 0.20)
 	crayon_mat.emission_energy_multiplier = 0.5
 	ResourceSaver.save(crayon_mat, MAT + "mara_crayon.tres")
+	var looking := StandardMaterial3D.new()     # Door 040's mirrors: pale enough to read in the dark
+	looking.albedo_color = Color(0.5, 0.64, 0.78)
+	looking.metallic = 0.5
+	looking.roughness = 0.12
+	looking.emission_enabled = true
+	looking.emission = Color(0.28, 0.42, 0.58)
+	looking.emission_energy_multiplier = 0.45
+	ResourceSaver.save(looking, MAT + "ruin_mirror.tres")
 	var clay := StandardMaterial3D.new()
 	clay.albedo_color = Color(0.56, 0.36, 0.27)
 	clay.roughness = 0.95
