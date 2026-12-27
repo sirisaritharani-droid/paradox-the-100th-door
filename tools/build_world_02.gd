@@ -712,7 +712,7 @@ func _room_032() -> void:
 
 ## Door 033: a walled garden of stone flowers under the moon, a vase with one stalk cut, and the flower lying in the grass.
 func _room_033() -> void:
-	var r := _room(33, "Room033_Garden", 10.0, 10.0, "ruin_moss", "bed_garden")
+	var r := _room(33, "Room033_Garden", 10.0, 10.0, "ruin_garden", "bed_garden")
 	var low := -ROOM_DROP
 	r.get_node("RoomLight").position = Vector3(8.6, low + 3.4, -7.5)
 	r.get_node("RoomLight").light_energy = 1.6
@@ -902,7 +902,10 @@ func _stair_3() -> void:
 	block(r, "Bridge", Vector3(far - run, 0.2, 4.0), Vector3((run + far) * 0.5, rise - 0.1, 0), "ruin_floor")
 	for z in [-2.2, 2.2]:
 		block(r, "Rail", Vector3(far - run, 1.2, 0.4), Vector3((run + far) * 0.5, rise + 0.6, z), "ruin_pale")
-		block(r, "StairSide", Vector3(run, rise + 1.2, 0.4), Vector3(run * 0.5, (rise + 1.2) * 0.5, z), "ruin_pale")
+		# the outer part starts a metre up: lower down it would hang into Door 027's gallery, which lies under the stair
+		var cut := 2.0
+		block(r, "StairSide", Vector3(cut, rise + 1.2, 0.4), Vector3(cut * 0.5, (rise + 1.2) * 0.5, z), "ruin_pale")
+		block(r, "StairSide", Vector3(run - cut, rise + 0.2, 0.4), Vector3((cut + run) * 0.5, 1.0 + (rise + 0.2) * 0.5, z), "ruin_pale")
 		block(r, "Gatepost", Vector3(0.9, WALL_H, 1.2), Vector3(0, WALL_H * 0.5, z * 1.2), "ruin_brick")
 	var slab: Node3D = interactive(r, StairSlab.new(), "Slab031", {"flag": "door_031_open"}, Vector3(0.35, 0, 0))
 	var stone := group(slab, "Stone")
