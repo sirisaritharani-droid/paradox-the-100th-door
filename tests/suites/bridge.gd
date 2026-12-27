@@ -193,7 +193,12 @@ func _test_worlds() -> void:
 	# the Doors screen
 	GameState.flags.erase("world2_started")
 	var panel: Control = DoorsPanel.make(func(_n): pass, func(): pass, 5)
-	check(panel.find_child("TabWorld2", true, false) == null and panel.find_child("Door001", true, false) != null, "before World 2 the Doors screen is the one grid it always was")
+	var locked_tab: Button = panel.find_child("TabWorld2", true, false)
+	check(locked_tab != null and panel.find_child("Door001", true, false) != null, "before World 2 its tab already shows, and World 1 opens first")
+	locked_tab.pressed.emit()
+	await _frames(2)
+	var later := panel.find_children("Door0*", "Button", true, false)
+	check(later.size() > 0 and later.all(func(b): return b.get_meta("state") == "locked" and b.disabled and b.text.contains("Locked")), "with every World 2 door locked and unnamed")
 	panel.free()
 	GameState.flags["world2_started"] = true
 	panel = DoorsPanel.make(func(_n): pass, func(): pass, 5)

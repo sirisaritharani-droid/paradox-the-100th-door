@@ -113,7 +113,7 @@ World 2 is **its own scene**: `scenes/worlds/world_02_ruins/ruins.tscn`, root sc
 - Real progress is kept aside in `Replay._backup`. A save is never written while it runs, so quitting mid-replay loses nothing.
 - A new door needs an entry in `data/replay.json` (as today). The test that checks every level file has one and that entries are in order is extended to 021-040.
 
-**The Doors screen.** `DoorsPanel` gets two big touch tabs at the top: **World 1** and **World 2**. The World 2 tab shows once `world1_complete` is set. Each tab is the same tile grid (5 by 4 tiles of 210 by 132 px, so 20 doors fit with no scrolling). Finished doors are replayable, others stay locked, as today. The pause menu and the main menu already have a Doors button. The HUD label "Replaying Door NNN" is unchanged.
+**The Doors screen.** `DoorsPanel` gets two big touch tabs at the top: **World 1** and **World 2**. The World 2 tab always shows; its doors stay locked until the player has gone on to World 2. Each tab is the same tile grid (5 by 4 tiles of 210 by 132 px, so 20 doors fit with no scrolling). Finished doors are replayable, others stay locked, as today. The pause menu and the main menu already have a Doors button. The HUD label "Replaying Door NNN" is unchanged.
 
 ---
 

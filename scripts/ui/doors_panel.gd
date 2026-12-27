@@ -6,7 +6,7 @@ extends RefCounted
 const TILE := Vector2(210, 132)     ## big enough for a finger
 
 ## on_replay(n) is called for a finished door; on_current() for the door the player is really on.
-## Once the player has gone on to World 2 there is a tab for each world. Before that there is just the one grid, as it always was.
+## There is a tab for each world. A world the player has not gone on to shows its tab, with every door locked.
 static func make(on_replay: Callable, on_current: Callable, columns := 5) -> Control:
 	var box := UiKit.column(14)
 	box.add_child(UiKit.label("Play a door again. Your game stays exactly where it is.", 24, UiKit.DIM))
@@ -28,7 +28,7 @@ static func make(on_replay: Callable, on_current: Callable, columns := 5) -> Con
 		var any := false
 		for level in LevelManager.levels:
 			if Worlds.of_door(int(level.id)) == world:
-				grid.add_child(tile(int(level.id), level.title, Replay.tile_state(int(level.id)), on_replay, on_current))
+				grid.add_child(tile(int(level.id), level.title, Replay.tile_state(int(level.id)) if reached(world) else "locked", on_replay, on_current))
 				any = true
 		if not any:
 			grid.add_child(UiKit.label("No doors here yet.", 24, UiKit.DIM))
@@ -50,18 +50,18 @@ static func make(on_replay: Callable, on_current: Callable, columns := 5) -> Con
 			t.set_meta("world", w)
 			t.pressed.connect(func(): Audio.sfx("key", -4.0); pick.call(w))
 			tabs.add_child(t)
-	pick.call(Worlds.of_door(_current_door()) if shown.size() > 1 else 1)
+	var here := Worlds.of_door(_current_door())
+	pick.call(here if reached(here) else 1)
 	return box
 
-## The worlds that get a tab: World 1 always, and each later world once the player has gone on to it (judged from the real progress, even mid-replay).
+## The worlds that get a tab: every one that has been made.
 static func visible_worlds() -> Array:
-	var flags := Replay.real_flags()
-	var out := [1]
-	for w in Worlds.ids():
-		var entry: String = Worlds.info(w).get("entry_flag", "")
-		if w > 1 and entry != "" and flags.has(entry) and Worlds.exists(w):
-			out.append(w)
-	return out
+	return Worlds.ids().filter(func(w): return Worlds.exists(w))
+
+## Whether the player has gone on to this world (judged from the real progress, even mid-replay).
+static func reached(world: int) -> bool:
+	var entry: String = Worlds.info(world).get("entry_flag", "")
+	return entry == "" or Replay.real_flags().has(entry)
 
 ## The door the player is really on, or the last one if all are done.
 static func _current_door() -> int:
