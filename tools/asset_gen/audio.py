@@ -247,6 +247,12 @@ d=9.0;t=T(d);save('sfx/pressure_rise',np.sin(2*np.pi*np.cumsum(42+38*(t/d)**1.5)
 d=3.2;t=T(d);save('sfx/long_breath',verb(bp(nz(d),300,1400,3)*np.minimum(t/.5,1)*np.exp(-1.1*t),.3),.45)
 d=14.;t=T(d);bed=bp(nz(d),45,160)*.15+.018*tone(65.4,d)*(.6+.4*np.sin(2*np.pi*t/9))
 save('ambient/bed_narrow',loop(bed,1.5),.2,0)
+# Door 032: the seesaw creaking over, a stone landing, a small bell, and the hall's bed
+d=.8;t=T(d);save('sfx/seesaw_creak',verb(bp(np.sign(np.sin(2*np.pi*np.cumsum(54+30*np.sin(t*7)+9*np.sin(t*19))/SR))*(.4+.6*rng.random(len(t))),200,1400)*np.sin(np.pi*t/d)**.7,.2),.4)
+d=.4;save('sfx/stone_thump',verb(mixat(d,(0,bp(nz(.12),50,260)*env(.12,.002,34)),(0,clang([74,139],.2,22)*.5)),.2),.6)
+d=2.2;t=T(d);save('sfx/small_bell',verb(clang([1568,3136,4186],d,2.4)*np.minimum(t/.003,1),.25),.45)
+d=14.;t=T(d);bed=bp(nz(d),55,220)*.16+.018*tone(98,d)*(.6+.4*np.sin(2*np.pi*t/7))
+save('ambient/bed_seesaw',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

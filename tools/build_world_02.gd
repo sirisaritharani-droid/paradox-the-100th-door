@@ -68,6 +68,7 @@ func _world() -> void:
 	_room_029()
 	_room_030()
 	_room_031()
+	_room_032()
 	_court_3()
 	_stair_3()
 	var arrival: Array = Worlds.info(2).arrival
@@ -666,6 +667,42 @@ func _room_031() -> void:
 	far.light_energy = 1.2
 	far.omni_range = 9.0
 	put(r, far, "DoorLight", end + Vector3(-1.2, 1.5, 0))
+
+## Door 032: a stone seesaw with two pans, nine pebbles on a shelf, and a bell to name the heavy one at.
+func _room_032() -> void:
+	var r := _room(32, "Room032_Seesaw", 8.0, 8.0, "ruin_pale", "bed_seesaw")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(6.8, low + 2.8, -7.5)
+	r.get_node("RoomLight").light_energy = 1.2
+	var room: Node3D = interactive(r, SeesawRoom.new(), "SeesawRoom", {}, Vector3.ZERO)
+	# the seesaw
+	lathe(room, "Fulcrum", [Vector2(0.4, 0.0), Vector2(0.2, 0.5), Vector2(0.06, 0.98), Vector2(0.001, 0.99)], "ruin_slate", Vector3(8.3, low, -7.5))
+	box(room, "Beam", Vector3(0.22, 0.09, 1.7), Vector3(8.3, low + 1.02, -7.5), "ruin_marble", 0.02)
+	for side in [SeesawRoom.LEFT, SeesawRoom.RIGHT]:
+		var pan: Node3D = interactive(room, SeesawSpot.new(), "PanL" if side == SeesawRoom.LEFT else "PanR", {"side": side}, SeesawRoom.pan_spot(side))
+		lathe(pan, "Dish", [Vector2(0.14, -0.06), Vector2(0.34, 0.03), Vector2(0.31, 0.04), Vector2(0.001, 0.0)], "ruin_marble")
+		solid(pan, Vector3(0.62, 0.08, 0.62), Vector3.ZERO)
+	# the shelf and the nine pebbles
+	var shelf := SeesawRoom.shelf_spot(4)
+	box(room, "Shelf", Vector3(0.22, 0.05, 1.86), shelf + Vector3(0, -0.09, 0), "ruin_marble", 0.012)
+	for z in [-0.82, 0.82]:
+		box(room, "ShelfLeg", Vector3(0.14, 0.66, 0.1), Vector3(shelf.x, low + 0.33, -7.5 + z), "ruin_slate", 0.02)
+	for i in SeesawPuzzle.COUNT:
+		var pebble: Node3D = interactive(room, SeesawPebble.new(), "Pebble%d" % i, {"index": i}, SeesawRoom.shelf_spot(i))
+		mesh(pebble, "Stone", SphereMesh.new(), "ruin_slate").scale = Vector3(0.13, 0.11, 0.13)
+		solid(pebble, Vector3(0.12, 0.12, 0.14), Vector3.ZERO)
+	# the knob that weighs, and the bell
+	var knob: Node3D = interactive(room, SeesawKnob.new(), "Knob", {}, Vector3(7.7, low + 0.95, -7.5 - 1.25))
+	box(knob, "Post", Vector3(0.1, 0.92, 0.1), Vector3(0, -0.49, 0), "ruin_slate", 0.02)
+	lathe(knob, "Cap", [Vector2(0.11, -0.03), Vector2(0.1, 0.04), Vector2(0.001, 0.07)], "ruin_clay")
+	solid(knob, Vector3(0.24, 0.16, 0.24), Vector3.ZERO)
+	label(knob, "Weigh", Vector3(-0.08, -0.16, 0), Vector3(0, -90, 0), 0.08, Color(0.9, 0.95, 1.0))
+	var bell: Node3D = interactive(room, SeesawSpot.new(), "Bell", {"side": SeesawRoom.BELL}, SeesawRoom.bell_spot())
+	box(bell, "Post", Vector3(0.1, 0.9, 0.1), Vector3(0, -0.5, 0), "ruin_slate", 0.02)
+	lathe(bell, "Cup", [Vector2(0.14, -0.04), Vector2(0.11, 0.02), Vector2(0.09, 0.12), Vector2(0.001, 0.16)], "ruin_marble")
+	solid(bell, Vector3(0.28, 0.24, 0.28), Vector3(0, 0.05, 0))
+	label(bell, "Name it", Vector3(-0.08, -0.16, 0), Vector3(0, -90, 0), 0.08, Color(0.9, 0.95, 1.0))
+	label(room, "Weighings left: 3", Vector3(r.get_node("RoomLight").position.x + 4.7, low + 1.9, -7.5), Vector3(0, -90, 0), 0.2, Color(0.08, 0.12, 0.18)).name = "Count"
 
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:

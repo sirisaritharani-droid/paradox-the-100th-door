@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -585,3 +585,64 @@ func _door_031() -> void:
 	await _walk_local("Room031_Narrowing", [[5.0, -7.5]])
 	await _go_up(31, "Room031_Narrowing")
 	await _after_door(31, "narrow_crossed")
+
+func _door_032() -> void:
+	# the rules: three against three, then one against one, finds any of the nine
+	for heavy in SeesawPuzzle.COUNT:
+		var p := SeesawPuzzle.new(heavy)
+		var first := p.weigh([0, 1, 2], [3, 4, 5])
+		var group: Array = [0, 1, 2] if first < 0 else ([3, 4, 5] if first > 0 else [6, 7, 8])
+		var second := p.weigh([group[0]], [group[1]])
+		var found: int = group[0] if second < 0 else (group[1] if second > 0 else group[2])
+		check(p.used == 2 and found == heavy and p.guess(found), "two weighings find pebble %d" % heavy)
+	var q := SeesawPuzzle.new(4)
+	for i in 3:
+		q.weigh([0], [1])
+	check(not q.can_weigh() and q.weigh([4], [0]) == 0 and q.used == 3, "no fourth weighing")
+	check(not q.guess(2) and q.heavy != 2 and q.used == 0, "a wrong name starts again with another heavy one")
+	_level_checks(32)
+	await _open_door(32)
+	await _go_down(32, "Room032_Seesaw")
+	var room: SeesawRoom = game.world.find_child("SeesawRoom", true, false)
+	check(GameState.has_flag("eva_032_said"), "E.V.A. speaks in the hall")
+	await _walk_local("Room032_Seesaw", [[6.9, -7.5]])
+	var pan := [null, room.get_node("PanL"), room.get_node("PanR")]
+	var put := func(i: int, side: int):
+		await use(room.pebble(i).global_position, "Pick up the pebble")
+		await _frames(20)
+		await use(room.to_global(pan[side].position + Vector3(-0.2, 0.02, 0)), "Put it in the pan")
+		await _frames(25)
+	var weigh := func() -> int:
+		await use(room.get_node("Knob").global_position, "Weigh")
+		check(await _until(func(): return not room.weighing, 8.0), "the seesaw comes back level")
+		await _frames(25)
+		return room.last
+	for i in [0, 1, 2]:
+		await put.call(i, SeesawRoom.LEFT)
+	for i in [3, 4, 5]:
+		await put.call(i, SeesawRoom.RIGHT)
+	var first: int = await weigh.call()
+	for i in [0, 1, 2, 3, 4, 5]:
+		await use(room.pebble(i).global_position, "Back to the shelf")
+		await _frames(25)
+	var group: Array = [0, 1, 2] if first < 0 else ([3, 4, 5] if first > 0 else [6, 7, 8])
+	await put.call(group[0], SeesawRoom.LEFT)
+	await put.call(group[1], SeesawRoom.RIGHT)
+	var second: int = await weigh.call()
+	var found: int = group[0] if second < 0 else (group[1] if second > 0 else group[2])
+	await weigh.call()
+	check(room.on(SeesawRoom.SHELF).size() == 9 and not room.puzzle.can_weigh(), "after the third weighing the pebbles go back on the shelf")
+	var wrong := (found + 1) % 9
+	await use(room.pebble(wrong).global_position, "Pick up")
+	await _frames(20)
+	await use(room.get_node("Bell").global_position, "Name it")
+	check(not GameState.has_flag("heavy_found") and room.puzzle.used == 0, "a wrong name is not accepted, and the weighings come back")
+	found = room.puzzle.heavy
+	await _frames(25)
+	await use(room.pebble(found).global_position, "Pick up")
+	await _frames(20)
+	await use(room.get_node("Bell").global_position, "Name it")
+	check(GameState.has_flag("heavy_found"), "naming the heavy one ends it")
+	await _walk_local("Room032_Seesaw", [[5.0, -7.5]])
+	await _go_up(32, "Room032_Seesaw")
+	await _after_door(32, "heavy_found")

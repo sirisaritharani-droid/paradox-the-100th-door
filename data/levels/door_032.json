@@ -1,0 +1,6 @@
+{"id": 32, "title": "The Seesaw", "world": 2, "difficulty": "Story", "complete": "flag:door_033_open",
+ "objectives": [
+  {"text": "Open Door 032", "done": "flag:door_032_entered", "hint": "On the third terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Find the heavy stone", "done": "flag:heavy_found", "hint": "Weigh several at once, not one at a time. Split them into three groups. Tap a pebble, then a pan, then Weigh. Carry your answer to the bell."},
+  {"text": "Go back up to the court", "done": "flag:door_033_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

@@ -350,6 +350,10 @@ The walls and ceiling close by how far the player has come, so standing still or
 - **E.V.A.** "One of them is heavier. They always are." *Leaves out:* who the heavy one stands for.
 - **Sounds.** A creak and a thump on each weighing, a small bell for the right pebble.
 
+### Door 032 as built
+
+A pebble is named by picking it up and putting it on the bell beside the shelf, because tapping a shelf pebble already picks it up. The heavy one is chosen at random. A wrong name picks a new heavy pebble and gives the three weighings back.
+
 ### Door 033: The Night Garden (story, 1-2 min)
 - **Memory.** The roof garden at the lab. She picked flowers there to give him, though she was not allowed.
 - **Room.** A walled garden of stone flowers under a moon. Each flower is a flat crayon flower on a stalk, in white, blue and pink. One flower is missing from a stone vase, and its stalk is cut.
