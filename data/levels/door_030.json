@@ -1,0 +1,6 @@
+{"id": 30, "title": "The Rolling Stone", "world": 2, "difficulty": "Story", "complete": "flag:door_031_open",
+ "objectives": [
+  {"text": "Open Door 030", "done": "flag:door_030_entered", "hint": "On the river terrace, the last arch with the lit eye. Tap the stone."},
+  {"text": "Get the stone into the bowl", "done": "flag:stone_in_bowl", "hint": "A ramp pushes the stone sideways. Tap a piece, then a place on the board. Press Roll to try; tap a placed piece to take it back."},
+  {"text": "Go back up to the court", "done": "flag:door_031_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

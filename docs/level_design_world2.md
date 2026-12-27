@@ -324,6 +324,10 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **E.V.A.** "It will roll where you let it." *Leaves out:* that she can see the answer.
 - **Sounds.** A stone ball on slate, a ramp clack, a bowl ring.
 
+### Door 030 as built
+
+Terrace III (the Moving Halls) and the stair up to it from the River Terrace were built as part of this door. The rack of loose pieces is left of the board and the Roll knob is right of it. Three wedges are carved in place, four pieces are loose, and there is one solution.
+
 ### Door 031: The Narrowing (scary, 2 min)
 - **Memory.** The nightmare where the room slowly shrank and she could not call for him.
 - **Room.** A long white-marble hall, wide and empty. A lit door at the far end.

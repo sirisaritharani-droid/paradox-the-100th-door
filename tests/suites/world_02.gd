@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -152,11 +152,11 @@ func _is_yellow(c: Color) -> bool:
 	return c.s > 0.35 and c.v > 0.25 and c.h > 0.09 and c.h < 0.21
 
 func _court_height(n: int) -> float:
-	return 4.0 if n >= 26 else 0.0
+	return 8.0 if n >= 31 else (4.0 if n >= 26 else 0.0)
 
 ## Down the stair behind an arch, from the replay spot to just inside the room.
 func _go_down(n: int, area: String) -> void:
-	var gate := "%s/Gate%03d" % ["Terrace2_RiverTerrace" if n >= 26 else "Terrace1_OuterCourt", n]
+	var gate := "%s/Gate%03d" % ["Terrace3_MovingHalls" if n >= 31 else ("Terrace2_RiverTerrace" if n >= 26 else "Terrace1_OuterCourt"), n]
 	await _walk_local(gate, [[0.0, 1.4]])
 	await use(_at(gate, 0.0, 0.15, 1.4), "Open Door %03d" % n)
 	await _frames(120)
@@ -493,3 +493,66 @@ func _door_029() -> void:
 	var eye_mesh: MeshInstance3D = game.world.find_child("Arch030", true, false).get_node("Eye")
 	check(eye_mesh.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the tenth arch's eye lights")
 	await _after_door(29, "figure_found")
+
+## Every way of laying the tray's pieces that gets the stone home, as sets of the pieces it actually touches.
+func _roll_answers(p: RollingStone, left: Array, found: Dictionary) -> void:
+	var r := p.run()
+	if r.home:
+		var used: Array = r.used.filter(func(c): return not p.fixed.has(c)).map(func(c): return "%s%s" % [c, p.grid[c]])
+		used.sort()
+		found[",".join(used)] = used.size()
+	for i in left.size():
+		if left.find(left[i]) != i:
+			continue
+		for cell in r.path:      # a piece the stone never reaches changes nothing
+			if p.place(cell, left[i]):
+				var rest := left.duplicate()
+				rest.remove_at(i)
+				_roll_answers(p, rest, found)
+				p.take(cell)
+
+func _door_030() -> void:
+	# the rules
+	var p := RollingStone.new()
+	check(p.width == 6 and p.height == 5 and p.tray.size() == 4 and p.fixed.size() == 3, "a board of six by five, three carved wedges, four loose pieces")
+	check(not p.run().home, "the empty board does not reach the bowl")
+	var found := {}
+	_roll_answers(p, p.tray.duplicate(), found)
+	check(found.size() == 1 and found.values()[0] == 4, "exactly one layout works, and it uses all four: %s" % [found.keys()])
+	check(p.grid.size() == 3 and not p.place(p.fixed.keys()[0], "R") and not p.take(p.fixed.keys()[0]), "the carved wedges cannot be moved or covered")
+	_level_checks(30)
+	await _open_door(30)
+	await _go_down(30, "Room030_Rolling")
+	var room: RollingBoard = game.world.find_child("RollingBoard", true, false)
+	check(GameState.has_flag("eva_030_said"), "E.V.A. speaks in the room")
+	await _walk_local("Room030_Rolling", [[RollingBoard.WALL - 1.4, -7.5]])
+	var piece := func(i: int) -> Node3D: return room.get_node("Piece%d" % i)
+	var slot := func(c: Vector2i) -> Vector3: return room.get_node("Slot%d_%d" % [c.x, c.y]).global_position
+	var knob: Vector3 = room.get_node("Knob").global_position
+	await use(knob, "Roll")
+	check(await _until(func(): return not room.rolling, 10.0) and not GameState.has_flag("stone_in_bowl"), "a bare board drops the stone, and it goes back to the top")
+	check(room.ball.position.distance_to(room.start_spot()) < 0.01, "back at the start")
+	await use(piece.call(0).global_position, "Pick up")
+	await use(slot.call(Vector2i(2, 0)), "Place it here")
+	await _frames(20)
+	await use(piece.call(0).global_position, "Take it back")
+	await _frames(20)
+	check(room.puzzle.grid.size() == 3, "a placed piece can be taken back")
+	# the answer: ramps at the start and near the bowl, the bridge in the middle, the other ramp at the right
+	for step in [[0, Vector2i(0, 0)], [3, Vector2i(3, 3)], [2, Vector2i(5, 3)], [1, Vector2i(4, 4)]]:
+		await use(piece.call(step[0]).global_position, "Pick up")
+		await use(slot.call(step[1]), "Place it here")
+		await _frames(20)
+	await use(knob, "Roll")
+	check(await _until(func(): return GameState.has_flag("stone_in_bowl"), 12.0), "the stone reaches the bowl")
+	await _walk_local("Room030_Rolling", [[5.0, -7.5]])
+	await _go_up(30, "Room030_Rolling")
+	var eye: MeshInstance3D = game.world.find_child("Arch031", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the eleventh arch's eye lights")
+	# the way up to the third terrace is open now
+	var slab: Node3D = game.world.find_child("Slab031", true, false)
+	check(await _until(func(): return not slab.visible, 6.0), "the slab across the stair goes down")
+	var mid := Vector2(48.76, 28.15)
+	await walk([[mid.x, mid.y - 7.0], [mid.x + 8.0, mid.y - 3.0], [mid.x + 14.0, mid.y], [mid.x + 30.0, mid.y], [mid.x + 40.0, mid.y]])
+	check(absf(player.global_position.y - 8.0) < 0.15 and game.world.get_node("Terrace3_MovingHalls").visible, "up the stair and onto the third terrace")
+	await _after_door(30, "stone_in_bowl")

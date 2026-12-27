@@ -235,6 +235,12 @@ for k,f in enumerate(tune):
 for k in range(24): far+=mixat(d,(k*.6,tone((130.8,196,196)[k%3]*(1,1,1,1.122)[(k//6)%4],.5,7)*.5*np.minimum(T(.5)/.01,1)))
 bed+=verb(bp(far,300,2400),.6)[:len(t)]*.035
 save('ambient/bed_fair',loop(bed,1.2),.25,0)
+# Door 030: a stone ball on slate, a ramp set down, a bowl's ring, and the room's bed
+d=.45;t=T(d);save('sfx/ball_roll',bp(nz(d),120,1100)*(.55+.45*np.sin(2*np.pi*23*t))*np.minimum(t/.04,1)*np.minimum((d-t)/.12,1),.4)
+d=.2;save('sfx/ramp_clack',verb(mixat(d,(0,bp(nz(.03),1200,5000)*env(.03,.001,120)),(.004,clang([730,1140],.12,35)*.6)),.12),.5)
+d=3.0;t=T(d);save('sfx/bowl_ring',verb(clang([523,1311,2093],d,1.6)*np.minimum(t/.004,1),.25),.5)
+d=14.;t=T(d);bed=bp(nz(d),60,250)*.18+.02*tone(123.5,d)*(.6+.4*np.sin(2*np.pi*t/8))
+save('ambient/bed_rolling',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

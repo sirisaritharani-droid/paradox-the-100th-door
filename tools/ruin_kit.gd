@@ -75,6 +75,16 @@ func make_ruin_materials() -> void:
 	coat.emission = Color(0.93, 0.70, 0.20)
 	coat.emission_energy_multiplier = 0.25
 	ResourceSaver.save(coat, MAT + "mara_coat.tres")
+	var pale := StandardMaterial3D.new()      # terrace III: pale marble, for the courts that fold like paper
+	pale.albedo_texture = load("res://assets/textures/plaster_albedo.png")
+	pale.albedo_color = Color(0.66, 0.70, 0.78)
+	pale.normal_enabled = true
+	pale.normal_texture = load("res://assets/textures/plaster_normal.png")
+	pale.normal_scale = 0.4
+	pale.uv1_triplanar = true
+	pale.uv1_world_triplanar = true
+	pale.uv1_scale = Vector3.ONE * 0.35
+	ResourceSaver.save(pale, MAT + "ruin_pale.tres")
 	var select := StandardMaterial3D.new()
 	select.albedo_color = Color(0.62, 0.74, 0.86)
 	select.emission_enabled = true

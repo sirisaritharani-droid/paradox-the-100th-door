@@ -15,6 +15,7 @@ const ROOMS := {
 	27: {"node": "Room027_Gallery", "solved": "gallery_crossed", "eva": "eva_027", "rect": [-4.0, 64.0, -16.0, 3.0]},
 	28: {"node": "Room028_Ferry", "solved": "ferry_done", "eva": "eva_028"},
 	29: {"node": "Room029_Square", "solved": "figure_found", "rect": [-4.0, 31.0, -16.0, 3.0]},
+	30: {"node": "Room030_Rolling", "solved": "stone_in_bowl", "eva": "eva_030"},
 }
 const ROOM_RECT := [-4.0, 18.0, -16.0, 3.0]
 const TERRACE_REACH := 45.0      ## a court is drawn while the player is this near its middle
@@ -95,11 +96,13 @@ func _room(n: int, data: Dictionary) -> void:
 	if data.has("solved") and at.z > 0.6 and absf(at.x) < 3.0 and at.y > -0.5 and GameState.has_flag(data.solved):
 		GameState.set_flag("door_%03d_open" % (n + 1))
 
-## Only the courts near the player are drawn. The second one not before the way to it has been opened.
+## Only the courts near the player are drawn, and each not before the way to it has been opened.
 func _terraces() -> void:
-	for terrace: Node3D in [$Terrace1_OuterCourt, $Terrace2_RiverTerrace]:
-		var flat := player.global_position - terrace.global_position
-		terrace.visible = Vector2(flat.x, flat.z).length() < TERRACE_REACH and (terrace.name == "Terrace1_OuterCourt" or GameState.has_flag("door_026_open") or GameState.has_flag("door_025_entered"))
+	var open := [true, GameState.has_flag("door_026_open") or GameState.has_flag("door_025_entered"), GameState.has_flag("door_031_open")]
+	var courts: Array[Node3D] = [$Terrace1_OuterCourt, $Terrace2_RiverTerrace, $Terrace3_MovingHalls]
+	for i in courts.size():
+		var flat := player.global_position - courts[i].global_position
+		courts[i].visible = open[i] and Vector2(flat.x, flat.z).length() < TERRACE_REACH + (10.0 if i == 2 else 0.0)
 
 func _on_flag(flag: String) -> void:
 	_light_eyes()
