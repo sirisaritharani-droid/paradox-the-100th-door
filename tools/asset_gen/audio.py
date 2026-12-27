@@ -275,6 +275,11 @@ d=.5;t=T(d);save('sfx/wax_stroke',bp(nz(d),400,2400)*(.5+.5*rng.random(len(t)))*
 d=1.3;save('sfx/crayon_roll',verb(mixat(d,*[(.09*i+.05*rng.random(),(bp(nz(.1),300,1800)*env(.1,.002,45)+clang([rng.uniform(180,320)],.1,40)*.4)*(1-i/14)) for i in range(11)]),.2),.45)
 d=14.;t=T(d);bed=bp(nz(d),55,230)*.14+.016*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/9))
 save('ambient/bed_crayons',loop(bed,1.5),.2,0)
+# Door 037: small wet feet running off, the bridge groaning, and the empty halls
+d=1.2;save('sfx/wet_steps',verb(mixat(d,*[(.23*i,(bp(nz(.09),250,2200)*env(.09,.003,55))*(1-.14*i)) for i in range(4)]),.5),.35)
+d=3.0;t=T(d);save('sfx/bridge_groan',verb(bp(np.sign(np.sin(2*np.pi*np.cumsum(31+9*np.sin(t*2.3)+5*np.sin(t*9))/SR))*(.4+.6*rng.random(len(t))),60,500)*np.sin(np.pi*t/d)**1.5,.4),.45)
+d=14.;t=T(d);bed=bp(nz(d),45,150)*.16+bp(nz(d),400,900)*.018*(.5+.5*np.sin(2*np.pi*t/7))
+save('ambient/bed_calling',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
@@ -284,7 +289,12 @@ if todo:
     for id in todo:
         l=V[id]
         a,sr=k.create(l.get('say',l['text']),voice=l['voice'],speed=l.get('speed',.9),lang=l.get('lang','en-us')); a=resample_poly(a,SR//1000,sr//1000).astype(float)
-        if l['speaker']=='E.V.A.':
+        if l.get('child'):      # Door 037: the little girl, far off in an empty hall (never E.V.A.'s voice)
+            a=np.interp(np.arange(0,len(a)-1,1.3),np.arange(len(a)),a); a=bp(a,280,6000)
+            b=np.concatenate([a,np.zeros(int(.7*SR))]); e=b.copy()
+            for dl,g in((.19,.38),(.43,.2)): n=int(dl*SR); e[n:]+=g*b[:-n]
+            a=verb(e,.55)
+        elif l['speaker']=='E.V.A.':
             a=bp(a,180,6500); dl=int(.011*SR); b=a.copy(); b[dl:]+=.45*a[:-dl]; a=verb(b,.14)
         else:
             a=bp(a,260,3000); a=np.tanh(a*5)/3; n=len(a); w=np.arange(n)+26*np.sin(np.arange(n)/SR*4.4)+9*np.sin(np.arange(n)/SR*19); a=np.interp(w,np.arange(n),a); a+=bp(nz(n/SR+.01)[:n],900,6000)*.012

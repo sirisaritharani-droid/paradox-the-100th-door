@@ -78,6 +78,7 @@ func _world() -> void:
 	_room_034()
 	_room_035()
 	_room_036()
+	_room_037()
 	_court_3()
 	_stair_3()
 	_court_4()
@@ -914,6 +915,66 @@ func _drawings(at: Node) -> void:
 				var from: Vector3 = d[1] + d[2] * line[i][0] + Vector3(0, line[i][1], 0)
 				var to: Vector3 = d[1] + d[2] * line[i + 1][0] + Vector3(0, line[i + 1][1], 0)
 				rod(at, "Stroke", from, to, 0.028, d[3], 6)
+
+## Door 037: two chambers with three arches each, then a long railed bridge over a drop to a lit door.
+func _room_037() -> void:
+	var r := _room(37, "Room037_Calling", 42.0, 12.0, "archive_paper", "bed_calling")
+	var low := -ROOM_DROP
+	r.get_node("Floor").free()      # the far chamber is a drop with a bridge over it
+	block(r, "ChamberFloor", Vector3(21.4, 0.2, 12.3), Vector3(14.3, low - 0.1, -7.5), "ruin_floor")     # x 3.6 to 25
+	block(r, "FarFloor", Vector3(4.9, 0.2, 12.3), Vector3(43.45, low - 0.1, -7.5), "ruin_floor")         # x 41 to 45.9
+	block(r, "Bridge", Vector3(16.0, 0.2, 1.7), Vector3(33.0, low - 0.1, -7.5), "ruin_floor")
+	for z in [-0.9, 0.9]:
+		block(r, "Rail", Vector3(16.0, 1.0, 0.1), Vector3(33.0, low + 0.5, -7.5 + z), "ruin_slate")
+	for x in [24.95, 41.05]:       # and along the lips of the drop
+		for z in [-10.95, -4.05]:
+			block(r, "LipRail", Vector3(0.1, 1.0, 5.1), Vector3(x, low + 0.5, z), "ruin_slate")
+	# the dark below
+	box(r, "PitBottom", Vector3(16.2, 0.1, 12.3), Vector3(33.0, low - 6.0, -7.5), "gallery_black", 0.001)
+	for z in [-13.5, -1.5]:
+		box(r, "PitSide", Vector3(16.2, 6.0, 0.1), Vector3(33.0, low - 3.0, z), "gallery_black", 0.001)
+	for x in [24.9, 41.1]:
+		box(r, "PitEnd", Vector3(0.1, 5.8, 12.0), Vector3(x, low - 3.1, -7.5), "gallery_black", 0.001)
+	var hall: Node3D = interactive(r, CallingHall.new(), "CallingHall", {}, Vector3.ZERO)
+	for w in 2:
+		var x: float = CallingHall.WALLS[w]
+		for span in [[-13.5, -11.6], [-10.0, -8.3], [-6.7, -5.0], [-3.4, -1.5]]:
+			block(r, "Divide", Vector3(0.3, 5.0, span[1] - span[0]), Vector3(x, low + 2.5, (span[0] + span[1]) * 0.5), "archive_paper")
+		for i in 3:
+			var z: float = CallingHall.ARCH_Z[i]
+			block(r, "Over", Vector3(0.3, 2.6, 1.6), Vector3(x, low + 3.7, z), "archive_paper")
+			for side in [-0.86, 0.86]:
+				box(r, "Jamb", Vector3(0.4, 2.45, 0.12), Vector3(x, low + 1.22, z + side), "ruin_marble", 0.02)
+			var gate := group(hall, "Gate%d_%d" % [w, i], Vector3(x, 0, z))
+			box(gate, "Slab", Vector3(0.2, 2.4, 1.6), Vector3(0, low + 1.2, 0), "ruin_slate", 0.03)
+			solid(gate, Vector3(0.2, 2.4, 1.6), Vector3(0, low + 1.2, 0))
+	# one small wet footprint in each chamber, pointing on
+	for foot in [Vector3(10.8, low, -10.3), Vector3(19.8, low, -4.6), Vector3(23.6, low, -7.2)]:
+		var print_at := group(r, "Footprint", foot + Vector3(0, 0.006, 0))
+		mesh(print_at, "Sole", SphereMesh.new(), "ruin_water").scale = Vector3(0.17, 0.008, 0.09)
+		mesh(print_at, "Heel", SphereMesh.new(), "ruin_water", Vector3(-0.11, 0, 0)).scale = Vector3(0.07, 0.008, 0.07)
+		for i in 4:
+			mesh(print_at, "Toe", SphereMesh.new(), "ruin_water", Vector3(0.105 - 0.006 * i, 0, -0.04 + 0.028 * i)).scale = Vector3(0.028, 0.008, 0.022)
+	# the small one in the yellow coat, facing away
+	var figure := group(hall, "Figure", Vector3(42.4, low, -7.5))
+	for z in [-0.07, 0.07]:
+		rod(figure, "Leg", Vector3(0, 0, z), Vector3(0, 0.3, z), 0.04, "ruin_slate", 8)
+	lathe(figure, "Coat", [Vector2(0.26, 0.24), Vector2(0.17, 0.62), Vector2(0.13, 0.78), Vector2(0.001, 0.8)], "mara_coat").add_to_group("mara_yellow", true)
+	var hood := mesh(figure, "Hood", SphereMesh.new(), "mara_coat", Vector3(0, 0.93, 0))
+	hood.scale = Vector3(0.28, 0.3, 0.28)
+	hood.add_to_group("mara_yellow", true)
+	var call := AudioStreamPlayer3D.new()
+	call.bus = "Voice"
+	call.unit_size = 9.0
+	put(hall, call, "Call")
+	# the lit door
+	var end := Vector3(45.5, low, -7.5)
+	for z in [-0.6, 0.6]:
+		box(r, "DoorPost", Vector3(0.16, 2.3, 0.14), end + Vector3(0, 1.15, z), "ruin_marble", 0.02)
+	box(r, "DoorLintel", Vector3(0.16, 0.16, 1.34), end + Vector3(0, 2.36, 0), "ruin_marble", 0.02)
+	mesh(r, "DoorGlow", QuadMesh.new(), "gallery_door", end + Vector3(0.04, 1.14, 0), Vector3(0, -90, 0)).scale = Vector3(1.06, 2.28, 1)
+	r.get_node("RoomLight").position = Vector3(8.0, low + 3.2, -7.5)
+	r.get_node("RoomLight").omni_range = 14.0
 
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:

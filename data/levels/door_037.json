@@ -1,0 +1,6 @@
+{"id": 37, "title": "Where Are You", "world": 2, "difficulty": "Story", "complete": "flag:door_038_open",
+ "objectives": [
+  {"text": "Open Door 037", "done": "flag:door_037_entered", "hint": "On the fourth terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Follow the voice", "done": "flag:voice_followed", "hint": "It is calling from the next arch."},
+  {"text": "Go back up to the court", "done": "flag:door_038_open", "hint": "The way you came: back through the arches and up the stair."}
+ ]}

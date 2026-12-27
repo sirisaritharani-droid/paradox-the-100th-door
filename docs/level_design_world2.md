@@ -419,6 +419,10 @@ Terrace IV (the Archive) was built as part of this door: its court, the arches f
 - **Sounds.** A girl's voice with room echo (a child-voice recipe for Mara is chosen at build time, and never used for E.V.A.), wet footsteps, a bridge groan.
 - **Notes.** This is the only room where the yellow figure appears in World 2.
 
+### Door 037 as built
+
+Each dividing wall has three arches and only the one on the way opens. The child's voice is Kokoro `bf_lily` (en-gb, speed 0.78), raised in pitch by 1.3 with a long hall echo; E.V.A.'s voice is not used for it. It calls every six seconds, with a subtitle. The figure is seen once, from the bridge.
+
 ### Door 038: Two Walls (puzzle, 2-3 min)
 - **Memory.** An art show at nursery. Her picture of the tower hung beside the photograph of the real tower. She had added things.
 - **Room.** Two matching walls facing each other across a hall. On the left, a pinned sheet: her **crayon drawing** of the city. On the right, the **stone copy**, as a carved relief. The copy is not the same as the drawing.

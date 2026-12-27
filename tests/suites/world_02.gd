@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -784,3 +784,28 @@ func _door_036() -> void:
 	await _walk_local("Room036_Crayons", [[5.0, -7.5]])
 	await _go_up(36, "Room036_Crayons")
 	await _after_door(36, "stub_taken")
+
+func _door_037() -> void:
+	_level_checks(37)
+	check(Narrative.lines.child_daddy.voice != Narrative.lines.eva_037.voice, "the child is not E.V.A.'s voice")
+	await _open_door(37)
+	await _go_down(37, "Room037_Calling")
+	var hall: CallingHall = game.world.find_child("CallingHall", true, false)
+	check(GameState.has_flag("eva_037_said"), "E.V.A. speaks in the hall")
+	await _frames(200)
+	check(hall.calls >= 1 and hall.get_node("Call").position.distance_to(hall.calling_from()) < 0.01, "a voice calls from the next arch")
+	check(hall.gate(0, 0).position.y < -2.0 and hall.gate(0, 1).position.y == 0.0 and hall.gate(0, 2).position.y == 0.0, "only the arch it calls from opens")
+	await _walk_local("Room037_Calling", [[11.5, -10.8], [14.2, -10.8]])
+	check(hall.reached == 1 and hall.calling_from().z > -5.0, "the voice moves on")
+	await _frames(170)
+	check(hall.gate(1, 2).position.y < -2.0 and hall.gate(1, 0).position.y == 0.0, "the second way opens")
+	await _walk_local("Room037_Calling", [[20.5, -4.2], [23.0, -4.2], [24.0, -7.5]])
+	check(not hall.get_node("Figure").visible, "no one yet")
+	await _walk_local("Room037_Calling", [[30.0, -7.5]])
+	check(hall.get_node("Figure").visible, "someone small stands across the bridge")
+	check(await _until(func(): return not hall.get_node("Figure").visible, 8.0), "and steps out of view")
+	await _walk_local("Room037_Calling", [[44.6, -7.5]])
+	check(GameState.has_flag("voice_followed") and absf(player.global_position.y - 9.0) < 0.15, "the bridge ends at the lit door")
+	await _walk_local("Room037_Calling", [[24.0, -7.5], [23.0, -4.2], [20.5, -4.2], [14.0, -10.8], [11.5, -10.8], [5.0, -7.5]])
+	await _go_up(37, "Room037_Calling")
+	await _after_door(37, "voice_followed")

@@ -1,7 +1,7 @@
 # PARADOX: The 100th Door
 
-First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md`; its scene, the way into it and Doors 021-036 are built.
-Doors 001-036 are playable.
+First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md`; its scene, the way into it and Doors 021-037 are built.
+Doors 001-037 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 
@@ -11,7 +11,7 @@ Read `docs/story_bible.md` before writing any story, level or dialogue. It holds
 godot --headless --path . --import                    # after adding or changing assets
 godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a full playthrough (about 9 min)
 godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
-godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-036 so far)
+godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-037 so far)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 10 min)
@@ -42,7 +42,7 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 5. Every puzzle must also be possible with touch (no hover, no keyboard-only steps, big enough targets).
 6. Each room must run smoothly on a MacBook Air M4 on the Fast setting (keep lights, shadows and materials light).
 7. No two doors in the same world may use the same puzzle.
-8. Include the door's own sounds and E.V.A. recordings, made with `tools/asset_gen/audio.py` in the same voice and settings as her other lines (`bf_emma`, `en-gb`, speed 0.82). Add each line to `data/voice_lines.json`, then make just that one: `python3 tools/asset_gen/audio.py eva_xxx`. Setup: `brew install ffmpeg vorbis-tools`, `pip3 install numpy scipy kokoro-onnx`, and the model files in `~/kokoro-models` (outside the project, or set `KOKORO_DIR`).
+8. Include the door's own sounds and E.V.A. recordings, made with `tools/asset_gen/audio.py` in the same voice and settings as her other lines (`bf_emma`, `en-gb`, speed 0.82). Add each line to `data/voice_lines.json`, then make just that one: `python3 tools/asset_gen/audio.py eva_xxx`. Setup: `brew install ffmpeg vorbis-tools`, `pip3 install numpy scipy kokoro-onnx`, and the model files in `~/kokoro-models` (outside the project, or set `KOKORO_DIR`). (A line marked `"child": true` in voice_lines.json is made with the child recipe instead.)
 9. Run the tests and look at pictures of the room before calling it done.
 
 ## Rules
