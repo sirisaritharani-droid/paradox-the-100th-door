@@ -200,6 +200,12 @@ d=1.3;t=T(d);save('sfx/flicker_thump',verb(mixat(d,(0,bp(nz(.35),1500,7000)*(np.
 d=2.2;t=T(d);save('sfx/soft_sigh',verb(bp(nz(d),200,900)*np.sin(np.pi*t/d)**2,.3),.22)
 d=14.;t=T(d);bed=bp(nz(d),40,160)*.22+.03*tone(58.3,d)*(.6+.4*np.sin(2*np.pi*t/11))+bp(nz(d),2500,6000)*.012*(.5+.5*np.sin(2*np.pi*t/5.3))
 save('ambient/bed_watchers',loop(bed,1.5),.2,0)
+# Door 025: paper taken up, a tiny splash, and rain on stone
+d=.55;save('sfx/paper_crumple',bp(nz(d),1500,8000)*(rng.random(int(d*SR))>.75)*np.sin(np.pi*T(d)/d)**.4+bp(nz(d),600,2000)*.2*np.sin(np.pi*T(d)/d),.35)
+d=.6;t=T(d);save('sfx/boat_splash',verb(mixat(d,(0,bp(nz(.2),900,6000)*env(.2,.004,20)),(.04,np.sin(2*np.pi*np.cumsum(500+900*T(.12)/.12)/SR)*env(.12,.003,30)*.5),(.17,np.sin(2*np.pi*np.cumsum(700+700*T(.08)/.08)/SR)*env(.08,.002,45)*.3)),.2),.4)
+d=14.;t=T(d);rn=bp(nz(d),1200,7000)*.16+bp(nz(d),200,900)*.1
+for k in range(520): rn+=mixat(d,(rng.random()*13.9,bp(nz(.02),2000,8000)*env(.02,.001,220)*rng.random()*.9))
+save('ambient/rain_ruin',loop(rn,1.5),.35,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

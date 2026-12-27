@@ -1,0 +1,6 @@
+{"id": 25, "title": "Paper Boats", "world": 2, "difficulty": "Story", "complete": "flag:door_026_open",
+ "objectives": [
+  {"text": "Take the paper boat", "done": "flag:boat_taken", "hint": "Through the fifth arch in the court, with the lit eye. It waits on a step, out in the rain."},
+  {"text": "Put it in the water", "done": "flag:boat_floating", "hint": "The stone channel beside the step. Tap the near end of it while you carry the boat."},
+  {"text": "Follow it", "done": "flag:door_026_open", "hint": "Walk along beside the channel to where it ends, at the foot of the stair."}
+ ]}

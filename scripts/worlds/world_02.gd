@@ -4,12 +4,16 @@ extends Node3D
 
 signal finished
 
-## The rooms behind the arches: the group, the flag that says the room's puzzle is done, and the line E.V.A. says on the way in.
+## The rooms behind the arches. `rect` is the room's stair and floor in the arch's frame (x from, x to, z from, z to).
+## A room with a puzzle has the flag that says it is done; "eva" is the line said on the way in.
 const ROOMS := {
 	22: {"node": "Room022_Lamps", "solved": "lamps_lit", "eva": "eva_022"},
 	23: {"node": "Room023_Gate", "solved": "stone_free", "eva": "eva_023"},
-	24: {"node": "Room024_Watchers", "solved": "watchers_passed", "eva": "eva_024", "far": 22.0},
+	24: {"node": "Room024_Watchers", "solved": "watchers_passed", "eva": "eva_024", "rect": [-4.0, 22.0, -16.0, 3.0]},
+	25: {"node": "Room025_Boats", "rect": [-4.0, 4.0, -30.0, 3.0]},
 }
+const ROOM_RECT := [-4.0, 18.0, -16.0, 3.0]
+const TERRACE_REACH := 45.0      ## a court is drawn while the player is this near its middle
 
 @onready var environment: Environment = $WorldEnvironment.environment
 var player: Player
@@ -59,22 +63,30 @@ func _physics_process(_delta: float) -> void:
 		GameState.set_flag(SunGate.ENTERED)
 	for n in ROOMS:
 		_room(n, ROOMS[n])
+	_terraces()
 
 ## A room is only drawn once its arch is open and the player is at the arch or beyond it. Coming in, E.V.A. speaks.
 ## Walking back up to the court with the puzzle done finishes the door.
 func _room(n: int, data: Dictionary) -> void:
 	var room: Node3D = get_node(data.node)
-	var at := room.to_local(player.global_position)     # x along the court wall, -z outward and down
+	var at := room.to_local(player.global_position)     # x along the court wall, -z outward
+	var rect: Array = data.get("rect", ROOM_RECT)       # this room's own stair and floor, no other's
+	var near: bool = at.x > rect[0] and at.x < rect[1] and at.z > rect[2] and at.z < rect[3]
 	var entered := GameState.has_flag("door_%03d_entered" % n)
-	var near: bool = at.x > -4.0 and at.x < data.get("far", 18.0) and at.z > -16.0 and at.z < 3.0     # this room's own stair and floor, no other's
 	room.visible = entered and near
 	if not entered or not near:
 		return
-	if at.x > 3.75 and at.y < -2.0 and not GameState.has_flag(data.eva + "_said"):
+	if data.has("eva") and at.x > 3.75 and at.y < -2.0 and not GameState.has_flag(data.eva + "_said"):
 		GameState.set_flag(data.eva + "_said")
 		Narrative.say(data.eva)
-	if at.z > 0.6 and absf(at.x) < 3.0 and at.y > -0.5 and GameState.has_flag(data.solved):
+	if data.has("solved") and at.z > 0.6 and absf(at.x) < 3.0 and at.y > -0.5 and GameState.has_flag(data.solved):
 		GameState.set_flag("door_%03d_open" % (n + 1))
+
+## Only the courts near the player are drawn. The second one not before the way to it has been opened.
+func _terraces() -> void:
+	for terrace: Node3D in [$Terrace1_OuterCourt, $Terrace2_RiverTerrace]:
+		var flat := player.global_position - terrace.global_position
+		terrace.visible = Vector2(flat.x, flat.z).length() < TERRACE_REACH and (terrace.name == "Terrace1_OuterCourt" or GameState.has_flag("door_025_entered"))
 
 func _on_flag(flag: String) -> void:
 	_light_eyes()

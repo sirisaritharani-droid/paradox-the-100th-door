@@ -241,6 +241,13 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Clue.** `evidence_boat` (MARA, in wobbly crayon on the boat's side).
 - **Unlocks.** `door_026_open` and the terrace II stair.
 
+### Door 025 as built
+- The arcade runs out from the fifth arch and climbs 4 m to terrace II, which is now built: brick court, two black channels, arches 026-030.
+- The slab opens once the boat has tipped into the basin and the player has walked most of the arcade.
+- "MARA" is read from the boat's side where it comes to rest, so the evidence cannot be lost by taking the boat.
+- Each court is only drawn when the player is near it (`_terraces()` in `world_02.gd`).
+- Scripts `boat_run.gd`, `boat_step.gd`, `boat_channel.gd`, `boat_side.gd`. Sounds `paper_crumple`, `boat_splash`, `rain_ruin`.
+
 ### Door 026: The Broken Mural (puzzle, 2-3 min)
 - **Memory.** She tore her favourite drawing in a temper. In the morning it was taped back together.
 - **Room.** A big wall in a brick-red hall. A mural of her first sun with legs (Door 021) is cracked into six pieces. A tray under it holds the six loose pieces. Tape marks are carved into the wall.

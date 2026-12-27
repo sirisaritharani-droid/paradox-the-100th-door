@@ -10,6 +10,10 @@ const SEGMENTS := 48       ## wall pieces round the court, 7.5 degrees each
 ## Degrees from north (-z, clockwise) of the five arches, and the gap the player comes in by.
 const ARCHES := {21: 240.0, 22: 300.0, 23: 0.0, 24: 60.0, 25: 120.0}
 const ENTRY := 180.0
+## Terrace II lies past the fifth arch, up a long stair: its middle, and the arches round it.
+const TERRACE_2 := Vector3(48.76, 4.0, 28.15)
+const ARCHES_2 := {26: 0.0, 27: 60.0, 28: 120.0, 29: 180.0, 30: 240.0}
+const ENTRY_2 := 300.0
 
 func _ready() -> void:
 	make_ruin_materials()
@@ -51,6 +55,8 @@ func _world() -> void:
 	_room_022()
 	_room_023()
 	_room_024()
+	_room_025()
+	_court_2()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -244,6 +250,133 @@ func _room_024() -> void:
 	box(r, "FarLintel", Vector3(0.14, 0.3, 2.1), far + Vector3(0, 2.75, 0), "ruin_marble", 0.03)
 	mesh(r, "FarGlow", QuadMesh.new(), "moon_fire", far + Vector3(0.02, 1.3, 0), Vector3(0, -90, 0)).scale = Vector3(1.5, 2.5, 1)
 
+## Door 025: the arcade behind the fifth arch. Rain, a channel on a low stone bed, a basin at its end, and the stair up.
+func _room_025() -> void:
+	var deg: float = ARCHES[25]
+	var a := deg_to_rad(deg)
+	var r := group(root, "Room025_Boats", Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -deg)
+	block(r, "Floor", Vector3(5.4, 0.2, 16.0), Vector3(0, -0.1, -8.0), "ruin_floor")
+	# the stair up to the next terrace
+	var slope := atan2(4.0, 7.0)
+	solid(r, Vector3(5.4, 0.2, Vector2(7.0, 4.0).length()), Vector3(0, 2.0 - 0.1 / cos(slope), -19.5), Vector3(rad_to_deg(slope), 0, 0))
+	for i in 16:
+		box(r, "Step", Vector3(5.4, 0.25, 7.0 / 16.0), Vector3(0, 0.25 * (i + 1) - 0.125, -16.0 - 7.0 / 16.0 * (i + 0.5)), "ruin_floor", 0.01)
+	block(r, "Head", Vector3(5.4, 0.2, 1.6), Vector3(0, 3.9, -23.8), "ruin_floor")
+	for side in [-1.0, 1.0]:
+		block(r, "Parapet", Vector3(0.4, 1.3, 15.6), Vector3(side * 2.75, 0.65, -8.2), "ruin_slate")
+		block(r, "StairSide", Vector3(0.4, 5.4, 8.6), Vector3(side * 2.75, 2.7, -20.3), "ruin_brick")
+		block(r, "Gatepost", Vector3(1.4, 3.0, 0.8), Vector3(side * 3.35, 5.5, -24.5), "ruin_brick")
+		for i in 4:      # the arcade
+			var z := -1.6 - 4.6 * i
+			box(r, "Column", Vector3(0.42, 2.4, 0.42), Vector3(side * 2.75, 2.5, z), "ruin_marble", 0.05)
+		box(r, "Beam", Vector3(0.46, 0.3, 14.4), Vector3(side * 2.75, 3.85, -8.5), "ruin_slate", 0.03)
+	for x in [-1.0, 1.0]:
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.7, 0.86, 1.0)
+		light.light_energy = 1.0
+		light.omni_range = 10.0
+		put(r, light, "Light%d" % (0 if x < 0 else 1), Vector3(-1.2, 3.4, -6.0 if x < 0 else -17.0))
+	var run: Node3D = interactive(r, BoatRun.new(), "BoatRun", {}, Vector3.ZERO)
+	# the channel: a low stone bed with black water, and the basin it spills into
+	block(r, "Bed", Vector3(0.7, 0.34, 11.4), Vector3(1.2, 0.17, -8.8), "ruin_slate")
+	box(r, "Water", Vector3(0.48, 0.02, 11.4), Vector3(1.2, 0.345, -8.8), "ruin_water", 0.001)
+	for x in [0.91, 1.49]:
+		box(r, "Rim", Vector3(0.12, 0.1, 11.4), Vector3(x, 0.39, -8.8), "ruin_marble", 0.02)
+	box(r, "BasinWater", Vector3(0.66, 0.02, 1.3), Vector3(1.2, 0.07, -15.17), "ruin_water", 0.001)
+	for x in [0.83, 1.57]:
+		block(r, "BasinRim", Vector3(0.1, 0.13, 1.4), Vector3(x, 0.065, -15.17), "ruin_marble")
+	block(r, "BasinEnd", Vector3(0.84, 0.13, 0.1), Vector3(1.2, 0.065, -15.88), "ruin_marble")
+	var step: Node3D = interactive(run, BoatStep.new(), "Step", {}, Vector3(0.35, 0, -2.2))
+	box(step, "Stone", Vector3(0.6, 0.4, 0.6), Vector3(0, 0.2, 0), "ruin_marble", 0.05)
+	solid(step, Vector3(0.6, 0.62, 0.6), Vector3(0, 0.31, 0))
+	_paper_boat(group(step, "Paper", Vector3(0, 0.45, 0)))
+	var head: Node3D = interactive(run, BoatChannel.new(), "Channel", {}, Vector3(1.2, 0.4, -3.5))
+	solid(head, Vector3(0.6, 0.12, 0.8), Vector3.ZERO)
+	_paper_boat(group(run, "Boat", BoatRun.START))
+	var side: Node3D = interactive(run, BoatSide.new(), "Side", {"clue": "evidence_boat", "prompt": "Look at the boat's side"}, BoatRun.BASIN + Vector3(0, 0.06, 0))
+	solid(side, Vector3(0.3, 0.22, 0.5), Vector3.ZERO)
+	var slab_node := group(run, "Slab", Vector3(0, 4.0, -23.9))
+	box(slab_node, "Stone", Vector3(5.2, 3.2, 0.35), Vector3(0, 1.6, 0), "ruin_slate", 0.05)
+	solid(slab_node, Vector3(5.2, 3.2, 0.35), Vector3(0, 1.6, 0))
+	_rain(run, Vector3(0, 6.5, -12.0))
+	put(r, RoomAmbience.new(), "Ambience")
+	r.get_node("Ambience").set("sound", "rain_ruin")
+	r.get_node("Ambience").set("inside", Transform3D(Basis(Vector3.UP, -a), r.position) * AABB(Vector3(-3, -0.5, -24), Vector3(6, 7, 23.5)))
+	r.get_node("Ambience").set("loudness", -10.0)
+
+## A folded paper boat, long in z, with MARA on the side that faces the walkway (-x), in her crayon.
+func _paper_boat(at: Node) -> void:
+	box(at, "Hull", Vector3(0.18, 0.1, 0.34), Vector3.ZERO, "ruin_paper", 0.004)
+	for z in [-1.0, 1.0]:
+		box(at, "Prow", Vector3(0.1, 0.08, 0.14), Vector3(0, 0.012, z * 0.21), "ruin_paper", 0.03, Vector3(z * -20, 0, 0))
+	var sail := PrismMesh.new()
+	sail.size = Vector3(0.22, 0.15, 0.02)
+	mesh(at, "Sail", sail, "ruin_paper", Vector3(0, 0.12, 0), Vector3(0, 90, 0))
+	# letters as [x, y] strokes; x runs left to right as read from the walkway, which is +z
+	var letters := [[[0, 0, 0, 1], [0, 1, 0.5, 0.4], [0.5, 0.4, 1, 1], [1, 1, 1, 0]], [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.22, 0.42, 0.78, 0.42]],
+		[[0, 0, 0, 1], [0, 1, 1, 0.82], [1, 0.82, 1, 0.62], [1, 0.62, 0, 0.5], [0.3, 0.5, 1, 0]], [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.22, 0.42, 0.78, 0.42]]]
+	for i in 4:
+		for s in letters[i]:
+			var z0 := -0.135 + 0.07 * i
+			crayon(at, Vector3(-0.092, -0.035 + 0.06 * s[1], z0 + 0.05 * s[0]), Vector3(-0.092, -0.035 + 0.06 * s[3], z0 + 0.05 * s[2]), 0.008)
+
+func _rain(at: Node, pos: Vector3) -> void:
+	var p := GPUParticles3D.new()
+	p.amount = 450
+	p.lifetime = 0.7
+	p.emitting = false
+	p.local_coords = true
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	m.emission_box_extents = Vector3(2.6, 0.1, 11.5)
+	m.direction = Vector3.DOWN
+	m.spread = 2.0
+	m.initial_velocity_min = 8.0
+	m.initial_velocity_max = 10.0
+	m.gravity = Vector3.ZERO
+	p.process_material = m
+	var q := QuadMesh.new()
+	q.size = Vector2(0.008, 0.32)
+	q.material = mat("ruin_rain")
+	p.draw_pass_1 = q
+	p.visibility_aabb = AABB(Vector3(-4, -8, -13), Vector3(8, 9, 26))
+	put(at, p, "Rain", pos)
+
+## Terrace II: a brick court round black water, four metres up, with its five arches and the way in from the stair.
+func _court_2() -> void:
+	var r := group(root, "Terrace2_RiverTerrace", TERRACE_2)
+	disc(r, "Floor", COURT + 0.3, "ruin_floor")
+	var arch_at := {}
+	for n in ARCHES_2:
+		arch_at[int(round(ARCHES_2[n] / 7.5)) % SEGMENTS] = n
+	var length := TAU * COURT / SEGMENTS + 0.12
+	for k in SEGMENTS:
+		var deg := 360.0 / SEGMENTS * k
+		if absf(deg - ENTRY_2) < 10.0 or arch_at.has(k):
+			continue
+		var a := deg_to_rad(deg)
+		var pos := Vector3(sin(a) * COURT, WALL_H * 0.5, -cos(a) * COURT)
+		box(r, "Wall", Vector3(length, WALL_H, 0.9), pos, "ruin_brick" if k % 5 else "ruin_slate", 0.03, Vector3(0, -deg, 0))
+		solid(r, Vector3(length, WALL_H, 0.9), pos, Vector3(0, -deg, 0))
+	for n in ARCHES_2:
+		var deg: float = ARCHES_2[n]
+		var a := deg_to_rad(deg)
+		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
+		arch(r, n, centre, -deg, false)
+		var behind := Vector3(sin(a) * (COURT + 0.9), 1.7, -cos(a) * (COURT + 0.9))
+		solid(r, Vector3(2.4, 3.4, 0.5), behind, Vector3(0, -deg, 0))
+		box(r, "Sealed%03d" % n, Vector3(2.4, 3.4, 0.2), behind, "ruin_slate", 0.03, Vector3(0, -deg, 0))
+	# two channels of still black water, flush with the floor
+	for x in [-6.0, 6.0]:
+		box(r, "River", Vector3(2.0, 0.02, 20.0), Vector3(x, 0.005, 0), "ruin_water", 0.001)
+		for edge in [-1.1, 1.1]:
+			box(r, "Bank", Vector3(0.2, 0.03, 20.0), Vector3(x + edge, 0.015, 0), "ruin_brick", 0.005)
+	for i in 6:
+		var a := deg_to_rad(30.0 + 60.0 * i)
+		pillar(r, "Pillar%d" % i, Vector3(sin(a) * 11.0, 0, -cos(a) * 11.0), 5.0 if i % 2 else 2.6, "ruin_brick")
+	moon_lamp(r, "LampNorth", Vector3(-2.6, 0, -12.5), true)
+	moon_lamp(r, "LampMiddle", Vector3(2.6, 0, 3.0), true)
+
 ## A pale moon, crayon-dot stars, and one cold light from the moon with no shadows (cheap on Fast).
 func _sky(s: Node3D) -> void:
 	var moon := mesh(s, "Moon", SphereMesh.new(), "moon", Vector3(38, 46, -92))
@@ -305,7 +438,7 @@ func _court(r: Node3D) -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, n == 21)
-		if n in [22, 23, 24]:      # these have their rooms: a stone in the arch, and the stair behind it
+		if n in [22, 23, 24, 25]:      # these have their rooms: a stone in the arch, and the stair behind it
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue

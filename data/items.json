@@ -7,5 +7,6 @@
   "visitor_badge": {"name": "Visitor badge", "text": "A plain white badge on a clip. VISITOR. LEVEL 1 ONLY."},
   "yellow_marble": {"name": "Yellow marble", "text": "Glass, yellow all the way through. It is warm, as if it had only just been in someone's hand."},
   "clay_sun": {"name": "Clay sun", "text": "A little sun of baked clay, with two stubby legs. It is lighter than it looks."},
+  "paper_boat": {"name": "Paper boat", "text": "Folded from a page of ruled paper. It has been opened out and folded again many times."},
   "lab_coat": {"name": "White lab coat", "text": "Long and white, and heavy. A badge is clipped to the pocket with the name scratched out. It is your size."}
 }

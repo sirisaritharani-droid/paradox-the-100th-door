@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -284,3 +284,38 @@ func _door_024() -> void:
 	await _walk_local("Room024_Watchers", [[12.0, -7.5]])
 	await _go_up(24, "Room024_Watchers")
 	await _after_door(24, "watchers_passed")
+
+func _door_025() -> void:
+	_level_checks(25)
+	await _open_door(25)
+	var gate := "Terrace1_OuterCourt/Gate025"
+	var area := "Room025_Boats"
+	await _walk_local(gate, [[0.0, 1.4]])
+	await use(_at(gate, 0.0, 0.15, 1.4), "Open Door 025")
+	await _frames(120)
+	await _walk_local(area, [[0.0, -0.6], [-0.7, -2.2]])
+	var run: BoatRun = game.world.find_child("BoatRun", true, false)
+	check(game.world.get_node(area).visible and run.rain.emitting, "rain falls in the arcade")
+	check(not game.world.get_node("Terrace2_RiverTerrace").find_children("*", "OmniLight3D", true, false).size() > 2, "the river terrace has at most two real lights")
+	await use(_at(area, 0.35, -2.2, 0.52), "Take the paper boat")
+	check(Inventory.has("paper_boat") and GameState.has_flag("boat_taken"), "the boat is taken")
+	await _walk_local(area, [[0.2, -3.5]])
+	await use(_at(area, 1.2, -3.5, 0.4), "Put the boat in the water")
+	check(not Inventory.has("paper_boat") and GameState.has_flag("boat_floating"), "the boat is in the water")
+	var z0 := run.boat.position.z
+	await _frames(60)
+	check(run.boat.position.z < z0 - 0.3, "it floats on by itself")
+	check(await _until(func(): return GameState.has_flag("boat_arrived"), 20.0), "it goes over the lip at the end")
+	await _frames(20)
+	check(not GameState.has_flag("door_026_open"), "the way up waits for the player")
+	await _walk_local(area, [[0.2, -15.1]])
+	check(await _until(func(): return GameState.has_flag("door_026_open"), 3.0), "having followed it, the slab at the head of the stair opens")
+	await use(_at(area, 1.2, -15.1, 0.22), "boat's side")
+	check("evidence_boat" in Journal.found, "her name on the boat is evidence")
+	game.document_view.close()
+	await _frames(180)
+	await _walk_local(area, [[-0.6, -16.0], [-0.6, -23.4], [0.0, -26.5]])
+	check(absf(player.global_position.y - 4.0) < 0.15 and game.world.get_node("Terrace2_RiverTerrace").visible, "up the stair and onto the river terrace")
+	var eye: MeshInstance3D = game.world.find_child("Arch026", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the sixth arch's eye is lit")
+	await _after_door(25, "boat_floating")

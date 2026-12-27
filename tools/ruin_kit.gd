@@ -55,6 +55,24 @@ func make_ruin_materials() -> void:
 	select.emission = Color(0.55, 0.75, 1.0)
 	select.emission_energy_multiplier = 0.45
 	ResourceSaver.save(select, MAT + "ruin_select.tres")
+	var water := StandardMaterial3D.new()      # black, still, with a wax shine
+	water.albedo_color = Color(0.02, 0.035, 0.06)
+	water.roughness = 0.08
+	water.metallic = 0.5
+	ResourceSaver.save(water, MAT + "ruin_water.tres")
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.82, 0.83, 0.80)
+	paper.roughness = 0.9
+	paper.emission_enabled = true
+	paper.emission = Color(0.82, 0.86, 0.9)
+	paper.emission_energy_multiplier = 0.12
+	ResourceSaver.save(paper, MAT + "ruin_paper.tres")
+	var drop := StandardMaterial3D.new()
+	drop.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	drop.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	drop.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	drop.albedo_color = Color(0.7, 0.82, 0.95, 0.28)
+	ResourceSaver.save(drop, MAT + "ruin_rain.tres")
 	var star := StandardMaterial3D.new()
 	star.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	star.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
