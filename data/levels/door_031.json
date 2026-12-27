@@ -1,0 +1,6 @@
+{"id": 31, "title": "The Narrowing", "world": 2, "difficulty": "Story", "complete": "flag:door_032_open",
+ "objectives": [
+  {"text": "Open Door 031", "done": "flag:door_031_entered", "hint": "Up on the third terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Walk to the lit door", "done": "flag:narrow_crossed", "hint": "Keep walking. It stops."},
+  {"text": "Go back up to the court", "done": "flag:door_032_open", "hint": "The way you came: along the hall and up the stair."}
+ ]}

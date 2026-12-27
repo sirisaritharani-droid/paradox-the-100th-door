@@ -337,6 +337,10 @@ Terrace III (the Moving Halls) and the stair up to it from the River Terrace wer
 - **E.V.A.** "Keep walking. It stops." *Leaves out:* why it started.
 - **Sounds.** Marble sliding on marble, a pressure in the ears (a low rising tone), the breath out.
 
+### Door 031 as built
+
+The walls and ceiling close by how far the player has come, so standing still or walking back closes nothing. They stop 9 cm outside the player and never push. Leaving the hall before the door resets it. The finished flag is `narrow_crossed` (`hall_crossed` belongs to Door 020).
+
 ### Door 032: The Seesaw (puzzle, 3 min)
 - **Memory.** The playground seesaw. She was light, so he always sat nearer the middle.
 - **Room.** A stone seesaw in a pale hall with two stone pans. A shelf holds nine stone pebbles, all alike except that one is heavier.

@@ -67,6 +67,7 @@ func _world() -> void:
 	_room_028()
 	_room_029()
 	_room_030()
+	_room_031()
 	_court_3()
 	_stair_3()
 	var arrival: Array = Worlds.info(2).arrival
@@ -634,6 +635,37 @@ func _roll_piece(at: Node, kind: String, material: String, edge: String) -> void
 			box(at, "Post", Vector3(0.08, 0.1, 0.035), Vector3(0, -0.075, z), edge, 0.008)
 	else:
 		box(at, "Lip", Vector3(0.115, 0.012, RollingBoard.CELL - 0.06), Vector3.ZERO, edge, 0.002, Vector3(tilt, 0, 0))
+
+## Door 031: a long white hall whose walls and ceiling come in as it is walked, and a lit door at the end of it.
+func _room_031() -> void:
+	var r := _room(31, "Room031_Narrowing", 28.0, 9.0, "ruin_pale", "bed_narrow")
+	var low := -ROOM_DROP
+	var hall: Node3D = interactive(r, NarrowingHall.new(), "NarrowingHall", {}, Vector3.ZERO)
+	for side in ["WallL", "WallR"]:
+		var wall := StaticBody3D.new()
+		put(hall, wall, side, Vector3(17.8, low + 2.5, -7.5))
+		box(wall, "Marble", Vector3(27.6, 5.0, NarrowingHall.THICK), Vector3.ZERO, "ruin_pale", 0.02)
+		for i in 9:      # joints, so the sliding can be seen
+			for face in [-1.0, 1.0]:
+				box(wall, "Joint", Vector3(0.06, 4.9, 0.02), Vector3(-12.0 + 3.0 * i, 0, face * NarrowingHall.THICK * 0.5), "ruin_slate", 0.004)
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(27.6, 5.0, NarrowingHall.THICK)
+		put(wall, shape, "Shape")
+	box(hall, "Ceiling", Vector3(27.6, NarrowingHall.THICK, 9.0), Vector3(17.8, low + NarrowingHall.HIGH, -7.5), "ruin_pale", 0.02)
+	# the lit door at the far end
+	var end := Vector3(31.5, low, -7.5)
+	for z in [-0.42, 0.42]:
+		box(r, "DoorPost", Vector3(0.14, 1.95, 0.1), end + Vector3(0, 0.975, z), "ruin_marble", 0.02)
+	box(r, "DoorLintel", Vector3(0.14, 0.12, 0.94), end + Vector3(0, 2.0, 0), "ruin_marble", 0.02)
+	mesh(r, "DoorGlow", QuadMesh.new(), "moon_fire", end + Vector3(0.05, 0.97, 0), Vector3(0, -90, 0)).scale = Vector3(0.74, 1.92, 1)
+	r.get_node("RoomLight").position = Vector3(12.0, low + 1.8, -7.5)
+	r.get_node("RoomLight").omni_range = 14.0
+	var far := OmniLight3D.new()
+	far.light_color = Color(0.82, 0.9, 1.0)
+	far.light_energy = 1.2
+	far.omni_range = 9.0
+	put(r, far, "DoorLight", end + Vector3(-1.2, 1.5, 0))
 
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:

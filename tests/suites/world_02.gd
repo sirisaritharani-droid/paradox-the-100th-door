@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	var stars: Scatter = world.get_node("Sky/Stars")
@@ -556,3 +556,32 @@ func _door_030() -> void:
 	await walk([[mid.x, mid.y - 7.0], [mid.x + 8.0, mid.y - 3.0], [mid.x + 14.0, mid.y], [mid.x + 30.0, mid.y], [mid.x + 40.0, mid.y]])
 	check(absf(player.global_position.y - 8.0) < 0.15 and game.world.get_node("Terrace3_MovingHalls").visible, "up the stair and onto the third terrace")
 	await _after_door(30, "stone_in_bowl")
+
+func _door_031() -> void:
+	# the rules: closing by how far, never nearer than a hand's width outside the shoulders
+	check(NarrowingHall.half_for(0.0, 0.0) == NarrowingHall.OPEN and is_equal_approx(NarrowingHall.half_for(1.0, 0.0), NarrowingHall.TIGHT), "open at the start, narrow at the end")
+	check(NarrowingHall.TIGHT > 0.27 and NarrowingHall.half_for(1.0, 1.5) > 1.77, "the walls stop short of the player, wherever they stand")
+	_level_checks(31)
+	await _open_door(31)
+	await _go_down(31, "Room031_Narrowing")
+	var hall: NarrowingHall = game.world.find_child("NarrowingHall", true, false)
+	check(GameState.has_flag("eva_031_said"), "E.V.A. speaks in the hall")
+	await _walk_local("Room031_Narrowing", [[5.0, -7.5], [16.0, -7.5]])
+	await _frames(150)
+	var half := hall.half
+	check(half < 3.0 and half > 1.0, "half way, the walls have come in: %.2f" % half)
+	await _frames(120)
+	check(is_equal_approx(hall.half, half), "standing still, nothing closes further")
+	await _walk_local("Room031_Narrowing", [[8.0, -7.5]])
+	await _frames(60)
+	check(is_equal_approx(hall.half, half), "nor walking back")
+	await _walk_local("Room031_Narrowing", [[27.5, -7.5]])
+	check(await _until(func(): return hall.half < 0.4, 5.0) and hall.height < 2.2, "at the end it is just wider than the player, ceiling at head height")
+	var at := hall.to_local(player.global_position)
+	check(absf(at.z + 7.5) + 0.27 < hall.half and not GameState.has_flag("narrow_crossed"), "and the player is not touched")
+	await _walk_local("Room031_Narrowing", [[30.0, -7.5]])
+	check(GameState.has_flag("narrow_crossed"), "reaching the lit door ends it")
+	check(await _until(func(): return is_equal_approx(hall.half, NarrowingHall.OPEN), 8.0), "everything slides back out")
+	await _walk_local("Room031_Narrowing", [[5.0, -7.5]])
+	await _go_up(31, "Room031_Narrowing")
+	await _after_door(31, "narrow_crossed")

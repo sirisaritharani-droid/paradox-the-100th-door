@@ -41,5 +41,6 @@
   "eva_027": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "I have no light in here. Follow the line."},
   "eva_028": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "You always rowed back first."},
   "eva_029": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Up here you can see the whole city."},
-  "eva_030": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It will roll where you let it."}
+  "eva_030": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "It will roll where you let it."},
+  "eva_031": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Keep walking. It stops."}
 }

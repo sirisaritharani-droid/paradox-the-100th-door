@@ -241,6 +241,12 @@ d=.2;save('sfx/ramp_clack',verb(mixat(d,(0,bp(nz(.03),1200,5000)*env(.03,.001,12
 d=3.0;t=T(d);save('sfx/bowl_ring',verb(clang([523,1311,2093],d,1.6)*np.minimum(t/.004,1),.25),.5)
 d=14.;t=T(d);bed=bp(nz(d),60,250)*.18+.02*tone(123.5,d)*(.6+.4*np.sin(2*np.pi*t/8))
 save('ambient/bed_rolling',loop(bed,1.5),.2,0)
+# Door 031: marble sliding on marble, a low tone rising in the ears, the breath out, and the hall's bed
+d=1.6;t=T(d);save('sfx/marble_slide',verb(bp(nz(d),90,700)*(.7+.3*np.sin(2*np.pi*31*t))*np.sin(np.pi*t/d)**.6,.2),.45)
+d=9.0;t=T(d);save('sfx/pressure_rise',np.sin(2*np.pi*np.cumsum(42+38*(t/d)**1.5)/SR)*np.minimum(t/5,1)*np.minimum((d-t)/1.5,1)+.3*bp(nz(d),40,110)*np.minimum(t/6,1)*np.minimum((d-t)/1.5,1),.5)
+d=3.2;t=T(d);save('sfx/long_breath',verb(bp(nz(d),300,1400,3)*np.minimum(t/.5,1)*np.exp(-1.1*t),.3),.45)
+d=14.;t=T(d);bed=bp(nz(d),45,160)*.15+.018*tone(65.4,d)*(.6+.4*np.sin(2*np.pi*t/9))
+save('ambient/bed_narrow',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
