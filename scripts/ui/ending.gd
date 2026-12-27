@@ -33,7 +33,7 @@ func _ready() -> void:
 	v.add_child(gap)
 	if Worlds.exists(world + 1):
 		v.add_child(UiKit.label("World %d   %s" % [world + 1, next.title], 48, UiKit.INK, "bold"))
-		var go := _ink(UiKit.button("Go on", func(): Worlds.begin(world + 1), 44))
+		var go := _solid(UiKit.button("Go on", func(): Worlds.begin(world + 1), 44))
 		go.name = "GoOn"
 		v.add_child(go)
 	else:
@@ -45,6 +45,19 @@ func _ready() -> void:
 	var b := _ink(UiKit.button("Back to the menu", SceneManager.main_menu, 36))
 	b.name = "BackToMenu"
 	v.add_child(b)
+
+## The way on: a dark box with pale text, big enough to read as a button at rest. The yellow rule of the menus shows on hover and focus.
+func _solid(b: Button) -> Button:
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(300, 84)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var rest := UiKit.style(UiKit.INK, UiKit.LINE, 2, Vector2(32, 10))
+	var hot := UiKit.style(Color(0.13, 0.15, 0.15), UiKit.YELLOW, 2, Vector2(32, 10))
+	hot.border_width_left = 8
+	b.add_theme_stylebox_override("normal", rest)
+	for state in ["hover", "pressed", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, hot)
+	return b
 
 ## Dark text on the pale card.
 func _ink(b: Button) -> Button:
