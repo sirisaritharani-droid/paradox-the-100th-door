@@ -58,6 +58,7 @@ static func of_door(n: int) -> int:
 ## Goes on to a world: sets its entry flag, stands the player at the arrival spot and writes the first save of the world there.
 static func begin(id: int, go := true) -> void:
 	var d := info(id)
+	GameState.world_starts[str(id)] = GameState.play_time
 	GameState.set_flag(d.entry_flag)
 	GameState.player_transform = d.get("arrival", [])
 	SaveManager.save_game()

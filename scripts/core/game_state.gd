@@ -4,6 +4,7 @@ extends Node
 
 var flags: Dictionary = {}
 var play_time := 0.0
+var world_starts: Dictionary = {}   ## world number (as text) -> play_time when the player went on to it
 var ui_open := false          ## a menu, document or terminal has the keyboard
 var cutscene := false
 var player_transform: Array = []   ## [x, y, z, yaw] from a save, empty for a new game
@@ -15,6 +16,7 @@ func _process(delta: float) -> void:
 func reset() -> void:
 	flags.clear()
 	play_time = 0.0
+	world_starts = {}
 	ui_open = false
 	cutscene = false
 	player_transform = []

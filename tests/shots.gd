@@ -58,6 +58,10 @@ const VIEWS := {
 	"w2_040_stage3": [Vector3(80.01, 9.0, 68.62), Vector3(71.35, 8.6, 63.62), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken,guardian_stage1,guardian_stage2", "", false],
 	"w2_040_above": [Vector3(77.41, 14.0, 67.12), Vector3(70.92, 9.0, 63.37), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken", "", false],
 	"w2_040_counter": [Vector3(77.87, 9.0, 71.14), Vector3(74.74, 10.2, 70.95), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken", "", false],
+	"w2_040_round_door": [Vector3(65.76, 9.0, 65.3), Vector3(61.4, 10.0, 55.86), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken,guardian_stage1,guardian_stage2,guardian_lit", "", false],
+	"w2_040_stone": [Vector3(59.57, 9.0, 56.82), Vector3(51.43, 10.3, 52.12), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken,guardian_stage1,guardian_stage2,guardian_lit", "", false],
+	"w2_040_paper": [Vector3(58.71, 9.0, 56.32), Vector3(51.43, 10.3, 52.12), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken,guardian_stage1,guardian_stage2,guardian_lit,archive_seen", "", false],
+	"w2_040_sheet": [Vector3(55.24, 9.0, 54.32), Vector3(53.51, 9.6, 53.32), W2 + ",door_021_entered,door_025_open,door_025_entered,boat_taken,boat_floating,boat_arrived,door_026_open,door_027_open,door_028_open,door_029_open,door_030_open,door_030_entered,eva_030_said,stone_in_bowl,door_031_open,door_032_open,door_033_open,door_034_open,door_035_open,door_036_open,door_037_open,door_038_open,door_038_entered,eva_038_said,differences_found,door_039_open,door_039_entered,eva_039_said,sheet_taken,line_drawn,sheet_pinned,door_040_open,door_040_entered,eva_040_said,guardian_woken,guardian_stage1,guardian_stage2,guardian_lit,archive_seen,archive_read", "", false],
 	"w2_021_near": [Vector3(-11.0, 0, 8.6), Vector3(-13.4, 0.9, 6.8), W2, "", false],
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
 	"torch": [Vector3(-2.0, 0, 5.3), Vector3(-1.2, 1.1, 0), "intro", "flashlight", true],
@@ -311,9 +315,9 @@ func _ready() -> void:
 	var folder: String = args[0]
 	SaveManager.root = "user://shots/"      # the worlds save by themselves: never over a real game
 	DirAccess.make_dir_recursive_absolute(SaveManager.root)
-	var wanted: Array = Array(args[1].split(",")) if args.size() > 1 else VIEWS.keys() + ["menu", "players", "ending"]
+	var wanted: Array = Array(args[1].split(",")) if args.size() > 1 else VIEWS.keys() + ["menu", "players", "ending", "ending2"]
 	for id in wanted:
-		if id in ["menu", "players", "ending"]:
+		if id in ["menu", "players", "ending", "ending2"]:
 			await _screen(folder, id)
 			continue
 		SaveManager.new_game()
@@ -347,7 +351,13 @@ func _ready() -> void:
 
 func _screen(folder: String, id: String) -> void:
 	_pretend_players(id == "menu")
-	var menu: Node = load("res://scenes/main/%s.tscn" % {"menu": "main_menu", "players": "main_menu", "ending": "ending"}[id]).instantiate()
+	if id == "ending2":
+		for f in ["world1_complete", "world2_started", "world2_complete"]:
+			GameState.flags[f] = true
+		GameState.world_starts = {"2": 1800.0}
+		GameState.play_time = 7260.0
+		Journal.found = ["evidence_first_sun", "evidence_boat", "evidence_archive"]
+	var menu: Node = load("res://scenes/main/%s.tscn" % {"menu": "main_menu", "players": "main_menu", "ending": "ending", "ending2": "ending"}[id]).instantiate()
 	add_child(menu)
 	for i in 14:
 		await get_tree().process_frame

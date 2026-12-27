@@ -5,7 +5,7 @@ const ARRIVAL_FLAGS := "world1_complete,door_021_open,world2_started,world2_arri
 
 func _init() -> void:
 	suite_name = "world_02"
-	run_limit = 900.0
+	run_limit = 1300.0
 
 func run(only: int) -> void:
 	begin()
@@ -947,3 +947,47 @@ func _door_040() -> void:
 	for stage in 3:
 		await _solve_stage(room, stage)
 	check(GameState.has_flag("guardian_lit"), "all three stages are done")
+	await _the_archive(room)
+
+func _the_archive(room: GuardianRoom) -> void:
+	var ended := [false]
+	game.world.finished.disconnect(game._ending)
+	game.world.finished.connect(func(): ended[0] = true)
+	var door: Node3D = room.get_node("RoundDoor")
+	var shut := door.position.x
+	check(await _until(func(): return door.position.x > shut + 3.8, 15.0), "he kneels and the round door rolls open")
+	check(room.torso.position.y < 0.5, "he has knelt")
+	game.player.global_position = room.to_global(Vector3(7.0, -2.95, -31.5))
+	await _walk_local("Room040_Guardian", [[7.0, -34.4], [10.25, -34.4], [10.25, -36.4]])
+	check(not GameState.cutscene and not GameState.has_flag("archive_seen"), "through the round door, not yet in")
+	game.player.global_position = room.to_global(Vector3(10.25, -2.95, -37.6))
+	check(await _until(func(): return GameState.cutscene, 2.0), "coming in, the camera is held")
+	check(not room.get_node("Archive/Signature").visible, "nothing is given away before it turns")
+	check(await _until(func(): return GameState.has_flag("archive_seen"), 14.0) and not GameState.cutscene, "and let go again")
+	var archive: Node3D = room.get_node("Archive")
+	check(room.get_node("GreatSheet/Sheet").visible and archive.get_node("Signature").visible and archive.get_node("Drawn0").visible and not archive.get_node("Carved0").visible, "the walls are drawn, and signed")
+	check(absf(angle_difference(game.player.rotation.y, room.global_rotation.y)) < 0.1, "the player was turned to face it")
+	check(room.get_node("FarCover").visible and not GameState.has_flag("archive_read"), "the far door is covered")
+	# walking on toward the far door, the sheet cannot be passed by: it opens by itself
+	await _walk_local("Room040_Guardian", [[10.25, -40.5]])
+	check(not game.document_view.visible, "not opened from across the room")
+	game.player.global_position = room.to_global(Vector3(10.25, -2.95, -41.5))
+	check(await _until(func(): return game.document_view.visible, 3.0), "coming near opens the great sheet")
+	check("evidence_archive" in Journal.found and not GameState.has_flag("archive_read"), "it is evidence, and not read until it is closed")
+	game.document_view.close()
+	check(await _until(func(): return GameState.has_flag("archive_read"), 3.0), "closing it counts")
+	check(await _until(func(): return GameState.has_flag("eva_040_after_said") or not room.get_node("FarCover").visible, 6.0), "the far door clears")
+	await _walk_local("Room040_Guardian", [[12.6, -41.6], [12.6, -46.6], [10.25, -46.9]])
+	check(not GameState.has_flag("world2_complete"), "not over yet")
+	await _walk_local("Room040_Guardian", [[10.25, -48.2]])
+	check(await _until(func(): return ended[0], 20.0), "the end moment, and then the card")
+	check(GameState.has_flag("world2_complete") and GameState.has_flag("door_041_open"), "World 2 is complete")
+	check(SaveManager.load_game() and Worlds.card_pending() == 2, "saved: loading comes back to the card")
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	await _frames(3)
+	var words := " | ".join(card.find_children("*", "Label", true, false).map(func(l): return l.text))
+	check(words.contains("World 2 is complete.") and words.contains("World 3 is coming") and words.contains("60 doors left") and words.contains("Evidence  "), "the card: %s" % words)
+	check(card.find_child("Cursor", true, false) != null and card.find_child("GoOn", true, false) == null, "a cursor at its edge, and no way on yet")
+	card.free()
+	await _after_door(40, "world2_complete")

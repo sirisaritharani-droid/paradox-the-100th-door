@@ -1152,6 +1152,206 @@ func _room_040() -> void:
 	var room: Node3D = interactive(r, GuardianRoom.new(), "GuardianRoom", {}, Vector3.ZERO)
 	_guardian(room, Vector3(HALL_X, low, -32.0))
 	_mirror_floor(room)
+	_archive(r, room)
+
+## The round door, and behind it the Archive: a hall that looks carved until it is walked into. Every carved thing has a
+## drawn twin in the same place, hidden until the reveal.
+func _archive(r: Node3D, room: Node3D) -> void:
+	var low := -ROOM_DROP
+	var end := HALL_END - 0.15          # the Archive's side of the wall between
+	var far := -49.5                    # the face of the far wall
+	var long := end - far
+	var mid_z := (end + far) * 0.5
+	block(r, "ArchiveFloor", Vector3(12.6, 0.2, long + 0.2), Vector3(HALL_X, low - 0.1, mid_z - 0.1), "ruin_floor")
+	for x in [4.1, 16.4]:
+		block(r, "ArchiveWall", Vector3(0.3, 6.0, long + 0.3), Vector3(x, low + 3.0, mid_z), "ruin_slate")
+	block(r, "ArchiveWall", Vector3(12.6, 6.0, 0.3), Vector3(HALL_X, low + 3.0, far - 0.15), "ruin_slate")
+	# the round door
+	var door := group(room, "RoundDoor", Vector3(HALL_X, low, HALL_END + 0.27))
+	var wheel := group(door, "Wheel", Vector3(0, 1.6, 0))
+	var disc := CylinderMesh.new()
+	disc.top_radius = 2.25
+	disc.bottom_radius = 2.25
+	disc.height = 0.22
+	disc.radial_segments = 40
+	mesh(wheel, "Disc", disc, "ruin_marble", Vector3.ZERO, Vector3(90, 0, 0))
+	for radius in [1.85, 1.0]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = radius - 0.06
+		ring.outer_radius = radius + 0.06
+		mesh(wheel, "Ring", ring, "ruin_slate", Vector3(0, 0, 0.12), Vector3(90, 0, 0))
+	for i in 6:
+		var a := TAU * i / 6.0
+		rod(wheel, "Spoke", Vector3(cos(a), sin(a), 0) * 1.0 + Vector3(0, 0, 0.13), Vector3(cos(a), sin(a), 0) * 1.85 + Vector3(0, 0, 0.13), 0.05, "ruin_slate", 8)
+	solid(door, Vector3(3.2, 3.4, 0.4), Vector3(0, 1.7, -0.1))
+
+	var archive := group(room, "Archive")
+	# the paper that the walls and floor turn into
+	var sheet := StandardMaterial3D.new()
+	sheet.albedo_texture = load("res://assets/textures/paper.png")
+	sheet.albedo_color = Color(0.86, 0.88, 0.88, 1.0)
+	sheet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sheet.emission_enabled = true
+	sheet.emission = Color(0.5, 0.55, 0.6)
+	sheet.emission_energy_multiplier = 0.2
+	sheet.roughness = 0.95
+	var paper := group(archive, "Paper")
+	var faces := [[Vector3(4.26, low + 3.0, mid_z), Vector2(long, 6.0), Vector3(0, 90, 0)],
+		[Vector3(16.24, low + 3.0, mid_z), Vector2(long, 6.0), Vector3(0, -90, 0)],
+		[Vector3(HALL_X, low + 3.0, far + 0.012), Vector2(12.0, 6.0), Vector3.ZERO],
+		[Vector3(6.5, low + 3.0, end - 0.012), Vector2(4.5, 6.0), Vector3(0, 180, 0)],
+		[Vector3(14.0, low + 3.0, end - 0.012), Vector2(4.5, 6.0), Vector3(0, 180, 0)],
+		[Vector3(HALL_X, low + 4.6, end - 0.012), Vector2(3.0, 2.8), Vector3(0, 180, 0)],
+		[Vector3(HALL_X, low + 0.008, mid_z), Vector2(12.0, long), Vector3(-90, 0, 0)]]
+	for f in faces:
+		var quad := QuadMesh.new()
+		quad.size = f[1]
+		var m := MeshInstance3D.new()
+		m.mesh = quad
+		m.material_override = sheet
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		put(paper, m, "Face", f[0], f[2])
+	# the symbols: the places first, then carved and drawn versions of the same strokes
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 40
+	var bands: Array = []
+	for k in GuardianRoom.BANDS:
+		bands.append([])
+	for row in 4:
+		var y := low + 1.0 + row * 1.15
+		for c in 12:
+			var z := end - 0.8 - c * 1.1
+			for side in [[4.29, PI / 2.0], [16.21, -PI / 2.0]]:
+				var t := Transform3D(Basis(Vector3.UP, side[1]), Vector3(side[0], y, z))
+				bands[mini(int((end - z) / long * GuardianRoom.BANDS), GuardianRoom.BANDS - 1)].append(t)
+		for c in 11:
+			var x := 4.9 + c * 1.07
+			if absf(x - HALL_X) < 1.5 and row < 3:
+				continue          # the far door
+			if x > 12.0 and row == 0:
+				continue          # the signature
+			bands[GuardianRoom.BANDS - 1].append(Transform3D(Basis.IDENTITY, Vector3(x, y, far + 0.04)))
+	for k in GuardianRoom.BANDS:
+		var strokes := {}
+		for colour in PINNED_COLOURS:
+			strokes[colour] = []
+		var carved: Array = []
+		for t in bands[k]:
+			var motif: Array = PINNED_MOTIFS[rng.randi() % PINNED_MOTIFS.size()]
+			var colour: String = PINNED_COLOURS[rng.randi() % PINNED_COLOURS.size()]
+			for l in motif:
+				var a := Vector3(l[0] * 0.45, l[1] * 0.45, 0)
+				var b := Vector3(l[2] * 0.45, l[3] * 0.45, 0)
+				var turn := Basis(Vector3.BACK, atan2(b.y - a.y, b.x - a.x))
+				var stroke: Transform3D = t * Transform3D(turn * Basis.from_scale(Vector3(a.distance_to(b) + 0.03, 1, 1)), (a + b) / 2.0)
+				carved.append(stroke)
+				strokes[colour].append(stroke)
+		var cut := BoxMesh.new()
+		cut.size = Vector3(1.0, 0.04, 0.03)
+		cut.material = mat("ruin_marble")
+		scatter(archive, "Carved%d" % k, cut, carved)
+		var drawn := group(archive, "Drawn%d" % k)
+		for colour in PINNED_COLOURS:
+			var line := BoxMesh.new()
+			line.size = Vector3(1.0, 0.045, 0.012)
+			line.material = mat(colour)
+			scatter(drawn, "Crayon_" + colour, line, strokes[colour])
+		drawn.visible = false
+	# the pillars: stone, and then rolled sheets
+	var pillars := group(archive, "Pillars")
+	for at in [Vector3(5.1, low, -39.5), Vector3(15.4, low, -39.5), Vector3(5.1, low, -45.8), Vector3(15.4, low, -45.8)]:
+		var pillar := group(pillars, "Pillar%d" % pillars.get_child_count(), at)
+		lathe(pillar, "Stone", [Vector2(0.45, 0.0), Vector2(0.32, 0.4), Vector2(0.32, 5.6), Vector2(0.48, 6.0)], "ruin_slate")
+		var roll := group(pillar, "Roll")
+		lathe(roll, "Sheet", [Vector2(0.38, 0.0), Vector2(0.36, 6.0), Vector2(0.001, 5.9)], "ruin_paper")
+		for turn in 3:
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.08 + 0.09 * turn
+			ring.outer_radius = 0.1 + 0.09 * turn
+			mesh(roll, "Coil", ring, "ruin_slate", Vector3(0, 6.0, 0))
+		rod(roll, "Edge", Vector3(0, 0, 0.375), Vector3(0, 6.0, 0.36), 0.018, "ruin_tape", 6)
+		roll.visible = false
+		solid(pillar, Vector3(0.7, 3.0, 0.7), Vector3(0, 1.5, 0))
+	# edges that curl over, along the tops of the walls
+	var curls := group(archive, "Curls")
+	for run in [[Vector3(4.4, low + 6.0, end), Vector3(4.4, low + 6.0, far)], [Vector3(16.1, low + 6.0, end), Vector3(16.1, low + 6.0, far)],
+			[Vector3(4.4, low + 6.0, far + 0.15), Vector3(16.1, low + 6.0, far + 0.15)]]:
+		rod(curls, "Curl", run[0], run[1], 0.22, "ruin_paper", 14)
+	curls.visible = false
+	# MARA, low in a corner, the letters leaning every which way
+	var name_group := group(archive, "Signature")
+	var corner := Vector3(12.7, low + 0.35, far + 0.05)
+	var letters := [[[0, 0, 0.05, 0.75], [0.05, 0.75, 0.25, 0.35], [0.25, 0.35, 0.47, 0.78], [0.47, 0.78, 0.52, 0.04]],
+		[[0.02, 0, 0.22, 0.7], [0.22, 0.7, 0.45, 0.02], [0.09, 0.27, 0.37, 0.3]],
+		[[0.04, 0, 0.0, 0.72], [0.0, 0.72, 0.38, 0.62], [0.38, 0.62, 0.34, 0.44], [0.34, 0.44, 0.03, 0.36], [0.1, 0.37, 0.44, -0.02]],
+		[[0.0, 0.02, 0.26, 0.74], [0.26, 0.74, 0.44, 0.0], [0.08, 0.26, 0.39, 0.24]]]
+	var x := 0.0
+	for i in 4:
+		var rise: float = [0.0, 0.09, -0.03, 0.05][i]
+		for l in letters[i]:
+			crayon(name_group, corner + Vector3(x + l[0], l[1] + rise, 0), corner + Vector3(x + l[2], l[3] + rise, 0), 0.07)
+		x += 0.72
+	name_group.visible = false
+	# the far door, and the sheet of paper that hangs over it until the great sheet has been seen
+	mesh(archive, "FarGlow", QuadMesh.new(), "gallery_door", Vector3(HALL_X, low + 1.5, far + 0.03)).scale = Vector3(1.8, 3.0, 1)
+	for dx in [-0.98, 0.98]:
+		box(archive, "FarPost", Vector3(0.16, 3.1, 0.12), Vector3(HALL_X + dx, low + 1.55, far + 0.07), "ruin_marble", 0.03)
+	box(archive, "FarLintel", Vector3(2.2, 0.18, 0.12), Vector3(HALL_X, low + 3.14, far + 0.07), "ruin_marble", 0.03)
+	var cover := group(room, "FarCover", Vector3(HALL_X, low + 1.5, far + 0.2))
+	box(cover, "Sheet", Vector3(2.05, 3.05, 0.03), Vector3.ZERO, "ruin_paper", 0.008)
+	solid(cover, Vector3(2.3, 3.0, 0.3), Vector3.ZERO)
+	_great_sheet(room, GuardianRoom.SHEET_AT)
+
+## The great sheet on its stand: the whole city, as she drew it. Points are (across, up the sheet) in metres.
+func _great_sheet(room: Node3D, at: Vector3) -> void:
+	var stand: Node3D = interactive(room, GreatSheet.new(), "GreatSheet", {}, at)
+	box(stand, "Stand", Vector3(2.0, 0.66, 1.1), Vector3(0, 0.33, 0), "ruin_slate", 0.04)
+	solid(stand, Vector3(2.9, 1.0, 1.9), Vector3(0, 0.5, 0))
+	var sheet := group(stand, "Sheet", Vector3(0, 0.9, 0))
+	sheet.rotation_degrees.x = 22.0
+	box(sheet, "Paper", Vector3(2.8, 0.025, 1.9), Vector3.ZERO, "ruin_paper", 0.004)
+	var line := func(a: Vector2, b: Vector2, colour: String):
+		rod(sheet, "Line", Vector3(a.x, 0.018, -a.y), Vector3(b.x, 0.018, -b.y), 0.008, colour, 6)
+	var shape := func(points: Array, colour: String):
+		for i in points.size() - 1:
+			line.call(Vector2(points[i][0], points[i][1]), Vector2(points[i + 1][0], points[i + 1][1]), colour)
+	var ring := func(c: Vector2, radius: float, colour: String):
+		for i in 16:
+			var a := TAU * i / 16.0
+			var b := TAU * (i + 1) / 16.0
+			line.call(c + Vector2(cos(a), sin(a) * 0.6) * radius, c + Vector2(cos(b), sin(b) * 0.6) * radius, colour)
+	# the landing, and the four courts one above the other, with their arches and the stairs between
+	shape.call([[-1.05, -0.8], [-0.65, -0.8], [-0.65, -0.62], [-1.05, -0.62], [-1.05, -0.8]], "wax_blue")
+	var courts := [Vector2(-0.8, -0.28), Vector2(-0.18, -0.05), Vector2(0.42, 0.17), Vector2(0.55, 0.62)]
+	var from := Vector2(-0.85, -0.62)
+	for c in courts:
+		ring.call(c, 0.27, "wax_green")
+		for i in 5:
+			var a := TAU * i / 5.0 + 0.4
+			var foot: Vector2 = c + Vector2(cos(a), sin(a) * 0.6) * 0.19
+			shape.call([[foot.x - 0.035, foot.y - 0.04], [foot.x - 0.035, foot.y + 0.03], [foot.x, foot.y + 0.06], [foot.x + 0.035, foot.y + 0.03], [foot.x + 0.035, foot.y - 0.04]], "wax_red")
+		line.call(from, c + Vector2(-0.22, -0.09), "wax_blue")
+		from = c + Vector2(0.24, 0.08)
+	# the tall man with a lamp, by the door he keeps
+	shape.call([[0.05, 0.38], [0.11, 0.68], [0.17, 0.38], [0.05, 0.38]], "wax_blue")
+	shape.call([[0.06, 0.68], [0.16, 0.68], [0.16, 0.79], [0.06, 0.79], [0.06, 0.68]], "wax_red")
+	for a in 5:
+		var d := Vector2(cos(a * PI / 4.0), sin(a * PI / 4.0))
+		line.call(Vector2(0.11, 0.735) + d * 0.085, Vector2(0.11, 0.735) + d * 0.14, "wax_red")
+	# boats on the water, and the moon
+	shape.call([[-1.3, 0.12], [-1.05, 0.08], [-0.8, 0.14], [-0.55, 0.09]], "wax_blue")
+	shape.call([[-1.12, 0.2], [-1.03, 0.13], [-0.88, 0.13], [-0.8, 0.2], [-1.12, 0.2]], "wax_red")
+	shape.call([[-0.97, 0.2], [-0.97, 0.4], [-0.84, 0.25], [-0.97, 0.25]], "wax_pink")
+	shape.call([[-0.55, 0.82], [-0.68, 0.74], [-0.68, 0.6], [-0.55, 0.52], [-0.61, 0.62], [-0.61, 0.72], [-0.55, 0.82]], "wax_pink")
+	# low in the corner, very small: Door 001 from outside, and someone knocking
+	shape.call([[1.06, -0.82], [1.06, -0.55], [1.22, -0.55], [1.22, -0.82], [0.88, -0.82]], "wax_blue")
+	shape.call([[0.95, -0.82], [0.98, -0.75], [1.01, -0.82]], "wax_red")
+	shape.call([[0.98, -0.75], [0.98, -0.66], [1.05, -0.64]], "wax_red")
+	for i in 8:
+		var a := TAU * i / 8.0
+		var b := TAU * (i + 1) / 8.0
+		line.call(Vector2(0.98, -0.635) + Vector2(cos(a), sin(a)) * 0.026, Vector2(0.98, -0.635) + Vector2(cos(b), sin(b)) * 0.026, "wax_red")
+	label(sheet, "001", Vector3(1.14, 0.03, 0.61), Vector3(-90, 0, 0), 0.07, Color(0.1, 0.2, 0.45), "caveat-latin-500-normal", false)
 
 ## The floor of seven by seven, and what stands on it. The room sets them out; here they are only made.
 func _mirror_floor(room: Node3D) -> void:

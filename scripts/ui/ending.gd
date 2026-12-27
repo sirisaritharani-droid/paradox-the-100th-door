@@ -24,9 +24,14 @@ func _ready() -> void:
 	v.add_child(UiKit.label("World %d is complete." % world, 120, UiKit.INK, "bold"))
 	var seconds := int(GameState.play_time)
 	v.add_child(UiKit.label("Time  %d:%02d" % [seconds / 60, seconds % 60], 34, UiKit.INK))
+	if GameState.world_starts.has(str(world)):
+		var here := int(GameState.play_time - float(GameState.world_starts[str(world)]))
+		v.add_child(UiKit.label("This world  %d:%02d" % [here / 60, here % 60], 34, UiKit.INK))
 	v.add_child(UiKit.label("Evidence  %d of %d" % [Journal.evidence_count(world), Journal.evidence_total(world)], 34, UiKit.INK))
 	if Journal.evidence_count(world) < Journal.evidence_total(world):
 		v.add_child(UiKit.label(info.get("missing_hint", ""), 30, dim))
+	if world == 2:
+		_edge()
 	var next := Worlds.info(world + 1)
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 24
@@ -45,6 +50,26 @@ func _ready() -> void:
 	var b := _ink(UiKit.button("Back to the menu", SceneManager.main_menu, 36))
 	b.name = "BackToMenu"
 	v.add_child(b)
+
+## Something at the edge of the sky behind the card. It is never explained.
+func _edge() -> void:
+	var slab := ColorRect.new()
+	slab.name = "Edge"
+	slab.color = Color(0.56, 0.57, 0.58)
+	slab.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	slab.offset_left = -64
+	slab.offset_right = 0
+	slab.offset_top = -230
+	slab.offset_bottom = 230
+	add_child(slab)
+	var cursor := ColorRect.new()
+	cursor.name = "Cursor"
+	cursor.color = Color.WHITE
+	cursor.position = Vector2(24, 210)
+	cursor.size = Vector2(14, 34)
+	slab.add_child(cursor)
+	var blink := create_tween().set_loops()
+	blink.tween_callback(func(): cursor.visible = not cursor.visible).set_delay(0.55)
 
 ## The way on: a dark box with pale text, big enough to read as a button at rest. The yellow rule of the menus shows on hover and focus.
 func _solid(b: Button) -> Button:

@@ -2,7 +2,10 @@ class_name GuardianRoom
 extends Node3D
 ## Door 040: the Guardian's hall. He sits with his lamp dark until the player crosses to him, and only ever turns and looks:
 ## he never comes toward anyone. Children: Guardian (Skirt, Torso/Head/Glow, LampLight under the head), Mirrors (MirrorStone
-## 0 to 3), Stops (MirrorStop 0 to 4), Rails, Crystals (0 to 2), Pillar, Beam (thin white strips), Counter (a label).
+## 0 to 3), Stops (MirrorStop 0 to 4), Rails, Crystals (0 to 2), Pillar, Beam (thin white strips), Counter (a label),
+## RoundDoor, Archive (see _turn_to_paper), GreatSheet and FarCover.
+## After the third stage he kneels and the round door rolls open. Inside, the camera is held while the Archive turns out to
+## be drawn; the great sheet opens by itself when the player comes near, and only then does the far door clear.
 
 const WOKEN := "guardian_woken"
 const SOLVED := ["guardian_stage1", "guardian_stage2", "guardian_lit"]
@@ -14,6 +17,14 @@ const CELL := 1.4
 const CENTRE := 10.25                 ## the middle column's x
 const FIRST_ROW_Z := -18.7            ## row 0, the one nearest the entrance
 const FLOOR := -3.0
+const SEEN := "archive_seen"
+const READ := "archive_read"
+const OVER := "world2_complete"
+const ARCHIVE_Z := -37.2              ## crossing this line inside the Archive starts the reveal
+const SHEET_AT := Vector3(10.25, -3.0, -43.5)
+const FAR_Z := -47.7                  ## the far door
+const BANDS := 6                      ## the symbols turn to crayon a band at a time
+const KNEEL_HIP := 0.4
 
 @onready var skirt: Node3D = $Guardian/Skirt
 @onready var torso: Node3D = $Guardian/Torso
@@ -25,6 +36,10 @@ var player: Player
 var puzzle := MirrorHall.new()
 var chosen := -1
 var busy := false                     ## something is sliding, or he is rising: nothing can be tapped
+var revealing := false
+var reading := false                  ## the great sheet is open
+var ending := false
+var _paper: StandardMaterial3D
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
@@ -37,10 +52,26 @@ func _ready() -> void:
 	_hip(HIP[mini(done, 2)])
 	_light(woken, true)
 	neck.rotation = Vector3(0, deg_to_rad(FACING[mini(done, 2)]), 0) if woken else Vector3(0.35, 0, 0)
-	if done >= 2:
+	if done == 2:
 		_stare(true)
+	if done == 3:
+		_hip(KNEEL_HIP)
+		neck.rotation = Vector3(0.7, 0, 0)
+		lamp.light_energy = 0.9
+		_open_round_door(true)
 	_lay_out()
 	_redraw()
+	_paper = $Archive/Paper.get_child(0).material_override.duplicate()
+	for sheet in $Archive/Paper.get_children():
+		sheet.material_override = _paper
+	$GreatSheet/Sheet.visible = GameState.has_flag(SEEN)
+	if GameState.has_flag(SEEN):
+		_turned()
+	else:
+		_paper.albedo_color.a = 0.0
+		$Archive/Paper.visible = false
+	$FarCover.visible = not GameState.has_flag(READ)
+	$FarCover/Body/Shape.set_deferred("disabled", GameState.has_flag(READ))
 
 static func solved_count() -> int:
 	return SOLVED.filter(func(f): return GameState.has_flag(f)).size()
@@ -72,7 +103,12 @@ func inside() -> bool:
 	return is_visible_in_tree() and p.x > 3.75 and p.y < -2.0
 
 func _physics_process(delta: float) -> void:
-	if not inside() or GameState.has_flag(WOKEN):
+	if not inside():
+		return
+	if GameState.has_flag(SOLVED[2]):
+		_in_the_archive()
+		return
+	if GameState.has_flag(WOKEN):
 		return
 	if at().z < WAKE_Z:
 		wake()
@@ -274,6 +310,142 @@ func _stare(at_once: bool) -> void:
 	t.tween_property(lamp, "light_energy", 2.6, 4.0)
 	await t.finished
 
-## The third stage is solved.
+## The third stage is solved: he kneels, lowers his lamp, and the round door rolls open.
 func _finish() -> void:
-	pass
+	await get_tree().create_timer(1.6, false).timeout
+	Audio.at("guardian_move", glow.global_position, -1.0)
+	var t := create_tween().set_parallel()
+	t.tween_property(torso, "position:y", KNEEL_HIP, 3.0).set_trans(Tween.TRANS_SINE)
+	t.tween_property(skirt, "scale:y", KNEEL_HIP + 0.15, 3.0).set_trans(Tween.TRANS_SINE)
+	t.tween_property(neck, "rotation", Vector3(0.7, 0, 0), 3.0).set_trans(Tween.TRANS_SINE)
+	t.tween_property(lamp, "light_energy", 0.9, 3.0)
+	await t.finished
+	_open_round_door(false)
+
+func _open_round_door(at_once: bool) -> void:
+	$RoundDoor/Body/Shape.set_deferred("disabled", true)
+	var to := Vector3($RoundDoor.position.x + 3.9, $RoundDoor.position.y, $RoundDoor.position.z)
+	if at_once:
+		$RoundDoor.position = to
+		return
+	Audio.at("gate_grind", $RoundDoor.global_position, 0.0)
+	var t := create_tween().set_parallel()
+	t.tween_property($RoundDoor, "position", to, 2.6).set_trans(Tween.TRANS_SINE)
+	t.tween_property($RoundDoor/Wheel, "rotation:z", -3.9 / 2.25, 2.6).set_trans(Tween.TRANS_SINE)
+
+# --- the Archive -------------------------------------------------------------------------------------------------------
+
+func _in_the_archive() -> void:
+	var p := at()
+	if not GameState.has_flag(SEEN):
+		if p.z < ARCHIVE_Z and not revealing:
+			_turn_to_paper()
+		return
+	if reading:
+		if not GameState.ui_open:
+			_put_down()
+	elif not GameState.has_flag(READ):
+		# it cannot be missed: coming near opens it
+		if not GameState.ui_open and Vector2(p.x - SHEET_AT.x, p.z - SHEET_AT.z).length() < 2.2:
+			read_sheet()
+	elif not ending and not GameState.has_flag(OVER) and p.z < FAR_Z and absf(p.x - CENTRE) < 1.4:
+		_end()
+
+## The camera is held for about eight seconds while every wall turns out to be paper.
+func _turn_to_paper() -> void:
+	revealing = true
+	GameState.cutscene = true
+	player.velocity = Vector3.ZERO
+	_light_the_archive()
+	var turn := create_tween().set_parallel()
+	turn.tween_property(player, "rotation:y", player.rotation.y + angle_difference(player.rotation.y, global_rotation.y), 1.4).set_trans(Tween.TRANS_SINE)
+	turn.tween_property(player, "pitch", -0.04, 1.4).set_trans(Tween.TRANS_SINE)
+	$Archive/Paper.visible = true
+	create_tween().tween_property(_paper, "albedo_color:a", 1.0, 5.0).set_delay(1.2)
+	var t := create_tween()
+	t.tween_interval(1.6)
+	t.tween_callback($GreatSheet/Sheet.show)      # blank stone until now: the sheet is there when the walls turn
+	for k in BANDS:
+		t.tween_callback(_turn_band.bind(k))
+		t.tween_interval(0.75)
+	for pillar in $Archive/Pillars.get_children():
+		t.tween_callback(_roll.bind(pillar))
+		t.tween_interval(0.25)
+	t.tween_callback(func(): $Archive/Curls.visible = true)
+	t.tween_interval(0.5)
+	t.tween_callback(func():
+		$Archive/Signature.visible = true
+		Audio.at("paper_turn", $Archive/Signature.get_child(0).global_position, -2.0))
+	t.tween_interval(1.4)
+	await t.finished
+	GameState.cutscene = false
+	revealing = false
+	GameState.set_flag(SEEN)
+
+func _turn_band(k: int) -> void:
+	$Archive.get_node("Carved%d" % k).visible = false
+	$Archive.get_node("Drawn%d" % k).visible = true
+	if k % 2 == 0:
+		Audio.at("paper_turn", to_global(Vector3(CENTRE, FLOOR + 2.0, -37.0 - 2.0 * k)), -6.0, randf_range(0.9, 1.1))
+
+func _roll(pillar: Node3D) -> void:
+	pillar.get_node("Stone").visible = false
+	pillar.get_node("Roll").visible = true
+
+## The Archive as it is after the reveal.
+func _turned() -> void:
+	_paper.albedo_color.a = 1.0
+	$Archive/Paper.visible = true
+	for k in BANDS:
+		$Archive.get_node("Carved%d" % k).visible = false
+		$Archive.get_node("Drawn%d" % k).visible = true
+	for pillar in $Archive/Pillars.get_children():
+		_roll(pillar)
+	$Archive/Curls.visible = true
+	$Archive/Signature.visible = true
+	_light_the_archive()
+
+func _light_the_archive() -> void:
+	var light: OmniLight3D = get_parent().get_node("RoomLight")
+	light.position = Vector3(CENTRE, FLOOR + 4.6, -42.0)
+
+func read_sheet() -> void:
+	reading = true
+	Audio.sfx("paper_turn")
+	EventBus.open_document.emit("evidence_archive")
+	Journal.add("evidence_archive")
+
+## Closing it: E.V.A. speaks, and the far door clears.
+func _put_down() -> void:
+	reading = false
+	if GameState.has_flag(READ):
+		return
+	GameState.set_flag(READ)
+	Narrative.say("eva_040_after")
+	Audio.at("paper_flutter", $FarCover.global_position, -2.0)
+	$FarCover/Body/Shape.set_deferred("disabled", true)
+	var t := create_tween()
+	t.tween_property($FarCover, "position:y", $FarCover.position.y + 3.4, 1.8).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(func(): $FarCover.visible = false)
+
+## The end of World 2: three knocks at the far door, a long breath out, and the lights go down.
+func _end() -> void:
+	ending = true
+	GameState.cutscene = true
+	player.velocity = Vector3.ZERO
+	var turn := create_tween().set_parallel()
+	turn.tween_property(player, "rotation:y", player.rotation.y + angle_difference(player.rotation.y, global_rotation.y), 1.0).set_trans(Tween.TRANS_SINE)
+	turn.tween_property(player, "pitch", 0.0, 1.0)
+	await get_tree().create_timer(1.6, false).timeout
+	Audio.at("knock", to_global(Vector3(CENTRE, FLOOR + 1.4, -49.4)), 0.0)
+	await get_tree().create_timer(3.0, false).timeout
+	Audio.sfx("long_exhale", -4.0)
+	var dim := create_tween().set_parallel()
+	dim.tween_property(get_parent().get_node("RoomLight"), "light_energy", 0.0, 2.6)
+	dim.tween_property(lamp, "light_energy", 0.0, 2.6)
+	await dim.finished
+	GameState.cutscene = false
+	GameState.set_flag(OVER)
+	GameState.set_flag("door_041_open")
+	if not Replay.active:      # a replay goes back by itself, with no card
+		owner.finished.emit()

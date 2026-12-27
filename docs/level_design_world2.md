@@ -482,6 +482,15 @@ Each dividing wall has three arches and only the one on the way opens. The child
 - **Sounds.** The Guardian: slow stone motion, a deep breath of lamp flame, mirror slides, a crystal chord for each lit crystal, the paper-turn sound in the Archive, a long soft exhale.
 - **After the card.** The World 2 card says what the World 1 card does for World 2, "World 2 is complete.", with total time, "This world" time and evidence, "World 3 is coming" and the doors left (40). The sky behind the card has one thin grey rectangle at its edge and a small white cursor blinking in it. It is never explained.
 
+### Door 040 as built
+
+- The hall runs straight out from the court, to the player's left as they come down the stair. The beam starts at the foot of the dais and comes onto the floor from the side he faces.
+- Every stage has one path of light that solves it (the test checks all 625 settings). The fewest moves are 2, 3 and 4, and a slab at the near left corner keeps the count. Not every mirror matters in stages 1 and 2.
+- The journal has seven objectives, one for each step, with a hint each. Other doors have three.
+- The great sheet opens by itself when the player comes within about two metres, and the far door stays covered until it has been closed. The door is finished at the far door: three knocks, a breath out, the lights go down, then the card.
+- Saves now note the time each world was begun (save version 2), so the card can show this world's time. A game that was already in World 2 shows only the total.
+- The card says 60 doors left (the plan's "(40)" above was a slip).
+
 ---
 
 ## Puzzle kinds side by side

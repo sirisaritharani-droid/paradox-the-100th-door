@@ -299,6 +299,9 @@ save('ambient/bed_guardian',loop(bed,1.5),.24,0)
 # Door 040: a mirror dragged along its groove, and a crystal answering the light
 d=.8;t=T(d);save('sfx/mirror_slide',verb(mixat(d,(0,bp(nz(.75),90,900)*np.sin(np.pi*T(.75)/.75)*(.7+.3*np.sin(2*np.pi*23*T(.75)))),(.72,clang([170,290],.08,50)*.3)),.2)[:len(t)],.55)
 d=2.4;t=T(d);save('sfx/crystal_chord',verb((clang([523.25,659.25,783.99],d,1.6)+clang([1046.5],d,2.4)*.4)*np.minimum(t/.02,1),.35),.4)
+# Door 040: a great sheet of paper turning, and a long soft breath let out
+d=1.1;t=T(d);save('sfx/paper_turn',verb(bp(nz(d),500,6000)*np.sin(np.pi*t/d)**2*(.55+.45*np.sin(2*np.pi*6*t*(1+t))),.25)[:len(t)],.4)
+d=3.4;t=T(d);save('sfx/long_exhale',verb(bp(nz(d),180,1400)*np.minimum(t/.5,1)*np.exp(-t*.9)*np.minimum((d-t)/.4,1),.3)[:len(t)],.4)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

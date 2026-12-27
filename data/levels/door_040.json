@@ -4,5 +4,8 @@
   {"text": "Wake the Guardian's light", "done": "flag:guardian_woken", "hint": "Down the stair, through the doorway, then left. Walk toward him."},
   {"text": "Light the crystal (1 of 3)", "done": "flag:guardian_stage1", "hint": "The beam bends at every mirror. Tap a mirror, then tap one of the bright stops on its rail. You need not use every mirror."},
   {"text": "Light both crystals at once (2 of 3)", "done": "flag:guardian_stage2", "hint": "A crystal passes the beam on, so one line can light two. Follow the beam from where it comes in, and see which rail it crosses."},
-  {"text": "Light all three crystals (3 of 3)", "done": "flag:guardian_lit", "hint": "All four mirrors are needed, and the pillar stops the beam. Start with the mirror the beam reaches first and work along the line, one mirror at a time."}
+  {"text": "Light all three crystals (3 of 3)", "done": "flag:guardian_lit", "hint": "All four mirrors are needed, and the pillar stops the beam. Start with the mirror the beam reaches first and work along the line, one mirror at a time."},
+  {"text": "Go into the Archive", "done": "flag:archive_seen", "hint": "The round door behind the Guardian is open. Walk round his seat and go through."},
+  {"text": "Look at the great sheet", "done": "flag:archive_read", "hint": "It lies on the stand in the middle of the room. Walk up to it, then close it."},
+  {"text": "Walk to the far door", "done": "flag:world2_complete", "hint": "Past the stand, at the other end of the room."}
  ]}
