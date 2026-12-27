@@ -1,0 +1,6 @@
+{"id": 24, "title": "The Watchers", "world": 2, "difficulty": "Story", "complete": "flag:door_025_open",
+ "objectives": [
+  {"text": "Open Door 024", "done": "flag:door_024_entered", "hint": "The fourth arch in the court, with the lit eye. Tap the stone in it."},
+  {"text": "Walk to the far arch", "done": "flag:watchers_passed", "hint": "They only turn when you are not looking. Keep walking."},
+  {"text": "Go back up to the court", "done": "flag:door_025_open", "hint": "Back along the hall and up the stair you came down."}
+ ]}

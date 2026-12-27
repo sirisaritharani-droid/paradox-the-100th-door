@@ -8,6 +8,7 @@ signal finished
 const ROOMS := {
 	22: {"node": "Room022_Lamps", "solved": "lamps_lit", "eva": "eva_022"},
 	23: {"node": "Room023_Gate", "solved": "stone_free", "eva": "eva_023"},
+	24: {"node": "Room024_Watchers", "solved": "watchers_passed", "eva": "eva_024", "far": 22.0},
 }
 
 @onready var environment: Environment = $WorldEnvironment.environment
@@ -65,7 +66,7 @@ func _room(n: int, data: Dictionary) -> void:
 	var room: Node3D = get_node(data.node)
 	var at := room.to_local(player.global_position)     # x along the court wall, -z outward and down
 	var entered := GameState.has_flag("door_%03d_entered" % n)
-	var near := at.x > -4.0 and at.x < 18.0 and at.z > -16.0 and at.z < 3.0     # this room's own stair and floor, no other's
+	var near: bool = at.x > -4.0 and at.x < data.get("far", 18.0) and at.z > -16.0 and at.z < 3.0     # this room's own stair and floor, no other's
 	room.visible = entered and near
 	if not entered or not near:
 		return

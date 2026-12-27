@@ -1,11 +1,17 @@
 extends Node
 ## One place to play sounds. sfx() is heard everywhere, at() comes from a point in the world.
 
+const STINGS := ["sting", "flicker_thump"]     ## the sounds made to startle
+
 var _loops: Dictionary = {}
+
+## With Calm scares on, a sound made to startle is swapped for a soft one.
+func calmed(id: String) -> String:
+	return "soft_sigh" if Settings.values.calm_scares and id in STINGS else id
 
 func sfx(id: String, volume_db := 0.0, pitch := 1.0) -> void:
 	var p := AudioStreamPlayer.new()
-	p.stream = load("res://assets/audio/sfx/%s.ogg" % id)
+	p.stream = load("res://assets/audio/sfx/%s.ogg" % calmed(id))
 	p.bus = "SFX"
 	p.volume_db = volume_db
 	p.pitch_scale = pitch

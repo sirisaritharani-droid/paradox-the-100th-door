@@ -50,6 +50,7 @@ func _world() -> void:
 	_court(group(root, "Terrace1_OuterCourt"))
 	_room_022()
 	_room_023()
+	_room_024()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -217,6 +218,32 @@ func _room_023() -> void:
 			box(r, "Cushion", s, p, "ruin_brick" if i % 2 else "ruin_marble", 0.13, Vector3(rng.randf_range(-7, 7), rng.randf_range(-20, 20), rng.randf_range(-7, 7)))
 			solid(r, s, p)
 
+## Door 024: a long hall, four tall figures down each side, and a pale arch at the far end.
+func _room_024() -> void:
+	var r := _room(24, "Room024_Watchers", 18.0, 6.0, "ruin_slate", "bed_watchers")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").omni_range = 14.0
+	r.get_node("RoomLight").light_energy = 1.3
+	r.get_node("RoomLight").position.y = 1.2
+	var hall: Node3D = interactive(r, WatcherHall.new(), "WatcherHall", {}, Vector3.ZERO)
+	for i in 8:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var figure := group(hall, "Figure%d" % i, Vector3(6.6 + 3.5 * (i / 2), low, -7.5 + side * 2.2))
+		lathe(figure, "Robe", [Vector2(0.45, 0.0), Vector2(0.3, 0.5), Vector2(0.24, 1.5), Vector2(0.34, 1.9), Vector2(0.12, 2.1), Vector2(0.001, 2.12)], "ruin_moss" if i % 3 == 0 else "ruin_slate")
+		solid(figure, Vector3(0.8, 2.6, 0.8), Vector3(0, 1.3, 0))
+		# the head faces its local -z; at rest that is straight across the hall
+		var head := group(figure, "Head", Vector3(0, 2.42, 0), 180.0 if side < 0 else 0.0)
+		box(head, "Face", Vector3(0.66, 0.6, 0.4), Vector3.ZERO, "ruin_marble", 0.14)
+		for x in [-0.15, 0.15]:
+			mesh(head, "WatcherEye", SphereMesh.new(), "moon_fire", Vector3(x, 0.04, -0.2)).scale = Vector3(0.22, 0.13, 0.05)
+			mesh(head, "Pupil", SphereMesh.new(), "ruin_eye_off", Vector3(x, 0.04, -0.228)).scale = Vector3(0.07, 0.09, 0.03)
+		box(head, "Brow", Vector3(0.56, 0.06, 0.05), Vector3(0, 0.19, -0.21), "ruin_slate", 0.02)
+	var far := Vector3(21.55, low, -7.5)
+	for z in [-0.9, 0.9]:
+		box(r, "FarPost", Vector3(0.14, 2.6, 0.3), far + Vector3(0, 1.3, z), "ruin_marble", 0.03)
+	box(r, "FarLintel", Vector3(0.14, 0.3, 2.1), far + Vector3(0, 2.75, 0), "ruin_marble", 0.03)
+	mesh(r, "FarGlow", QuadMesh.new(), "moon_fire", far + Vector3(0.02, 1.3, 0), Vector3(0, -90, 0)).scale = Vector3(1.5, 2.5, 1)
+
 ## A pale moon, crayon-dot stars, and one cold light from the moon with no shadows (cheap on Fast).
 func _sky(s: Node3D) -> void:
 	var moon := mesh(s, "Moon", SphereMesh.new(), "moon", Vector3(38, 46, -92))
@@ -278,7 +305,7 @@ func _court(r: Node3D) -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, n == 21)
-		if n in [22, 23]:      # these have their rooms: a stone in the arch, and the stair behind it
+		if n in [22, 23, 24]:      # these have their rooms: a stone in the arch, and the stair behind it
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue

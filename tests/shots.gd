@@ -19,6 +19,8 @@ const VIEWS := {
 	"w2_022_down": [Vector3(-16.6, -0.9, -9.6), Vector3(-20.0, -3.0, -11.6), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,eva_022_said", "", false],
 	"w2_023_room": [Vector3(6.6, -3, -23.5), Vector3(11.5, -1.6, -23.5), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,eva_023_said", "", false],
 	"w2_023_tray": [Vector3(10.0, -3, -23.5), Vector3(11.5, -1.3, -23.5), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,eva_023_said", "", false],
+	"w2_024_hall": [Vector3(22.5, -3, -8.03), Vector3(29.0, -1.8, 3.2), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,stone_free,door_024_open,door_024_entered,eva_024_said", "", false],
+	"w2_024_turned": [Vector3(26.35, -3, -1.36), Vector3(30.35, -1.6, 5.57), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,lamps_lit,door_023_open,door_023_entered,stone_free,door_024_open,door_024_entered,eva_024_said", "", false],
 	"w2_021_near": [Vector3(-11.0, 0, 8.6), Vector3(-13.4, 0.9, 6.8), W2, "", false],
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
 	"torch": [Vector3(-2.0, 0, 5.3), Vector3(-1.2, 1.1, 0), "intro", "flashlight", true],
@@ -244,6 +246,11 @@ func _stage(id: String, game: Node) -> void:
 			if id == "room13_hiding":
 				croom.state = CoatRoom.THERE
 				croom.hide_player(game.player)
+		"w2_024_turned":      # as they look when the player turns round after a while
+			var hall: WatcherHall = game.world.find_child("WatcherHall", true, false)
+			for head: Node3D in hall.heads:
+				var to: Vector3 = head.get_parent().to_local(game.player.camera.global_position) - head.position
+				head.rotation.y = atan2(-to.x, -to.z)
 		"room10_held":
 			var lroom: LayoutRoom = game.world.find_child("LayoutRoom", true, false)
 			lroom.hold("chair")

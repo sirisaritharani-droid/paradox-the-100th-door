@@ -10,6 +10,7 @@ func run(only: int) -> void:
 	_test_data()
 	_test_replay_data()
 	_test_save()
+	_test_calm()
 	await _test_keys()
 	finish()
 
@@ -75,3 +76,15 @@ func _test_replay_data() -> void:
 		var d: Dictionary = Replay.info(n)
 		check(not d.is_empty() and int(d.get("world", 1)) == Worlds.of_door(n), "a replay entry for door %d, in its world" % n)
 		check(n == 1 or (d.has("z") if Worlds.of_door(n) == 1 else d.has("at") and d.has("yaw")), "with a place to start for door %d" % n)
+
+## Calm scares: off unless chosen, and it swaps a sting for a soft sound.
+func _test_calm() -> void:
+	var was: bool = Settings.values.calm_scares
+	Settings.values.calm_scares = false
+	check(Audio.calmed("sting") == "sting" and Audio.calmed("latch") == "latch", "stings play as they are")
+	Settings.values.calm_scares = true
+	check(Audio.calmed("sting") == "soft_sigh" and Audio.calmed("flicker_thump") == "soft_sigh" and Audio.calmed("latch") == "latch", "with Calm scares a sting is a soft sigh")
+	Settings.values.calm_scares = was
+	var panel := UiKit.settings_panel()
+	check(panel.find_children("*", "Label", true, false).any(func(l): return l.text == "Calm scares"), "Settings has the Calm scares switch")
+	panel.free()

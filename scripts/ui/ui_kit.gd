@@ -122,4 +122,5 @@ static func settings_panel() -> VBoxContainer:
 	cycle.call("Graphics", "quality", ["Fast", "Balanced", "Best"])
 	cycle.call("Subtitles", "subtitles", ["Off", "On"])
 	cycle.call("Full screen", "fullscreen", ["Off", "On"])
+	cycle.call("Calm scares", "calm_scares", ["Off", "On"])
 	return v

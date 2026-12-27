@@ -193,6 +193,13 @@ d=2.2;t=T(d);save('sfx/stone_boom',verb(mixat(d,(0,np.sin(2*np.pi*np.cumsum(70*n
 d=14.;t=T(d);bed=bp(nz(d),35,130)*.3*(.7+.3*np.sin(2*np.pi*t/9))+.04*tone(73.4,d)
 for at in (3.4,8.8): bed+=mixat(d,(at,bp(nz(1.2),90,420)*np.sin(np.pi*T(1.2)/1.2)*.16))
 save('ambient/bed_gate',loop(bed,1.5),.25,0)
+# Door 024: stone grinding very quietly, a held breath, the flicker's thump, the soft sigh Calm scares uses, and the hall's bed
+d=1.6;t=T(d);save('sfx/watcher_grind',bp(nz(d),120,900)*(.4+.6*np.abs(np.sin(t*19+np.sin(t*5)*3)))*np.sin(np.pi*t/d)**.8+bp(nz(d),1500,3500)*.06*rng.random(len(t))*np.sin(np.pi*t/d),.35)
+d=2.0;t=T(d);save('sfx/held_breath',bp(nz(d),250,1100,3)*np.minimum(t/.9,1)**2*np.minimum((d-t)/.08,1),.3)
+d=1.3;t=T(d);save('sfx/flicker_thump',verb(mixat(d,(0,bp(nz(.35),1500,7000)*(np.sin(T(.35)*2*np.pi*50)>.55)*.35),(.05,np.sin(2*np.pi*np.cumsum(58*np.exp(-2*T(.8))+22)/SR)*np.exp(-5*T(.8))*1.8),(.05,bp(nz(.3),30,160)*env(.3,.003,14))),.3),.8)
+d=2.2;t=T(d);save('sfx/soft_sigh',verb(bp(nz(d),200,900)*np.sin(np.pi*t/d)**2,.3),.22)
+d=14.;t=T(d);bed=bp(nz(d),40,160)*.22+.03*tone(58.3,d)*(.6+.4*np.sin(2*np.pi*t/11))+bp(nz(d),2500,6000)*.012*(.5+.5*np.sin(2*np.pi*t/5.3))
+save('ambient/bed_watchers',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

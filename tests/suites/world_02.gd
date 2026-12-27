@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -244,3 +244,43 @@ func _door_023() -> void:
 	check(game.world.find_child("SlideRoom", true, false).puzzle.solved(), "a loaded game finds the sun-stone already out")
 	Narrative.clear()
 	game.free()
+
+func _door_024() -> void:
+	# the rules: a head in view never moves, one out of view turns, and when all have turned they go back
+	var r := WatcherRules.new(8)
+	var seen := [true, true, true, true, false, false, false, false]
+	check(not r.step(1.0, seen) and r.turned[0] == 0.0 and r.turned[4] > 0.0 and r.turned[4] < 1.0, "only the heads out of view turn")
+	check(not r.step(60.0, seen) and r.turned[4] == 1.0 and r.turned[0] == 0.0, "they stop when they face you")
+	check(r.step(60.0, [false, false, false, false, true, true, true, true]) and r.turned.max() == 0.0 and r.caught == 1, "all turned: they all go back")
+	var cam := Transform3D(Basis.IDENTITY, Vector3(0, 1.6, 0))
+	check(WatcherRules.in_view(cam, Vector3(0, 2, -5), 1.3, 0.75) and not WatcherRules.in_view(cam, Vector3(0, 2, 5), 1.3, 0.75) and not WatcherRules.in_view(cam, Vector3(9, 2, -2), 1.3, 0.75), "in front is in view; behind or past the edge is not")
+	_level_checks(24)
+	var calm: bool = Settings.values.calm_scares
+	Settings.values.calm_scares = false
+	await _open_door(24)
+	await _go_down(24, "Room024_Watchers")
+	var hall: WatcherHall = game.world.find_child("WatcherHall", true, false)
+	check(hall.heads.size() == 8, "eight watchers")
+	check(GameState.has_flag("eva_024_said"), "E.V.A. speaks in the hall")
+	await _walk_local("Room024_Watchers", [[12.0, -7.5]])
+	await _frames(60)
+	check(hall.rules.turned[7] == 0.0 and hall.rules.turned[6] == 0.0, "the ones ahead, in view, have not moved")
+	check(hall.rules.turned[0] > 0.0 and hall.rules.turned[1] > 0.0, "the ones behind have begun to turn")
+	var ahead: float = hall.heads[7].rotation.y
+	await _frames(30)
+	check(hall.heads[7].rotation.y == ahead, "a head in view holds still")
+	var before := player.global_position
+	player.look_toward(_at("Room024_Watchers", 4.0, -7.5, -1.4))
+	check(await _until(func(): return hall.rules.caught == 1, 8.0), "keep looking back and every head turns: the lights flicker")
+	check(hall.dimmed and player.global_position.distance_to(before) < 0.1, "the player is not moved")
+	check(await _until(func(): return not hall.dimmed, 4.0), "and the light comes back")
+	Settings.values.calm_scares = true
+	hall.rules.turned.fill(1.0)
+	check(await _until(func(): return hall.rules.caught == 2, 3.0) and not hall.dimmed, "with Calm scares the lights stay on")
+	Settings.values.calm_scares = calm
+	await _walk_local("Room024_Watchers", [[20.0, -7.5]])
+	await _frames(10)
+	check(GameState.has_flag("watchers_passed"), "the far arch is reached: the hall can always be walked through")
+	await _walk_local("Room024_Watchers", [[12.0, -7.5]])
+	await _go_up(24, "Room024_Watchers")
+	await _after_door(24, "watchers_passed")

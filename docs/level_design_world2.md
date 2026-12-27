@@ -225,6 +225,12 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Sounds.** Stone grinding very quietly behind you, a low held breath, a flicker thump.
 - **Clue.** None. The hall is the scare.
 
+### Door 024 as built
+- A long roofless hall behind the fourth arch. A head counts as seen if it or the body just below it is on screen; walls and figures do not hide one another.
+- Heads take 3 seconds unseen to turn fully. When all eight have, the light goes for a second (not with Calm scares).
+- **Calm scares** is now in Settings (off by default). It swaps every sting for a soft sigh, including World 1's, and keeps these lights on.
+- Rules `watcher_rules.gd`, room `watcher_hall.gd`. Sounds `watcher_grind`, `held_breath`, `flicker_thump`, `soft_sigh`, `bed_watchers`.
+
 ### Door 025: Paper Boats (story, 1-2 min)
 - **Memory.** Rain. She folded a boat, floated it down the gutter, and followed it to the end of the street.
 - **Room.** The end of terrace I. A paper boat sits on a step. A narrow stone channel runs through a long arcade to the stair that climbs to the next terrace.
