@@ -43,5 +43,6 @@
   "tape_voss_09": {"title": "Tape 09, three pieces", "kind": "note", "evidence": true, "text": "TAPE 09. Dr. Voss. Three pieces, found between stations.\n\n1. \"Every lock in this building knows my hand now. Only mine.\"\n\n2. \"She can find a voice in the static faster than I can. I do not know where she learned to listen like that.\"\n\n3. \"If I forget, the building will remember for me. I have seen to that.\""},
   "evidence_big_door": {"title": "Her drawing", "kind": "print", "evidence": true, "text": "A crayon drawing on the back of a canteen menu.\n\nA big steel door. A small figure in a yellow coat beside it. Three dots, in a row, above the door.\n\nUnderneath, in careful capitals: TOMORROW."},
   "evidence_record": {"title": "The experiment record", "kind": "print", "evidence": true, "text": "EXPERIMENT RECORD\n\nSUBJECT 000    [SEALED]\n\nSUBJECT 001    VOSS, ELIAS\nROLE           DIRECTOR\nADMITTED BY    VOSS, ELIAS\nADMITTED       17 YEARS AGO\nSESSION        12"},
-  "evidence_sheet": {"title": "Your evidence, beside the record", "kind": "print", "evidence": false, "text": "(printed when the record is)"}
+  "evidence_sheet": {"title": "Your evidence, beside the record", "kind": "print", "evidence": false, "text": "(printed when the record is)"},
+  "evidence_first_sun": {"title": "Scratch, very low on the gate", "kind": "note", "evidence": true, "world": 2, "text": "A sun with two legs, scratched into the stone no higher than your knee.\n\nUnder it, in neat grown-up lettering:\n\nage 4"}
 }

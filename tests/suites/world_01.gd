@@ -616,6 +616,8 @@ func _test_replay_order() -> void:
 	var all := GameState.flags.duplicate()
 	for level in LevelManager.levels:
 		var n := int(level.id)
+		if Worlds.of_door(n) != 1:
+			continue
 		check(not Replay.info(n).is_empty(), "replay data for door %d" % n)
 		var flags: Dictionary = Replay.start_flags(n, all)
 		check(not Replay.level_done(level, flags, []), "a replay of door %d starts with that door not done" % n)
@@ -750,7 +752,7 @@ func _door_020(ended: Array) -> void:
 	check(await _until(func(): return flag.call("world1_complete") and flag.call("door_021_open"), 30.0), "the monitors come on and World 1 is complete")
 	check(core.feeds.get_node("Feed001").material_override == core._on and core.feeds.get_node("Feed100").material_override == core._off, "every feed is lit but the one for door 100")
 	check(await _until(func(): return ended[0], 5.0), "and the end card follows")
-	check(LevelManager.current_level().is_empty(), "all objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
+	check(Worlds.of_door(int(LevelManager.current_level().get("id", 21))) == 2, "all of World 1's objectives are done (door %s left)" % LevelManager.current_level().get("id", 0))
 	check(SaveManager.load_game() and GameState.has_flag("world1_complete"), "the end of World 1 is saved")
 
 func _test_pairs() -> void:

@@ -8,6 +8,7 @@ func _init() -> void:
 func run(only: int) -> void:
 	begin()
 	_test_data()
+	_test_replay_data()
 	_test_save()
 	await _test_keys()
 	finish()
@@ -66,3 +67,11 @@ func _test_keys() -> void:
 	Narrative.clear()
 	game.free()
 	SaveManager.new_game()
+
+## Every built door has a replay entry, in the order the doors are played, across both worlds.
+func _test_replay_data() -> void:
+	for level in LevelManager.levels:
+		var n := int(level.id)
+		var d: Dictionary = Replay.info(n)
+		check(not d.is_empty() and int(d.get("world", 1)) == Worlds.of_door(n), "a replay entry for door %d, in its world" % n)
+		check(n == 1 or (d.has("z") if Worlds.of_door(n) == 1 else d.has("at") and d.has("yaw")), "with a place to start for door %d" % n)

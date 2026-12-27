@@ -177,6 +177,10 @@ save('ambient/security_hum',loop(sh,1.5),.3,0)
 d=16.;t=T(d);gust=(.55+.45*np.sin(2*np.pi*t/7+1)*np.sin(2*np.pi*t/11))
 wd=bp(nz(d),180,900)*.5*gust+bp(nz(d),700,2600)*.12*gust**2+bp(nz(d),40,120)*.35+.05*tone(82.4,d)*(.6+.4*np.sin(2*np.pi*t/13))
 save('ambient/ruin_wind',loop(wd,2),.4,0)
+# Door 021: clay lifted from a niche, and a soft stone grind
+save('sfx/clay_lift',verb(mixat(.5,(0,bp(nz(.14),500,2600)*env(.14,.005,30)),(.11,clang([410,660],.1,34)*.35),(.13,bp(nz(.05),200,900)*env(.05,.002,60)*.8)),.15),.45)
+d=2.6;t=T(d);gr=bp(nz(d),60,520)*(.6+.4*np.abs(np.sin(t*13+np.sin(t*3.7)*2)))+bp(nz(d),700,2200)*.12*rng.random(len(t))
+save('sfx/gate_grind',verb(gr*np.minimum(t/.25,1)*np.minimum((d-t)/.4,1)+mixat(d,(2.25,clang([72,110,170],.35,11)*1.6)),.3),.65)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

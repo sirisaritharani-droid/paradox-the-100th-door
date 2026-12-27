@@ -133,6 +133,15 @@
    "z": -69.8,
    "side": "east",
    "items": []
+  },
+  "21": {
+   "world": 2,
+   "entry": "door_021_entered",
+   "at": [-8.66, 0.02, 5.0],
+   "yaw": 120.0,
+   "items": [
+    "clay_sun"
+   ]
   }
  }
 }

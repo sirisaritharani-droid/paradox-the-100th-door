@@ -9,13 +9,113 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
+	var doors := {21: _door_021}
 	if only > 0:
-		printerr("Door %d is not built yet" % only)
-		_failed += 1
+		if not doors.has(only):
+			printerr("Door %d is not built yet" % only)
+			_failed += 1
+			finish()
+			return
+		await doors[only].call()
 		finish()
 		return
 	await _test_scene()
+	for n in doors:
+		await doors[n].call()
 	finish()
+
+# --- helpers -----------------------------------------------------------------------------------------------------------
+
+## The real game as it stands on reaching door n of World 2: World 1 finished, gone on, and every World 2 door before n done.
+func _progress_w2(n: int, at := []) -> void:
+	_progress_at(21)
+	for f in ["world1_complete", "world2_started", "world2_arrived"]:
+		GameState.flags[f] = true
+	for level in LevelManager.levels:
+		if level.id < 21 or level.id >= n:
+			continue
+		for o in level.objectives:
+			for part in o.done.split(","):
+				if part.begins_with("flag:"):
+					GameState.flags[part.trim_prefix("flag:")] = true
+		GameState.flags[level.complete.trim_prefix("flag:")] = true
+	GameState.player_transform = at if not at.is_empty() else Replay.start_transform(n)
+
+## A point given in an arch's own frame (x along the wall, -z outward), as a world position.
+func _at(area: String, x: float, z: float, y := 0.0) -> Vector3:
+	var node: Node3D = game.world.find_child(area, true, false)
+	return node.to_global(Vector3(x, y, z))
+
+func _walk_local(area: String, points: Array) -> void:
+	var out := []
+	for p in points:
+		var w := _at(area, p[0], p[1])
+		out.append([w.x, w.z])
+	await walk(out)
+
+func _level_checks(n: int) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(int(level.id) == n and level.objectives.size() == 3, "door %d has three objectives" % n)
+	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
+	check(Replay.info(n).get("world", 1) == 2 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
+
+func _open_door(n: int) -> void:
+	_progress_w2(n)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == n, "the current door is %d" % n)
+
+## After door n is done: it was saved, and a replay of it starts fresh and can be left without harm.
+func _after_door(n: int, solved_flag: String) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(GameState.check(level.complete), "door %d is complete" % n)
+	Narrative.clear()
+	game.free()
+	var real := GameState.flags.duplicate()
+	var items := Inventory.items.duplicate()
+	SaveManager.new_game()
+	check(SaveManager.load_game() and GameState.has_flag(solved_flag) and GameState.check(level.complete), "door %d is saved" % n)
+	Replay.start(n, null, false)
+	check(Replay.active and not GameState.has_flag(solved_flag) and not GameState.check(level.complete) and Worlds.current() == 2, "a replay of door %d starts fresh in World 2" % n)
+	await _start()
+	await _frames(10)
+	check(game.world.name == "Ruins" and LevelManager.current_level().get("id") == n, "and loads the ruins at door %d" % n)
+	check(LevelManager.current_objective().text == level.objectives[0].text, "with the first objective")
+	Narrative.clear()
+	game.free()
+	Replay.leave(false)
+	check(GameState.flags.keys() == real.keys() and Inventory.items == items, "leaving the replay puts everything back")
+	Replay.headless = false
+	Replay.finish_delay = 6.0
+
+# --- the doors ---------------------------------------------------------------------------------------------------------
+
+func _door_021() -> void:
+	_level_checks(21)
+	_progress_w2(21, Worlds.info(2).arrival)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_objective().text == "Walk to the first arch", "the first thing to do is walk to the arch")
+	await walk([[0.0, 17.0], [0.0, 12.0], [-8.66, 5.0], [-12.3, 7.1]])
+	check(GameState.has_flag("door_021_entered"), "coming up to the arch counts")
+	await use(_at("Arch021", 0.0, 0.2, 1.3), "gate")
+	check(not GameState.has_flag("door_022_open"), "the gate stays shut without the sun")
+	# the evidence, low on the post
+	await _walk_local("Arch021", [[-1.3, 1.5]])
+	await use(_at("Arch021", -1.3, 0.5, 0.35), "scratch")
+	check("evidence_first_sun" in Journal.found, "the first sun is evidence")
+	game.document_view.close()
+	await _walk_local("Arch021", [[0.0, 2.2], [2.3, 2.2]])
+	await use(_at("Arch021", 2.3, 1.2, 1.0), "clay sun")
+	check(Inventory.has("clay_sun") and GameState.has_flag("sun_taken"), "the sun is taken")
+	await _walk_local("Arch021", [[0.0, 1.6]])
+	await use(_at("Arch021", 0.0, 0.2, 1.3), "Set the sun")
+	check(not Inventory.has("clay_sun") and GameState.has_flag("door_022_open"), "the sun goes into the gate")
+	await _frames(200)
+	var eye: MeshInstance3D = game.world.find_child("Arch022", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the next arch's eye lights")
+	await _walk_local("Arch021", [[0.0, 0.0]])
+	await _after_door(21, "sun_taken")
 
 func _test_scene() -> void:
 	SaveManager.new_game()

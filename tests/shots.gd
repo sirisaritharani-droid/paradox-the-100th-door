@@ -11,8 +11,11 @@ const DOOR_17 := DOOR_16 + ",door_016_entered,hand_matched,door_017_open"   ## e
 const DOOR_18 := DOOR_17 + ",door_017_entered,mirror_covered,door_018_open"   ## everything up to the door of Door 018
 const DOOR_19 := DOOR_18 + ",door_018_entered,station_0_found,station_1_found,station_2_found,stations_found,door_019_open"   ## everything up to the door of Door 019
 const DOOR_20 := DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_open"   ## everything up to the door of Door 020
+const W2 := "intro,world1_complete,door_021_open,world2_started,world2_arrived"
 const VIEWS := {
 	# name: [player position, look at, flags, items, flashlight]
+	"w2_021_gate": [Vector3(-9.3, 0, 5.4), Vector3(-13.6, 1.3, 7.9), W2, "", false],
+	"w2_021_near": [Vector3(-11.0, 0, 8.6), Vector3(-13.4, 0.9, 6.8), W2, "", false],
 	"wake": [Vector3(-2.0, 0, 5.3), Vector3(0, 1.3, 0), "intro", "", false],
 	"torch": [Vector3(-2.0, 0, 5.3), Vector3(-1.2, 1.1, 0), "intro", "flashlight", true],
 	"table": [Vector3(-2.5, 0, 4.3), Vector3(-3.6, 0.65, 4.3), "intro", "", false],

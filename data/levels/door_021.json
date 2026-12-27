@@ -1,0 +1,6 @@
+{"id": 21, "title": "The First Drawing", "world": 2, "difficulty": "Story", "complete": "flag:door_022_open",
+ "objectives": [
+  {"text": "Walk to the first arch", "done": "flag:door_021_entered", "hint": "Across the court, to the arch whose eye is lit. It has the number 021 over it."},
+  {"text": "Take the clay sun", "done": "flag:sun_taken", "hint": "It sits on a little stand beside the arch, at about the height of a small child."},
+  {"text": "Set it in the gate", "done": "flag:door_022_open", "hint": "The gate in the arch has a round hollow. Look at the hollow while you carry the sun."}
+ ]}

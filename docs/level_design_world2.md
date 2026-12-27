@@ -1,6 +1,6 @@
 # Level design: World 2, Doors 021 to 040 (The Lost Civilization)
 
-Planning only. No code yet. Read `story_bible.md` first. Nothing here may contradict it, and every clue below points at it without saying it aloud. The rules from `level_design.md` still hold (one memory per door, E.V.A. never lies, yellow is Mara's, scary rooms never fail the player). This file only adds what is new for World 2.
+The plan, with an "as built" note under each finished door. Read `story_bible.md` first. Nothing here may contradict it, and every clue below points at it without saying it aloud. The rules from `level_design.md` still hold (one memory per door, E.V.A. never lies, yellow is Mara's, scary rooms never fail the player). This file only adds what is new for World 2.
 
 ## What World 2 is for
 
@@ -176,6 +176,12 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **E.V.A.** "The signal is different here. Stay near the light." *Leaves out:* that it is Mara's signal.
 - **Sounds.** Wind on stone, clay lifted from a niche, a soft stone grind.
 - **Clue.** `evidence_first_sun` (the crayon sun, found low on the gate, "age 4"). Shows how a kid's sun grew into an arch.
+
+### Door 021 as built
+- The gate is a stone in the first arch, in the court wall. The clay sun is on a stand beside it, and the "age 4" scratch is low on the left post, so it can still be read after the gate has gone down.
+- Coming within a few steps of the arch counts as "Walk to the first arch" (`door_021_entered`). Behind the gate is only a shallow alcove.
+- The planned E.V.A. line for 021 is the arrival line, which already plays. `eva_021` is a new line, as the gate opens: "That was the first one."
+- Scripts `sun_gate.gd`, `sun_niche.gd`. Sounds `clay_lift`, `gate_grind`; the wind is the court's.
 
 ### Door 022: Goodnight Lamps (puzzle, 2-3 min)
 - **Memory.** Bedtime. She gave each of nine toys a lamp and tucked them in one by one. When one woke, the ones beside it stirred too.

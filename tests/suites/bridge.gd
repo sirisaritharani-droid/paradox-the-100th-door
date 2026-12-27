@@ -19,7 +19,7 @@ func _test_replay() -> void:
 	add_child(panel)
 	await _frames(2)
 	var tiles := panel.find_children("Door0*", "Button", true, false)
-	check(tiles.size() == LevelManager.levels.size(), "one tile for each built door")
+	check(tiles.size() == 20, "one tile for each door of World 1")
 	var finished := tiles.filter(func(b): return b.get_meta("state") == "done")
 	check(finished.size() == 9 and tiles[9].get_meta("state") == "current" and tiles[10].get_meta("state") == "locked", "nine finished doors, Door 010 current, the rest locked")
 	check(tiles.all(func(b): return b.custom_minimum_size.x >= 96 and b.custom_minimum_size.y >= 96), "the tiles are big enough for a finger")
@@ -171,9 +171,10 @@ func _test_worlds() -> void:
 	card.free()
 	GameState.flags["world2_started"] = true
 	# the evidence is counted by world
-	Journal.catalog["test_w2"] = {"evidence": true, "world": 2}
 	var one := Journal.evidence_total(1)
-	check(Journal.evidence_total() == one + 1 and Journal.evidence_total(2) == 1, "evidence totals are per world")
+	var two := Journal.evidence_total(2)
+	Journal.catalog["test_w2"] = {"evidence": true, "world": 2}
+	check(Journal.evidence_total(1) == one and Journal.evidence_total(2) == two + 1 and Journal.evidence_total() == one + two + 1, "evidence totals are per world")
 	Journal.found.append("test_w2")
 	check(Journal.evidence_count(2) == 1 and Journal.evidence_count(1) == Journal.evidence_count() - 1, "and so is evidence found")
 	Journal.found.erase("test_w2")

@@ -7,6 +7,7 @@ signal finished
 @onready var environment: Environment = $WorldEnvironment.environment
 var player: Player
 var _autosave := {}
+var _eyes: Array = []     ## the eye over each arch: lit once that door is open
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
@@ -25,6 +26,8 @@ func _ready() -> void:
 		for part in String(level.complete).split(",", false):
 			if part.begins_with("flag:"):
 				_autosave[part.trim_prefix("flag:")] = true
+	_eyes = find_children("Eye*", "MeshInstance3D", true, false)
+	_light_eyes()
 	if not GameState.has_flag("world2_arrived"):
 		_arrive()
 
@@ -33,7 +36,23 @@ func _arrive() -> void:
 	await _wait(3.0)
 	Narrative.say("eva_arrival")
 
+func _light_eyes() -> void:
+	for eye in _eyes:
+		var n := int(eye.get_meta("number"))
+		var lit := GameState.has_flag("door_%03d_open" % n)
+		eye.material_override = load("res://assets/materials/ruin_eye_%s.tres" % ("on" if lit else "off"))
+		for c in eye.get_parent().get_children():
+			if c is Label3D:
+				c.modulate.a = 0.95 if lit else 0.35
+
+## Walking up to the first arch counts as finding it.
+func _physics_process(_delta: float) -> void:
+	var first: Node3D = $Terrace1_OuterCourt/Door021
+	if not GameState.has_flag(SunGate.ENTERED) and player.global_position.distance_to(first.global_position) < 4.5:
+		GameState.set_flag(SunGate.ENTERED)
+
 func _on_flag(flag: String) -> void:
+	_light_eyes()
 	if _autosave.has(flag) and not Replay.active:
 		SaveManager.save_game(player)
 

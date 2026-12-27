@@ -87,7 +87,7 @@ func _test_data() -> void:
 			for part in o.done.split(","):
 				check(part.begins_with("flag:") or Inventory.catalog.has(part.trim_prefix("item:")), "known condition " + part)
 		flags[level.id] = true
-	check(flags.size() == 20, "twenty doors are defined")
+	check(flags.size() == LevelManager.levels.size() and flags.size() >= 20 and range(1, flags.size() + 1).all(func(n): return flags.has(n) or flags.has(float(n))), "the doors are numbered without gaps")
 	check(load("res://scripts/ui/ending.gd").doors_left() == 100 - LevelManager.levels.size(), "ending card counts doors left from built doors")
 	for id in Narrative.lines:
 		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "voice file " + id)

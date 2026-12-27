@@ -1,7 +1,10 @@
 class_name RuinKit
 extends BuildKit
 ## Pieces for the ruins of World 2. It adds to BuildKit and does not change it, so World 1's builder cannot break.
-## Palette: slate, moss, brick, pale marble and cold white-blue "moon fire". Nothing here is yellow: yellow is Mara's.
+## Palette: slate, moss, brick, pale marble and cold white-blue "moon fire". The one yellow is Mara's crayon ("mara_crayon"),
+## and every mesh that wears it goes in the group mara_yellow (see crayon()).
+
+const ROOM_DROP := 3.0     ## the rooms are this far below the courts
 
 ## Writes the ruin materials. It does not touch the World 1 materials.
 func make_ruin_materials() -> void:
@@ -36,6 +39,16 @@ func make_ruin_materials() -> void:
 	eye_off.albedo_color = Color(0.05, 0.07, 0.09)
 	eye_off.roughness = 0.9
 	ResourceSaver.save(eye_off, MAT + "ruin_eye_off.tres")
+	var crayon_mat := StandardMaterial3D.new()
+	crayon_mat.albedo_color = Color(0.93, 0.70, 0.20)
+	crayon_mat.emission_enabled = true
+	crayon_mat.emission = Color(0.93, 0.70, 0.20)
+	crayon_mat.emission_energy_multiplier = 0.5
+	ResourceSaver.save(crayon_mat, MAT + "mara_crayon.tres")
+	var clay := StandardMaterial3D.new()
+	clay.albedo_color = Color(0.56, 0.36, 0.27)
+	clay.roughness = 0.95
+	ResourceSaver.save(clay, MAT + "ruin_clay.tres")
 	var star := StandardMaterial3D.new()
 	star.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	star.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -59,6 +72,7 @@ func arch(at: Node, number: int, centre: Vector3, yaw_deg: float, lit: bool) -> 
 	var a := group(at, "Arch%03d" % number, centre, yaw_deg)
 	for x in [-1.3, 1.3]:
 		box(a, "Post", Vector3(0.5, 3.4, 0.9), Vector3(x, 1.7, 0), "ruin_marble", 0.03)
+		solid(a, Vector3(0.5, 3.4, 0.9), Vector3(x, 1.7, 0))
 	box(a, "Lintel", Vector3(3.3, 0.5, 0.9), Vector3(0, 3.65, 0), "ruin_marble", 0.03)
 	box(a, "Above", Vector3(3.3, 2.0, 0.8), Vector3(0, 4.9, 0), "ruin_slate", 0.02)
 	var eye := box(a, "Eye", Vector3(0.46, 0.2, 0.06), Vector3(0, 3.65, 0.47), "ruin_eye_on" if lit else "ruin_eye_off", 0.02)
@@ -93,3 +107,78 @@ func moon_lamp(at: Node, node_name: String, pos: Vector3, real_light := false) -
 		light.omni_range = 9.0
 		put(l, light, "Light", Vector3(0, 1.5, 0))
 	return l
+
+## A round floor, `radius` wide, its top at y = 0.
+func disc(at: Node, node_name: String, radius: float, material: String) -> void:
+	var m := CylinderMesh.new()
+	m.top_radius = radius
+	m.bottom_radius = radius
+	m.height = 0.2
+	m.radial_segments = 96
+	m.rings = 1
+	mesh(at, node_name, m, material, Vector3(0, -0.1, 0))
+	var body := StaticBody3D.new()
+	put(at, body, "Body", Vector3(0, -0.1, 0))
+	var shape := CollisionShape3D.new()
+	shape.shape = CylinderShape3D.new()
+	shape.shape.radius = radius
+	shape.shape.height = 0.2
+	put(body, shape, "Shape")
+
+## A block that stops the player and is seen.
+func block(at: Node, node_name: String, size: Vector3, pos: Vector3, material: String) -> void:
+	box(at, node_name, size, pos, material, 0.02)
+	solid(at, size, pos)
+
+## A crayon stroke from a to b on a flat face. Yellow is only ever Mara's, so it is marked.
+func crayon(at: Node, a: Vector3, b: Vector3, width := 0.035) -> void:
+	var stroke := rod(at, "Crayon", a, b, width * 0.5, "mara_crayon", 6)
+	stroke.add_to_group("mara_yellow", true)
+	stroke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## The stone that fills an arch, as a child of `gate` named Stone, with its body.
+func gate_stone(gate: Node) -> Node3D:
+	var s := group(gate, "Stone")
+	box(s, "Slab", Vector3(2.1, 3.4, 0.3), Vector3(0, 1.7, 0), "ruin_slate", 0.04)
+	solid(s, Vector3(2.1, 3.4, 0.3), Vector3(0, 1.7, 0))
+	return s
+
+## The way from an arch down to its room, and the room's walls and floor. All in the arch's own frame:
+## x along the court wall, -z outward. A stair goes down, turns right at the bottom, and the room is through a doorway,
+## so it is never seen before it is entered. The room spans x 3.75 to 3.75 + width and is centred on z = -7.5.
+func stair_room(at: Node, node_name: String, centre: Vector3, yaw_deg: float, width: float, depth: float, wall_h := 5.0, material := "ruin_slate") -> Node3D:
+	var r := group(at, node_name, centre, yaw_deg)
+	var low := -ROOM_DROP
+	block(r, "TopStep", Vector3(2.4, 0.2, 0.9), Vector3(0, -0.1, -0.45), "ruin_floor")
+	var run := 5.4
+	var slope := atan2(ROOM_DROP, run)
+	var length := Vector2(run, ROOM_DROP).length()
+	var mid := Vector3(0, -ROOM_DROP * 0.5 - 0.1 / cos(slope), -0.9 - run * 0.5)
+	solid(r, Vector3(2.4, 0.2, length), mid, Vector3(-rad_to_deg(slope), 0, 0))
+	for i in 12:
+		var step_h := ROOM_DROP / 12.0
+		box(r, "Step", Vector3(2.4, step_h, run / 12.0), Vector3(0, -step_h * (i + 0.5), -0.9 - run / 12.0 * (i + 0.5)), "ruin_floor", 0.01)
+	block(r, "Landing", Vector3(2.4, 0.2, 2.4), Vector3(0, low - 0.1, -7.5), "ruin_floor")
+	block(r, "Passage", Vector3(2.55, 0.2, 2.4), Vector3(2.475, low - 0.1, -7.5), "ruin_floor")
+	var h := ROOM_DROP + 3.4
+	var cy := low + h * 0.5
+	for x in [-1.35, 1.35]:
+		block(r, "StairWall", Vector3(0.3, h, 5.85), Vector3(x, cy, -3.375), "ruin_brick")
+	block(r, "LandingWall", Vector3(0.3, h, 2.7), Vector3(-1.35, cy, -7.65), "ruin_brick")
+	block(r, "EndWall", Vector3(5.4, h, 0.3), Vector3(1.2, cy, -8.85), "ruin_brick")
+	block(r, "TurnWall", Vector3(2.4, h, 0.3), Vector3(2.7, cy, -6.15), "ruin_brick")
+	# the room
+	var x0 := 3.75
+	var x1 := x0 + width
+	var z0 := -7.5 - depth * 0.5
+	var z1 := -7.5 + depth * 0.5
+	block(r, "Floor", Vector3(width + 0.3, 0.2, depth + 0.3), Vector3((x0 + x1) * 0.5, low - 0.1, -7.5), "ruin_floor")
+	var wy := low + wall_h * 0.5
+	for z in [z0, z1]:
+		block(r, "RoomWall", Vector3(width + 0.3, wall_h, 0.3), Vector3((x0 + x1) * 0.5, wy, z), material)
+	block(r, "RoomWall", Vector3(0.3, wall_h, depth), Vector3(x1, wy, -7.5), material)
+	for span in [[z0, -8.7], [-6.3, z1]]:
+		var d: float = span[1] - span[0]
+		block(r, "RoomWall", Vector3(0.3, wall_h, d), Vector3(x0, wy, span[0] + d * 0.5), material)
+	block(r, "Lintel", Vector3(0.3, wall_h - 2.8, 2.4), Vector3(x0, low + 2.8 + (wall_h - 2.8) * 0.5, -7.5), material)
+	return r

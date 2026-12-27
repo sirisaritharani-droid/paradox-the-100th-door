@@ -53,6 +53,58 @@ func _world() -> void:
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
 	finish("res://scenes/worlds/world_02_ruins/ruins.tscn")
 
+## Door 021, in the first arch: the gate with the hollow and the crayon sun, the clay sun on its stand, and the first evidence.
+func _door_021(r: Node3D) -> void:
+	var deg: float = ARCHES[21]
+	var a := deg_to_rad(deg)
+	var at := group(r, "Door021", Vector3(sin(a) * COURT, 0, -cos(a) * COURT), -deg)
+	var gate: Node3D = interactive(at, SunGate.new(), "SunGate", {}, Vector3.ZERO)
+	var stone := gate_stone(gate)
+	lathe(stone, "Hollow", [Vector2(0.001, 0.004), Vector2(0.15, 0.004), Vector2(0.17, 0.03), Vector2(0.21, 0.0)], "ruin_eye_off", Vector3(0, 1.3, 0.155), Vector3(90, 0, 0))
+	var set_sun := group(stone, "SetSun", Vector3(0, 1.3, 0.17))
+	_clay_sun(set_sun)
+	# the crayon sun with legs, drawn by someone small
+	var c := Vector3(0.02, 2.2, 0.165)
+	for i in 10:
+		var t0 := TAU * i / 10.0
+		var t1 := TAU * (i + 1) / 10.0
+		var wob := 0.27 + 0.025 * sin(i * 2.3)
+		var wob2 := 0.27 + 0.025 * sin((i + 1) * 2.3)
+		crayon(stone, c + Vector3(cos(t0), sin(t0), 0) * wob, c + Vector3(cos(t1), sin(t1), 0) * wob2)
+		if sin(t0) > -0.6:
+			crayon(stone, c + Vector3(cos(t0), sin(t0), 0) * 0.34, c + Vector3(cos(t0 + 0.08), sin(t0 + 0.08), 0) * 0.5)
+	for x in [-0.12, 0.11]:
+		crayon(stone, c + Vector3(x, -0.27, 0), c + Vector3(x * 1.4, -0.66, 0))
+		crayon(stone, c + Vector3(x * 1.4, -0.66, 0), c + Vector3(x * 2.3, -0.66, 0))
+	# behind the gate: a shallow alcove with a little cold light and two small hands
+	mesh(at, "Glow", SphereMesh.new(), "moon_fire", Vector3(0, 0.4, -0.7)).scale = Vector3.ONE * 0.3
+	for x in [-0.35, 0.35]:
+		box(at, "Palm", Vector3(0.14, 0.15, 0.02), Vector3(x, 1.0, -0.79), "ruin_marble", 0.01)
+		for i in 4:
+			box(at, "Finger", Vector3(0.025, 0.09, 0.02), Vector3(x - 0.055 + 0.036 * i, 1.11, -0.79), "ruin_marble", 0.005)
+	var niche: Node3D = interactive(at, SunNiche.new(), "SunNiche", {}, Vector3(2.3, 0, 1.2))
+	box(niche, "Stand", Vector3(0.55, 0.85, 0.45), Vector3(0, 0.425, 0), "ruin_slate", 0.04)
+	box(niche, "Top", Vector3(0.65, 0.08, 0.55), Vector3(0, 0.89, 0), "ruin_marble", 0.02)
+	solid(niche, Vector3(0.65, 1.15, 0.55), Vector3(0, 0.575, 0))
+	var sun := group(niche, "Sun", Vector3(0, 1.08, 0))
+	_clay_sun(sun)
+	# very low on the left post: the evidence
+	var mark: Node3D = interactive(at, Readable.new(), "FirstSun", {"clue": "evidence_first_sun", "prompt": "Look at the small scratch"}, Vector3(-1.3, 0.35, 0.47))
+	for i in 8:
+		var t := TAU * i / 8.0
+		rod(mark, "Scratch", Vector3(cos(t), sin(t), 0) * 0.04, Vector3(cos(t), sin(t), 0) * 0.075, 0.005, "ruin_eye_off", 5)
+	label(mark, "age 4", Vector3(0, -0.14, 0.004), Vector3.ZERO, 0.06, Color(0.2, 0.25, 0.3))
+	solid(mark, Vector3(0.34, 0.34, 0.05), Vector3(0, -0.04, 0))
+
+func _clay_sun(at: Node) -> void:
+	lathe(at, "Disc", [Vector2(0.001, 0.035), Vector2(0.09, 0.03), Vector2(0.11, 0.0), Vector2(0.001, -0.01)], "ruin_clay", Vector3.ZERO, Vector3(90, 0, 0))
+	for i in 9:
+		var t := TAU * i / 9.0 + 0.2
+		if sin(t) > -0.7:
+			rod(at, "Ray", Vector3(cos(t), sin(t), 0) * 0.11, Vector3(cos(t), sin(t), 0) * 0.16, 0.013, "ruin_clay", 6)
+	for x in [-0.04, 0.04]:
+		rod(at, "Leg", Vector3(x, -0.09, 0), Vector3(x * 1.3, -0.17, 0), 0.015, "ruin_clay", 6)
+
 ## A pale moon, crayon-dot stars, and one cold light from the moon with no shadows (cheap on Fast).
 func _sky(s: Node3D) -> void:
 	var moon := mesh(s, "Moon", SphereMesh.new(), "moon", Vector3(38, 46, -92))
@@ -95,7 +147,7 @@ func _landing(r: Node3D) -> void:
 
 ## Terrace I: a round court inside a wall, five arches (the doors come one by one) and an opening to the south.
 func _court(r: Node3D) -> void:
-	slab(r, "Floor", -COURT - 1, COURT + 1, -COURT - 1, COURT + 1, 0, "ruin_floor")
+	disc(r, "Floor", COURT + 0.3, "ruin_floor")     # no further, so the stairs behind the arches can go down
 	var arch_at := {}
 	for n in ARCHES:
 		arch_at[int(round(ARCHES[n] / 7.5)) % SEGMENTS] = n
@@ -114,10 +166,15 @@ func _court(r: Node3D) -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, n == 21)
-		# Behind each arch is a sealed slab until that door's room is built: the stair down into the hill replaces it.
+		if n in [22, 23]:      # these have their rooms: a stone in the arch, and the stair behind it
+			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
+			gate_stone(gate)
+			continue
+		# Behind each other arch is a sealed slab until that door's room is built.
 		var behind := Vector3(sin(a) * (COURT + 0.9), 1.7, -cos(a) * (COURT + 0.9))
 		solid(r, Vector3(2.4, 3.4, 0.5), behind, Vector3(0, -deg, 0))
 		box(r, "Sealed%03d" % n, Vector3(2.4, 3.4, 0.2), behind, "ruin_brick", 0.03, Vector3(0, -deg, 0))
+	_door_021(r)
 	# the court's furniture: a ring of broken pillars, rubble, and lamps by the first arch
 	for i in 8:
 		var a := deg_to_rad(22.5 + 45.0 * i)
@@ -125,5 +182,5 @@ func _court(r: Node3D) -> void:
 		pillar(r, "Pillar%d" % i, Vector3(sin(a) * 11.0, 0, -cos(a) * 11.0), 2.6 if broken else 5.0, "ruin_slate" if i % 2 else "ruin_moss", 3.0 if broken else 0.0)
 	rubble(r, "RubbleA", Vector3(-6.0, 0, -4.0), 7, 5)
 	rubble(r, "RubbleB", Vector3(6.5, 0, 3.0), 6, 9)
-	moon_lamp(r, "FirstLamp", Vector3(-9.6, 0, 8.4))
+	moon_lamp(r, "FirstLamp", Vector3(-11.2, 0, 9.0), true)
 	moon_lamp(r, "CourtLamp", Vector3(0, 0, -2.0), true)
