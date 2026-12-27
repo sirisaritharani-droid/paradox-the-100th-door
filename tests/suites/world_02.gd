@@ -146,7 +146,7 @@ func _test_scene() -> void:
 				printerr("  yellow: ", m.get_path())
 	check(yellow == 0, "nothing in the ruins is yellow")
 	for lamp in world.find_children("*", "Label3D", true, false):
-		check(not _is_yellow(lamp.modulate), "labels are not yellow")
+		check(lamp.is_in_group("mara_yellow") or not _is_yellow(lamp.modulate), "labels are not yellow, unless they are hers")
 	Narrative.clear()
 	game.free()
 
