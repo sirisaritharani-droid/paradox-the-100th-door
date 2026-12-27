@@ -1,0 +1,6 @@
+{"id": 39, "title": "Pinned", "world": 2, "difficulty": "Story", "complete": "flag:door_040_open",
+ "objectives": [
+  {"text": "Open Door 039", "done": "flag:door_039_entered", "hint": "On the fourth terrace, the arch with the lit eye. Tap the stone."},
+  {"text": "Pin up the last drawing", "done": "flag:sheet_pinned", "hint": "Under the one empty pin there is a blank sheet. Take it, tap the ledge again to use the yellow stub, then tap the pin."},
+  {"text": "Go back up to the court", "done": "flag:door_040_open", "hint": "The way you came: through the doorway and up the stair."}
+ ]}

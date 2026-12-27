@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037, 38: _door_038}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028, 29: _door_029, 30: _door_030, 31: _door_031, 32: _door_032, 33: _door_033, 34: _door_034, 35: _door_035, 36: _door_036, 37: _door_037, 38: _door_038, 39: _door_039}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -846,3 +846,27 @@ func _door_038() -> void:
 	await _walk_local("Room038_TwoWalls", [[8.0, -7.5], [5.0, -7.5]])
 	await _go_up(38, "Room038_TwoWalls")
 	await _after_door(38, "differences_found")
+
+func _door_039() -> void:
+	_level_checks(39)
+	await _open_door(39)
+	await _go_down(39, "Room039_Pinned")
+	var room: PinnedRoom = game.world.find_child("PinnedRoom", true, false)
+	check(GameState.has_flag("eva_039_said"), "E.V.A. speaks in the hall")
+	check(Inventory.has("crayon_stub"), "the stub is still carried")
+	check(game.world.find_child("Sheets", true, false).places.size() > 300, "hundreds of sheets")
+	var ledge: Vector3 = room.get_node("Ledge").get_child(0).global_position
+	var pin: Vector3 = room.get_node("Pin").get_child(0).global_position
+	await _walk_local("Room039_Pinned", [[8.0, -7.5], [15.2, -7.5]])
+	check(room.get_node("Pin").prompt_text() == "" and not room.get_node("Sheet/Drawing").visible, "nothing to pin yet")
+	await use(ledge, "Take the blank sheet")
+	check(Inventory.has("blank_sheet") and not room.get_node("Sheet").visible, "the sheet is taken")
+	await use(ledge, "Use the stub")
+	check(GameState.has_flag("line_drawn") and room.get_node("Sheet/Drawing").visible, "one press draws on it")
+	await use(pin, "Pin it up")
+	check(GameState.has_flag("sheet_pinned") and not Inventory.has("blank_sheet") and Inventory.has("crayon_stub"), "it is pinned, and the stub is kept")
+	check("evidence_pinned" in Journal.found, "the drawing is evidence")
+	check(await _until(func(): return room.get_node("Sheet").transform.is_equal_approx(room.on_wall), 4.0), "the sheet hangs on the pin")
+	await _walk_local("Room039_Pinned", [[8.0, -7.5], [5.0, -7.5]])
+	await _go_up(39, "Room039_Pinned")
+	await _after_door(39, "sheet_pinned")

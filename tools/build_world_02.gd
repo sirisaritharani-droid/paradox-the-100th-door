@@ -80,6 +80,7 @@ func _world() -> void:
 	_room_036()
 	_room_037()
 	_room_038()
+	_room_039()
 	_court_3()
 	_stair_3()
 	_court_4()
@@ -1018,6 +1019,92 @@ func _room_038() -> void:
 	solid(note, Vector3(0.64, 0.22, 0.05), Vector3.ZERO)
 	# behind the copy, once it has gone down: the light it was standing in front of
 	mesh(room, "Behind", QuadMesh.new(), "gallery_door", Vector3(WallsRoom.CENTRE_X, low + 1.2, -3.155), Vector3(0, 180, 0)).scale = Vector3(1.4, 2.4, 1)
+
+## Door 039: every drawing he kept, pinned up. One pin at the end is empty.
+const PINNED_MOTIFS := [
+	[[-0.6, -0.6, -0.6, 0.2], [-0.6, 0.2, 0.0, 0.7], [0.0, 0.7, 0.6, 0.2], [0.6, 0.2, 0.6, -0.6], [-0.6, -0.6, 0.6, -0.6]],   # a house
+	[[0.0, -0.7, 0.0, 0.0], [0.0, 0.0, -0.5, 0.2], [-0.5, 0.2, 0.0, 0.8], [0.0, 0.8, 0.5, 0.2], [0.5, 0.2, 0.0, 0.0]],       # a tree
+	[[-0.7, -0.2, -0.4, -0.6], [-0.4, -0.6, 0.4, -0.6], [0.4, -0.6, 0.7, -0.2], [-0.7, -0.2, 0.7, -0.2], [0.0, -0.2, 0.0, 0.7], [0.0, 0.7, 0.5, 0.2], [0.5, 0.2, 0.0, 0.2]],  # a boat
+	[[-0.3, -0.7, -0.3, 0.4], [0.3, -0.7, 0.3, 0.4], [-0.45, 0.4, 0.45, 0.4], [-0.45, 0.4, 0.0, 0.8], [0.0, 0.8, 0.45, 0.4]], # the tower
+	[[-0.7, -0.4, -0.35, 0.2], [-0.35, 0.2, 0.0, 0.35], [0.0, 0.35, 0.35, 0.2], [0.35, 0.2, 0.7, -0.4], [-0.8, -0.55, -0.3, -0.65], [-0.3, -0.65, 0.2, -0.5], [0.2, -0.5, 0.8, -0.65]],  # a bridge over water
+	[[0.0, -0.7, 0.0, 0.1], [0.0, 0.1, -0.35, 0.4], [-0.35, 0.4, 0.0, 0.7], [0.0, 0.7, 0.35, 0.4], [0.35, 0.4, 0.0, 0.1], [0.0, -0.3, 0.35, -0.1]],  # a flower
+	[[0.2, 0.7, -0.3, 0.35], [-0.3, 0.35, -0.3, -0.25], [-0.3, -0.25, 0.2, -0.6], [0.2, -0.6, 0.0, -0.2], [0.0, -0.2, 0.0, 0.3], [0.0, 0.3, 0.2, 0.7]],  # the moon
+]
+const PINNED_COLOURS := ["wax_red", "wax_blue", "wax_green", "wax_pink"]
+
+func _room_039() -> void:
+	var r := _room(39, "Room039_Pinned", 13.0, 6.0, "archive_paper", "bed_pinned", 4.4)
+	var low := -ROOM_DROP
+	var far := 16.6          # the face of the end wall
+	r.get_node("RoomLight").position = Vector3(12.5, low + 3.4, -7.5)
+	r.get_node("RoomLight").light_energy = 1.1
+	r.get_node("RoomLight").omni_range = 14.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 39
+	# where each sheet hangs: its middle, and which way it faces
+	var hung: Array[Transform3D] = []
+	for wall in [[Vector3(4.9, 0, -10.32), 0.0], [Vector3(far - 0.5, 0, -4.68), PI]]:
+		var face := Basis(Vector3.UP, wall[1])
+		for c in 23:
+			for row in 6:
+				var at: Vector3 = wall[0] + face.x * c * 0.5 + Vector3(0, low + 0.75 + row * 0.44 + rng.randf_range(-0.03, 0.03), 0)
+				hung.append(Transform3D(face * Basis(Vector3.BACK, rng.randf_range(-0.07, 0.07)), at))
+	var end := Basis(Vector3.UP, -PI / 2.0)
+	for c in 11:
+		for row in 6:
+			if c in [4, 5, 6] and row < 3:
+				continue          # the gap: the ledge and the empty pin
+			var at := Vector3(far - 0.03, low + 0.75 + row * 0.44, -10.0 + c * 0.5)
+			hung.append(Transform3D(end * Basis(Vector3.BACK, rng.randf_range(-0.07, 0.07)), at))
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(0.42, 0.34)
+	sheet.material = mat("ruin_paper")
+	scatter(r, "Sheets", sheet, hung)
+	var strokes := {}
+	for colour in PINNED_COLOURS:
+		strokes[colour] = []
+	var pins: Array = []
+	for t in hung:
+		var motif: Array = PINNED_MOTIFS[rng.randi() % PINNED_MOTIFS.size()]
+		var colour: String = PINNED_COLOURS[rng.randi() % PINNED_COLOURS.size()]
+		for l in motif:
+			var a := Vector3(l[0] * 0.15, l[1] * 0.13, 0.006)
+			var b := Vector3(l[2] * 0.15, l[3] * 0.13, 0.006)
+			var turn := Basis(Vector3.BACK, atan2(b.y - a.y, b.x - a.x))
+			strokes[colour].append(t * Transform3D(turn * Basis.from_scale(Vector3(a.distance_to(b) + 0.008, 1, 1)), (a + b) / 2.0))
+		pins.append(t * Transform3D(Basis.IDENTITY, Vector3(0, 0.145, 0.012)))
+	for colour in PINNED_COLOURS:
+		var line := BoxMesh.new()
+		line.size = Vector3(1.0, 0.011, 0.004)
+		line.material = mat(colour)
+		scatter(r, "Crayon_" + colour, line, strokes[colour])
+	var pin := BoxMesh.new()
+	pin.size = Vector3(0.025, 0.025, 0.02)
+	pin.material = mat("ruin_tape")
+	scatter(r, "Pins", pin, pins)
+	# the ledge, the empty pin, and the sheet
+	var room := PinnedRoom.new()
+	var flat := Transform3D(Basis(Vector3.UP, -PI / 2.0) * Basis(Vector3.RIGHT, -PI / 2.0), Vector3(far - 0.35, low + 0.975, -7.5))
+	var up := Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(far - 0.04, low + 1.55, -7.5))
+	interactive(r, room, "PinnedRoom", {"on_ledge": flat, "on_wall": up}, Vector3.ZERO)
+	block(room, "LedgeBlock", Vector3(0.62, 0.95, 1.2), Vector3(far - 0.31, low + 0.475, -7.5), "ruin_slate")
+	var ledge: Node3D = interactive(room, PinnedSpot.new(), "Ledge", {}, Vector3.ZERO)
+	solid(ledge, Vector3(0.6, 0.08, 0.8), Vector3(far - 0.35, low + 0.99, -7.5))
+	var empty: Node3D = interactive(room, PinnedSpot.new(), "Pin", {}, Vector3.ZERO)
+	solid(empty, Vector3(0.08, 0.5, 0.64), Vector3(far - 0.06, low + 1.55, -7.5))
+	mesh(room, "EmptyPin", SphereMesh.new(), "wax_red", Vector3(far - 0.03, low + 1.76, -7.5)).scale = Vector3.ONE * 0.05
+	var paper := group(room, "Sheet")
+	paper.transform = flat
+	box(paper, "Paper", Vector3(0.56, 0.44, 0.008), Vector3.ZERO, "ruin_paper", 0.002)
+	var drawing := group(paper, "Drawing")
+	# a door, and someone small beside it: nothing else
+	for l in [[0.02, -0.12, 0.02, 0.12], [0.02, 0.12, 0.17, 0.12], [0.17, 0.12, 0.17, -0.12], [0.135, 0.0, 0.14, 0.0],
+			[-0.1, -0.02, -0.1, -0.075], [-0.1, -0.075, -0.13, -0.12], [-0.1, -0.075, -0.07, -0.12], [-0.135, -0.05, -0.065, -0.05],
+			[-0.12, 0.0, -0.1, 0.02], [-0.1, 0.02, -0.08, 0.0], [-0.08, 0.0, -0.1, -0.02], [-0.1, -0.02, -0.12, 0.0]]:
+		rod(drawing, "Line", Vector3(l[0], l[1], 0.008), Vector3(l[2], l[3], 0.008), 0.005, "mara_crayon", 6)
+	label(drawing, "FOR DADDY SO YOU WONT FORGET", Vector3(0, -0.175, 0.008), Vector3.ZERO, 0.029, Color(0.55, 0.4, 0.0), "caveat-latin-500-normal", false)
+	for n in drawing.get_children():
+		n.add_to_group("mara_yellow", true)
 
 ## Terrace III: pale folded marble, five arches, and the way in from the stair.
 func _court_3() -> void:

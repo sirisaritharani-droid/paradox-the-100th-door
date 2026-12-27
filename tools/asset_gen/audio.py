@@ -286,6 +286,11 @@ d=.2;save('sfx/stone_tap',verb(mixat(d,(0,bp(nz(.03),600,3000)*env(.03,.001,130)
 d=2.0;t=T(d);save('sfx/difference_ring',verb(clang([880,1760,2640],d,2.2)*np.minimum(t/.004,1),.25),.4)
 d=14.;t=T(d);bed=bp(nz(d),55,200)*.13+.016*tone(146.8,d)*(.6+.4*np.sin(2*np.pi*t/8))
 save('ambient/bed_walls',loop(bed,1.5),.2,0)
+# Door 039: paper lifting, a pin going in, and the hall's bed
+d=.7;t=T(d);save('sfx/paper_flutter',bp(nz(d),900,7000)*(.4+.6*np.abs(np.sin(2*np.pi*9*t)))*np.sin(np.pi*t/d)**2,.35)
+d=.25;save('sfx/pin_press',verb(mixat(d,(0,bp(nz(.012),2500,8000)*env(.012,.001,300)),(.02,clang([300,520],.1,60)*.5)),.12),.45)
+d=14.;t=T(d);bed=bp(nz(d),120,500)*.07*(.6+.4*np.sin(2*np.pi*t/7))+.015*tone(110,d)
+save('ambient/bed_pinned',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

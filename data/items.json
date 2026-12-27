@@ -10,5 +10,6 @@
   "paper_boat": {"name": "Paper boat", "text": "Folded from a page of ruled paper. It has been opened out and folded again many times."},
   "stone_flower": {"name": "Flower", "text": "A flat pink flower on a short stalk. The stalk has been cut."},
   "crayon_stub": {"name": "Yellow stub", "text": "All that is left of a yellow crayon, worn to a point. It fits between two fingers."},
+  "blank_sheet": {"name": "Blank sheet", "text": "A sheet of drawing paper with nothing on it. There is one pinhole at the top."},
   "lab_coat": {"name": "White lab coat", "text": "Long and white, and heavy. A badge is clipped to the pocket with the name scratched out. It is your size."}
 }

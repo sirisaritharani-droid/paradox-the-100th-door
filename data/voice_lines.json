@@ -51,5 +51,6 @@
   "eva_037": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "I am not the one calling you."},
   "child_daddy": {"speaker": "A child", "voice": "bf_lily", "lang": "en-gb", "speed": 0.78, "text": "Daddy?", "child": true},
   "child_where": {"speaker": "A child", "voice": "bf_lily", "lang": "en-gb", "speed": 0.78, "text": "Daddy? Where are you?", "child": true},
-  "eva_038": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Look carefully. Both were made by the same hand."}
+  "eva_038": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Look carefully. Both were made by the same hand."},
+  "eva_039": {"speaker": "E.V.A.", "voice": "bf_emma", "lang": "en-gb", "speed": 0.82, "text": "Some things are worth keeping."}
 }

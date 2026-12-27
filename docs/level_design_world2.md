@@ -448,6 +448,12 @@ Each dividing wall has three arches and only the one on the way opens. The child
 - **Sounds.** Paper flutter, a crayon scratch, a pin press.
 - **Clue.** `evidence_pinned` (the sheet, with a line in her hand: "FOR DADDY SO YOU WONT FORGET").
 
+### Door 039 as built
+
+- The ledge under the empty pin does two presses: take the sheet, then use the stub on it. The pin above it does the third.
+- The journal has one objective for all three presses (every door has three); its hint names them in order.
+- The drawing is a door and a small figure, both in yellow, with her words under them.
+
 ### Door 040: The Guardian of the Archive (final challenge, 6-10 min)
 - **Memory.** After tearing the mural (Door 026), she drew a tall man in a long coat with a lamp for a head to keep her pictures safe. He would stand at the Archive door and let nobody take them.
 - **Room.** In three parts.
