@@ -292,6 +292,13 @@ godot --headless res://tests/run_tests.tscn                       # everything, 
 - **Sounds.** Slow oar in black water, a stone growl, a sigh when all three are across.
 - **Clue.** None. A faint foreshadow: the ferryman cannot leave the far bank until someone takes his oar. He never needs to (nothing is explained).
 
+### Door 028 as built
+- The river, banks, boat and figures are on one great stone table in a brick hall. A river as wide as the hall would have put the far bank out of reach (2.1 m).
+- Tap a figure to board it or put it ashore. Tap the other bank to row there. A bad crossing is rowed, growled at and rowed back.
+- The crossings are kept only while the game runs; once all three are over, that is saved.
+- The ferryman stays on the far bank with his oar. Nothing explains it.
+- Rules `ferry_puzzle.gd` (`data/ferry.json`), scripts `ferry_room.gd`, `ferry_figure.gd`, `ferry_bank.gd`. Sounds `oar_water`, `stone_growl`, `ferry_sigh`, `bed_ferry`.
+
 ### Door 029: Shoulders (story, 1-2 min)
 - **Memory.** The fair, age five. She lost his hand in the crowd and cried. He found her and lifted her onto his shoulders.
 - **Room.** A big market square of stone figures, hundreds of them, children's drawings of people. Faint music in the distance.

@@ -219,6 +219,12 @@ d=2.4;t=T(d);save('sfx/gallery_breath',bp(nz(d),300,1300,3)*(np.sin(np.pi*np.min
 d=1.6;save('sfx/far_door',verb(mixat(d,(0,bp(nz(.4),50,400)*env(.4,.004,11)),(.03,clang([88,131],.6,7)*.5)),.8),.5)
 d=14.;t=T(d);bed=bp(nz(d),30,110)*.25+.02*tone(55,d)*(.6+.4*np.sin(2*np.pi*t/9))
 save('ambient/bed_gallery',loop(bed,1.5),.18,0)
+# Door 028: a slow oar in black water, a stone growl, a sigh, and the hall's bed
+d=1.3;t=T(d);save('sfx/oar_water',verb(bp(nz(d),250,1800)*np.sin(np.pi*np.minimum(t/1.2,1))**2*(.7+.3*np.sin(2*np.pi*5*t))+mixat(d,(.05,bp(nz(.15),900,4000)*env(.15,.01,22)*.6),(.85,bp(nz(.2),700,3000)*env(.2,.02,18)*.4)),.2),.4)
+d=1.4;t=T(d);save('sfx/stone_growl',verb((bp(nz(d),45,220)*1.6+np.sin(2*np.pi*np.cumsum(62-18*t/d)/SR)*.7)*(.5+.5*np.abs(np.sin(2*np.pi*13*t)))*np.sin(np.pi*t/d),.3),.55)
+d=2.4;t=T(d);save('sfx/ferry_sigh',verb(bp(nz(d),250,1000,3)*np.sin(np.pi*t/d)**2+.12*(tone(196,d)+tone(293.7,d))*np.sin(np.pi*t/d)**2,.35),.3)
+d=14.;t=T(d);bed=bp(nz(d),50,200)*.2+bp(nz(d),300,900)*.05*(.5+.5*np.sin(2*np.pi*t/6))+.02*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/13))
+save('ambient/bed_ferry',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

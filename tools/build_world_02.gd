@@ -59,6 +59,7 @@ func _world() -> void:
 	_court_2()
 	_room_026()
 	_room_027()
+	_room_028()
 	var arrival: Array = Worlds.info(2).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -442,6 +443,66 @@ func _room_027() -> void:
 	box(door, "Top", Vector3(0.2, 0.2, 1.7), Vector3(0, 2.85, 0), "ruin_marble", 0.03)
 	solid(door, Vector3(0.3, 2.9, 1.7), Vector3(0, 1.45, 0))
 
+## Door 028: a brick hall, and on a great stone table a black river, two banks, a boat and its faceless ferryman.
+func _room_028() -> void:
+	var r := _room(28, "Room028_Ferry", 9.0, 9.0, "ruin_brick", "bed_ferry")
+	var low := -ROOM_DROP
+	r.get_node("RoomLight").position = Vector3(FerryRoom.TABLE_X - 1.0, 0.0, -7.5)
+	r.get_node("RoomLight").light_energy = 1.2
+	var room: Node3D = interactive(r, FerryRoom.new(), "FerryRoom", {}, Vector3(FerryRoom.TABLE_X, low, -7.5))
+	var top := FerryRoom.TOP
+	block(room, "Table", Vector3(1.0, top - 0.16, 3.0), Vector3(0, (top - 0.16) * 0.5, 0), "ruin_slate")
+	box(room, "River", Vector3(1.0, 0.04, 1.1), Vector3(0, top - 0.12, 0), "ruin_water", 0.002)
+	for side in 2:
+		var z := (side * 2 - 1) * 1.02
+		var bank: Node3D = interactive(room, FerryBank.new(), "Bank%d" % side, {"side": side}, Vector3(0, top - 0.08, z))
+		box(bank, "Stone", Vector3(1.06, 0.16, 0.94), Vector3.ZERO, "ruin_marble", 0.035)
+		solid(bank, Vector3(1.06, 0.16, 0.94), Vector3.ZERO)
+	var boat := group(room, "Boat")
+	box(boat, "Hull", Vector3(0.66, 0.06, 0.36), Vector3(0, -0.01, 0), "ruin_slate", 0.025)
+	for z in [-0.19, 0.19]:
+		box(boat, "Side", Vector3(0.66, 0.1, 0.05), Vector3(0, 0.04, z), "ruin_slate", 0.015)
+	for x in [-0.35, 0.35]:
+		box(boat, "End", Vector3(0.06, 0.12, 0.42), Vector3(x, 0.05, 0), "ruin_slate", 0.02)
+	var man := group(boat, "Ferryman", Vector3(0.2, 0.02, 0))
+	lathe(man, "Robe", [Vector2(0.12, 0.0), Vector2(0.075, 0.2), Vector2(0.085, 0.32), Vector2(0.03, 0.38), Vector2(0.001, 0.385)], "ruin_moss")
+	mesh(man, "Head", SphereMesh.new(), "ruin_marble", Vector3(0, 0.45, 0)).scale = Vector3.ONE * 0.13
+	rod(man, "Oar", Vector3(-0.02, 0.52, -0.1), Vector3(0.08, -0.04, -0.3), 0.012, "ruin_clay", 8)
+	box(man, "Blade", Vector3(0.07, 0.12, 0.015), Vector3(0.085, -0.07, -0.31), "ruin_clay", 0.006)
+	for i in 3:
+		var f: Node3D = interactive(room, FerryFigure.new(), "Figure%d" % i, {"index": i}, Vector3.ZERO)
+		_ferry_figure(f, i)
+		solid(f, Vector3(0.2, 0.28, 0.2), Vector3(0, 0.14, 0))
+
+## The rabbit, the fox and the lettuce, as a child would make them. Each faces the player (-x).
+func _ferry_figure(at: Node, i: int) -> void:
+	var ball := func(node_name: String, material: String, pos: Vector3, size: Vector3) -> void:
+		mesh(at, node_name, SphereMesh.new(), material, pos).scale = size
+	match i:
+		0:      # a pale rabbit: two long ears
+			ball.call("Body", "ruin_marble", Vector3(0, 0.08, 0), Vector3(0.17, 0.16, 0.15))
+			ball.call("Head", "ruin_marble", Vector3(-0.03, 0.2, 0), Vector3(0.12, 0.11, 0.11))
+			for z in [-0.032, 0.032]:
+				ball.call("Ear", "ruin_marble", Vector3(-0.03, 0.31, z), Vector3(0.035, 0.15, 0.045))
+			ball.call("Tail", "ruin_paper", Vector3(0.09, 0.08, 0), Vector3.ONE * 0.06)
+		1:      # a brick fox: pointed ears, a long snout and a thick tail
+			ball.call("Body", "ruin_clay", Vector3(0, 0.09, 0), Vector3(0.18, 0.18, 0.14))
+			ball.call("Head", "ruin_clay", Vector3(-0.04, 0.23, 0), Vector3(0.13, 0.11, 0.14))
+			ball.call("Snout", "ruin_clay", Vector3(-0.11, 0.21, 0), Vector3(0.1, 0.045, 0.055))
+			ball.call("Nose", "ruin_eye_off", Vector3(-0.162, 0.215, 0), Vector3.ONE * 0.025)
+			for z in [-0.045, 0.045]:
+				var ear := PrismMesh.new()
+				ear.size = Vector3(0.02, 0.09, 0.055)
+				mesh(at, "Ear", ear, "ruin_clay", Vector3(-0.04, 0.315, z))
+			ball.call("Tail", "ruin_clay", Vector3(0.03, 0.07, 0.11), Vector3(0.09, 0.09, 0.19))
+			ball.call("Tip", "ruin_marble", Vector3(0.03, 0.07, 0.2), Vector3(0.055, 0.055, 0.07))
+		_:      # a round lettuce, its leaves opening
+			ball.call("Heart", "wax_green", Vector3(0, 0.1, 0), Vector3(0.17, 0.18, 0.17))
+			for k in 6:
+				var t := TAU * k / 6.0
+				var leaf := mesh(at, "Leaf", SphereMesh.new(), "ruin_moss", Vector3(cos(t) * 0.07, 0.08, sin(t) * 0.07), Vector3(0, -rad_to_deg(t), -28.0))
+				leaf.scale = Vector3(0.05, 0.17, 0.13)
+
 ## A folded paper boat, long in z, with MARA on the side that faces the walkway (-x), in her crayon.
 func _paper_boat(at: Node) -> void:
 	box(at, "Hull", Vector3(0.18, 0.1, 0.34), Vector3.ZERO, "ruin_paper", 0.004)
@@ -501,7 +562,7 @@ func _court_2() -> void:
 		var a := deg_to_rad(deg)
 		var centre := Vector3(sin(a) * COURT, 0, -cos(a) * COURT)
 		arch(r, n, centre, -deg, false)
-		if n in [26, 27]:
+		if n in [26, 27, 28]:
 			var gate: Node3D = interactive(r, RuinGate.new(), "Gate%03d" % n, {"number": n}, centre, -deg)
 			gate_stone(gate)
 			continue

@@ -9,7 +9,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027}
+	var doors := {21: _door_021, 22: _door_022, 23: _door_023, 24: _door_024, 25: _door_025, 26: _door_026, 27: _door_027, 28: _door_028}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -124,7 +124,7 @@ func _test_scene() -> void:
 	await _start()
 	var world: Node = game.world
 	check(world.name == "Ruins", "World 2 loads from its flags")
-	for n in [21, 22, 23, 24, 25, 26, 27]:
+	for n in [21, 22, 23, 24, 25, 26, 27, 28]:
 		check(world.find_child("Arch%03d" % n, true, false) != null, "arch %d is in its court" % n)
 	check(world.find_child("Eye", true, false) != null, "the arches have their eyes")
 	# Yellow is Mara's. Nothing in the ruins may be yellow unless it is in the group mara_yellow.
@@ -416,3 +416,52 @@ func _door_027() -> void:
 	var eye: MeshInstance3D = world.find_child("Arch028", true, false).get_node("Eye")
 	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the eighth arch's eye lights")
 	await _after_door(27, "gallery_crossed")
+
+func _door_028() -> void:
+	# the rules
+	var p := FerryPuzzle.new()
+	check(p.names == ["rabbit", "fox", "lettuce"] and p.par() == 7 and not p.solved(), "three to take across, seven crossings at best")
+	check(not p.cross() and p.boat == 0 and p.crossings == 0 and p.meal == [1, 0], "leaving the fox with the rabbit is refused")
+	check(p.board(1) and not p.board(2), "the boat holds one")
+	check(not p.cross() and p.meal == [0, 2], "and so is the rabbit with the lettuce")
+	check(p.land() and p.board(0) and p.cross() and p.boat == 1 and p.aboard == 0, "the rabbit can go first")
+	check(p.land() and not p.board(1) and p.cross() and not p.solved(), "he can row back alone")
+	_level_checks(28)
+	await _open_door(28)
+	await _go_down(28, "Room028_Ferry")
+	var room: FerryRoom = game.world.find_child("FerryRoom", true, false)
+	check(GameState.has_flag("eva_028_said"), "E.V.A. speaks in the hall")
+	await _walk_local("Room028_Ferry", [[FerryRoom.TABLE_X - 1.15, -7.5]])
+	var figure := func(i: int): await use(room.get_node("Figure%d" % i).global_position + Vector3(0, 0.14, 0), p.names[i])
+	var row := func():
+		var side := 1 - room.puzzle.boat
+		await use(room.to_global(Vector3(-0.42, FerryRoom.TOP, (1.0 if side == 1 else -1.0))), "Row across")
+		await _frames(90)
+	await row.call()
+	await _frames(90)
+	check(room.puzzle.boat == 0 and room.puzzle.crossings == 0 and not room.busy, "a bad crossing snaps back")
+	check(room.get_node("Boat").position.distance_to(room.boat_spot(0)) < 0.01, "boat and all")
+	# rabbit over, back; fox over, rabbit back; lettuce over, back; rabbit over
+	for trip in [[0, -1], [-1, -1], [1, -1], [-1, 0], [2, -1], [-1, -1], [0, -1]]:
+		var load: int = trip[0] if trip[0] >= 0 else trip[1]
+		if load >= 0:
+			await figure.call(load)
+			await _frames(30)
+			check(room.puzzle.aboard == load, "the %s is aboard" % p.names[load])
+		await row.call()
+		if load >= 0:
+			await figure.call(load)
+			await _frames(30)
+	check(room.puzzle.solved() and room.puzzle.crossings == 7 and GameState.has_flag("ferry_done"), "all three are across in seven")
+	check(range(3).all(func(i): return room.get_node("Figure%d" % i).position.z > 0.5), "standing on the other bank")
+	await _walk_local("Room028_Ferry", [[5.0, -7.5]])
+	await _go_up(28, "Room028_Ferry")
+	var eye: MeshInstance3D = game.world.find_child("Arch029", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("ruin_eye_on.tres"), "the ninth arch's eye lights")
+	await _after_door(28, "ferry_done")
+	_progress_w2(29, Replay.start_transform(28))
+	await _start()
+	await _frames(5)
+	check(game.world.find_child("FerryRoom", true, false).puzzle.solved(), "a loaded game finds them across")
+	Narrative.clear()
+	game.free()
