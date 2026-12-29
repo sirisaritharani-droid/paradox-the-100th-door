@@ -13,6 +13,7 @@ func run(only: int) -> void:
 	_test_calm()
 	await _test_profiles()
 	await _test_keys()
+	await _test_notes()
 	finish()
 
 func _test_save() -> void:
@@ -68,6 +69,32 @@ func _test_keys() -> void:
 	check(not game.terminal_view.visible and not game.pause_view.visible, "Esc leaves the terminal without pausing")
 	Narrative.clear()
 	game.free()
+	SaveManager.new_game()
+
+## Every note, with its longest text, is all on its paper or on the screen.
+func _test_notes() -> void:
+	SaveManager.new_game()
+	for id in Journal.catalog:
+		if Journal.catalog[id].get("evidence", false):
+			Journal.found.append(id)
+	var printed: String = Journal.catalog["evidence_sheet"].text
+	Journal.catalog["evidence_sheet"].text = SecurityCore.sheet_text()      # as long as it can get
+	var view := DocumentView.new()
+	add_child(view)
+	for id in Journal.catalog:
+		view.show_clue(id)
+		await _frames(3)
+		var sheet: Control = view.find_child("Sheet", true, false)
+		if sheet:
+			var text: Label = sheet.get_node("Text")
+			var needed := text.get_line_count() * text.get_line_height()
+			check(needed <= text.size.y and sheet.size.y <= DocumentView.SHEET.y, "%s fits its paper (%d of %d)" % [id, needed, text.size.y])
+		else:
+			var column: Control = view._holder.get_child(0)
+			check(column.size.y <= 860.0 and column.size.x <= 900.0, "%s and its caption fit on screen (%s)" % [id, column.size])
+		view.close()
+	Journal.catalog["evidence_sheet"].text = printed
+	view.free()
 	SaveManager.new_game()
 
 ## Every built door has a replay entry, in the order the doors are played, across both worlds.

@@ -17,7 +17,7 @@ func use(_player: Player) -> void:
 		GameState.set_flag(SIGNED)
 		Audio.at("scribble", global_position, -2.0)
 		letters.visible = true
-		Narrative.think("The pen moves before you do. What it writes is not your name. It is in her letters.")
+		Narrative.think("The pen moves before you do. It does not write your name. In her letters, it writes MARA.")
 		return
 	Audio.sfx("paper")
 	EventBus.open_document.emit("evidence_visitor")

@@ -13,6 +13,7 @@ const DOOR_19 := DOOR_18 + ",door_018_entered,station_0_found,station_1_found,st
 const DOOR_20 := DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_open"   ## everything up to the door of Door 020
 const W2 := "intro,world1_complete,door_021_open,world2_started,world2_arrived"
 const VIEWS := {
+	"ui_pockets": [Vector3(0, 0, 0), Vector3(0, 1, -1), "intro", "", false],
 	# name: [player position, look at, flags, items, flashlight]
 	"w2_021_gate": [Vector3(-9.3, 0, 5.4), Vector3(-13.6, 1.3, 7.9), W2, "", false],
 	"w2_022_room": [Vector3(-18.25, -3, -15.4), Vector3(-15.0, -2.9, -21.0), W2 + ",door_021_entered,sun_taken,door_022_open,door_022_entered,eva_022_said", "", false],
@@ -305,6 +306,10 @@ func _stage(id: String, game: Node) -> void:
 			EventBus.open_keypad.emit(game.world.find_child("Keypad", true, false))
 			game.keypad_view.press("7")
 			game.keypad_view.press("9")
+		"ui_pockets":
+			for i in Inventory.catalog:
+				Inventory.items.append(i)
+			game.pause_view.show_page("inventory")
 		"ui_journal":
 			Journal.found = ["note_password", "drawing_family", "evidence_wristband"]
 			game.pause_view.show_page("journal")
@@ -317,6 +322,9 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SaveManager.root)
 	var wanted: Array = Array(args[1].split(",")) if args.size() > 1 else VIEWS.keys() + ["menu", "players", "ending", "ending2"]
 	for id in wanted:
+		if id == "notes":
+			await _notes(folder)
+			continue
 		if id in ["menu", "players", "ending", "ending2"]:
 			await _screen(folder, id)
 			continue
@@ -338,7 +346,7 @@ func _ready() -> void:
 		for i in 14:
 			await get_tree().process_frame
 			game.player.look_toward(v[1])
-		if id != "ui_journal" and game.pause_view.visible:
+		if not id in ["ui_journal", "ui_pockets"] and game.pause_view.visible:
 			game.pause_view.close()      # losing window focus opens the pause menu, which is not what the picture is of
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -365,6 +373,25 @@ func _screen(folder: String, id: String) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
 	print("shot ", id)
 	menu.free()
+
+## One picture of every note, printout and picture, and of the journal with its longest pages.
+func _notes(folder: String) -> void:
+	SaveManager.new_game()
+	for id in Journal.catalog:
+		if Journal.catalog[id].get("evidence", false):
+			Journal.found.append(id)
+	Journal.catalog["evidence_sheet"].text = SecurityCore.sheet_text()
+	var view := DocumentView.new()
+	add_child(view)
+	for id in Journal.catalog:
+		view.show_clue(id)
+		for i in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/note_%s.jpg" % [folder, id], 0.85)
+		print("shot ", id)
+		view.close()
+	view.free()
 
 ## Two made-up players for the menu pictures; `chosen` puts the first one in play.
 func _pretend_players(chosen: bool) -> void:

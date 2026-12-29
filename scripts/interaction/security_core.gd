@@ -122,11 +122,16 @@ func _open_and_wait(clue: String) -> void:
 ## The second sheet: each piece of evidence the player has, beside the line of the record it matches.
 static func sheet_text() -> String:
 	var lines: Dictionary = LevelManager.read_json("res://data/record_matches.json").get("lines", {})
-	var out := "YOUR EVIDENCE, BESIDE THE RECORD\n\n"
+	# grouped by the line of the record, so the sheet stays short enough to read
+	var groups := {}
 	for id in Journal.found:
-		if id == RECORD or not Journal.catalog[id].get("evidence", false):
+		var c: Dictionary = Journal.catalog[id]
+		if id == RECORD or not c.get("evidence", false) or int(c.get("world", 1)) != 1:
 			continue
-		out += "%s\n      matches: %s\n" % [Journal.catalog[id].title, lines.get(id, "NO MATCH ON RECORD")]
+		groups.get_or_add(lines.get(id, "NO MATCH ON RECORD"), []).append(c.title)
+	var out := "YOUR EVIDENCE, BESIDE THE RECORD"
+	for line in groups:
+		out += "\n%s  matches:\n  %s" % [line, "\n  ".join(groups[line])]
 	return out
 
 func _finale() -> void:

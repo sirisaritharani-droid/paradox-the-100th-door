@@ -110,4 +110,6 @@ func _inventory() -> void:
 		_page.add_child(UiKit.label("Your pockets are empty.", 26, UiKit.DIM))
 	for id in Inventory.items:
 		_page.add_child(UiKit.label(Inventory.catalog[id].name, 34, UiKit.TEXT, "bold"))
-		_page.add_child(UiKit.label(Inventory.catalog[id].text, 26, UiKit.DIM))
+		var about := UiKit.label(Inventory.catalog[id].text, 26, UiKit.DIM)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_page.add_child(about)
