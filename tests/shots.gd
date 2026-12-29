@@ -16,6 +16,8 @@ const W3 := W2 + ",world2_complete,door_041_open,world3_started,world3_arrived"
 const VIEWS := {
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],
+	"w3_042_room": [Vector3(5.00, 0.00, -23.50), Vector3(9.50, 0.00, -23.50), W3 + ",door_041_near,door_041_entered,switched_on,door_042_open,door_042_entered,eva_042_said", "", false],
+	"w3_042_done": [Vector3(4.40, 0.00, -23.30), Vector3(10.50, 0.00, -23.50), W3 + ",door_041_near,door_041_entered,switched_on,door_042_open,door_042_entered,eva_042_said,walkers_home", "", false],
 	"w3_arrival": [Vector3(0, 0, 13.0), Vector3(-2.0, 3.6, 0.0), W3, "", false],
 	"w3_up": [Vector3(0, 0, 12.0), Vector3(-1.0, 24.0, -6.0), W3, "", false],
 	"w3_041_cell": [Vector3(-9.5, 0, -1.5), Vector3(-15.2, 2.2, -4.9), W3, "", false],

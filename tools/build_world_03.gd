@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -47,6 +47,7 @@ func _world() -> void:
 	for i in RINGS.size():
 		_ring(group(root, RINGS[i], Vector3(0, RING_H * i, 0)), i)
 	_room_041()
+	_room_042()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
 	var spawn := Marker3D.new()
@@ -165,6 +166,55 @@ func _room_041() -> void:
 	for z in [-11.3, -3.7]:
 		box(strips, "Strip", Vector3(7.4, 0.06, 0.05), Vector3(7.75, 2.9, z), "prison_teal", 0.005)
 	box(strips, "Strip", Vector3(0.05, 0.06, 7.4), Vector3(11.55, 3.5, -7.5), "prison_teal", 0.005)
+
+## Door 042: two floors side by side behind a glass wall, and four big arrows to work them both.
+func _room_042() -> void:
+	var r := _room(42, "Room042_Copycat", 12.0, 11.0, "bed_copycat")
+	var room: Node3D = put(r, TwinRoom.new(), "TwinRoom")
+	var cell_size: float = TwinRoom.CELL
+	var span := cell_size * 5.0
+	var rules := TwinWalk.new()
+	for i in 2:
+		var mid: float = TwinRoom.MIDDLE_Z[i]
+		var line := "prison_teal" if i == 0 else "prison_white"
+		box(room, "Plate", Vector3(span + 0.1, 0.01, span + 0.1), Vector3(TwinRoom.NEAR_X + span * 0.5, 0.005, mid), "prison_wall", 0.002)
+		for k in 6:
+			box(room, "Line", Vector3(0.03, 0.008, span), Vector3(TwinRoom.NEAR_X + k * cell_size, 0.013, mid), "prison_steel", 0.002)
+			box(room, "Line", Vector3(span, 0.008, 0.03), Vector3(TwinRoom.NEAR_X + span * 0.5, 0.013, mid - span * 0.5 + k * cell_size), "prison_steel", 0.002)
+		var goal := TwinRoom.spot(i, rules.goal[i])
+		box(room, "Light", Vector3(0.72, 0.012, 0.72), goal + Vector3(0, 0.02, 0), line, 0.003)
+		for cell in rules.blocks[i]:
+			box(room, "Block", Vector3(0.8, 0.45, 0.8), TwinRoom.spot(i, cell) + Vector3(0, 0.225, 0), "prison_ghost" if i == 1 else "prison_steel", 0.05)
+		var walker := group(room, "Walker%d" % i, TwinRoom.spot(i, rules.start[i]))
+		var look := "prison_lamp_on" if i == 0 else "white"
+		walker.scale = Vector3.ONE * 1.15
+		lathe(walker, "Body", [Vector2(0.24, 0.02), Vector2(0.14, 0.55), Vector2(0.001, 0.6)], look)
+		var head := SphereMesh.new()
+		head.radius = 0.15
+		head.height = 0.3
+		mesh(walker, "Head", head, look, Vector3(0, 0.74, 0))
+	# the glass between them, from a little way in
+	box(room, "Glass", Vector3(8.0, 1.7, 0.04), Vector3(11.7, 0.85, -7.5), "glass", 0.005)
+	solid(room, Vector3(8.0, 1.7, 0.08), Vector3(11.7, 0.85, -7.5))
+	box(room, "GlassTop", Vector3(8.0, 0.05, 0.07), Vector3(11.7, 1.72, -7.5), "prison_steel", 0.01)
+	# the desk with the arrows: up is away from the player, left is -z
+	block(room, "Stand", Vector3(0.5, 0.82, 0.5), Vector3(6.2, 0.41, -7.5), "prison_door")
+	box(room, "Top", Vector3(1.15, 0.08, 1.75), Vector3(6.2, 0.86, -7.25), "prison_door", 0.02)
+	for spot in [["up", Vector3(6.53, 0.9, -7.5), Vector2(1, 0)], ["down", Vector3(5.87, 0.9, -7.5), Vector2(-1, 0)],
+			["left", Vector3(6.2, 0.9, -7.84), Vector2(0, -1)], ["right", Vector3(6.2, 0.9, -7.16), Vector2(0, 1)]]:
+		var button: Node3D = interactive(room, TwinButton.new(), "Press_%s" % spot[0], {"dir": spot[0]}, spot[1])
+		box(button, "Cap", Vector3(0.28, 0.07, 0.28), Vector3(0, 0.035, 0), "prison_steel", 0.02)
+		var way := Vector3(spot[2].x, 0, spot[2].y)
+		var side := Vector3(-way.z, 0, way.x)
+		var tip := way * 0.09 + Vector3(0, 0.077, 0)
+		for k in [-1.0, 1.0]:
+			rod(button, "Arrow", tip, tip - way * 0.1 + side * 0.08 * k, 0.016, "prison_white", 6)
+		rod(button, "Arrow", tip, tip - way * 0.18, 0.016, "prison_white", 6)
+		solid(button, Vector3(0.3, 0.1, 0.3), Vector3(0, 0.05, 0))
+	var again: Node3D = interactive(room, TwinButton.new(), "Press_again", {"dir": "again"}, Vector3(6.2, 0.9, -6.58))
+	box(again, "Cap", Vector3(0.28, 0.07, 0.28), Vector3(0, 0.035, 0), "prison_lens", 0.02)
+	label(again, "AGAIN", Vector3(0, 0.072, 0), Vector3(-90, -90, 0), 0.07, Color(0.9, 0.94, 1.0), "barlow-condensed-latin-600-normal", false)
+	solid(again, Vector3(0.3, 0.1, 0.3), Vector3(0, 0.05, 0))
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

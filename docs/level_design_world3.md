@@ -142,6 +142,11 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "It does what you do. Not how you would do it." *Leaves out:* who else copies him.
 - **Sounds.** A step tick, its echo, a two-note chord.
 
+### Door 042 as built
+- The floors are 5 by 5 with three blocks each, and the shortest answer is ten presses. Every position can still reach the answer, so it cannot be got stuck.
+- The arrows and **Again** (start again) are five big buttons on a desk between the two floors. Up is away from the player. Your own walker and light are teal, the copy's are white.
+- The layout is in `data/twin_walk.json`, the rules in `twin_walk.gd`. Scripts `twin_room.gd`, `twin_button.gd`. Sounds `step_tick`, `twin_chord`, `bed_copycat`.
+
 ### Door 043: Live Feed (scary, 2 min)
 - **Memory.** The little light on his desk camera came on in the night. She thought the computer was looking at her.
 - **Room.** A long dark passage with screens on both sides, each showing this passage from behind the player.

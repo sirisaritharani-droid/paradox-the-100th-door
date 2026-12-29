@@ -8,6 +8,7 @@ signal finished
 ## "dark" is how dark the room is before and after that (0 the usual light, 1 none); "eva" is said on the way in.
 const ROOMS := {
 	41: {"node": "Room041_SwitchOn", "solved": "switched_on", "dark": [0.93, 0.35]},
+	42: {"node": "Room042_Copycat", "solved": "walkers_home", "dark": [0.55, 0.55], "eva": "eva_042", "rect": [-4.0, 16.0, -14.0, 3.0]},
 }
 const ROOM_RECT := [-4.0, 14.0, -13.0, 3.0]     ## a room's passage and floor in its door's frame (x from, x to, z from, z to)
 

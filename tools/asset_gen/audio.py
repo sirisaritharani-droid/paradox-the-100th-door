@@ -314,6 +314,11 @@ d=2.6;t=T(d);save('sfx/hum_rise',verb(sum(np.sin(2*np.pi*np.cumsum(f*(40+t*55))/
 save('sfx/startup_chime',verb(mixat(1.8,(0,tone(392,1.4,3)),(.16,tone(587.3,1.4,3)),(.34,tone(784,1.4,2.6))),.3),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,200)*.14+.02*tone(110,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,(4.2,bp(nz(.02),2000,5000)*env(.02,.001,200)*.06))
 save('ambient/bed_switch',loop(bed,1.5),.2,0)
+# Door 042: a footstep that ticks and comes back as its own echo, two notes held together, and a bed of slow paired tones
+save('sfx/step_tick',verb(mixat(.5,(0,bp(nz(.04),900,4000)*env(.04,.001,120)),(0,tone(520,.12,45)*.5),(.17,bp(nz(.04),600,2500)*env(.04,.001,130)*.45),(.17,tone(390,.12,45)*.25)),.15),.45)
+save('sfx/twin_chord',verb(mixat(2.0,(0,tone(440,1.8,2.2)+tone(659.3,1.8,2.2)),(.0,tone(880,1.0,4)*.25)),.3),.45)
+d=12.;t=T(d);bed=bp(nz(d),60,220)*.12+.018*(tone(98,d)+tone(98.6,d))*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_copycat',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041}
+	var doors := {41: _door_041, 42: _door_042}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -199,3 +199,61 @@ func _test_arrival() -> void:
 	check(game.world.name == "Prison" and player.global_position.distance_to(spot) < 0.3, "back where the player stood")
 	Narrative.clear()
 	game.free()
+
+func _door_042() -> void:
+	# the rules
+	var p := TwinWalk.new()
+	check(p.size == 5 and not p.solved() and p.par() == 10, "ten presses at best")
+	check(p.press("left") == [false, false] or p.at[0] == p.start[0], "the edge holds a walker still")
+	p.reset()
+	p.at = [Vector2i(2, 2), Vector2i(2, 1)]
+	check(p.press("left") == [true, true] and p.at == [Vector2i(1, 2), Vector2i(3, 1)], "left and right are swapped for the copy")
+	check(p.press("up") == [true, true] and p.at == [Vector2i(1, 1), Vector2i(3, 0)], "up is up for both")
+	p.reset()
+	var seen := {str(p.at): p.at}
+	var queue := [p.at]
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		for dir in TwinWalk.DIRS:
+			p.at = s.duplicate()
+			p.press(dir)
+			if not seen.has(str(p.at)):
+				seen[str(p.at)] = p.at
+				queue.append(p.at)
+	var stuck := 0
+	for state in seen.values():
+		p.at = state.duplicate()
+		if not p.solved() and p.solution().is_empty():
+			stuck += 1
+	check(stuck == 0, "nowhere is a dead end")
+	p.reset()
+	p.blocks = [[], []]
+	check(p.solution().is_empty(), "the blocks are what make it possible")
+
+	_level_checks(42)
+	_progress_w3(42)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 42, "the current door is 42")
+	await _go_in(42)
+	var room: TwinRoom = game.world.find_child("TwinRoom", true, false)
+	await _frames(20)
+	check(GameState.has_flag("eva_042_said"), "E.V.A. speaks in the room")
+	await _walk_local(42, [[5.2, -7.5]])
+	var press := func(dir: String):
+		var button: Node3D = room.get_node("Press_%s" % dir)
+		await use(button.global_position + Vector3.UP * 0.05, "Start again" if dir == "again" else "Step %s" % dir)
+		await _frames(20)
+	await press.call("up")
+	check(room.puzzle.at != room.puzzle.start, "an arrow moves them")
+	await press.call("again")
+	check(room.puzzle.at == room.puzzle.start, "Again puts them back")
+	for dir in room.puzzle.solution():
+		await press.call(dir)
+	await _frames(30)
+	check(GameState.has_flag("walkers_home"), "both walkers are on their lights")
+	for i in 2:
+		check(room.get_node("Walker%d" % i).position.distance_to(TwinRoom.spot(i, room.puzzle.goal[i])) < 0.05, "walker %d stands on its light" % i)
+	check(room.get_node("Press_up").prompt_text() == "", "and the arrows rest")
+	await _go_out(42)
+	await _after_door(42, "walkers_home")
