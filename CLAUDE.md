@@ -16,7 +16,7 @@ godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 0
 godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (the scene and the arrival so far)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
-godot --headless res://tests/run_tests.tscn              # everything, before a release (about 10 min)
+godot --headless res://tests/run_tests.tscn              # everything, before a release (about 25 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
