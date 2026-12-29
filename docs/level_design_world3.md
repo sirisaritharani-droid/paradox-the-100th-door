@@ -16,7 +16,7 @@ The bible says: **the Administrator's password is the player's own.** The Admini
 
 ## Rules for this batch
 
-- **Simple.** Every puzzle takes 2 to 5 minutes and is understood the moment it is on screen. The goal is always a picture. **No reading and no decoding.** "Hacking" here means moving, copying and deleting things you can see, never typing code.
+- **Simple.** Every puzzle takes 2 to 5 minutes and is understood the moment it is on screen (044 and 046 are gentle ones, about a minute or two). The goal is always a picture. **No reading and no decoding.** "Hacking" here means moving, copying and deleting things you can see, never typing code.
 - **Door 060 is the one harder room**, about 6 to 10 minutes, three stages of one rule.
 - **A mix of rooms.** Ten puzzle rooms counting 060 (042, 044, 046, 048, 050, 052, 054, 056, 058, 060), six short story rooms (041, 045, 047, 051, 055, 059) and four scary rooms (043, 049, 053, 057).
 - **No puzzle copies one from World 1, World 2 or this world.** See "Puzzle kinds".
@@ -35,9 +35,9 @@ The bible says: **the Administrator's password is the player's own.** The Admini
 | 041 | Switch On | Story | Age 3. On his knee, pressing the computer's big button | None: switch it on | 1-2 min |
 | 042 | Copycat | Puzzle | She copied everything he did | Two walkers, one mirrored | 3-4 min |
 | 043 | Live Feed | **Scary** | The little light on his camera came on at night | None: walk past the screens | 2 min |
-| 044 | Tidy Up | Puzzle | Tidying toys she did not want to lose | Jump and remove | 3-4 min |
+| 044 | Tidy Up | Puzzle | Tidying toys she did not want to lose | Jump and remove, gentle | 1-2 min |
 | 045 | Keep This One | Story | She sang into his recorder | None: restore the recording | 1-2 min |
-| 046 | Spilt Paint | Puzzle | Her paint water running across the table | Colour flood | 3 min |
+| 046 | Spilt Paint | Puzzle | Her paint water running across the table | Colour flood, gentle | 1-2 min |
 | 047 | Birthdays | Story | A photograph every birthday | None: walk the frames | 1-2 min |
 | 048 | Keeping Watch | Puzzle | She set three dolls to watch over her | Placing watchers so nothing is hidden | 3-4 min |
 | 049 | Deleting | **Scary** | The dream where the floor was rubbed out | None: keep walking | 2 min |
@@ -145,12 +145,12 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "That light means somebody is watching. It is not me." *Leaves out:* who is.
 - **Sounds.** Screens ticking on, a second set of footsteps that stops when you stop.
 
-### Door 044: Tidy Up (puzzle, 3-4 min)
+### Door 044: Tidy Up (puzzle, gentle, 1-2 min)
 - **Memory.** Tidy-up time. She did not want anything put away for good.
-- **Room.** A square board on the floor with eight of her toys standing on it, and an empty bin.
-- **Puzzle: jump and remove.** Tap a toy, then tap an empty square two away, over another toy. The toy jumped over goes into the bin. Finish with one toy left. **Undo** and **Start again** buttons.
-- **Rules.** `jump_board.gd`, `data/jump_board.json`. The test searches for an answer.
-- **Journal.** "Leave only one toy." Hint: "A toy can only jump over a neighbour into an empty square." Hint: "Do not leave a toy alone in a corner."
+- **Room.** A small square board on the floor, 4 by 4, with four of her toys standing on it, and an empty bin.
+- **Puzzle: jump and remove.** Tap a toy, then tap an empty square two away, over another toy. The toy jumped over goes into the bin. Finish with one toy left. **Three jumps** do it, and the squares a chosen toy can jump to light up. **Undo** takes back one jump. **Start again** puts all four back.
+- **Rules.** `jump_board.gd`, `data/jump_board.json`. The test proves three jumps win and that at least two different orders do.
+- **Journal.** "Leave only one toy." Hint: "A toy can only jump over a neighbour into an empty square." Hint: "If you get stuck, press Undo."
 - **E.V.A.** "Nothing in here is gone until the bin is emptied." *Leaves out:* that someone has been emptying it.
 - **Sounds.** A wooden hop, a drop into a tin bin.
 
@@ -164,12 +164,12 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Clue.** `evidence_recording`: "File: Mara singing. Deleted 11 times. Brought back 11 times."
 - **Unlocks.** `door_046_open`.
 
-### Door 046: Spilt Paint (puzzle, 3 min)
+### Door 046: Spilt Paint (puzzle, gentle, 1-2 min)
 - **Memory.** She knocked over her paint water and watched one colour run into the next.
-- **Room.** A floor of 7 by 7 squares in blue, green, pink and white. Four big paint pots.
-- **Puzzle: colour flood.** The spill starts in one corner. Tap a pot and the whole spill turns that colour, joining every touching square of the same colour. Make the whole floor one colour before the pots run out. A counter shows pours left.
-- **Rules.** `colour_flood.gd`, `data/colour_flood.json`. A search gives the fewest pours (about 8); the player gets two spare.
-- **Journal.** "Make the floor one colour." Hint: "Pick the colour that touches the most squares."
+- **Room.** A floor of 5 by 5 squares in blue, green and pink. Three big paint pots.
+- **Puzzle: colour flood.** The spill starts in one corner. Tap a pot and the whole spill turns that colour, joining every touching square of the same colour. Make the whole floor one colour. **Three pours** do it. There is **no limit** on pours: a counter only shows how many were used. **Undo** takes back one pour. **Start again** puts the floor back.
+- **Rules.** `colour_flood.gd`, `data/colour_flood.json`. A search proves the fewest is three.
+- **Journal.** "Make the floor one colour." Hint: "The spill grows into squares that touch it and match the pot." Hint: "Pick the colour you see most along the edge of the spill."
 - **E.V.A.** "It only takes one drop." *Leaves out:* what else spread this way.
 - **Sounds.** A pour, a spreading ripple, a clean chime.
 
@@ -296,20 +296,32 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 
 ### Door 060: The Administrator (final challenge, 6-10 min)
 - **Memory.** Catch me. She ran round the kitchen at bedtime and he pushed chairs into her way until there was nowhere left to go.
-- **Room.** The top of the tower: a round floor of big square tiles under the lens. The Administrator is a small red light that stands on a tile.
-- **Puzzle: delete tiles to trap him.** Tap a tile to delete it (not his own tile, and not a way out). Then he steps one tile (up, down, left or right) toward the nearest way out, which are lit squares at the edge. Delete tiles until he has no path to any way out. If he reaches one, that stage starts again. **Undo** takes back one turn. His next step is shown as a faint arrow, so nothing is hidden.
+- **Room.** The top of the tower: a bright white room. In the middle, a board of big square tiles floats over the dark, with a rail all round it. The player **walks round the outside** and never steps on the board. The Administrator is a white block on one tile, blinking like a text cursor (the one on the World 2 card). The red lens cannot see in here.
+- **Puzzle: delete tiles to trap him.** Tap a tile to delete it (not his own tile, and not a way out). It drops away into the dark. Then he steps one tile (up, down, left or right) toward the nearest way out, which are small open doors at the edge of the board. Delete tiles until he has no path to any way out. If he reaches one, that stage starts again. **Undo** takes back one turn and **Start again** resets the stage. His next step is shown as a faint arrow, so nothing is hidden.
   - Stage 1: 5 by 5, two ways out, a few tiles already gone. Fewest deletes: 3.
   - Stage 2: 6 by 6, three ways out. Fewest: 4.
   - Stage 3: 7 by 7, four ways out. Fewest: 5.
 - **Rules.** `tile_trap.gd`, `data/tile_trap.json`. His step is always the same for the same board (ties go up, right, down, left). Each layout is found by a search tool and stored with one winning answer; the test plays it, and a search checks there is no shorter one. A counter shows deletes used and the fewest possible, but any trap wins. Finished stages are saved.
 - **The reveal (cannot be missed).**
-  1. The light stops. A login box fills the middle of the room: **"ADMINISTRATOR. PASSWORD?"**
+  1. The cursor stops blinking. A login box fills the middle of the room: **"ADMINISTRATOR. PASSWORD?"**
   2. There is one button: **"Use my password"**. Pressing it types `MARA7`, one letter at a time, the word the player made at Door 001.
-  3. The box says **"Welcome back, Administrator."** The lens turns away from the player for the first time.
+  3. The box says **"Welcome back, Administrator."** Outside the window, the lens turns away from the player for the first time.
   4. `evidence_administrator` opens as a document and must be closed to go on: "ADMINISTRATOR. Made by: Elias Voss. My job: keep you from remembering. Times I have done it: 11. You asked me every time."
   5. The Administrator: "I will stop if you tell me to. You never have." E.V.A.: "Now you know why I did not tell you."
   6. The player walks to the open door. `door_061_open` and `world3_complete` are set, it saves, and the card shows. A replay from Doors plays the reveal and skips the card.
 - **Journal.** "Stop the Administrator (1 of 3)." "(2 of 3)." "(3 of 3)." "Sign in." "Walk to the open door." Hints: "Delete a tile and he takes one step." "Block the far end of his path, not the tile right in front of him." "Close the ways out one at a time, starting with the nearest."
+- **Not Door 020 again.** Both rooms use a tiled floor and take turns, so everything else is turned round:
+
+| | Door 020, camera hall | Door 060, the Administrator |
+|---|---|---|
+| Where the player is | On the floor, stepping plate to plate | Outside the board, never on it |
+| What you are doing | Getting yourself across | Stopping someone else getting out |
+| What you tap | The plate you will move to | The tile that will be gone |
+| The danger | Being seen: cameras, cones, a buzzer, back to the start | None. No sight lines, nothing watching, no alarm |
+| The floor | Never changes | Falls away, piece by piece |
+| The look | A dark security hall | A bright white room, a blinking cursor |
+
+  Do not use cameras, cones, floor-plate clicks, red warning lights or a monitor helper in this room.
 - **E.V.A.** Before: "He was made to keep you out. He is very good at it." *Leaves out:* who made him.
 - **Sounds.** A tile dropping away, his soft step, a lock releasing, keys typing, a long low power-down.
 
@@ -328,7 +340,7 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 | Turning blocks | 054 | 002: beads travel; nothing is connected |
 | Follow the real one | 056 | 012: watch it move, no pairs to remember |
 | Rolling block | 058 | 030: you steer a block that changes shape on the floor |
-| Delete tiles to trap him | 060 | 020: the player does not move; you shape the floor against him |
+| Delete tiles to trap him | 060 | 020: you are not on the floor and nothing watches; you remove tiles to hold him in (see Door 060) |
 
 ## Evidence
 
