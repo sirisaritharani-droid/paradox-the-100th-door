@@ -345,6 +345,13 @@ d=5.2;t=T(d);ride=(np.sin(2*np.pi*72*t)*.6+np.sin(2*np.pi*108*t)*.25+bp(nz(d),60
 save('sfx/lift_ride',verb(ride+mixat(d,(4.6,clang([150,310],.4,10)*.8)),.15),.5)
 d=12.;t=T(d);bed=bp(nz(d),70,220)*.11+bp(nz(d),2000,7000)*.01+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_recorder',loop(bed,1.5),.2,0)
+# Door 046: paint poured, a ripple running across a floor, a clean chime, and a bed of slow drips
+d=.9;t=T(d);save('sfx/paint_pour',bp(nz(d),300,2200)*(.5+.5*np.abs(np.sin(2*np.pi*(7*t+6*t*t))))*np.sin(np.pi*t/d)**1.2+np.sin(2*np.pi*np.cumsum(260+340*t+40*np.sin(2*np.pi*13*t))/SR)*.25*np.sin(np.pi*t/d),.45)
+drop=lambda f:np.sin(2*np.pi*np.cumsum(f*(1+2.5*T(.09)))/SR)*env(.09,.004,40)
+save('sfx/paint_ripple',verb(mixat(.9,*[(.07*i,drop(f)*(1-i*.09)) for i,f in enumerate((420,500,470,590,560,690,660,780))]),.25),.35)
+save('sfx/paint_chime',verb(mixat(1.6,(0,tone(659.3,1.3,3)),(.1,tone(987.8,1.3,3)),(.2,tone(1318.5,1.2,3.5)*.6)),.3),.45)
+d=12.;t=T(d);bed=bp(nz(d),70,240)*.11+.012*tone(123.5,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,(1.7,drop(700)*.1),(5.9,drop(520)*.08),(9.6,drop(860)*.06))
+save('ambient/bed_paint',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

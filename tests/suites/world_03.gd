@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -406,6 +406,58 @@ func _ride_up() -> void:
 		check(absf(player.global_position.y - 8.0) < 0.15 and out > 12.4, "no falling %s (%.1f m out)" % [what, out])
 	await round.call([[252.0, 14.0], [266.0, 14.6]])
 	await push.call(266.0, "over the inner edge")
-	await round.call([[266.0, 14.8], [275.0, 15.1], [283.5, 15.1]])
-	await push.call(283.5, "where the floor is gone")
-	await round.call([[283.5, 15.1]])
+	await round.call([[266.0, 14.8], [285.0, 15.0], [300.0, 15.0], [319.5, 15.1]])
+	await push.call(319.5, "where the floor is gone")
+	await round.call([[319.5, 15.1], [300.0, 15.0], [288.0, 14.6]])
+
+func _door_046() -> void:
+	# the rules
+	var p := ColourFlood.new()
+	check(p.par() == 3 and not p.solved(), "three pours at best")
+	check(not p.pour(p.at[p.start]) and not p.undo(), "the spill's own colour does nothing, and there is nothing to undo")
+	var before := p.spill().size()
+	p.pour(p.solution()[0])
+	check(p.spill().size() > before and p.pours() == 1, "a pour makes the spill bigger")
+	check(p.undo() and p.at == p.first and p.pours() == 0, "Undo takes it back")
+	for i in 20:      # no limit on pours
+		p.pour((p.at[p.start] + 1) % 3)
+	check(p.solved() or p.pours() == 20, "pours never run out")
+
+	_level_checks(46)
+	_progress_w3(46)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 46, "the current door is 46")
+	var lift: Lift = game.world.get_node("Lift")
+	check(absf(player.global_position.y - 8.0) < 0.2 and lift.position.y > 7.9, "it starts up on ring 2, with the lift there")
+	await _go_in(46)
+	check(absf(player.global_position.y - 8.0) < 0.2, "the room is up on ring 2 too")
+	var room: PaintRoom = game.world.find_child("PaintRoom", true, false)
+	await _frames(20)
+	check(GameState.has_flag("eva_046_said") and room.is_visible_in_tree(), "E.V.A. speaks in the room")
+	check(not game.world.get_node("Room041_SwitchOn").visible, "the room below is not drawn")
+	await _walk_local(46, [[5.9, -7.5]])
+	var press := func(n: String, expected: String):
+		var button: Node3D = room.get_node(n)
+		await use(button.global_position + Vector3.UP * (0.3 if n.begins_with("Pot") else 0.05), expected)
+		await _frames(20)
+	var count := func() -> String: return room.get_node("Count").find_children("*", "Label3D", true, false)[0].text
+	var first: int = room.puzzle.solution()[0]
+	await press.call("Pot%d" % first, "Pour %s" % PaintRoom.NAMES[first])
+	check(room.puzzle.pours() == 1 and count.call() == "Pours: 1", "the counter shows one pour")
+	await press.call("Press_undo", "Undo")
+	check(room.puzzle.at == room.puzzle.first and count.call() == "Pours: 0", "Undo takes it back")
+	await press.call("Pot%d" % first, "Pour")
+	await press.call("Press_again", "Start again")
+	check(room.puzzle.at == room.puzzle.first, "Start again puts the floor back")
+	for colour in room.puzzle.solution():
+		await press.call("Pot%d" % colour, "Pour")
+	await _frames(90)
+	check(GameState.has_flag("floor_one_colour") and count.call() == "Pours: 3", "one colour in three pours")
+	var looks := {}
+	for i in 25:
+		looks[room.get_node("Tile%d" % i).material_override.resource_path] = true
+	check(looks.size() == 1, "and the floor shows it")
+	check(room.get_node("Press_undo").prompt_text() == "" and room.get_node("Pot0").prompt_text() == "", "the pots rest")
+	await _go_out(46)
+	await _after_door(46, "floor_one_colour")

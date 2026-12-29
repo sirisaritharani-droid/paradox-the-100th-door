@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -51,6 +51,7 @@ func _world() -> void:
 	_room_043()
 	_room_044()
 	_room_045()
+	_room_046()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -59,6 +60,7 @@ func _world() -> void:
 	DirAccess.make_dir_recursive_absolute("res://scenes/worlds/world_03_prison")
 	finish("res://scenes/worlds/world_03_prison/prison.tscn")
 
+const GONE := [3, 12, 19, 35]      ## the 9 degree pieces of ring 2 whose floor is missing: none in front of a door or the lift
 const LIFT_AT := 252.0       ## degrees: between cell 045 below and cell 046 above
 const LIFT_R := 11.2          ## the middle of the deck: its outer edge meets the walkway of ring 2
 
@@ -88,7 +90,7 @@ func _ring_edges(r: Node3D) -> void:
 	for k in 40:
 		var from := k * 9.0
 		var to := from + 9.0
-		if k % 7 == 3:
+		if k in GONE:
 			arc(r, "Edge", from, to, 1, RADIUS - 1.8, -0.15, 0.07, 0.05, "prison_teal")
 			var chord := 2.0 * (RADIUS - 1.8) * sin(deg_to_rad(4.5))
 			solid(r, Vector3(chord, 1.1, 0.1), around(from + 4.5, RADIUS - 1.8, 0.55), Vector3(0, -from - 4.5, 0))
@@ -125,7 +127,7 @@ func _ring(r: Node3D, i: int) -> void:
 	else:
 		var mid := RADIUS - WALK * 0.5
 		for k in 40:
-			if i == 1 and k % 7 == 3:      # pieces of the Deleted ring are gone, and grey blocks stand where things were
+			if i == 1 and k in GONE:      # pieces of the Deleted ring are gone, and grey blocks stand where things were
 				# only the strip by the cells is left, and a grey block stands where the rest was
 				arc(r, "Walk", k * 9.0, (k + 1) * 9.0, 1, RADIUS - 0.9, -0.15, 0.3, 1.8, "prison_floor", true)
 				box(r, "Gone", Vector3(1.0, 0.8, 1.0), around(k * 9.0 + 4.5, mid - 1.0, -0.3), "prison_ghost", 0.02, Vector3(0, -k * 9.0, 0))
@@ -178,6 +180,7 @@ func _deg(n: int) -> float:
 ## A room behind a cell door of ring 1, with its own quiet bed of sound.
 func _room(n: int, node_name: String, width: float, depth: float, ambience: String) -> Node3D:
 	var r := cell_room(root, node_name, _deg(n), width, depth)
+	r.position.y = RING_H * ((n - 41) / 5)      # rooms of an upper ring are up with their door
 	var turn := Transform3D(Basis(Vector3.UP, deg_to_rad(-_deg(n))), r.position)
 	var bed: RoomAmbience = put(r, RoomAmbience.new(), "Ambience")
 	bed.sound = ambience
@@ -413,6 +416,35 @@ func _room_045() -> void:
 		box(card, "Line", Vector3(0.008, 0.012, 0.17 - 0.02 * (k % 2)), Vector3(-0.022, 0.09 - 0.055 * k, 0), "prison_white", 0.002)
 	rod(card, "Stem", Vector3(0, -0.4, 0), Vector3(0, -0.17, 0), 0.015, "prison_steel", 6)
 	solid(card, Vector3(0.06, 0.36, 0.28), Vector3.ZERO)
+
+## Door 046: a painted floor, three big pots to pour from, a counter, and Undo and Start again.
+func _room_046() -> void:
+	var r := _room(46, "Room046_SpiltPaint", 10.0, 10.0, "bed_paint")
+	var room: Node3D = put(r, PaintRoom.new(), "PaintRoom")
+	var rules := ColourFlood.new()
+	var s: float = PaintRoom.SQUARE
+	for square in 25:
+		var tile := box(room, "Tile%d" % square, Vector3(s - 0.05, 0.016, s - 0.05), PaintRoom.spot(square) + Vector3(0, 0.008, 0), "prison_paint_%s" % PaintRoom.NAMES[rules.first[square]], 0.004)
+		tile.name = "Tile%d" % square
+	# a white drop frame round the square the spill began on
+	var mark := group(room, "Start", PaintRoom.spot(rules.start) + Vector3(0, 0.024, 0))
+	for k in [-1.0, 1.0]:
+		box(mark, "Edge", Vector3(s - 0.1, 0.01, 0.05), Vector3(0, 0, k * (s * 0.5 - 0.08)), "prison_white", 0.003)
+		box(mark, "Edge", Vector3(0.05, 0.01, s - 0.1), Vector3(k * (s * 0.5 - 0.08), 0, 0), "prison_white", 0.003)
+	for colour in 3:
+		var z := -8.3 + colour * 0.8
+		block(room, "PotStand", Vector3(0.34, 0.4, 0.34), Vector3(6.7, 0.2, z), "prison_door")
+		var pot: Node3D = interactive(room, RoomButton.new(), "Pot%d" % colour, {"what": str(colour), "label": "Pour %s" % PaintRoom.NAMES[colour], "solved": PaintRoom.SOLVED}, Vector3(6.7, 0.4, z))
+		lathe(pot, "Pot", [Vector2(0.17, 0.0), Vector2(0.22, 0.34), Vector2(0.235, 0.36), Vector2(0.21, 0.36), Vector2(0.2, 0.31)], "prison_ghost")
+		lathe(pot, "Paint", [Vector2(0.205, 0.31), Vector2(0.001, 0.312)], "prison_paint_%s" % PaintRoom.NAMES[colour])
+		lathe(pot, "Band", [Vector2(0.188, 0.1), Vector2(0.205, 0.22)], "prison_paint_%s" % PaintRoom.NAMES[colour])
+		solid(pot, Vector3(0.46, 0.38, 0.46), Vector3(0, 0.19, 0))
+	_button(room, "Press_undo", "undo", "UNDO", "Undo", PaintRoom.SOLVED, Vector3(6.7, 0.85, -9.1), "prison_ghost")
+	_button(room, "Press_again", "again", "AGAIN", "Start again", PaintRoom.SOLVED, Vector3(6.7, 0.85, -5.9), "prison_steel")
+	var count := group(room, "Count", Vector3(7.2, 1.25, -9.7), 25.0)
+	box(count, "Board", Vector3(0.05, 0.28, 0.6), Vector3.ZERO, "prison_dark", 0.01)
+	rod(count, "Stem", Vector3(0, -1.25, 0), Vector3(0, -0.14, 0), 0.025, "prison_steel", 6)
+	label(count, "Pours: 0", Vector3(-0.03, 0, 0), Vector3(0, -90, 0), 0.13, Color(0.85, 0.92, 1.0), "barlow-condensed-latin-600-normal", false)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

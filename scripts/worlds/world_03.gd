@@ -12,6 +12,7 @@ const ROOMS := {
 	43: {"node": "Room043_LiveFeed", "solved": "feed_passed", "dark": [0.85, 0.85], "eva": "eva_043", "rect": [-4.0, 31.0, -11.0, 3.0]},
 	44: {"node": "Room044_TidyUp", "solved": "toys_tidied", "dark": [0.5, 0.4], "eva": "eva_044"},
 	45: {"node": "Room045_KeepThisOne", "solved": "recording_played", "dark": [0.6, 0.45]},
+	46: {"node": "Room046_SpiltPaint", "solved": "floor_one_colour", "dark": [0.5, 0.45], "eva": "eva_046"},
 }
 const ROOM_RECT := [-4.0, 14.0, -13.0, 3.0]     ## a room's passage and floor in its door's frame (x from, x to, z from, z to)
 

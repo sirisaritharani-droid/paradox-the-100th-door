@@ -1,0 +1,6 @@
+{"id": 46, "title": "Spilt Paint", "world": 3, "difficulty": "Easy", "complete": "flag:door_047_open",
+ "objectives": [
+  {"text": "Open Door 046", "done": "flag:door_046_entered", "hint": "Take the lift by the tower up to the second ring. Tap the cell door with the lit lamp."},
+  {"text": "Make the floor one colour", "done": "flag:floor_one_colour", "hint": "Tap a pot. The spill grows into squares that touch it and match the pot. Pick the colour you see most along the edge of the spill."},
+  {"text": "Come back out to the ring", "done": "flag:door_047_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}

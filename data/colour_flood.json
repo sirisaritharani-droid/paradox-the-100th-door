@@ -1,0 +1,12 @@
+{
+ "_note": "Door 046. 0 blue, 1 green, 2 pink. Row 0 is the far one. The spill starts at start = [column, row]. Three pours at best.",
+ "size": 5,
+ "start": [0, 4],
+ "floor": [
+  [0, 0, 2, 1, 1],
+  [0, 0, 2, 1, 1],
+  [0, 0, 1, 1, 1],
+  [2, 2, 1, 1, 1],
+  [2, 2, 1, 1, 1]
+ ]
+}

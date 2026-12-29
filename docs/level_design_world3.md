@@ -208,6 +208,12 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "It only takes one drop." *Leaves out:* what else spread this way.
 - **Sounds.** A pour, a spreading ripple, a clean chime.
 
+### Door 046 as built
+- Three pots on low stands, the floor beyond them, and a white frame round the square the spill began on. **Undo** and **Again** (start again) are two big buttons beside the pots. A small board counts the pours.
+- The floor and the start square are in `data/colour_flood.json`. Three pours is the fewest, and there is no limit.
+- After a pour the colour runs outwards from the start square.
+- Scripts `colour_flood.gd`, `paint_room.gd`. Sounds `paint_pour`, `paint_ripple`, `paint_chime`, `bed_paint`.
+
 ### Door 047: Birthdays (story, 1-2 min)
 - **Memory.** A photograph on every birthday, standing by the door frame.
 - **Room.** A narrow hall of large frames marked 1 to 8.
