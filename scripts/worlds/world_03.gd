@@ -11,6 +11,7 @@ const ROOMS := {
 	42: {"node": "Room042_Copycat", "solved": "walkers_home", "dark": [0.55, 0.55], "eva": "eva_042", "rect": [-4.0, 16.0, -14.0, 3.0]},
 	43: {"node": "Room043_LiveFeed", "solved": "feed_passed", "dark": [0.85, 0.85], "eva": "eva_043", "rect": [-4.0, 31.0, -11.0, 3.0]},
 	44: {"node": "Room044_TidyUp", "solved": "toys_tidied", "dark": [0.5, 0.4], "eva": "eva_044"},
+	45: {"node": "Room045_KeepThisOne", "solved": "recording_played", "dark": [0.6, 0.45]},
 }
 const ROOM_RECT := [-4.0, 14.0, -13.0, 3.0]     ## a room's passage and floor in its door's frame (x from, x to, z from, z to)
 
@@ -83,7 +84,7 @@ func _room(n: int, data: Dictionary) -> float:
 	var room: Node3D = get_node(data.node)
 	var at := room.to_local(player.global_position)     # x along the ring wall, -z outward
 	var rect: Array = data.get("rect", ROOM_RECT)
-	var near: bool = at.x > rect[0] and at.x < rect[1] and at.z > rect[2] and at.z < rect[3]
+	var near: bool = at.x > rect[0] and at.x < rect[1] and at.z > rect[2] and at.z < rect[3] and absf(at.y) < 4.0
 	var entered := GameState.has_flag("door_%03d_entered" % n)
 	room.visible = entered and near
 	if not entered or not near:

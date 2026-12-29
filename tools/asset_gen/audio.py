@@ -330,6 +330,21 @@ save('sfx/toy_hop',mixat(.3,(0,bp(nz(.04),700,3500)*env(.04,.001,120)),(0,tone(3
 save('sfx/bin_drop',verb(mixat(.7,(0,clang([410,980,1630,2250],.5,11)),(0,bp(nz(.05),1000,6000)*env(.05,.001,90)*.5),(.14,clang([430,1010],.2,22)*.35)),.2),.45)
 d=12.;t=T(d);bed=bp(nz(d),80,260)*.12+.012*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,(3.1,tone(523,.8,5)*.02),(8.4,tone(440,.8,5)*.018))
 save('ambient/bed_tidy',loop(bed,1.5),.2,0)
+# Door 045: something coming back, a tape button, a child humming (made here, not a voice), and the lift waking
+d=1.4;t=T(d);save('sfx/restore_shimmer',verb(sum(np.sin(2*np.pi*f*t)*np.clip((t-i*.12)/.2,0,1) for i,f in enumerate((523,659,784,1046)))*np.sin(np.pi*t/d)+bp(nz(d),3000,8000)*.3*t/d*np.sin(np.pi*t/d),.35),.4)
+save('sfx/tape_button',mixat(.25,(0,bp(nz(.03),900,5000)*env(.03,.001,120)),(.005,tone(140,.1,40)*.7),(.09,bp(nz(.02),1500,6000)*env(.02,.001,160)*.5)),.5)
+def hum(f,d):
+    t=T(d); ph=2*np.pi*np.cumsum(f*(1+.012*np.sin(2*np.pi*5.5*t)*np.minimum(t/.3,1)))/SR
+    x=sum(np.sin(ph*h)*a for h,a in ((1,1),(2,.35),(3,.12),(4,.05)))
+    return bp(x,200,1800)*np.minimum(t/.09,1)*np.minimum((d-t)/.16,1)
+notes=[(392,.6),(440,.6),(392,.6),(330,1.0),(349,.6),(392,.6),(330,.6),(262,1.4)]; at=0; parts=[]
+for f,n in notes: parts.append((at,hum(f*1.12,n))); at+=n*.93
+save('sfx/child_hum',verb(mixat(at+.8,*parts),.55),.45)
+d=1.8;t=T(d);save('sfx/lift_start',verb(np.sin(2*np.pi*np.cumsum(40+50*np.minimum(t/1.4,1))/SR)*np.minimum(t/.6,1)*np.minimum((d-t)/.4,1)+mixat(d,(0,clang([130,260],.4,9)*.6)),.3),.5)
+d=5.2;t=T(d);ride=(np.sin(2*np.pi*72*t)*.6+np.sin(2*np.pi*108*t)*.25+bp(nz(d),60,500)*.5*(.8+.2*np.sin(2*np.pi*7*t)))*np.minimum(t/.7,1)*np.minimum((d-t)/.7,1)
+save('sfx/lift_ride',verb(ride+mixat(d,(4.6,clang([150,310],.4,10)*.8)),.15),.5)
+d=12.;t=T(d);bed=bp(nz(d),70,220)*.11+bp(nz(d),2000,7000)*.01+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_recorder',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

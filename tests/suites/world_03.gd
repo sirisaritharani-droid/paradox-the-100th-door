@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -357,3 +357,55 @@ func _jump_orders(p: JumpBoard, so_far: Array, out: Array) -> void:
 			p.jump(toy, to)
 			_jump_orders(p, so_far + [[toy, to]], out)
 			p.undo()
+
+func _door_045() -> void:
+	_level_checks(45)
+	_progress_w3(45)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 45, "the current door is 45")
+	var lift: Lift = game.world.get_node("Lift")
+	check(lift.get_node("Button").prompt_text() == "The lift is still" and lift.position.y < 0.1, "the lift is still")
+	await _go_in(45)
+	var room: RecorderRoom = game.world.find_child("RecorderRoom", true, false)
+	await _walk_local(45, [[6.2, -7.5]])
+	check(not room.get_node("Recorder").visible and not room.get_node("Card").visible, "only a grey block where something was")
+	await use(_at(45, 7.4, -7.5, 1.02), "Press the grey block")
+	await _frames(70)
+	check(GameState.has_flag("recorder_back") and room.get_node("Recorder").visible, "the recorder comes back")
+	await use(room.get_node("Press_play").global_position + Vector3.UP * 0.02, "Press play")
+	check(GameState.has_flag("recording_played"), "it plays")
+	check(await _until(func(): return room.get_node("Card").visible, 14.0), "after the humming, its file comes up")
+	await _frames(5)
+	await use(_at(45, 7.54, -6.75, 1.3), "Look at the file")
+	check("evidence_recording" in Journal.found, "the file is evidence")
+	game.document_view.close()
+	await _go_out(45)
+	await _ride_up()
+	await _after_door(45, "recording_played")
+
+## From cell 045 to the lift, up, and along ring 2 to cell 046.
+func _ride_up() -> void:
+	var lift: Lift = game.world.get_node("Lift")
+	var round := func(points: Array): await walk(points.map(func(p):
+		var w := PrisonKit.around(p[0], p[1])
+		return [w.x, w.z]))
+	await round.call([[232.0, 14.0], [252.0, 13.4], [252.0, 11.2]])
+	await use(lift.get_node("Button").global_position, "Go up")
+	check(await _until(func(): return not lift.riding and player.global_position.y > 7.9, 10.0), "the lift goes up to ring 2")
+	await _frames(30)
+	check(absf(player.global_position.y - 8.0) < 0.15 and lift.get_node("Button").prompt_text() == "Go down", "and stays there")
+	# the edge holds: beside the lift, and where the floor is gone
+	var push := func(at_deg: float, what: String):
+		var to := PrisonKit.around(at_deg, 9.0)
+		player.rotation.y = atan2(-(to.x - player.global_position.x), -(to.z - player.global_position.z))
+		Input.action_press("move_forward")
+		await _frames(150)
+		Input.action_release("move_forward")
+		var out := Vector2(player.global_position.x, player.global_position.z).length()
+		check(absf(player.global_position.y - 8.0) < 0.15 and out > 12.4, "no falling %s (%.1f m out)" % [what, out])
+	await round.call([[252.0, 14.0], [266.0, 14.6]])
+	await push.call(266.0, "over the inner edge")
+	await round.call([[266.0, 14.8], [275.0, 15.1], [283.5, 15.1]])
+	await push.call(283.5, "where the floor is gone")
+	await round.call([[283.5, 15.1]])

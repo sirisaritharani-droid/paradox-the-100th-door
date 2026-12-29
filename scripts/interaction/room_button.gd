@@ -7,7 +7,7 @@ extends Interactable
 @export var solved := ""
 
 func prompt_text() -> String:
-	return "" if GameState.has_flag(solved) else label
+	return "" if not visible or GameState.has_flag(solved) else label
 
 func use(_player: Player) -> void:
 	get_parent().call("press", what)

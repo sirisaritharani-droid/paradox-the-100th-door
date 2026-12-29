@@ -188,6 +188,17 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Clue.** `evidence_recording`: "File: Mara singing. Deleted 11 times. Brought back 11 times."
 - **Unlocks.** `door_046_open`.
 
+### Door 045 as built
+- Tap the grey block, then **Press play** on the recorder. The child hums for about six seconds, then her file comes up on a small card and the lift wakes. The objective is one line: "Bring the recorder back and play it".
+- The humming is made as a sound in `audio.py`, not spoken by a voice.
+- Scripts `recorder_room.gd`, `gated_readable.gd`. Sounds `restore_shimmer`, `tape_button`, `child_hum`, `lift_start`, `bed_recorder`.
+
+### The lift and ring 2 as built
+- The lift is a railed deck on an arm from the tower, between cells 045 and 046. Its button says "The lift is still" until `door_046_open`, then "Go up" or "Go down". The ride takes five seconds.
+- The lift is always on the player's level, so loading or replaying on ring 2 needs nothing saved.
+- Ring 2 can be walked on. An unseen rail runs along its inner edge and round the places where the floor is gone, so there is no falling.
+- Scripts `lift.gd`, `lift_button.gd`. Sound `lift_ride`.
+
 ### Door 046: Spilt Paint (puzzle, gentle, 1-2 min)
 - **Memory.** She knocked over her paint water and watched one colour run into the next.
 - **Room.** A floor of 5 by 5 squares in blue, green and pink. Three big paint pots.
@@ -381,7 +392,7 @@ After each door add an "as built" note here and update `CLAUDE.md`.
 
 ### Step 1 as built
 - The prison has the tower with its lens, ring 1 to walk on, rings 2 to 4 to look at, all twenty cell doors shut, and the arrival square. Door 041's lamp is lit. There is no door, room or lift yet, so there is no objective.
-- The rings above are cheap shells with no bodies, and are always drawn. Showing only the current ring waits until there is a lift.
+- Rings 3 and 4 are cheap shells with no bodies. All rings are always drawn: they are light enough.
 - The yellow and budget checks for the prison are in `tests/suites/world_03.gd`, not `shared`.
 - (Until Door 041 was built, the Doors screen opened on World 2 and a player's card said "All doors done".)
 

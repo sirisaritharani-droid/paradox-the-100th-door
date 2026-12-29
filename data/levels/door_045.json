@@ -1,0 +1,6 @@
+{"id": 45, "title": "Keep This One", "world": 3, "difficulty": "Story", "complete": "flag:door_046_open",
+ "objectives": [
+  {"text": "Open Door 045", "done": "flag:door_045_entered", "hint": "The next cell door with a lit lamp, round the ring. Tap it."},
+  {"text": "Bring the recorder back and play it", "done": "flag:recording_played", "hint": "Press the grey block. Then press play."},
+  {"text": "Come back out to the ring", "done": "flag:door_046_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}
