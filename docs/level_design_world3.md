@@ -1,0 +1,355 @@
+# Level design: World 3, Doors 041 to 060 (The Digital Prison)
+
+> SPOILERS. Door 060 gives away World 3's reveal.
+
+Planning only. No code yet. Read `story_bible.md` first. Nothing here may contradict it. The rules in `level_design.md` and `level_design_world2.md` still hold (one memory per door, E.V.A. never lies, yellow is Mara's, scary rooms never fail the player). This file only adds what is new for World 3.
+
+## What World 3 is for
+
+The bible says: **the Administrator's password is the player's own.** The Administrator is the part of Voss that decided to forget, left running as a program. So World 3 is a prison inside the computer, and the warden is the player.
+
+- **Where it is planted.** The Administrator shuts doors the player has just opened, but never hurts them. His voice is Voss's voice, flattened. His files say "at your request". In Door 055 Mara plays at being the Administrator with her father.
+- **Where it pays off.** Door 060. The password box takes the player's own password, the one typed at Door 001 (`MARA7`).
+- **Not revealed here:** that the Stranger and the child are the same person (World 4; one glimpse of a yellow coat in Door 057), and what Door 100 costs (World 5).
+- **The player is still Voss.** Nobody says the name in World 3 until Door 060.
+- **The idea of a fake memory.** The prison holds copies of Mara's memories with small things changed, so the player stops trusting them. The real one is always the one with something of hers in it.
+
+## Rules for this batch
+
+- **Simple.** Every puzzle takes 2 to 5 minutes and is understood the moment it is on screen. The goal is always a picture. **No reading and no decoding.** "Hacking" here means moving, copying and deleting things you can see, never typing code.
+- **Door 060 is the one harder room**, about 6 to 10 minutes, three stages of one rule.
+- **A mix of rooms.** Ten puzzle rooms counting 060 (042, 044, 046, 048, 050, 052, 054, 056, 058, 060), six short story rooms (041, 045, 047, 051, 055, 059) and four scary rooms (043, 049, 053, 057).
+- **No puzzle copies one from World 1, World 2 or this world.** See "Puzzle kinds".
+- **Every note is clear on the first read.** Short sentences, everyday words, no riddles, no abbreviations. The exact text of each note is written below and is what goes in `clues.json`.
+- **Touch.** Every puzzle is taps on big targets. No drag, hover, keyboard step, quick reaction or exact standing spot. Every puzzle has a **Start again** button, and a wrong move never costs progress from an earlier stage.
+- **Scary rooms never fail or hurt.** Calm scares works as in World 2. No strobing or fast flashing anywhere, glitches included.
+- **Yellow** appears only as Mara's. The prison uses ink blue, steel grey, cold white, teal, and a dull red for the Administrator's lens. No amber screens, no orange warning lights.
+- **Unlocking.** As before: `door_0XX_open` lights the door's lamp, `door_0XX_entered` is set on going in, and each door's `complete` flag is the next door's `door_0XX_open`. Door 040 already sets `door_041_open`. Door 060's `complete` flag is `door_061_open`.
+- **Hints.** Three objectives per door (open it, do the thing, leave), each with a short and long journal hint. Door 060 has one per step.
+- **Sounds and voice.** Each door has its own sounds and one E.V.A. line (`bf_emma`, `en-gb`, speed 0.82), made one at a time with `tools/asset_gen/audio.py`.
+
+## At a glance
+
+| Door | Title | Kind | Memory (Mara) | Puzzle kind | Time |
+|---|---|---|---|---|---|
+| 041 | Switch On | Story | Age 3. On his knee, pressing the computer's big button | None: switch it on | 1-2 min |
+| 042 | Copycat | Puzzle | She copied everything he did | Two walkers, one mirrored | 3-4 min |
+| 043 | Live Feed | **Scary** | The little light on his camera came on at night | None: walk past the screens | 2 min |
+| 044 | Tidy Up | Puzzle | Tidying toys she did not want to lose | Jump and remove | 3-4 min |
+| 045 | Keep This One | Story | She sang into his recorder | None: restore the recording | 1-2 min |
+| 046 | Spilt Paint | Puzzle | Her paint water running across the table | Colour flood | 3 min |
+| 047 | Birthdays | Story | A photograph every birthday | None: walk the frames | 1-2 min |
+| 048 | Keeping Watch | Puzzle | She set three dolls to watch over her | Placing watchers so nothing is hidden | 3-4 min |
+| 049 | Deleting | **Scary** | The dream where the floor was rubbed out | None: keep walking | 2 min |
+| 050 | That Never Happened | Puzzle | Her made-up bedtime stories | Pick the fake moving scene | 3 min |
+| 051 | The Original | Story | He made copies of her drawings, to be safe | None: find the real one | 1-2 min |
+| 052 | Copy and Paste | Puzzle | Mending the block road for her wooden train | Fill a gap with copied shapes | 3-4 min |
+| 053 | The Wrong Goodnight | **Scary** | The night she thought it was not really him | None: leave the room | 2 min |
+| 054 | Bead Tray | Puzzle | Sorting her beads by colour | Turning 2 by 2 blocks | 3-4 min |
+| 055 | The Boss Chair | Story | She sat in his chair and made him ask nicely | None: sit, take the badge | 1-2 min |
+| 056 | Which Rabbit | Puzzle | She knew her rabbit from the shop's copy | Follow the real one | 2-3 min |
+| 057 | Lockdown | **Scary** | Doors shutting one by one as the lab closed for the night | None: walk to the last open door | 2-3 min |
+| 058 | End Over End | Puzzle | Rolling her long block into the toy box | Rolling block | 3-4 min |
+| 059 | The Last File | Story | "Will you remember?" | None: restore one file | 2 min |
+| 060 | The Administrator | Final challenge | Catch me: he moved the chairs to stop her slipping past | Delete tiles to trap him, three stages | 6-10 min |
+
+Mara is between three and seven. A full run is about 65 to 75 minutes.
+
+---
+
+## The world as one scene
+
+`scenes/worlds/world_03_prison/prison.tscn`, root script `scripts/worlds/world_03.gd`, built by `tools/build_world_03.gd` (with its `.tscn`), new pieces in `tools/prison_kit.gd`. `build_kit.gd` and `ruin_kit.gd` are not changed.
+
+**Shape: a round cell block.** Four ring walkways stacked around an open shaft, with a tall tower up the middle. Each ring has five cell doors. A single lens at the top of the tower turns slowly toward the player. From the bottom the player can see every ring, and the lens. A lift on the tower takes the player up a ring when its five doors are done.
+
+| Ring | Doors | Name | Look |
+|---|---|---|---|
+| 1 | 041-045 | Saved | Calm, clean, soft teal light, everything squared off |
+| 2 | 046-050 | Deleted | Missing tiles, half-drawn walls, grey blocks where things were |
+| 3 | 051-055 | Copies | The same chair, lamp and door repeated, never quite the same |
+| 4 | 056-060 | Locked | Bars of white light, heavy doors, close to the lens |
+
+- **Rooms** lie behind each cell door, outward from the ring, behind a short bent passage. Rings are 8 m apart and rooms are under 7 m tall, so none overlap. Door 060's room is at the top of the tower.
+- **Gating.** The lift moves up when `door_046_open`, `door_051_open` and `door_056_open` are set.
+- **Speed (MacBook Air M4, Fast).** No sun or moon light. At most two real lights per room and per ring. The rest is emissive and unlit material. Only the current ring and the room being entered are visible. Screens are flat animated shaders or simple unlit scenes, never a second camera. Budgets as World 2: under 400 nodes a room, 1,500 a ring, 12,000 in all.
+
+---
+
+## Getting there, saving, replay, players, Doors
+
+**Go on.** Add world 3 to `data/worlds.json`: title "The Digital Prison", the scene, `entry_flag` `world3_started`, `done_flag` `world3_complete`, doors 41 to 60, `arrival`, and `missing_hint` "Something is still hidden in the cells behind you. Look at the screens." `ending.gd` already shows **Go on** when the next world's scene exists and calls `Worlds.begin`, so the World 2 card gets the button from the data. A save sitting on the World 2 card gets it too. The blinking cursor on that card stays; it now has somewhere to lead.
+
+**Arrival.** Pressing Go on fades to black, loads the prison and saves at the arrival spot, at the foot of the tower. E.V.A. (`eva_arrival3`): *"I can see less in here. Keep talking to me in your head."* The first objective is "Walk to the first cell door". There is no way back except **Doors**.
+
+**Saving.** No new save fields, so no change to `SaveManager.VERSION`. `world_starts["3"]` is noted by `Worlds.begin` as before. `world_03.gd` autosaves on any flag named in a World 3 level file, as `world_02.gd` does. Puzzle progress inside a room is not saved, except Door 060's finished stages.
+
+**Player profiles.** No change: each player's one save holds all three worlds. The player card shows the current door, 41 to 60.
+
+**Replay.** `data/replay.json` gets entries 41 to 60 with `"world": 3`, `entry`, `at`, `yaw` (degrees) and `items`. A replay already switches world by itself because the world comes from the flags. Replaying Door 040 or 060 shows no card and starts no new world.
+
+**Doors screen.** A third tab, **World 3**, comes from the data. It shows locked and unnamed until the player has gone on. Check that three tabs fit across at the window's smallest size; if not, a tab shows "World 3" with its title under it.
+
+**Cards and evidence.** Clues get `"world": 3`. The World 3 card says "World 3 is complete.", total time, this world's time, evidence for World 3, "World 4 is coming." and "40 doors left."
+
+---
+
+## Tests
+
+New `tests/suites/world_03.gd`, run with `world=3` (and `world=3 only=47` for one door). It starts from canned flags and never walks Worlds 1 or 2.
+
+- Per door: open it, check objectives and hints, play it by its rules using the puzzle script's `par()` or `solution()`, check the exit flag, the save, the replay entry and that the crosshair finds each use point.
+- Every puzzle has a rule test that proves it can be solved.
+- Scary rooms: the moment can repeat and the exit always works, with Calm scares on and off.
+
+**Other changes to tests.** `run_tests.gd`: add `world_03` to `SUITES` and `ORDER`, and let `only=41` to `only=60` mean World 3. `shared`: run the yellow lint and the light and node budgets on the prison too, and check the replay entries for 41 to 60. `bridge`: three worlds instead of two; World 2 card to World 3 arrival; save and load on both sides; a World 1 and a World 2 door replayed from a World 3 save; three Doors tabs; a player profile carried through all three.
+
+---
+
+## Look and sound
+
+- **The computer is a place, not a screen.** Walls are flat dark panels with thin light edges. Deleted things leave a grey block their own shape. Copies shimmer very slightly.
+- **The Administrator** is never a face or a body. He is the lens, doors shutting, and a calm voice (`bm_george`, with a thin filter, so it is the tape voice made flat). He speaks rarely and only in short plain lines.
+- **Ambient:** a low server hum (ring 1), dropouts and hiss (2), a doubled echo of the hum (3), heavy metal and slow pulse (4). Each room has its own quiet bed.
+
+---
+
+## Door by door
+
+In each entry, E.V.A.'s line is followed by what she leaves out.
+
+### Door 041: Switch On (story, 1-2 min)
+- **Memory.** Mara, three, on his knee. She was allowed to press the big button, and the screen woke up.
+- **Room.** A dark cell with one child's chair and a very big computer.
+- **Do.** Press the button. The screen wakes, then the whole room does: walls, lamps, the ring outside.
+- **Journal.** "Walk to the first cell door." "Press the big button."
+- **E.V.A.** "You let her press it every time." *Leaves out:* that it was Voss.
+- **Sounds.** A button clunk, a rising hum, a soft startup chime.
+- **Clue.** `evidence_first_file`: "A picture saved on the computer. A sun with legs. Saved by: Mara, age 3."
+
+### Door 042: Copycat (puzzle, 3-4 min)
+- **Memory.** She copied him: how he sat, how he held his cup.
+- **Room.** Two floors side by side behind a glass wall. You work the left one; a plain white copy stands on the right.
+- **Puzzle: two walkers, one mirrored.** Four big arrows move both walkers one square. Up and down are the same for both. Left and right are swapped for the copy. Walls differ on each floor, and a walker that hits a wall stays put. Get both onto their glowing squares at once.
+- **Rules.** `twin_walk.gd`, `data/twin_walk.json`. A search gives a shortest answer of about 10 moves.
+- **Journal.** "Get both walkers onto the lights." Hint: "Left and right are swapped on the other side." Hint: "Use a wall to hold one walker still while the other moves."
+- **E.V.A.** "It does what you do. Not how you would do it." *Leaves out:* who else copies him.
+- **Sounds.** A step tick, its echo, a two-note chord.
+
+### Door 043: Live Feed (scary, 2 min)
+- **Memory.** The little light on his desk camera came on in the night. She thought the computer was looking at her.
+- **Room.** A long dark passage with screens on both sides, each showing this passage from behind the player.
+- **What happens.** As the player walks, later screens show a tall shape standing a few steps behind them. Turning round, there is nobody. On the last screen the shape lifts a hand and the screen goes dark.
+- **Never fails.** Nothing is ever really there. The far door is always open.
+- **Journal.** "Walk to the far door." Hint: "There is nobody behind you."
+- **E.V.A.** "That light means somebody is watching. It is not me." *Leaves out:* who is.
+- **Sounds.** Screens ticking on, a second set of footsteps that stops when you stop.
+
+### Door 044: Tidy Up (puzzle, 3-4 min)
+- **Memory.** Tidy-up time. She did not want anything put away for good.
+- **Room.** A square board on the floor with eight of her toys standing on it, and an empty bin.
+- **Puzzle: jump and remove.** Tap a toy, then tap an empty square two away, over another toy. The toy jumped over goes into the bin. Finish with one toy left. **Undo** and **Start again** buttons.
+- **Rules.** `jump_board.gd`, `data/jump_board.json`. The test searches for an answer.
+- **Journal.** "Leave only one toy." Hint: "A toy can only jump over a neighbour into an empty square." Hint: "Do not leave a toy alone in a corner."
+- **E.V.A.** "Nothing in here is gone until the bin is emptied." *Leaves out:* that someone has been emptying it.
+- **Sounds.** A wooden hop, a drop into a tin bin.
+
+### Door 045: Keep This One (story, 1-2 min)
+- **Memory.** She sang into his recorder. He said, "I will keep that one."
+- **Room.** A small cell with one grey block, the shape of a recorder, where something was deleted.
+- **Do.** Press the block. It comes back. Press play. A child hums, and the lift to ring 2 starts.
+- **Journal.** "Bring the recorder back." "Play it."
+- **E.V.A.** "He said he would keep this." *Leaves out:* who deleted it.
+- **Sounds.** A restore shimmer, a tape button, child's humming (`"child": true`).
+- **Clue.** `evidence_recording`: "File: Mara singing. Deleted 11 times. Brought back 11 times."
+- **Unlocks.** `door_046_open`.
+
+### Door 046: Spilt Paint (puzzle, 3 min)
+- **Memory.** She knocked over her paint water and watched one colour run into the next.
+- **Room.** A floor of 7 by 7 squares in blue, green, pink and white. Four big paint pots.
+- **Puzzle: colour flood.** The spill starts in one corner. Tap a pot and the whole spill turns that colour, joining every touching square of the same colour. Make the whole floor one colour before the pots run out. A counter shows pours left.
+- **Rules.** `colour_flood.gd`, `data/colour_flood.json`. A search gives the fewest pours (about 8); the player gets two spare.
+- **Journal.** "Make the floor one colour." Hint: "Pick the colour that touches the most squares."
+- **E.V.A.** "It only takes one drop." *Leaves out:* what else spread this way.
+- **Sounds.** A pour, a spreading ripple, a clean chime.
+
+### Door 047: Birthdays (story, 1-2 min)
+- **Memory.** A photograph on every birthday, standing by the door frame.
+- **Room.** A narrow hall of large frames marked 1 to 8.
+- **Do.** Walk along. Each frame fills as the player reaches it. Frame 8 stays empty. Press it.
+- **Journal.** "Look at the photographs." "Press the empty frame."
+- **E.V.A.** "There is no photograph for eight." *Leaves out:* why.
+- **Sounds.** A soft camera shutter per frame, silence at the last.
+- **Clue.** `evidence_frame_eight`: "An empty frame. The label says: Age 8. Under it, in pen: not yet."
+
+### Door 048: Keeping Watch (puzzle, 3-4 min)
+- **Memory.** She sat three dolls round her room so nothing could sneak up.
+- **Room.** A 7 by 7 floor with a few tall blocks on it, and three dolls with lamp eyes.
+- **Puzzle: placing watchers.** Tap a doll, then a square. A doll lights its own row and column as far as the first block. Light every open square.
+- **Rules.** `watch_lines.gd`, `data/watch_lines.json`. The test tries every placing.
+- **Journal.** "Leave nowhere dark." Hint: "A doll sees straight lines until something is in the way." Hint: "Start with the most hidden corner."
+- **E.V.A.** "Nobody can watch everything. Somebody tried." *Leaves out:* who.
+- **Sounds.** A doll set down, a lamp click, a soft all-clear.
+
+### Door 049: Deleting (scary, 2 min)
+- **Memory.** The dream where someone rubbed out the floor behind her.
+- **Room.** A long walkway over the dark, with rails.
+- **What happens.** As the player walks, the walkway behind them vanishes piece by piece with a dry click. Ahead, pieces flicker but hold. It only ever eats what is well behind.
+- **Never fails.** It moves only as the player moves, stops three steps short, and the player cannot fall.
+- **Journal.** "Walk to the far door." Hint: "It stops when you stop."
+- **E.V.A.** "I would not go back for anything." *Leaves out:* what was on the part that is gone.
+- **Sounds.** Dry clicks, a hollow drop, one long exhale at the door.
+
+### Door 050: That Never Happened (puzzle, 3 min)
+- **Memory.** Her bedtime stories: the rain went up, the cat was bigger than the house. He pretended to believe her.
+- **Room.** Four big screens, each looping a few seconds of a memory.
+- **Puzzle: pick the fake.** In each round, three scenes could happen and one plainly could not. Round one: a cup falls up. Round two: the boy on the swing casts no shadow while everything else does. Round three: a girl's reflection waves when she does not. Tap the fake screen. A wrong tap shuffles the screens and the round starts again.
+- **Rules.** `fake_scene.gd`, `data/fake_scenes.json` (rounds, which scene is false).
+- **Journal.** "Find the one that did not happen." Hint: "Watch each screen to the end." Hint: "Look for something that cannot happen at all."
+- **E.V.A.** "Not everything kept in here happened." *Leaves out:* who made the false ones.
+- **Sounds.** A screen click, a wrong buzz (soft), a restore chime.
+- **Unlocks.** `door_051_open`.
+
+### Door 051: The Original (story, 1-2 min)
+- **Memory.** He copied all her drawings, in case the paper ever got lost.
+- **Room.** Hundreds of identical grey prints of one drawing. One has its yellow still in it.
+- **Do.** Find the one with yellow and press it. The copies fade and one sheet of paper is left.
+- **Journal.** "Find her real drawing." "Take it."
+- **E.V.A.** "A copy is not the same as the thing." *Leaves out:* what else here is a copy.
+- **Sounds.** A printer's whisper, paper lifting.
+- **Clue.** `evidence_original`: "Her drawing of the two of you. On the back, in his writing: The copies lose the yellow."
+
+### Door 052: Copy and Paste (puzzle, 3-4 min)
+- **Memory.** Her wooden train. When the block road broke, they made more of the same pieces.
+- **Room.** A broken bridge: a hole 6 squares by 4. Two sample pieces on a stand, a straight one of three and a corner one of three.
+- **Puzzle: fill the gap with copies.** Tap a sample, press **Turn** if wanted, tap the gap to paste. Tap a pasted piece to delete it. Fill the gap exactly, using the shapes allowed: four of each, eight in all (24 squares).
+- **Rules.** `paste_fill.gd`, `data/paste_fill.json`. The test searches for a tiling.
+- **Journal.** "Fill the gap in the bridge." Hint: "Turn a piece before you paste it." Hint: "Two corner pieces fit together to make a neat block."
+- **E.V.A.** "You may copy as many as you are given." *Leaves out:* who decides how many.
+- **Sounds.** Copy blip, block clack, the bridge settling.
+
+### Door 053: The Wrong Goodnight (scary, 2 min)
+- **Memory.** One night he was so tired she thought a stranger had come home wearing his face.
+- **Room.** A copy of the first bedroom from Door 001, with small things wrong: the clock runs backwards, the bed is too long. A man sits with his back to the player.
+- **What happens.** He says "Goodnight, Mara." Each time the player moves, the room copies itself again, with one more thing wrong, and he says it a little more wrong. He never turns or stands. The door out is the one thing that stays right.
+- **Never fails.** The door is always open. It changes three times, then stays.
+- **Journal.** "Find the door that has not changed." Hint: "Walk out. He will not follow."
+- **E.V.A.** "That is not how he said it." *Leaves out:* that she means you.
+- **Sounds.** A flat, repeated goodnight (Administrator voice), a chair creak, a skipping clock.
+- **Clue.** `evidence_wrong_room`: "A note on the bed: This is a copy. I made it to see if you would notice. You did not, the first four times."
+
+### Door 054: Bead Tray (puzzle, 3-4 min)
+- **Memory.** Sorting beads: all the blue together, all the pink together.
+- **Room.** A table with a 4 by 4 tray of big beads in four colours, with nine knobs where the beads meet.
+- **Puzzle: turning blocks.** Tap a knob and the four beads round it move a quarter turn. Make each row one colour, matching the picture on the wall.
+- **Rules.** `bead_turns.gd`, `data/bead_turns.json`. The start is made by about 5 turns back from the answer, so it can always be undone.
+- **Journal.** "Put each colour in its own row." Hint: "A knob moves four beads at once." Hint: "Do the top row first, then leave it alone."
+- **E.V.A.** "Everything in its place. He liked that more than she did." *Leaves out:* what he put away.
+- **Sounds.** Bead rattle, a turn click, a settled chime.
+
+### Door 055: The Boss Chair (story, 1-2 min)
+- **Memory.** She sat in his big chair and said she was in charge of the computer. He had to ask her nicely for the secret word.
+- **Room.** A copy of his office. The chair is far too big for the small cushion on it.
+- **Do.** Sit. The screen shows a child's drawing of a lock and the words "ASK NICELY". Press the one button, "Please". The lock opens. Take the paper badge.
+- **Journal.** "Sit in the big chair." "Take the badge."
+- **E.V.A.** "She made you ask nicely." *Leaves out:* what the word was.
+- **Sounds.** A chair creak, a child's giggle, a lock click.
+- **Clue.** `evidence_boss_badge`: "A badge made of paper. In crayon: ADMINISTRATOR. Under it: Only Daddy knows my password."
+- **Unlocks.** `door_056_open`.
+
+### Door 056: Which Rabbit (puzzle, 2-3 min)
+- **Memory.** The shop had hundreds of rabbits like hers. She always knew which one was hers.
+- **Room.** A long table with boxes. Her rabbit, with a yellow ribbon, is shown going into one.
+- **Puzzle: follow the real one.** The boxes swap places slowly, one pair at a time. When they stop, tap the box with her rabbit. Three rounds: 3 boxes, 4 boxes, 5 boxes. A **Show again** button replays the swaps. A wrong box restarts that round with new swaps. There is no hurry to answer.
+- **Rules.** `box_swap.gd`, `data/box_swap.json`.
+- **Journal.** "Find her rabbit, three times." Hint: "Keep your eyes on one box."
+- **E.V.A.** "She always knew. By one ear." *Leaves out:* who bent it.
+- **Sounds.** Box slide, a lid, a small happy squeak.
+
+### Door 057: Lockdown (scary, 2-3 min)
+- **Memory.** Closing time at the lab. Doors shutting one after another, further off, then nearer.
+- **Room.** A curved row of cells with screens on the walls.
+- **What happens.** Cell doors slam ahead of and behind the player, one at a time, and the lamps go out with them. The red lens comes down the shaft, looks in for a few seconds, and moves on. One door at the end stays lit and open. As the player reaches it, one screen shows someone in a **yellow raincoat** walking away.
+- **Never fails.** No door ever shuts on the player or blocks the way. The lens never does anything but look.
+- **Journal.** "Walk to the lit door." Hint: "The lit door will not shut."
+- **E.V.A.** "I can see him looking. Walk on." *Leaves out:* who he is.
+- **Sounds.** Steel slams (soft with Calm scares), a motor whine, a held tone.
+- **Clue.** `evidence_still`: "A camera picture from inside the computer. Someone in a yellow raincoat, walking away. The date on it is today."
+
+### Door 058: End Over End (puzzle, 3-4 min)
+- **Memory.** Her long wooden block would not be carried, only tipped end over end into the toy box.
+- **Room.** A floor of squares over the dark, a tall block as long as two squares, and a square hole.
+- **Puzzle: rolling block.** Four big arrows tip the block over. It lies flat over two squares or stands on one. Get it to drop into the hole standing up. Tipping off the edge puts it back at the start.
+- **Rules.** `rolling_block.gd`, `data/rolling_block.json`. A search gives a shortest answer of about 10 tips.
+- **Journal.** "Stand the block in the hole." Hint: "It only goes in standing up." Hint: "Watch which way it is lying before you tip it."
+- **E.V.A.** "It will fit if it stands up." *Leaves out:* that she has watched you do this before.
+- **Sounds.** Wood thump, a long drop, a lid.
+
+### Door 059: The Last File (story, 2 min)
+- **Memory.** At bedtime she asked, "If I am gone a long time, will you remember me?"
+- **Room.** A huge empty store, row after row of grey blocks. One small block is still solid.
+- **Do.** Walk to it and press it. Her voice asks the question. Then the way up the tower opens.
+- **Journal.** "Find the one file left." "Play it."
+- **E.V.A.** "You do not have to go up. You always do." *Leaves out:* how many times.
+- **Sounds.** A very quiet hum, the child's voice (`"child": true`), a lift.
+- **Clue.** `evidence_delete_log`: "Delete list. Everything about Mara. Removed by: Administrator. Reason: you asked me to."
+
+### Door 060: The Administrator (final challenge, 6-10 min)
+- **Memory.** Catch me. She ran round the kitchen at bedtime and he pushed chairs into her way until there was nowhere left to go.
+- **Room.** The top of the tower: a round floor of big square tiles under the lens. The Administrator is a small red light that stands on a tile.
+- **Puzzle: delete tiles to trap him.** Tap a tile to delete it (not his own tile, and not a way out). Then he steps one tile (up, down, left or right) toward the nearest way out, which are lit squares at the edge. Delete tiles until he has no path to any way out. If he reaches one, that stage starts again. **Undo** takes back one turn. His next step is shown as a faint arrow, so nothing is hidden.
+  - Stage 1: 5 by 5, two ways out, a few tiles already gone. Fewest deletes: 3.
+  - Stage 2: 6 by 6, three ways out. Fewest: 4.
+  - Stage 3: 7 by 7, four ways out. Fewest: 5.
+- **Rules.** `tile_trap.gd`, `data/tile_trap.json`. His step is always the same for the same board (ties go up, right, down, left). Each layout is found by a search tool and stored with one winning answer; the test plays it, and a search checks there is no shorter one. A counter shows deletes used and the fewest possible, but any trap wins. Finished stages are saved.
+- **The reveal (cannot be missed).**
+  1. The light stops. A login box fills the middle of the room: **"ADMINISTRATOR. PASSWORD?"**
+  2. There is one button: **"Use my password"**. Pressing it types `MARA7`, one letter at a time, the word the player made at Door 001.
+  3. The box says **"Welcome back, Administrator."** The lens turns away from the player for the first time.
+  4. `evidence_administrator` opens as a document and must be closed to go on: "ADMINISTRATOR. Made by: Elias Voss. My job: keep you from remembering. Times I have done it: 11. You asked me every time."
+  5. The Administrator: "I will stop if you tell me to. You never have." E.V.A.: "Now you know why I did not tell you."
+  6. The player walks to the open door. `door_061_open` and `world3_complete` are set, it saves, and the card shows. A replay from Doors plays the reveal and skips the card.
+- **Journal.** "Stop the Administrator (1 of 3)." "(2 of 3)." "(3 of 3)." "Sign in." "Walk to the open door." Hints: "Delete a tile and he takes one step." "Block the far end of his path, not the tile right in front of him." "Close the ways out one at a time, starting with the nearest."
+- **E.V.A.** Before: "He was made to keep you out. He is very good at it." *Leaves out:* who made him.
+- **Sounds.** A tile dropping away, his soft step, a lock releasing, keys typing, a long low power-down.
+
+---
+
+## Puzzle kinds
+
+| New kind | Door | Closest old one, and why it differs |
+|---|---|---|
+| Two walkers, one mirrored | 042 | 020: no cameras; one press moves two pieces |
+| Jump and remove | 044 | 023: pieces jump and disappear, nothing slides |
+| Colour flood | 046 | 022: spreading colour, not flipping neighbours |
+| Placing watchers | 048 | 040: nothing bounces; you cover a whole floor |
+| Pick the fake moving scene | 050 | 038: one impossible scene, not details that differ between two pictures |
+| Fill a gap with copied shapes | 052 | 026: identical shapes fitted by outline, no picture |
+| Turning blocks | 054 | 002: beads travel; nothing is connected |
+| Follow the real one | 056 | 012: watch it move, no pairs to remember |
+| Rolling block | 058 | 030: you steer a block that changes shape on the floor |
+| Delete tiles to trap him | 060 | 020: the player does not move; you shape the floor against him |
+
+## Evidence
+
+Nine pieces: 041, 045, 047, 051, 053, 055, 057, 059, 060. Only 060's is needed to go on. All count toward ending D.
+
+## Build order
+
+1. **The bridge:** `worlds.json`, the empty prison with its landing and Door 041's cell, the third Doors tab, `replay.json`, the World 3 card, the new test suite, `bridge` and `shared` updated. Run `bridge`, `shared`, then `world=1` and `world=2` once. Commit.
+2. **Ring 1 shell and Doors 041-045**, one commit each with its sounds, voice line, pictures and `world=3 only=N`.
+3. **Ring 2 (046-050)**, **ring 3 (051-055)**, then **ring 4 (056-059)**, the same way. Run `world=3` after each ring.
+4. **Door 060** in two commits: the three stages, then the reveal and card. Run `world=3`, `bridge`, then everything.
+
+After each door add an "as built" note here and update `CLAUDE.md`.
+
+## Decisions
+
+| Question | Decision |
+|---|---|
+| Is the password typed by hand? | **No.** One button. No keyboard step, and the reveal cannot be got wrong. |
+| Does the Administrator have a body? | **No.** A lens, a red light and a voice. |
+| Is he destroyed? | **No.** He is part of Voss and stays running. Worlds 4 and 5 may use him. |
+| Is there a story reason Mara's game uses the word "Administrator"? | It was her game (Door 055). The program took its name from it. |
+| Can the player lose at Door 060? | **No.** A stage starts again, finished stages stay. |
+| New save format? | **No.** Flags, items and clues are enough. |
