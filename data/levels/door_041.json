@@ -1,0 +1,6 @@
+{"id": 41, "title": "Switch On", "world": 3, "difficulty": "Story", "complete": "flag:door_042_open",
+ "objectives": [
+  {"text": "Walk to the first cell door", "done": "flag:door_041_near", "hint": "The shut door with the lit lamp, left of the tower. It has the number 041 over it."},
+  {"text": "Press the big button", "done": "flag:switched_on", "hint": "Tap the cell door to open it and go in. The big round button is on the desk, in front of the screen."},
+  {"text": "Go back out to the ring", "done": "flag:door_042_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}

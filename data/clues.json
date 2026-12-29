@@ -52,5 +52,6 @@
   "evidence_two_walls": {"title": "A slip in the corner", "kind": "note", "evidence": true, "world": 2, "text": "Pinned to the corner of the drawing, pressed very hard into the paper:\n\nmy city. mine."},
   "evidence_pinned": {"title": "The last one he pinned", "kind": "note", "evidence": true, "world": 2, "text": "A small yellow figure at a door. Under it, in careful capitals:\n\nFOR DADDY SO YOU WONT FORGET"},
   "evidence_archive": {"title": "The great sheet", "kind": "note", "evidence": true, "world": 2, "text": "The whole city, in crayon.\n\nThe landing. The courts, one above another. The boats. A tall man with a lamp, keeping the door.\n\nLow in a corner, very small: a door marked 001, seen from outside. Someone little is knocking.\n\nMY CITY.   MARA"},
+  "evidence_first_file": {"title": "The first saved picture", "kind": "note", "evidence": true, "world": 3, "text": "A picture saved on the computer.\n\nA sun with legs.\n\nSaved by: Mara, age 3"},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

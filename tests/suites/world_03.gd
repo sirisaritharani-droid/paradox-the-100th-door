@@ -8,21 +8,122 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
+	var doors := {41: _door_041}
 	if only > 0:
-		printerr("Door %d is not built yet" % only)
-		_failed += 1
+		if not doors.has(only):
+			printerr("Door %d is not built yet" % only)
+			_failed += 1
+			finish()
+			return
+		await doors[only].call()
 		finish()
 		return
 	await _test_scene()
 	await _test_arrival()
+	for n in doors:
+		await doors[n].call()
 	finish()
 
-## The real game as it stands on arriving in World 3: every door of Worlds 1 and 2 done, and gone on.
-func _progress_w3() -> void:
+## The real game as it stands on reaching door n of World 3: Worlds 1 and 2 done, gone on, and every World 3 door before n done.
+## Door 041 starts at the arrival spot, the others where a replay of them would.
+func _progress_w3(n := 41) -> void:
 	_progress_after_world2()
 	GameState.flags["world3_started"] = true
+	if n > 41:
+		GameState.flags["world3_arrived"] = true
+	for level in LevelManager.levels:
+		if level.id < 41 or level.id >= n:
+			continue
+		for o in level.objectives:
+			for part in o.done.split(","):
+				if part.begins_with("flag:"):
+					GameState.flags[part.trim_prefix("flag:")] = true
+		GameState.flags[level.complete.trim_prefix("flag:")] = true
 	var arrival: Array = Worlds.info(3).arrival
-	GameState.player_transform = arrival.duplicate()
+	GameState.player_transform = arrival.duplicate() if n == 41 else Replay.start_transform(n)
+
+## A point in a cell door's own frame (x along the ring wall, -z outward), as a world position.
+func _at(n: int, x: float, z: float, y := 0.0) -> Vector3:
+	return game.world.find_child("Cell%03d" % n, true, false).to_global(Vector3(x, y, z))
+
+func _walk_local(n: int, points: Array) -> void:
+	await walk(points.map(func(p):
+		var w := _at(n, p[0], p[1])
+		return [w.x, w.z]))
+
+func _level_checks(n: int) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(int(level.id) == n and level.objectives.size() == 3, "door %d has three objectives" % n)
+	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
+	check(Replay.info(n).get("world", 1) == 3 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
+	check(ResourceLoader.exists("res://assets/audio/voice/eva_%03d.ogg" % n), "door %d has its E.V.A. recording" % n)
+
+## Opens the cell door from the ring, then goes down the passage into the room.
+func _go_in(n: int) -> void:
+	await _walk_local(n, [[0.0, 1.5]])
+	await use(_at(n, 0.0, 0.0, 1.6), "Open Door %03d" % n)
+	await _frames(120)
+	check(GameState.has_flag("door_%03d_entered" % n), "the cell door slides down")
+	await _walk_local(n, [[0.0, -0.6], [0.0, -7.5], [2.5, -7.5], [5.0, -7.5]])
+
+## Back out to the ring, which is what finishes the door.
+func _go_out(n: int) -> void:
+	await _walk_local(n, [[5.0, -7.5], [0.0, -7.5], [0.0, -0.6], [0.0, 1.6]])
+	await _frames(5)
+	check(GameState.has_flag("door_%03d_open" % (n + 1)), "back out on the ring, the next door opens")
+	var eye: MeshInstance3D = game.world.find_child("Cell%03d" % (n + 1), true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("prison_lamp_on.tres"), "and its lamp lights")
+
+## After door n is done: it was saved, and a replay of it starts fresh and can be left without harm.
+func _after_door(n: int, solved_flag: String) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(GameState.check(level.complete), "door %d is complete" % n)
+	Narrative.clear()
+	game.free()
+	var real := GameState.flags.duplicate()
+	SaveManager.new_game()
+	check(SaveManager.load_game() and GameState.has_flag(solved_flag) and GameState.check(level.complete), "door %d is saved" % n)
+	Replay.start(n, null, false)
+	check(Replay.active and not GameState.has_flag(solved_flag) and not GameState.check(level.complete) and Worlds.current() == 3, "a replay of door %d starts fresh in World 3" % n)
+	await _start()
+	await _frames(10)
+	check(game.world.name == "Prison" and LevelManager.current_level().get("id") == n, "and loads the prison at door %d" % n)
+	check(LevelManager.current_objective().text == level.objectives[0].text, "with the first objective")
+	Narrative.clear()
+	game.free()
+	Replay.leave(false)
+	check(GameState.flags.keys() == real.keys(), "leaving the replay puts everything back")
+	Replay.headless = false
+	Replay.finish_delay = 6.0
+
+# --- the doors ---------------------------------------------------------------------------------------------------------
+
+func _door_041() -> void:
+	_level_checks(41)
+	_progress_w3(41)
+	GameState.flags["world3_arrived"] = true
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_objective().text == "Walk to the first cell door", "the first thing to do is walk to the cell")
+	var room: Node3D = game.world.get_node("Room041_SwitchOn")
+	await _walk_local(41, [[0.0, 1.5]])
+	check(GameState.has_flag("door_041_near") and not room.visible, "coming up to the door counts, and the room is not shown yet")
+	await _go_in(41)
+	var computer: SwitchRoom = room.get_node("SwitchRoom")
+	var environment: Environment = game.world.environment
+	check(room.visible and environment.ambient_light_energy < 0.4, "a dark room")
+	check(not computer.get_node("Drawing").visible and computer.lamp.light_energy < 0.2, "with the computer asleep")
+	await _walk_local(41, [[9.3, -6.6]])
+	await use(_at(41, 10.42, -6.5, 0.98), "Press the big button")
+	check(GameState.has_flag("switched_on"), "the button is pressed")
+	check(await _until(func(): return computer.lamp.light_energy > 1.3 and computer.get_node("Drawing").visible, 8.0), "the screen wakes, then the lamps")
+	check(computer.get_node("Strips").visible and game.world.get_node("Ring1_Saved/Wake").visible, "and the ring outside")
+	await _walk_local(41, [[9.3, -7.5]])
+	await use(_at(41, 10.83, -7.5, 2.0), "Look at the picture")
+	check("evidence_first_file" in Journal.found, "the first saved picture is evidence")
+	game.document_view.close()
+	await _go_out(41)
+	await _after_door(41, "switched_on")
 
 func _test_scene() -> void:
 	_progress_w3()
@@ -32,7 +133,7 @@ func _test_scene() -> void:
 	var arrival: Array = Worlds.info(3).arrival
 	check(Worlds.current() == 3 and world.name == "Prison", "World 3 loads from its flags")
 	check(player.global_position.distance_to(Vector3(arrival[0], arrival[1], arrival[2])) < 0.3, "the player is at the arrival spot")
-	check(LevelManager.current_level().is_empty(), "no door of World 3 is built yet, so there is no objective")
+	check(LevelManager.current_level().get("id") == 41, "the current door is 41")
 	for n in range(41, 61):
 		var cell: Node = world.find_child("Cell%03d" % n, true, false)
 		check(cell != null and cell.has_node("Eye") and int(cell.get_node("Eye").get_meta("number")) == n, "cell %d has its door and lamp" % n)

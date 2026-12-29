@@ -127,6 +127,12 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** A button clunk, a rising hum, a soft startup chime.
 - **Clue.** `evidence_first_file`: "A picture saved on the computer. A sun with legs. Saved by: Mara, age 3."
 
+### Door 041 as built
+- The cell door slides into the floor when tapped. Behind it a short passage goes out and turns right, so the room is never seen first. All built cells work this way (`CellDoor`, `cell_room()` in `tools/prison_kit.gd`, `ROOMS` in `world_03.gd`).
+- Coming within 3 m of the door counts as "Walk to the first cell door" (`door_041_near`). The third objective, "Go back out to the ring", finishes the door.
+- The room is dark until the button is pressed. Then the screen wakes, then the lamps, then lines on the ring's floor. The picture is looked at by tapping the screen.
+- Scripts `switch_room.gd`, `switch_button.gd`, `screen_picture.gd`. Sounds `cell_open`, `button_clunk`, `hum_rise`, `startup_chime`, `bed_switch`.
+
 ### Door 042: Copycat (puzzle, 3-4 min)
 - **Memory.** She copied him: how he sat, how he held his cup.
 - **Room.** Two floors side by side behind a glass wall. You work the left one; a plain white copy stands on the right.

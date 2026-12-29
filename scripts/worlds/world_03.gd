@@ -4,10 +4,19 @@ extends Node3D
 
 signal finished
 
+## The rooms behind the cell doors. "solved" is the flag that says it is done: coming back out to the ring then finishes the door.
+## "dark" is how dark the room is before and after that (0 the usual light, 1 none); "eva" is said on the way in.
+const ROOMS := {
+	41: {"node": "Room041_SwitchOn", "solved": "switched_on", "dark": [0.93, 0.35]},
+}
+const ROOM_RECT := [-4.0, 14.0, -13.0, 3.0]     ## a room's passage and floor in its door's frame (x from, x to, z from, z to)
+
 @onready var environment: Environment = $WorldEnvironment.environment
 var player: Player
 var _autosave := {}
 var _eyes: Array = []     ## the lamp over each cell door: lit once that door is open
+var _usual := 0.0          ## the usual ambient light
+var _dark := 0.0
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
@@ -16,6 +25,7 @@ func _ready() -> void:
 	EventBus.flag_set.connect(_on_flag)
 	EventBus.settings_changed.connect(func(): Settings.apply_environment(environment))
 	Settings.apply_environment(environment)
+	_usual = environment.ambient_light_energy
 	Audio.ambience("prison_hum", -12.0, 4.0)
 	# World 3 saves whenever a flag that any of its doors asks for is set, so a new door cannot forget to.
 	for level in LevelManager.levels:
@@ -52,6 +62,38 @@ func _process(delta: float) -> void:
 	var lens: Node3D = $Tower/Lens
 	var to := Basis.looking_at(player.global_position - lens.global_position, Vector3.UP, true)
 	lens.basis = lens.basis.slerp(to, 1.0 - exp(-delta * 0.6)).orthonormalized()
+
+func _physics_process(delta: float) -> void:
+	var first: Node3D = $Ring1_Saved/Cell041
+	if not GameState.has_flag("door_041_near") and GameState.has_flag("door_041_open") and player.global_position.distance_to(first.global_position) < 3.0:
+		GameState.set_flag("door_041_near")
+	var want := 0.0
+	for n in ROOMS:
+		want = maxf(want, _room(n, ROOMS[n]))
+	_dark = move_toward(_dark, want, delta * 1.2)
+	environment.ambient_light_energy = lerpf(_usual, 0.02, _dark)
+	$Ring1_Saved/Wake.visible = GameState.has_flag("switched_on")
+
+## A room is only drawn once its door is open and the player is at it or in it. Going back out with it done finishes the door.
+## Gives back how dark the player's place should be.
+func _room(n: int, data: Dictionary) -> float:
+	var room: Node3D = get_node(data.node)
+	var at := room.to_local(player.global_position)     # x along the ring wall, -z outward
+	var rect: Array = data.get("rect", ROOM_RECT)
+	var near: bool = at.x > rect[0] and at.x < rect[1] and at.z > rect[2] and at.z < rect[3]
+	var entered := GameState.has_flag("door_%03d_entered" % n)
+	room.visible = entered and near
+	if not entered or not near:
+		return 0.0
+	if data.has("eva") and at.x > 4.2 and not GameState.has_flag(data.eva + "_said"):
+		GameState.set_flag(data.eva + "_said")
+		Narrative.say(data.eva)
+	var done := GameState.has_flag(data.solved)
+	if done and at.z > 0.6 and absf(at.x) < 3.0:
+		GameState.set_flag("door_%03d_open" % (n + 1))
+	if at.z > -1.0:
+		return 0.0
+	return data.dark[1 if done else 0]
 
 func _on_flag(flag: String) -> void:
 	_light_eyes()

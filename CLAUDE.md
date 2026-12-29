@@ -1,8 +1,8 @@
 # PARADOX: The 100th Door
 
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md` and is complete: its scene, the way into it, Doors 021-040 and its end card are built.
-World 3 (doors 041-060) is planned in `docs/level_design_world3.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests); none of its doors are yet.
-Doors 001-040 are playable.
+World 3 (doors 041-060) is planned in `docs/level_design_world3.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests), and Door 041.
+Doors 001-041 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 
@@ -13,7 +13,7 @@ godot --headless --path . --import                    # after adding or changing
 godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a full playthrough (about 9 min)
 godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
 godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-040 so far)
-godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (the scene and the arrival so far)
+godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (`only=41` for one door)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 25 min)

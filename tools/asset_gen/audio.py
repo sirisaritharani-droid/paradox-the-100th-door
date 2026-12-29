@@ -306,6 +306,14 @@ d=3.4;t=T(d);save('sfx/long_exhale',verb(bp(nz(d),180,1400)*np.minimum(t/.5,1)*n
 d=14.;t=T(d);ph=sum(tone(55*h,d)/h**1.6 for h in(1,2,3,4))*.22*(.85+.15*np.sin(2*np.pi*t/7))+bp(nz(d),200,900)*.07
 ph+=mixat(d,(2.3,bp(nz(.02),2000,6000)*env(.02,.001,200)*.12),(6.9,bp(nz(.02),2500,7000)*env(.02,.001,220)*.09),(11.2,tone(880,.12,30)*.03))
 save('ambient/prison_hum',loop(ph,1.5),.3,0)
+# World 3, the cells: a steel door sliding into the floor
+d=1.7;t=T(d);save('sfx/cell_open',verb(mixat(d,(0,bp(nz(1.5),120,1500)*np.sin(np.pi*T(1.5)/1.5)*(.7+.3*np.sin(2*np.pi*31*T(1.5)))),(.02,clang([190,310],.12,30)*.35),(1.45,clang([95,160],.2,18)*.6)),.2)[:len(t)],.5)
+# Door 041: one big button, a machine waking, and its three notes. The bed is a sleeping machine
+save('sfx/button_clunk',verb(mixat(.4,(0,bp(nz(.05),300,2500)*env(.05,.001,90)),(.005,tone(96,.3,18)*.9),(.13,bp(nz(.04),500,3000)*env(.04,.001,110)*.5)),.1),.6)
+d=2.6;t=T(d);save('sfx/hum_rise',verb(sum(np.sin(2*np.pi*np.cumsum(f*(40+t*55))/SR)/h for h,f in ((1,1),(2,2),(3,3)))*np.minimum(t/1.8,1)*np.minimum((d-t)/.4,1)+bp(nz(d),800,4000)*.05*t/d,.2)[:len(t)],.4)
+save('sfx/startup_chime',verb(mixat(1.8,(0,tone(392,1.4,3)),(.16,tone(587.3,1.4,3)),(.34,tone(784,1.4,2.6))),.3),.45)
+d=12.;t=T(d);bed=bp(nz(d),60,200)*.14+.02*tone(110,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,(4.2,bp(nz(.02),2000,5000)*env(.02,.001,200)*.06))
+save('ambient/bed_switch',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

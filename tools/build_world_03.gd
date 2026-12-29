@@ -7,6 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
+const BUILT := [41]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -45,6 +46,7 @@ func _world() -> void:
 	_tower(group(root, "Tower"))
 	for i in RINGS.size():
 		_ring(group(root, RINGS[i], Vector3(0, RING_H * i, 0)), i)
+	_room_041()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
 	var spawn := Marker3D.new()
@@ -60,6 +62,10 @@ func _ring(r: Node3D, i: int) -> void:
 		floor_disc(r, RADIUS + 0.3, "prison_floor")
 		for radius in [6.0, 11.0]:
 			arc(r, "FloorLine", 0.0, 360.0, 48, radius, 0.006, 0.012, 0.06, "prison_teal")
+		var wake := group(r, "Wake")
+		for n in 5:
+			var deg := FIRST_DOOR_AT + 72.0 * n
+			box(wake, "Ray", Vector3(0.07, 0.012, 12.6), around(deg, 9.0, 0.007), "prison_white", 0.003, Vector3(0, -deg, 0))
 	else:
 		var mid := RADIUS - WALK * 0.5
 		for k in 40:
@@ -73,7 +79,8 @@ func _ring(r: Node3D, i: int) -> void:
 			box(r, "Post", Vector3(0.08, 1.0, 0.08), around(k * 18.0, RADIUS - WALK, 0.5), "prison_steel", 0.01)
 	for n in 5:
 		var deg := FIRST_DOOR_AT + 72.0 * n
-		cell(r, 41 + i * 5 + n, deg, ground)
+		var number := 41 + i * 5 + n
+		cell(r, number, deg, ground, number in BUILT)
 		var half := rad_to_deg(atan(DOOR_HALF / RADIUS))
 		arc(r, "Wall", deg + half, deg + 72.0 - half, 6, RADIUS + 0.1, RING_H * 0.5 - 0.1, RING_H, 0.3, "prison_wall", ground)
 		arc(r, "Above", deg - half, deg + half, 1, RADIUS + 0.1, (RING_H + 3.9) * 0.5, RING_H - 3.9, 0.3, "prison_wall")
@@ -100,6 +107,64 @@ func _chair(at: Node, deg: float) -> void:
 	box(c, "Back", Vector3(0.6, 0.7, 0.08), Vector3(0, 0.9, -0.26), "prison_ghost", 0.02)
 	for x in [-0.24, 0.24]:
 		box(c, "Leg", Vector3(0.08, 0.55, 0.5), Vector3(x, 0.275, 0), "prison_ghost", 0.01)
+
+## Where the cell of door n is, in degrees round its ring.
+func _deg(n: int) -> float:
+	return FIRST_DOOR_AT + 72.0 * ((n - 41) % 5)
+
+## A room behind a cell door of ring 1, with its own quiet bed of sound.
+func _room(n: int, node_name: String, width: float, depth: float, ambience: String) -> Node3D:
+	var r := cell_room(root, node_name, _deg(n), width, depth)
+	var turn := Transform3D(Basis(Vector3.UP, deg_to_rad(-_deg(n))), r.position)
+	var bed: RoomAmbience = put(r, RoomAmbience.new(), "Ambience")
+	bed.sound = ambience
+	bed.inside = turn * AABB(Vector3(3.75, -0.5, -7.5 - depth * 0.5), Vector3(width, 4.0, depth))
+	bed.loudness = -16.0
+	return r
+
+## Door 041: a child's chair and a very big computer, asleep.
+func _room_041() -> void:
+	var r := _room(41, "Room041_SwitchOn", 8.0, 8.0, "bed_switch")
+	var room: Node3D = put(r, SwitchRoom.new(), "SwitchRoom")
+	block(room, "Desk", Vector3(1.4, 0.85, 3.4), Vector3(10.9, 0.425, -7.5), "prison_steel")
+	box(room, "Neck", Vector3(0.4, 0.4, 0.9), Vector3(11.15, 1.05, -7.5), "prison_door", 0.04)
+	block(room, "Monitor", Vector3(0.55, 1.95, 2.8), Vector3(11.15, 2.15, -7.5), "prison_ghost")
+	box(room, "Screen", Vector3(0.04, 1.55, 2.3), Vector3(10.86, 2.18, -7.5), "prison_dark", 0.005)
+	block(room, "Tower", Vector3(0.9, 1.5, 0.6), Vector3(11.0, 0.75, -10.1), "prison_ghost")
+	for i in 14:
+		for j in 3:
+			box(room, "Key", Vector3(0.09, 0.04, 0.09), Vector3(10.45 + 0.12 * j, 0.87, -8.75 + 0.12 * i), "prison_ghost", 0.008)
+	var button: Node3D = interactive(room, SwitchButton.new(), "Button", {}, Vector3(10.42, 0.85, -6.5))
+	lathe(button, "Ring", [Vector2(0.24, 0.0), Vector2(0.22, 0.06), Vector2(0.001, 0.061)], "prison_door")
+	var cap := group(button, "Cap")
+	lathe(cap, "Top", [Vector2(0.17, 0.05), Vector2(0.15, 0.13), Vector2(0.001, 0.155)], "prison_lens")
+	solid(button, Vector3(0.5, 0.2, 0.5), Vector3(0, 0.1, 0))
+	# her drawing: a sun with two legs, on the glass
+	var picture: Node3D = interactive(room, ScreenPicture.new(), "Drawing", {"clue": "evidence_first_file", "prompt": "Look at the picture"}, Vector3(10.825, 2.3, -7.5))
+	for i in 12:
+		var t0 := TAU * i / 12.0
+		var t1 := TAU * (i + 1) / 12.0
+		var wob := 0.3 + 0.02 * sin(i * 2.3)
+		var wob2 := 0.3 + 0.02 * sin((i + 1) * 2.3)
+		crayon(picture, Vector3(0, sin(t0), cos(t0)) * wob, Vector3(0, sin(t1), cos(t1)) * wob2)
+		if sin(t0) > -0.6:
+			crayon(picture, Vector3(0, sin(t0), cos(t0)) * 0.37, Vector3(0, sin(t0 + 0.08), cos(t0 + 0.08)) * 0.52)
+	for z in [-0.12, 0.11]:
+		crayon(picture, Vector3(0, -0.3, z), Vector3(0, -0.66, z * 1.4))
+		crayon(picture, Vector3(0, -0.66, z * 1.4), Vector3(0, -0.66, z * 2.4))
+	solid(picture, Vector3(0.04, 1.3, 1.5), Vector3(0.01, -0.1, 0))
+	# the child's chair
+	var chair := group(room, "Chair", Vector3(9.5, 0, -5.7), 20.0)
+	box(chair, "Seat", Vector3(0.42, 0.06, 0.42), Vector3(0, 0.34, 0), "prison_ghost", 0.02)
+	box(chair, "Back", Vector3(0.06, 0.42, 0.42), Vector3(-0.19, 0.56, 0), "prison_ghost", 0.02)
+	for x in [-0.17, 0.17]:
+		for z in [-0.17, 0.17]:
+			box(chair, "Leg", Vector3(0.05, 0.34, 0.05), Vector3(x, 0.17, z), "prison_ghost", 0.01)
+	solid(chair, Vector3(0.46, 0.8, 0.46), Vector3(0, 0.4, 0))
+	var strips := group(room, "Strips")
+	for z in [-11.3, -3.7]:
+		box(strips, "Strip", Vector3(7.4, 0.06, 0.05), Vector3(7.75, 2.9, z), "prison_teal", 0.005)
+	box(strips, "Strip", Vector3(0.05, 0.06, 7.4), Vector3(11.55, 3.5, -7.5), "prison_teal", 0.005)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:
