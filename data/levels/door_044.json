@@ -1,0 +1,6 @@
+{"id": 44, "title": "Tidy Up", "world": 3, "difficulty": "Easy", "complete": "flag:door_045_open",
+ "objectives": [
+  {"text": "Open Door 044", "done": "flag:door_044_entered", "hint": "The next cell door with a lit lamp, round the ring. Tap it."},
+  {"text": "Leave only one toy", "done": "flag:toys_tidied", "hint": "A toy can only jump over a neighbour into an empty square. Tap a toy, then a lit square. If you get stuck, press Undo."},
+  {"text": "Come back out to the ring", "done": "flag:door_045_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}

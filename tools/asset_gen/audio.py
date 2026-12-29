@@ -325,6 +325,11 @@ save('sfx/feed_step',verb(bp(nz(.22),60,320)*env(.22,.006,30),.3),.4)
 d=.9;t=T(d);save('sfx/screen_off',verb(np.sin(2*np.pi*np.cumsum(900*np.exp(-5*t)+40)/SR)*np.exp(-3*t)+mixat(d,(0,bp(nz(.03),800,4000)*env(.03,.001,120))),.25),.4)
 d=12.;t=T(d);bed=bp(nz(d),2500,6000)*.018*(.6+.4*np.sin(2*np.pi*t/4))+bp(nz(d),45,130)*.13+.012*tone(61.7,d)
 save('ambient/bed_feed',loop(bed,1.5),.2,0)
+# Door 044: a wooden hop, a drop into a tin bin, and a bed like a quiet playroom
+save('sfx/toy_hop',mixat(.3,(0,bp(nz(.04),700,3500)*env(.04,.001,120)),(0,tone(330,.12,40)*.6),(.12,bp(nz(.05),500,2500)*env(.05,.001,90)*.7),(.12,tone(250,.14,35)*.5)),.5)
+save('sfx/bin_drop',verb(mixat(.7,(0,clang([410,980,1630,2250],.5,11)),(0,bp(nz(.05),1000,6000)*env(.05,.001,90)*.5),(.14,clang([430,1010],.2,22)*.35)),.2),.45)
+d=12.;t=T(d);bed=bp(nz(d),80,260)*.12+.012*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,(3.1,tone(523,.8,5)*.02),(8.4,tone(440,.8,5)*.018))
+save('ambient/bed_tidy',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

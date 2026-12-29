@@ -23,6 +23,8 @@ func make_prison_materials() -> void:
 		m.roughness = plain[id][2]
 		ResourceSaver.save(m, MAT + id + ".tres")
 	var glows := {"prison_teal": [Color(0.30, 0.82, 0.78), 1.6], "prison_white": [Color(0.82, 0.90, 1.0), 2.0],
+		"prison_paint_blue": [Color(0.16, 0.36, 0.95), 0.8], "prison_paint_green": [Color(0.14, 0.72, 0.36), 0.7],
+		"prison_paint_pink": [Color(0.95, 0.34, 0.66), 0.8],
 		"prison_lens": [Color(0.55, 0.06, 0.08), 2.2], "prison_lamp_on": [Color(0.55, 0.95, 0.92), 3.0]}
 	for id in glows:
 		var m := StandardMaterial3D.new()

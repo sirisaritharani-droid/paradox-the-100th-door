@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -295,3 +295,65 @@ func _door_043() -> void:
 	var eye: MeshInstance3D = game.world.find_child("Cell044", true, false).get_node("Eye")
 	check(eye.material_override.resource_path.ends_with("prison_lamp_on.tres"), "and its lamp lights")
 	await _after_door(43, "feed_passed")
+
+func _door_044() -> void:
+	# the rules
+	var p := JumpBoard.new()
+	check(p.left() == 4 and not p.solved() and p.par() == 3 and p.solution().size() == 3, "four toys, three jumps")
+	check(p.jump(0, p.at[0]) == -1 and not p.undo(), "a toy cannot jump where it stands, and there is nothing to undo")
+	var orders := []
+	_jump_orders(p, [], orders)
+	check(orders.size() >= 2, "at least two different orders win (%d)" % orders.size())
+	var step: Array = p.solution()[0]
+	p.jump(step[0], step[1])
+	check(p.left() == 3 and p.undo() and p.at == p.start, "Undo takes back one jump")
+
+	_level_checks(44)
+	_progress_w3(44)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 44, "the current door is 44")
+	await _go_in(44)
+	var room: JumpRoom = game.world.find_child("JumpRoom", true, false)
+	await _frames(20)
+	check(GameState.has_flag("eva_044_said"), "E.V.A. speaks in the room")
+	await _walk_local(44, [[6.85, -7.5]])
+	var tap := func(cell: Vector2i, expected: String):
+		await use(room.square(cell).global_position + Vector3.UP * 0.01, expected)
+		await _frames(45)
+	var button := func(n: String, expected: String):
+		await use(room.get_node(n).global_position + Vector3.UP * 0.05, expected)
+		await _frames(45)
+	var jump := func(move: Array):
+		await tap.call(room.puzzle.at[move[0]], "Pick up the %s" % JumpRoom.NAMES[move[0]])
+		check(room.square(move[1]).get_node("Glow").visible, "the square it can reach lights up")
+		await tap.call(move[1], "Jump here")
+	await jump.call(room.puzzle.solution()[0])
+	check(room.puzzle.left() == 3, "one toy is in the bin")
+	await button.call("Press_undo", "Undo")
+	check(room.puzzle.left() == 4, "Undo brings it back")
+	await jump.call(room.puzzle.solution()[0])
+	await button.call("Press_again", "Start again")
+	check(room.puzzle.at == room.puzzle.start, "Start again puts all four back")
+	# every square can be tapped from where the player stands
+	for i in 4:
+		var cell: Vector2i = room.puzzle.at[i]
+		await tap.call(cell, "Pick up the")
+		await tap.call(cell, "Put it down")
+	while not room.puzzle.solved():
+		await jump.call(room.puzzle.solution()[0])
+	check(GameState.has_flag("toys_tidied"), "one toy is left")
+	check(room.get_node("Press_undo").prompt_text() == "", "and the buttons rest")
+	await _go_out(44)
+	await _after_door(44, "toys_tidied")
+
+## Every different run of jumps that wins.
+func _jump_orders(p: JumpBoard, so_far: Array, out: Array) -> void:
+	if p.solved():
+		out.append(so_far)
+		return
+	for toy in p.at.size():
+		for to in p.targets(toy):
+			p.jump(toy, to)
+			_jump_orders(p, so_far + [[toy, to]], out)
+			p.undo()

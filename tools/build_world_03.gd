@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -49,6 +49,7 @@ func _world() -> void:
 	_room_041()
 	_room_042()
 	_room_043()
+	_room_044()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
 	var spawn := Marker3D.new()
@@ -277,6 +278,55 @@ func _figure(f: Node3D, tall: float, material: String, thin: bool) -> void:
 		for k in [-1.0, 1.0]:
 			var arm := group(f, "Arm" if k > 0.0 else "OtherArm", Vector3(k * half, tall * 0.28, 0.004))
 			box(arm, "Upper", Vector3(tall * 0.05, tall * 0.5, 0.006), Vector3(k * tall * 0.025, -tall * 0.25, 0), material, 0.002)
+
+## A stand with a big button, its word on top. The player faces +x.
+func _button(room: Node3D, node_name: String, what: String, word: String, prompt: String, solved: String, pos: Vector3, cap: String) -> void:
+	block(room, "Stand", Vector3(0.3, pos.y, 0.3), Vector3(pos.x, pos.y * 0.5, pos.z), "prison_door")
+	var button: Node3D = interactive(room, RoomButton.new(), node_name, {"what": what, "label": prompt, "solved": solved}, pos)
+	box(button, "Cap", Vector3(0.28, 0.07, 0.34), Vector3(0, 0.035, 0), cap, 0.02)
+	label(button, word, Vector3(0, 0.072, 0), Vector3(-90, -90, 0), 0.07, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
+	solid(button, Vector3(0.3, 0.1, 0.36), Vector3(0, 0.05, 0))
+
+## Door 044: a low play table, four toys, a tin bin, and Undo and Start again.
+func _room_044() -> void:
+	var r := _room(44, "Room044_TidyUp", 8.0, 8.0, "bed_tidy")
+	var room: Node3D = put(r, JumpRoom.new(), "JumpRoom")
+	var s: float = JumpRoom.SQUARE
+	var mid: Vector3 = JumpRoom.MIDDLE
+	block(room, "Table", Vector3(s * 4.0 + 0.1, mid.y - 0.02, s * 4.0 + 0.1), Vector3(mid.x, (mid.y - 0.02) * 0.5, mid.z), "prison_door")
+	for row in 4:
+		for column in 4:
+			var cell := Vector2i(column, row)
+			var sq: Node3D = interactive(room, JumpSquare.new(), "Square_%d_%d" % [column, row], {"cell": cell}, JumpRoom.spot(cell))
+			box(sq, "Tile", Vector3(s - 0.03, 0.016, s - 0.03), Vector3(0, -0.006, 0), "prison_steel" if (row + column) % 2 == 0 else "prison_wall", 0.004)
+			var glow := group(sq, "Glow")
+			for k in [-1.0, 1.0]:
+				box(glow, "Edge", Vector3(s - 0.04, 0.012, 0.025), Vector3(0, 0.008, k * (s * 0.5 - 0.035)), "prison_lamp_on", 0.003)
+				box(glow, "Edge", Vector3(0.025, 0.012, s - 0.04), Vector3(k * (s * 0.5 - 0.035), 0.008, 0), "prison_lamp_on", 0.003)
+			glow.visible = false
+			solid(sq, Vector3(s - 0.02, 0.03, s - 0.02), Vector3(0, 0.015, 0))
+	var rules := JumpBoard.new()
+	for i in 4:
+		var toy := group(room, "Toy%d" % i, JumpRoom.spot(rules.start[i]))
+		match i:
+			0:
+				var ball := SphereMesh.new()
+				ball.radius = 0.1
+				ball.height = 0.2
+				mesh(toy, "Ball", ball, "prison_paint_blue", Vector3(0, 0.1, 0))
+			1:
+				box(toy, "Block", Vector3(0.17, 0.17, 0.17), Vector3(0, 0.085, 0), "prison_paint_green", 0.02)
+			2:
+				lathe(toy, "Top", [Vector2(0.01, 0.0), Vector2(0.11, 0.1), Vector2(0.02, 0.14), Vector2(0.018, 0.2), Vector2(0.001, 0.205)], "prison_paint_pink")
+			3:
+				lathe(toy, "Drum", [Vector2(0.11, 0.0), Vector2(0.11, 0.13), Vector2(0.001, 0.131)], "prison_white")
+				lathe(toy, "Band", [Vector2(0.115, 0.04), Vector2(0.115, 0.08)], "prison_paint_blue")
+	var bin := group(room, "Bin", Vector3(mid.x, 0, mid.z - 1.7))
+	lathe(bin, "Tin", [Vector2(0.001, 0.02), Vector2(0.24, 0.02), Vector2(0.3, 0.5), Vector2(0.32, 0.52)], "prison_steel")
+	lathe(bin, "Inside", [Vector2(0.31, 0.52), Vector2(0.29, 0.5), Vector2(0.235, 0.04), Vector2(0.001, 0.04)], "prison_door")
+	solid(bin, Vector3(0.6, 0.5, 0.6), Vector3(0, 0.25, 0))
+	_button(room, "Press_undo", "undo", "UNDO", "Undo", JumpRoom.SOLVED, Vector3(7.35, 0.85, -6.35), "prison_ghost")
+	_button(room, "Press_again", "again", "AGAIN", "Start again", JumpRoom.SOLVED, Vector3(7.85, 0.85, -6.35), "prison_steel")
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

@@ -172,6 +172,12 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "Nothing in here is gone until the bin is emptied." *Leaves out:* that someone has been emptying it.
 - **Sounds.** A wooden hop, a drop into a tin bin.
 
+### Door 044 as built
+- The board is on a low play table, not the floor, so a finger or the crosshair can reach every square from one side.
+- Tap a toy, then a lit square. **Undo** and **Again** (start again) are two big buttons beside the table. The bin is on the other side.
+- The toys start at the cells in `data/jump_board.json`. There is no first jump that leads to a dead end, and several orders win.
+- Scripts `jump_board.gd`, `jump_room.gd`, `jump_square.gd`, `room_button.gd` (the big buttons, for any World 3 puzzle). Sounds `toy_hop`, `bin_drop`, `bed_tidy`.
+
 ### Door 045: Keep This One (story, 1-2 min)
 - **Memory.** She sang into his recorder. He said, "I will keep that one."
 - **Room.** A small cell with one grey block, the shape of a recorder, where something was deleted.
