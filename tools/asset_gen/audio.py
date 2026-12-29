@@ -302,6 +302,10 @@ d=2.4;t=T(d);save('sfx/crystal_chord',verb((clang([523.25,659.25,783.99],d,1.6)+
 # Door 040: a great sheet of paper turning, and a long soft breath let out
 d=1.1;t=T(d);save('sfx/paper_turn',verb(bp(nz(d),500,6000)*np.sin(np.pi*t/d)**2*(.55+.45*np.sin(2*np.pi*6*t*(1+t))),.25)[:len(t)],.4)
 d=3.4;t=T(d);save('sfx/long_exhale',verb(bp(nz(d),180,1400)*np.minimum(t/.5,1)*np.exp(-t*.9)*np.minimum((d-t)/.4,1),.3)[:len(t)],.4)
+# World 3: the digital prison. A low server hum, a soft fan, and now and then a small dry tick
+d=14.;t=T(d);ph=sum(tone(55*h,d)/h**1.6 for h in(1,2,3,4))*.22*(.85+.15*np.sin(2*np.pi*t/7))+bp(nz(d),200,900)*.07
+ph+=mixat(d,(2.3,bp(nz(.02),2000,6000)*env(.02,.001,200)*.12),(6.9,bp(nz(.02),2500,7000)*env(.02,.001,220)*.09),(11.2,tone(880,.12,30)*.03))
+save('ambient/prison_hum',loop(ph,1.5),.3,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

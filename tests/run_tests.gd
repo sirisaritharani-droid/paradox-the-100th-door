@@ -4,17 +4,19 @@ extends Node
 ##   godot --headless res://tests/run_tests.tscn -- world=1               World 1 only
 ##   godot --headless res://tests/run_tests.tscn -- world=1 only=14       one door, from the flags that lead to it
 ##   godot --headless res://tests/run_tests.tscn -- world=2 [only=27]     World 2 only
+##   godot --headless res://tests/run_tests.tscn -- world=3               World 3 only
 ##   godot --headless res://tests/run_tests.tscn -- shared                data lint, save format, menus and keys
 ##   godot --headless res://tests/run_tests.tscn -- bridge                the worlds meeting: replay, the end card, the Doors tabs
-## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, and 99 is the replay test.
+## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, and 99 is the replay test.
 
 const SUITES := {
 	"shared": "res://tests/suites/shared.gd",
 	"world_01": "res://tests/suites/world_01.gd",
 	"world_02": "res://tests/suites/world_02.gd",
+	"world_03": "res://tests/suites/world_03.gd",
 	"bridge": "res://tests/suites/bridge.gd",
 }
-const ORDER := ["shared", "world_01", "world_02", "bridge"]
+const ORDER := ["shared", "world_01", "world_02", "world_03", "bridge"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -34,7 +36,7 @@ func _ready() -> void:
 	if only == 99:
 		wanted = ["bridge"]
 	elif only > 0 and wanted.is_empty():
-		wanted = ["world_01" if only <= 20 else "world_02"]
+		wanted = ["world_%02d" % (1 + (only - 1) / 20)]
 	if wanted.is_empty():
 		wanted = ORDER.duplicate()
 	var passed := 0
@@ -43,9 +45,8 @@ func _ready() -> void:
 		if not name in wanted:
 			continue
 		if not ResourceLoader.exists(SUITES[name]):
-			if wanted.size() == 1 or name != "world_02":    # a suite that is not built yet is skipped in a full run only
-				printerr("no suite called %s" % name)
-				failed += 1
+			printerr("no suite called %s" % name)
+			failed += 1
 			continue
 		var suite: TestBase = load(SUITES[name]).new()
 		add_child(suite)

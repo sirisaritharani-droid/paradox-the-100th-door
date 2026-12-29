@@ -24,6 +24,21 @@
     0.0
    ],
    "missing_hint": "Something is still hidden in the ruins behind you. Look up."
+  },
+  "3": {
+   "title": "The Digital Prison",
+   "scene": "res://scenes/worlds/world_03_prison/prison.tscn",
+   "entry_flag": "world3_started",
+   "done_flag": "world3_complete",
+   "first_door": 41,
+   "last_door": 60,
+   "arrival": [
+    0.0,
+    0.02,
+    13.0,
+    0.0
+   ],
+   "missing_hint": "Something is still hidden in the cells behind you. Look at the screens."
   }
  }
 }

@@ -150,9 +150,6 @@ func _test_scene() -> void:
 	Narrative.clear()
 	game.free()
 
-func _is_yellow(c: Color) -> bool:
-	return c.s > 0.35 and c.v > 0.25 and c.h > 0.09 and c.h < 0.21
-
 func _court_height(n: int) -> float:
 	return 12.0 if n >= 36 else (8.0 if n >= 31 else (4.0 if n >= 26 else 0.0))
 
@@ -987,7 +984,7 @@ func _the_archive(room: GuardianRoom) -> void:
 	add_child(card)
 	await _frames(3)
 	var words := " | ".join(card.find_children("*", "Label", true, false).map(func(l): return l.text))
-	check(words.contains("World 2 is complete.") and words.contains("World 3 is coming") and words.contains("60 doors left") and words.contains("Evidence  "), "the card: %s" % words)
-	check(card.find_child("Cursor", true, false) != null and card.find_child("GoOn", true, false) == null, "a cursor at its edge, and no way on yet")
+	check(words.contains("World 2 is complete.") and words.contains("World 3   The Digital Prison") and words.contains("Evidence  "), "the card: %s" % words)
+	check(card.find_child("Cursor", true, false) != null and card.find_child("GoOn", true, false) is Button, "a cursor at its edge, and a way on to World 3")
 	card.free()
 	await _after_door(40, "world2_complete")

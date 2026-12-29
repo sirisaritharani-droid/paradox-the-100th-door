@@ -97,7 +97,7 @@ func _test_notes() -> void:
 	view.free()
 	SaveManager.new_game()
 
-## Every built door has a replay entry, in the order the doors are played, across both worlds.
+## Every built door has a replay entry, in the order the doors are played, across all the worlds.
 func _test_replay_data() -> void:
 	for level in LevelManager.levels:
 		var n := int(level.id)

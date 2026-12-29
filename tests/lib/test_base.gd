@@ -60,6 +60,9 @@ func check(ok: bool, what: String) -> void:
 		_failed += 1
 		printerr("FAIL  ", what)
 
+func _is_yellow(c: Color) -> bool:
+	return c.s > 0.35 and c.v > 0.25 and c.h > 0.09 and c.h < 0.21
+
 ## The real game, as it stands on reaching door n (every earlier door done, door n not opened yet).
 func _progress_at(n: int, pos := Vector3(0.0, 0.02, -37.0)) -> void:
 	SaveManager.new_game()
@@ -78,6 +81,22 @@ func _progress_at(n: int, pos := Vector3(0.0, 0.02, -37.0)) -> void:
 	Journal.found = ["note_password", "evidence_coat"]
 	GameState.play_time = 4321.0
 	GameState.player_transform = [pos.x, pos.y, pos.z, 1.57]
+
+## The real game with World 2 just finished and its end card not yet left. The flags are in the order a player sets them.
+func _progress_after_world2() -> void:
+	_progress_at(21)
+	for f in ["world1_complete", "world2_started", "world2_arrived"]:
+		GameState.flags[f] = true
+	for level in LevelManager.levels:
+		if Worlds.of_door(int(level.id)) != 2:
+			continue
+		for o in level.objectives:
+			for part in o.done.split(","):
+				if part.begins_with("flag:"):
+					GameState.flags[part.trim_prefix("flag:")] = true
+		GameState.flags[level.complete.trim_prefix("flag:")] = true
+	GameState.flags["world2_complete"] = true
+	Inventory.add("crayon_stub")
 
 func _test_data() -> void:
 	var flags := {}

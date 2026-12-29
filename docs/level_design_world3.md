@@ -355,6 +355,12 @@ Nine pieces: 041, 045, 047, 051, 053, 055, 057, 059, 060. Only 060's is needed t
 
 After each door add an "as built" note here and update `CLAUDE.md`.
 
+### Step 1 as built
+- The prison has the tower with its lens, ring 1 to walk on, rings 2 to 4 to look at, all twenty cell doors shut, and the arrival square. Door 041's lamp is lit. There is no door, room or lift yet, so there is no objective.
+- The rings above are cheap shells with no bodies, and are always drawn. Showing only the current ring waits until there is a lift.
+- The yellow and budget checks for the prison are in `tests/suites/world_03.gd`, not `shared`.
+- With no World 3 door built, the Doors screen opens on World 2 and the World 3 tab says "No doors here yet." A player's card says "All doors done" until Door 041 exists.
+
 ## Decisions
 
 | Question | Decision |

@@ -9,6 +9,7 @@ func run(only: int) -> void:
 	begin()
 	await _test_worlds()
 	await _test_replay()
+	await _test_third_world()
 	finish()
 
 func _test_replay() -> void:
@@ -149,8 +150,8 @@ func _test_replay() -> void:
 # --- the worlds meet --------------------------------------------------------------------------------------------------
 func _test_worlds() -> void:
 	SaveManager.new_game()
-	check(Worlds.ids() == [1, 2] and Worlds.exists(1) and Worlds.exists(2), "two worlds are listed and built")
-	check(Worlds.of_door(20) == 1 and Worlds.of_door(21) == 2 and Worlds.of_door(40) == 2, "doors belong to their world")
+	check(Worlds.ids() == [1, 2, 3] and Worlds.exists(1) and Worlds.exists(2) and Worlds.exists(3), "three worlds are listed and built")
+	check(Worlds.of_door(20) == 1 and Worlds.of_door(21) == 2 and Worlds.of_door(40) == 2 and Worlds.of_door(41) == 3 and Worlds.of_door(60) == 3, "doors belong to their world")
 	check(Worlds.current() == 1 and Worlds.card_pending() == 0, "a new game is in World 1 with no card due")
 	GameState.flags["world1_complete"] = true
 	check(Worlds.current() == 1 and Worlds.card_pending() == 1, "World 1 finished, not gone on: the end card is due (a save made on the card comes back to it)")
@@ -227,4 +228,69 @@ func _test_worlds() -> void:
 	check(t.size() == 4 and is_equal_approx(t[2], 3.0) and is_equal_approx(t[3], PI / 2.0), "a World 2 door can start a replay at its arch")
 	Replay._data.erase("99")
 	DirAccess.remove_absolute(SaveManager.path())
+	SaveManager.new_game()
+
+# --- on to World 3 ----------------------------------------------------------------------------------------------------
+func _test_third_world() -> void:
+	# one player, carried through all three worlds
+	var usual := SaveManager.root
+	SaveManager.root = usual + "three/"
+	DirAccess.make_dir_recursive_absolute(SaveManager.root)
+	for f in DirAccess.get_files_at(SaveManager.root):
+		DirAccess.remove_absolute(SaveManager.root + f)
+	SaveManager.player = 0
+	var ann := Profiles.add("Ann")
+	var ben := Profiles.add("Ben")
+	check(Profiles.choose(ann), "Ann plays")
+	_progress_after_world2()
+	check(Worlds.current() == 2 and Worlds.card_pending() == 2, "World 2 finished, not gone on: its end card is due")
+	SaveManager.save_game()
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	await _frames(3)
+	var go: Button = card.find_child("GoOn", true, false)
+	check(go != null and go.get_global_rect().end.y < 1080.0 and card.find_child("BackToMenu", true, false).get_global_rect().end.y < 1080.0, "the World 2 card has a Go on button, all on screen")
+	card.free()
+	Worlds.begin(3, false)
+	var arrival: Array = Worlds.info(3).arrival
+	check(Worlds.current() == 3 and Worlds.card_pending() == 0 and GameState.player_transform == arrival, "going on puts the player at the arrival spot of World 3")
+	check(GameState.world_starts.has("3"), "and notes when it was begun")
+	check(Profiles.choose(ben) and Worlds.current() == 1, "Ben is still in World 1")
+	check(Profiles.choose(ann) and Worlds.current() == 3 and GameState.player_transform == arrival, "and Ann loads in World 3")
+	check(absf(Profiles.summary(ann).time - 4321.0) < 10.0, "Ann's card shows the time")
+	# replaying the two worlds behind, from World 3
+	var real := GameState.flags.keys()
+	var items := Inventory.items.duplicate()
+	for pick in [[9, 1], [27, 2], [40, 2]]:
+		Replay.start(pick[0], null, false)
+		check(Replay.active and Worlds.current() == pick[1], "replaying Door %03d from World 3 loads World %d" % [pick[0], pick[1]])
+		await _start()
+		await _frames(10)
+		check(game.world.name == ["Laboratory", "Ruins"][pick[1] - 1] and LevelManager.current_level().get("id") == pick[0], "at that door")
+		Narrative.clear()
+		game.free()
+		Replay.leave(false)
+		check(Worlds.current() == 3 and GameState.flags.keys() == real and Inventory.items == items, "and World 3 comes back unchanged")
+	# the Doors screen
+	var panel: Control = DoorsPanel.make(func(_n): pass, func(): pass, 5)
+	add_child(panel)
+	await _frames(3)
+	var tabs := [1, 2, 3].map(func(w): return panel.find_child("TabWorld%d" % w, true, false))
+	check(tabs.all(func(t): return t is Button and t.size.y >= 44), "three tabs, big enough for a finger")
+	check(tabs[2].get_global_rect().end.x - tabs[0].get_global_rect().position.x <= 1400.0, "and they fit across")
+	check(tabs[1].disabled, "it opens on World 2, the last world with doors")
+	tabs[2].pressed.emit()
+	await _frames(2)
+	check(panel.find_children("Door0*", "Button", true, false).is_empty() and panel.find_children("*", "Label", true, false).any(func(l): return l.text == "No doors here yet."), "World 3 has no doors yet, and says so")
+	tabs[1].pressed.emit()
+	await _frames(2)
+	var doors := panel.find_children("Door0*", "Button", true, false)
+	check(doors.size() == 20 and doors.all(func(b): return b.get_meta("state") == "done"), "every door of World 2 can be replayed")
+	panel.free()
+	Replay.headless = false
+	Replay.finish_delay = 6.0
+	for f in DirAccess.get_files_at(SaveManager.root):
+		DirAccess.remove_absolute(SaveManager.root + f)
+	SaveManager.player = 0
+	SaveManager.root = usual
 	SaveManager.new_game()

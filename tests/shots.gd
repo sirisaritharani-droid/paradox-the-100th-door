@@ -12,7 +12,11 @@ const DOOR_18 := DOOR_17 + ",door_017_entered,mirror_covered,door_018_open"   ##
 const DOOR_19 := DOOR_18 + ",door_018_entered,station_0_found,station_1_found,station_2_found,stations_found,door_019_open"   ## everything up to the door of Door 019
 const DOOR_20 := DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_open"   ## everything up to the door of Door 020
 const W2 := "intro,world1_complete,door_021_open,world2_started,world2_arrived"
+const W3 := W2 + ",world2_complete,door_041_open,world3_started,world3_arrived"
 const VIEWS := {
+	"w3_arrival": [Vector3(0, 0, 13.0), Vector3(-2.0, 3.6, 0.0), W3, "", false],
+	"w3_up": [Vector3(0, 0, 12.0), Vector3(-1.0, 24.0, -6.0), W3, "", false],
+	"w3_041_cell": [Vector3(-9.5, 0, -1.5), Vector3(-15.2, 2.2, -4.9), W3, "", false],
 	"ui_pockets": [Vector3(0, 0, 0), Vector3(0, 1, -1), "intro", "", false],
 	# name: [player position, look at, flags, items, flashlight]
 	"w2_021_gate": [Vector3(-9.3, 0, 5.4), Vector3(-13.6, 1.3, 7.9), W2, "", false],
