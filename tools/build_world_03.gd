@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -48,6 +48,7 @@ func _world() -> void:
 		_ring(group(root, RINGS[i], Vector3(0, RING_H * i, 0)), i)
 	_room_041()
 	_room_042()
+	_room_043()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
 	var spawn := Marker3D.new()
@@ -215,6 +216,67 @@ func _room_042() -> void:
 	box(again, "Cap", Vector3(0.28, 0.07, 0.28), Vector3(0, 0.035, 0), "prison_lens", 0.02)
 	label(again, "AGAIN", Vector3(0, 0.072, 0), Vector3(-90, -90, 0), 0.07, Color(0.9, 0.94, 1.0), "barlow-condensed-latin-600-normal", false)
 	solid(again, Vector3(0.3, 0.1, 0.3), Vector3(0, 0.05, 0))
+
+## Door 043: a long dark passage, screens down both sides that show it from behind, and a far door that is never locked.
+func _room_043() -> void:
+	var r := _room(43, "Room043_LiveFeed", 26.0, 4.0, "bed_feed")
+	var room: Node3D = put(r, FeedHall.new(), "FeedHall")
+	for i in FeedHall.PAIRS.size():
+		for side in 2:
+			var z := -8.77 if side == 0 else -6.23
+			var yaw := -55.0 if side == 0 else -125.0
+			_screen(room, "Screen%d_%d" % [i, side], Vector3(FeedHall.PAIRS[i], 1.85, z), yaw, 1.3, 1.0, FeedHall.SHAPE[i], -1.0 if side == 0 else 1.0)
+	_screen(room, "LastScreen", Vector3(29.5, 1.85, -8.4), -90.0, 1.8, 1.35, 0.93, -1.0)
+	for x in [9.9, 16.9, 23.9]:
+		for z in [-9.33, -5.67]:
+			box(room, "Strip", Vector3(2.0, 0.03, 0.03), Vector3(x, 0.03, z), "prison_teal", 0.003)
+	# the far door, in the end wall
+	var door: Node3D = interactive(room, FeedDoor.new(), "FarDoor", {}, Vector3(29.55, 0, -6.45))
+	box(door, "Leaf", Vector3(0.08, 2.4, 1.1), Vector3(0, 1.2, 0), "prison_door", 0.01)
+	for z in [-0.6, 0.6]:
+		box(door, "Jamb", Vector3(0.12, 2.5, 0.08), Vector3(-0.02, 1.25, z), "prison_white", 0.01)
+	box(door, "Head", Vector3(0.12, 0.08, 1.28), Vector3(-0.02, 2.5, 0), "prison_white", 0.01)
+	box(door, "Handle", Vector3(0.08, 0.05, 0.18), Vector3(-0.08, 1.1, 0.34), "prison_steel", 0.01)
+	solid(door, Vector3(0.2, 2.5, 1.3), Vector3(0, 1.25, 0))
+
+## A screen with a flat picture of the passage from behind: the player's own back and, when `tall` is above 0,
+## a tall shape a few steps behind them, `tall` screens high and to one `side`.
+func _screen(at: Node, node_name: String, pos: Vector3, yaw: float, w: float, h: float, tall: float, side: float) -> void:
+	var s := group(at, node_name, pos, yaw)
+	box(s, "Case", Vector3(w + 0.1, h + 0.1, 0.07), Vector3.ZERO, "prison_steel", 0.02)
+	box(s, "Off", Vector3(w, h, 0.01), Vector3(0, 0, 0.036), "prison_dark", 0.002)
+	box(s, "Lamp", Vector3(0.09, 0.05, 0.05), Vector3(0, h * 0.5 + 0.11, 0.02), "prison_lens", 0.01)
+	solid(s, Vector3(w + 0.1, h + 0.1, 0.08), Vector3.ZERO)
+	var p := group(s, "Picture", Vector3(0, 0, 0.048))
+	box(p, "Back", Vector3(w, h, 0.008), Vector3.ZERO, "prison_screen", 0.002)
+	var far := Vector2(w * 0.13, h * 0.17)
+	var up := h * 0.08
+	var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for i in 4:
+		var a: Vector2 = corners[i] * Vector2(far.x, far.y)
+		var b: Vector2 = corners[(i + 1) % 4] * Vector2(far.x, far.y)
+		var outer: Vector2 = corners[i] * Vector2(w * 0.49, h * 0.49)
+		rod(p, "Line", Vector3(a.x, a.y + up, 0.008), Vector3(b.x, b.y + up, 0.008), 0.007, "prison_teal", 5)
+		rod(p, "Line", Vector3(a.x, a.y + up, 0.008), Vector3(outer.x, outer.y, 0.008), 0.007, "prison_teal", 5)
+	_figure(group(p, "You", Vector3(0, -h * 0.17, 0.016)), h * 0.36, "prison_white", false)
+	if tall > 0.0:
+		_figure(group(p, "Shape", Vector3(side * w * 0.27, -h * 0.5 + h * tall * 0.5, 0.028)), h * tall, "prison_dark", true)
+
+## A flat standing figure `tall` high, round its own middle. The shape is thin, long in the arms, and can lift one.
+func _figure(f: Node3D, tall: float, material: String, thin: bool) -> void:
+	var half := tall * (0.11 if thin else 0.17)
+	box(f, "Body", Vector3(half * 2.0, tall * 0.46, 0.006), Vector3(0, tall * 0.08, 0), material, 0.002)
+	for x in [-half * 0.55, half * 0.55]:
+		box(f, "Leg", Vector3(half * 0.6, tall * 0.36, 0.006), Vector3(x, -tall * 0.32, 0), material, 0.002)
+	var head := SphereMesh.new()
+	head.radius = tall * (0.09 if thin else 0.12)
+	head.height = head.radius * 2.4
+	var face := mesh(f, "Head", head, material, Vector3(0, tall * 0.41, 0))
+	face.scale.z = 0.08
+	if thin:
+		for k in [-1.0, 1.0]:
+			var arm := group(f, "Arm" if k > 0.0 else "OtherArm", Vector3(k * half, tall * 0.28, 0.004))
+			box(arm, "Upper", Vector3(tall * 0.05, tall * 0.5, 0.006), Vector3(k * tall * 0.025, -tall * 0.25, 0), material, 0.002)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

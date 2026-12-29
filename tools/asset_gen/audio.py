@@ -319,6 +319,12 @@ save('sfx/step_tick',verb(mixat(.5,(0,bp(nz(.04),900,4000)*env(.04,.001,120)),(0
 save('sfx/twin_chord',verb(mixat(2.0,(0,tone(440,1.8,2.2)+tone(659.3,1.8,2.2)),(.0,tone(880,1.0,4)*.25)),.3),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,220)*.12+.018*(tone(98,d)+tone(98.6,d))*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_copycat',loop(bed,1.5),.2,0)
+# Door 043: a screen ticking on, a step behind you, a screen going out, and a bed of thin static
+save('sfx/screen_tick',mixat(.35,(0,bp(nz(.015),2000,7000)*env(.015,.001,250)),(.012,tone(1180,.2,28)*.25),(.012,bp(nz(.3),3000,8000)*env(.3,.01,16)*.12)),.3)
+save('sfx/feed_step',verb(bp(nz(.22),60,320)*env(.22,.006,30),.3),.4)
+d=.9;t=T(d);save('sfx/screen_off',verb(np.sin(2*np.pi*np.cumsum(900*np.exp(-5*t)+40)/SR)*np.exp(-3*t)+mixat(d,(0,bp(nz(.03),800,4000)*env(.03,.001,120))),.25),.4)
+d=12.;t=T(d);bed=bp(nz(d),2500,6000)*.018*(.6+.4*np.sin(2*np.pi*t/4))+bp(nz(d),45,130)*.13+.012*tone(61.7,d)
+save('ambient/bed_feed',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

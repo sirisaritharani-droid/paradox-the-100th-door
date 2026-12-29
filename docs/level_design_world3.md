@@ -156,6 +156,13 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "That light means somebody is watching. It is not me." *Leaves out:* who is.
 - **Sounds.** Screens ticking on, a second set of footsteps that stops when you stop.
 
+### Door 043 as built
+- The passage is 26 m long with five pairs of screens and one big screen beside the far door. The first two pairs show only the player's back; the shape appears on the third and is taller on each pair after.
+- The screens are flat unlit pictures, not a second camera. They come on as the player gets near.
+- The steps behind are heard only while the player moves, and are quieter with Calm scares on.
+- The far door is never locked. It comes out in the short passage by the cell door, so "Come back out to the ring" is a few steps.
+- Scripts `feed_hall.gd`, `feed_door.gd`. Sounds `screen_tick`, `feed_step`, `screen_off`, `bed_feed`.
+
 ### Door 044: Tidy Up (puzzle, gentle, 1-2 min)
 - **Memory.** Tidy-up time. She did not want anything put away for good.
 - **Room.** A small square board on the floor, 4 by 4, with four of her toys standing on it, and an empty bin.
@@ -370,7 +377,7 @@ After each door add an "as built" note here and update `CLAUDE.md`.
 - The prison has the tower with its lens, ring 1 to walk on, rings 2 to 4 to look at, all twenty cell doors shut, and the arrival square. Door 041's lamp is lit. There is no door, room or lift yet, so there is no objective.
 - The rings above are cheap shells with no bodies, and are always drawn. Showing only the current ring waits until there is a lift.
 - The yellow and budget checks for the prison are in `tests/suites/world_03.gd`, not `shared`.
-- With no World 3 door built, the Doors screen opens on World 2 and the World 3 tab says "No doors here yet." A player's card says "All doors done" until Door 041 exists.
+- (Until Door 041 was built, the Doors screen opened on World 2 and a player's card said "All doors done".)
 
 ## Decisions
 

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -257,3 +257,41 @@ func _door_042() -> void:
 	check(room.get_node("Press_up").prompt_text() == "", "and the arrows rest")
 	await _go_out(42)
 	await _after_door(42, "walkers_home")
+
+func _door_043() -> void:
+	_level_checks(43)
+	_progress_w3(43)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 43, "the current door is 43")
+	await _go_in(43)
+	var room: FeedHall = game.world.find_child("FeedHall", true, false)
+	var shows := func(n: String) -> bool: return room.is_on(room.get_node(n))
+	await _frames(20)
+	check(GameState.has_flag("eva_043_said"), "E.V.A. speaks in the passage")
+	check(shows.call("Screen0_0") and not shows.call("Screen4_0"), "the near screens are on, the far ones not yet")
+	check(not room.get_node("Screen0_0/Picture").has_node("Shape") and room.get_node("Screen2_0/Picture").has_node("Shape"), "the shape is only on the later screens")
+	check(not room.following, "no steps behind while the player stands")
+	await _walk_local(43, [[11.0, -7.5]])
+	Input.action_press("move_forward")
+	await _frames(20)
+	check(shows.call("Screen2_0") and room.following, "walking on, the shape appears and steps follow")
+	Input.action_release("move_forward")
+	await _frames(20)
+	check(not room.following, "they stop when the player stops")
+	await _walk_local(43, [[21.0, -7.5]])
+	check(shows.call("LastScreen") and not room.raising, "the last screen is on ahead")
+	await _walk_local(43, [[25.0, -7.5]])
+	check(room.raising, "near it, the shape lifts its hand")
+	check(await _until(func(): return room.ended, 6.0), "and the screen goes dark")
+	check(not shows.call("LastScreen") and not shows.call("Screen0_0"), "with all the others")
+	await _walk_local(43, [[28.2, -6.45]])
+	await use(_at(43, 29.55, -6.45, 1.3), "Go through the far door")
+	check(await _until(func(): return GameState.has_flag("feed_passed") and not GameState.cutscene, 8.0), "the far door opens")
+	check(player.global_position.distance_to(_at(43, 0.0, -2.0)) < 0.4, "and comes out where the passage began")
+	await _walk_local(43, [[0.0, -0.6], [0.0, 1.6]])
+	await _frames(5)
+	check(GameState.has_flag("door_044_open"), "back out on the ring, the next door opens")
+	var eye: MeshInstance3D = game.world.find_child("Cell044", true, false).get_node("Eye")
+	check(eye.material_override.resource_path.ends_with("prison_lamp_on.tres"), "and its lamp lights")
+	await _after_door(43, "feed_passed")
