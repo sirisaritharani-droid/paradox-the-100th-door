@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077, 78: _door_078}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -681,3 +681,35 @@ func _door_077() -> void:
 	await _walk_local(77, [[0.0, -2.0]])
 	await _go_out(77)
 	await _after_door(77, "voices_heard")
+
+const SHED_PUSHES := [[Vector2i(4, 1), "near"], [Vector2i(3, 1), "left"], [Vector2i(2, 1), "left"], [Vector2i(1, 1), "left"], [Vector2i(0, 1), "near"], [Vector2i(0, 2), "near"], [Vector2i(0, 3), "near"], [Vector2i(4, 2), "near"], [Vector2i(4, 3), "near"], [Vector2i(2, 2), "left"], [Vector2i(1, 2), "left"]]
+
+func _door_078() -> void:
+	var rules := CratePush.new()
+	for step in SHED_PUSHES:
+		rules.push(rules.crates.find(step[0]), step[1])
+	check(rules.solved(), "eleven pushes tidy the shed")
+	await _go_in(78)
+	var room: ShedRoom = _room(78)
+	await _walk_local(78, [[-1.6, -1.0]])
+	await _tap(78, "Core", "Go back", 0.9)
+	await _walk_local(78, [[0.0, -1.0]])
+	await _tap(78, "Crate2", "Choose this crate", 0.4)
+	await _tap(78, "Near", "Push near", 0.83)
+	check(room.shed.crates[2] == Vector2i(4, 2), "a push")
+	await _walk_local(78, [[-1.6, -1.6]])
+	await _tap(78, "Undo", "Undo", 0.83)
+	check(room.shed.crates == CratePush.START, "undo")
+	await _walk_local(78, [[0.0, -1.0]])
+	for step in SHED_PUSHES:
+		var i := room.shed.crates.find(step[0])
+		if room.chosen != i:
+			await _tap(78, "Crate%d" % i, "Choose this crate", 0.4)
+		await _tap(78, String(step[1]).capitalize(), "Push " + step[1], 0.83)
+		await _frames(20)
+	check(GameState.has_flag("shed_tidied"), "every mark has its crate")
+	await _walk_local(78, [[0.0, -0.3], [0.0, 0.0]])
+	await _frames(5)
+	await _go_out(78)
+	check(is_equal_approx(player.reach, Player.REACH), "reach is normal again outside")
+	await _after_door(78, "shed_tidied")

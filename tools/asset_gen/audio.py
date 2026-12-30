@@ -499,6 +499,8 @@ save('sfx/pencil_line',mixat(.8,(0,bp(nz(.7),1800,5200)*env(.7,.12,4)),(.04,bp(n
 save('sfx/button_take',mixat(.3,(0,bp(nz(.015),2200,6000)*env(.015,.001,240)),(.05,tone(880,.1,30)*.25),(.07,bp(nz(.02),700,1800)*env(.02,.001,160)*.6)),.4)
 # Door 077: an old door on dry hinges
 save('sfx/door_creak',verb(mixat(1.5,(0,bp(nz(1.2),500,1400)*env(1.2,.3,3)*(1+np.sin(2*np.pi*23*np.arange(int(1.2*SR))/SR))*.4),(.02,tone(74,.6,5)*.3)),.3),.4)
+# Door 078: a wooden crate dragged one square
+save('sfx/crate_push',mixat(.5,(0,bp(nz(.32),90,700)*env(.32,.05,5)),(.27,tone(70,.16,16)*.6),(.29,bp(nz(.03),600,2000)*env(.03,.001,120)*.4)),.5)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -1,0 +1,6 @@
+{"id": 78, "title": "Tidy the Shed", "world": 4, "difficulty": "Moderate", "complete": "flag:door_079_open",
+ "objectives": [
+  {"text": "Open Door 078", "done": "flag:door_078_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Push a crate onto each red mark, back then", "done": "flag:shed_tidied", "hint": "Tap a crate, then a post. A crate moves only if the square it goes to is empty, and the square behind it too, so you can push. The marks by the corners need a crate brought down an edge. Undo or Again if one gets stuck."},
+  {"text": "Come back out to the hall", "done": "flag:door_079_open", "hint": "Back to the doorway and out."}
+ ]}

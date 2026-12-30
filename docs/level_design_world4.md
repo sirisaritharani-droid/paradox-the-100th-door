@@ -228,6 +228,12 @@ A voice calls "Daddy?" from behind a door then, and a grown voice from the same 
 ### Door 078: Tidy the Shed (puzzle, 4-5 min)
 Crates on a small floor grid. Tap a crate, tap an arrow to push it one square. Put them on the marks. A wall that is broken now is whole then. Undo and Start again. **E.V.A.** "A den needs a door only one person can find."
 
+### Door 078 as built
+- A 5 by 5 floor with three crates, three marks and three fixed blocks, behind a low rail. Tap a crate, then LEFT, AWAY, NEAR or RIGHT. A push needs the square behind to be empty too.
+- Eleven pushes at best; the test plays them. Undo and Again. The far crates can be tapped from the near side (longer reach inside the room, as in Door 060).
+- The shed's back wall is whole then and broken now.
+- Rules `crate_push.gd`, room `shed_room.gd`. Sound `crate_push`.
+
 ### Door 079: The Raincoat Hook (story, 1-2 min)
 Then: a hook set low, with his coat. Now: a hook set high, at a grown person's shoulder, the coat wet. **Clue** `evidence_wet_coat`: "The coat is still wet. Somebody has just taken it off."
 

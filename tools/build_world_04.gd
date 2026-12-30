@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -58,6 +58,7 @@ func _world() -> void:
 	_room_075()
 	_room_076()
 	_room_077()
+	_room_078()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -864,3 +865,46 @@ func _room_077() -> void:
 		box(swing, "Knob", Vector3(0.06, 0.06, 0.06), Vector3(1.08, 1.05, 0.06), "time_steel", 0.028)
 		var tap: Node3D = interactive(half, RoomTap.new(), "Door" + side, {"what": "door_" + side.to_lower()}, Vector3(0, 1.15, -9.72))
 		solid(tap, Vector3(1.22, 2.3, 0.08), Vector3.ZERO)
+
+## Door 078: a shed floor with three crates, three marks, and posts to push with.
+func _room_078() -> void:
+	var r := time_room(root, 78, ShedRoom.new(), 6.0, 6.0, "bed_plates")
+	core_stand(r, Vector3(-2.4, 0, -1.0))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	var c: float = ShedRoom.CELL
+	for half in [then, now]:
+		var past: bool = half == then
+		var wood := "time_wood" if past else "time_wood_old"
+		for x in [-2.5 * c, 2.5 * c]:     # the rail round the floor, low enough to see and tap over
+			block(half, "Rail", Vector3(0.08, 0.16, 5 * c + 0.08), Vector3(x, 0.08, ShedRoom.spot(Vector2i(2, 2)).z), wood)
+		for row in [-0.5, 4.5]:
+			block(half, "Rail", Vector3(5 * c - 0.08, 0.16, 0.08), Vector3(0, 0.08, -5.0 + row * c), wood)
+		for square: Vector2i in CratePush.BLOCKS:
+			box(half, "Block", Vector3(0.5, 0.3, 0.5), ShedRoom.spot(square) + Vector3.UP * 0.15, "time_steel", 0.02)
+		for square: Vector2i in CratePush.MARKS:
+			box(half, "Mark", Vector3(0.48, 0.012, 0.48), ShedRoom.spot(square) + Vector3.UP * 0.006, "time_red", 0.002)
+		# the back wall of the shed: whole then, broken open now
+		for i in 9:
+			if past or i < 3 or i > 5:
+				box(half, "Plank", Vector3(0.32, 1.9 if past else 1.5 + 0.12 * (i % 3), 0.05), Vector3(-1.36 + 0.34 * i, 0.95 if past else 0.75 + 0.06 * (i % 3), -5.9), wood, 0.012)
+			else:
+				box(half, "Fallen", Vector3(0.32, 0.06, 0.7), Vector3(-1.36 + 0.34 * i, 0.04, -5.6), wood, 0.012, Vector3(0, -20 + 17 * (i - 3), 0))
+	for i in 3:
+		var crate: Node3D = interactive(then, RoomTap.new(), "Crate%d" % i, {"what": "crate%d" % i}, ShedRoom.spot(CratePush.START[i]))
+		_crate(crate, "time_wood")
+		var ring := box(crate, "Ring", Vector3(0.5, 0.05, 0.5), Vector3(0, 0.45, 0), "time_blue", 0.01)
+		ring.visible = false
+		solid(crate, Vector3(0.44, 0.46, 0.44), Vector3(0, 0.23, 0))
+		_crate(group(now, "Old%d" % i, ShedRoom.spot(CratePush.START[i])), "time_wood_old")
+	var x := -0.9
+	for way in ["left", "away", "near", "right"]:
+		_post(then, String(way).capitalize(), way, String(way).to_upper(), Vector3(x, 0, -1.9), "time_dark")
+		x += 0.6
+	_post(then, "Undo", "undo", "UNDO", Vector3(-2.0, 0, -2.6), "time_dark")
+	_post(then, "Again", "again", "AGAIN", Vector3(2.0, 0, -2.6), "time_dark")
+
+func _crate(at: Node, wood: String) -> void:
+	box(at, "Box", Vector3(0.44, 0.42, 0.44), Vector3(0, 0.21, 0), wood, 0.02)
+	for y in [0.08, 0.34]:
+		box(at, "Band", Vector3(0.455, 0.05, 0.455), Vector3(0, y, 0), "time_dark", 0.006)

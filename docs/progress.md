@@ -37,9 +37,10 @@ all worlds and give a short summary without spoiling anything.
 - 075 The Long Drawing: test 34/34. Committed and pushed.
 - 076 Last Button: test 37/37. Committed and pushed.
 - 077 Both Doors: test 34/34. Committed and pushed.
+- 078 Tidy the Shed: test 50/50. Committed and pushed.
 
 ## Left
-078, 079, 080 (the Timekeeper), then the full test of all worlds.
+079, 080 (the Timekeeper), then the full test of all worlds.
 
 ## Skipped
 None.
