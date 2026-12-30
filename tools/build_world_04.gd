@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -54,6 +54,7 @@ func _world() -> void:
 	_room_071()
 	_room_072()
 	_room_073()
+	_room_074()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -722,3 +723,45 @@ func _dial(at: Node3D, radius: float, face_material: String, start: int) -> void
 		var h := group(at, hand[0], Vector3(0, 0, 0.05 if hand[0] == "Hour" else 0.058))
 		h.rotation.z = -start * (0.9 if hand[0] == "Hour" else 2.3)
 		box(h, "Blade", Vector3(radius * hand[2], radius * hand[1], 0.006), Vector3(0, radius * hand[1] * 0.45, 0), "time_dark", 0.002)
+
+## Door 074: a paper on the wall, her picture beside it, and four potato stamps on a table.
+func _room_074() -> void:
+	var r := time_room(root, 74, PotatoRoom.new(), 6.0, 6.0, "bed_paint")
+	core_stand(r, Vector3(-2.4, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Table", Vector3(2.6, 0.08, 0.7), Vector3(0, 0.74, -3.5), wood)
+		for x in [-1.22, 1.22]:
+			box(half, "Leg", Vector3(0.09, 0.7, 0.5), Vector3(x, 0.35, -3.5), wood, 0.012)
+	box(r, "Paper", Vector3(1.12, 1.12, 0.02), Vector3(0.55, 1.75, -5.96), "time_white", 0.006)
+	box(r, "Theirs", Vector3(0.82, 0.82, 0.02), Vector3(-1.05, 1.75, -5.96), "time_white", 0.006)
+	label(r, "MAKE THIS", Vector3(-1.05, 2.3, -5.94), Vector3.ZERO, 0.11, Color(0.9, 0.93, 1.0))
+	var want := PotatoPrints.paint(PotatoPrints.ANSWER)
+	for cell in 16:
+		var at := Vector3(cell % 4 - 1.5, 1.5 - cell / 4, 0.0)
+		var square := BoxMesh.new()
+		square.size = Vector3(0.25, 0.25, 0.008)
+		mesh(r, "Cell%d" % cell, square, "time_white", Vector3(0.55, 1.75, -5.944) + at * 0.255)
+		if want[cell] >= 0:
+			var small := BoxMesh.new()
+			small.size = Vector3(0.18, 0.18, 0.008)
+			mesh(r, "Want%d" % cell, small, "time_white", Vector3(-1.05, 1.75, -5.944) + at * 0.185).material_override = PotatoRoom.ink(want[cell])
+	for s in 4:
+		var x: float = -0.93 + 0.62 * s
+		var stamp: Node3D = interactive(then, RoomTap.new(), "Stamp%d" % s, {"what": "stamp%d" % s}, Vector3(x, 0.78, -3.5))
+		lathe(stamp, "Potato", [Vector2(0.001, 0.0), Vector2(0.085, 0.01), Vector2(0.11, 0.07), Vector2(0.09, 0.13), Vector2(0.001, 0.15)], "time_wood")
+		# the card above it shows which squares it covers
+		var card := group(stamp, "Card", Vector3(0, 0.38, -0.08))
+		card.rotation_degrees.x = -18.0
+		box(card, "Back", Vector3(0.38, 0.38, 0.015), Vector3.ZERO, "time_dark", 0.004)
+		for cell in 16:
+			var tile := BoxMesh.new()
+			tile.size = Vector3(0.075, 0.075, 0.008)
+			var part := mesh(card, "Tile%d" % cell, tile, "time_steel", Vector3((cell % 4 - 1.5) * 0.085, (1.5 - cell / 4) * 0.085, 0.012))
+			if PotatoPrints.covers(s, cell):
+				part.material_override = PotatoRoom.ink(s)
+		solid(stamp, Vector3(0.44, 0.6, 0.28), Vector3(0, 0.3, -0.03))
+	_post(then, "Undo", "undo", "UNDO", Vector3(-1.8, 0, -2.6), "time_dark")
+	_post(then, "Again", "again", "AGAIN", Vector3(1.8, 0, -2.6), "time_dark")

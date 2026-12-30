@@ -491,6 +491,8 @@ save('sfx/night_chime',verb(mixat(2.4,(0,tone(622,1.6,2.4)*.35),(.5,tone(466,1.8
 save('sfx/clocks_stop',mixat(1.8,(0,bp(nz(.03),1200,4200)*env(.03,.001,160)),(.02,tone(110,1.6,2)*.4)),.45)
 d=12.;t=T(d);bed=bp(nz(d),45,130)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*.75,(bp(nz(.012),1500,4000)*env(.012,.001,300))[::-1]*.14) for i in range(16)])
 save('ambient/bed_night',loop(bed,1.5),.2,0)
+# Door 074: a wet potato pressed onto paper
+save('sfx/potato_stamp',mixat(.5,(0,bp(nz(.09),150,900)*env(.09,.004,40)),(.02,tone(92,.18,14)*.5),(.16,bp(nz(.05),900,3000)*env(.05,.002,90)*.25)),.5)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

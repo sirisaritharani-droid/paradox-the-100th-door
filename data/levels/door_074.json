@@ -1,0 +1,6 @@
+{"id": 74, "title": "Potato Prints", "world": 4, "difficulty": "Gentle", "complete": "flag:door_075_open",
+ "objectives": [
+  {"text": "Open Door 074", "done": "flag:door_074_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Make her picture with the four stamps", "done": "flag:potatoes_printed", "hint": "The stamps are only there then. Each prints once, and a later print covers an earlier one, so print what is underneath first. Undo takes back the last one."},
+  {"text": "Come back out to the hall", "done": "flag:door_075_open", "hint": "Back to the doorway and out."}
+ ]}

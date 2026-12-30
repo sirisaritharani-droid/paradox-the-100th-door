@@ -196,6 +196,11 @@ A passage of clocks running backwards. Walking forward swaps the room on its own
 ### Door 074: Potato Prints (puzzle, 3-4 min)
 Four stamps, each covering part of a paper. Later stamps cover earlier ones. Tap stamps in the order that makes the picture shown. Start again. **E.V.A.** "The one on top is the one you remember."
 
+### Door 074 as built
+- Four stamps (red, blue, green, purple), each with a card above it showing the squares it covers. Her picture hangs beside the paper in both times.
+- Only one order makes it (purple, blue, red, green); the test checks this. Undo takes back the last print.
+- Rules `potato_prints.gd`, room `potato_room.gd`. Sound `potato_stamp`.
+
 ### Door 075: The Long Drawing (story, 2 min)
 A paper along the wall. Then: it ends at seven. Now: it goes on, the figures taller, the coat shorter on the girl. **Clue** `evidence_long_drawing`: "The last picture is of a tall person in a yellow coat, holding a rabbit by one ear."
 

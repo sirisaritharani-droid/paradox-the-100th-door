@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -584,3 +584,35 @@ func _door_073() -> void:
 	await _walk_local(73, [[0.0, -8.0], [0.0, -2.0]])
 	await _go_out(73)
 	await _after_door(73, "clocks_stopped")
+
+func _door_074() -> void:
+	var found := 0
+	for a in 4:
+		for b in 4:
+			for c in 4:
+				for d in 4:
+					var o := [a, b, c, d]
+					if a != b and a != c and a != d and b != c and b != d and c != d and PotatoPrints.paint(o) == PotatoPrints.paint(PotatoPrints.ANSWER):
+						found += 1
+	check(found == 1, "only one order of the stamps makes her picture")
+	await _go_in(74)
+	var room: PotatoRoom = _room(74)
+	await _walk_local(74, [[-1.6, -1.2]])
+	await _tap(74, "Core", "Go back")
+	await _walk_local(74, [[-1.2, -2.2], [0.0, -2.3]])
+	for s in [0, 1]:
+		await _tap(74, "Stamp%d" % s, "Print", 0.25)
+	check(room.prints.order == [0, 1], "two prints")
+	await _walk_local(74, [[-1.4, -2.2]])
+	await _tap(74, "Undo", "Undo", 0.83)
+	check(room.prints.order == [0] and room.get_node("Past/Stamp1").visible, "undo gives a stamp back")
+	await _walk_local(74, [[0.0, -2.2], [1.4, -2.2]])
+	await _tap(74, "Again", "Start again", 0.83)
+	check(room.prints.order.is_empty() and not room.get_node("Cell0").visible, "start again cleans the paper")
+	await _walk_local(74, [[0.0, -2.3]])
+	for s in PotatoPrints.ANSWER:
+		await _tap(74, "Stamp%d" % s, "Print", 0.25)
+	check(GameState.has_flag("potatoes_printed"), "her picture is made")
+	await _walk_local(74, [[-1.6, -1.2]])
+	await _go_out(74)
+	await _after_door(74, "potatoes_printed")
