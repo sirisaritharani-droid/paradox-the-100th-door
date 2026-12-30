@@ -221,6 +221,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** on the corner: "One in, one out. The one in gets forgotten."
 **Sounds:** eraser on paper.
 
+**As built:** the drawing fills the far wall and the two paper figures stand in front of it. Tapping one walks it into the doorway; tapping either again puts both back. The corner can be read once somebody has been rubbed out. E.V.A. speaks after both have been tried.
+
 ### 095 The Last Time (scary)
 
 **Room:** the end of a run: the corridor in red-grey emergency light, Door 100 drawn on the wall.

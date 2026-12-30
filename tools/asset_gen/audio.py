@@ -577,6 +577,10 @@ q=T(.09);save('sfx/wood_clack',(bp(nz(.09),700,3800)*.5+np.sin(2*np.pi*720*q)*.3
 save('sfx/ring_chime',mixat(1.6,*[(k*.14,np.sin(2*np.pi*f*T(1.0))*np.exp(-4*T(1.0))*.18) for k,f in enumerate([523.25,659.25,783.99,1046.5])]),.35)
 d=12.;t=T(d);bed=bp(nz(d),110,420)*.11+.012*tone(65.6,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_rug',loop(bed,1.5),.2,0)
+# Door 094: an eraser on paper
+q=T(.15);save('sfx/rub_out',bp(nz(.15),900,4200)*np.sin(np.pi*q/.15)*.3,.25)
+d=12.;t=T(d);bed=bp(nz(d),100,380)*.11+.012*tone(69.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_drawing',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

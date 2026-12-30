@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -381,3 +381,26 @@ func _door_093() -> void:
 			await _tap(93, "Domino%d" % int(room.puzzle.now[p][0]), "Turn it"))
 	await _go_out(93)
 	await _after_door(93, "ring_closed")
+
+func _door_094() -> void:
+	await _go_in(94)
+	var room: RubRoom = _room(94)
+	check(room.prompt_for("corner") == "", "the corner says nothing yet")
+	await _walk_local(94, [[0.0, -3.9]])
+	for who in [["His", "Put him in the door", "rubbed_his", "Hers"], ["Hers", "Put her in the door", "rubbed_hers", "His"]]:
+		await _tap(94, who[0], who[1], 0.45)
+		check(room.busy and room.prompt_for("his") == "", "nothing can be touched while it happens")
+		check(await _until(func(): return GameState.has_flag(who[2]), 12.0), "%s is put in the door" % who[0])
+		check(not (room.get_node(who[0] + "/Paper") as Node3D).visible, "and rubbed out")
+		check((room.get_node(who[3] + "/Paper") as Node3D).visible and room.get_node(who[3]).position.x > 1.0, "the other is out in the day")
+		check(GameState.has_flag("rubbed_both") == (who[0] == "Hers"), "both must be tried")
+		await _tap(94, who[3], "Move them back", 0.45)
+		check(await _until(func(): return not room.busy, 4.0), "they go back")
+		check((room.get_node(who[0] + "/Paper") as Node3D).visible and room.get_node(who[0]).position.distance_to(RubRoom.HOME[who[0]]) < 0.01, "whole again")
+	await _walk_local(94, [[1.4, -3.9]])
+	await _tap(94, "Corner", "Read the corner")
+	check("evidence_rubbed" in Journal.found, "the corner is noted")
+	game.document_view.close()
+	await _walk_local(94, [[0.0, -3.9]])
+	await _go_out(94)
+	await _after_door(94, "rubbed_both")

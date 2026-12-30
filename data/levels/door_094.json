@@ -1,0 +1,7 @@
+{"id": 94, "title": "Rubbed Out", "world": 5, "difficulty": "Easy", "complete": "flag:door_095_open", "note": "Who goes in the door?\nTry both.",
+ "objectives": [
+  {"text": "Look at her drawing", "done": "flag:door_094_entered", "hint": "Go through Door 094."},
+  {"text": "Who goes in the door?", "done": "flag:rubbed_one", "hint": "Tap one of the two paper figures."},
+  {"text": "Try the other", "done": "flag:rubbed_both", "hint": "Tap a figure to move them back. Then put the other one in the door."},
+  {"text": "Leave the room", "done": "flag:door_095_open", "hint": "Walk back out to the corridor."}
+ ]}

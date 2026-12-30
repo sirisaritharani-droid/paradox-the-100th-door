@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -53,6 +53,7 @@ func _world() -> void:
 	_room_091()
 	_room_092()
 	_room_093()
+	_room_094()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -551,6 +552,27 @@ func _animal(a: Node3D, kind: int) -> void:
 			_point(a, "Face", Vector3(0, -0.03, 0.004), Vector2(0.12, 0.11), 180.0, "time_wood")
 			_blob(a, Vector3(0, -0.075, 0.006), 0.013, "final_ink")
 
+## A person in a child's strokes, standing on the node's own origin, `high` tall. A coat colour makes it Mara.
+func _figure(at: Node, high: float, coat: Variant) -> void:
+	var thick := high * 0.028
+	var strokes := []
+	for i in 8:     # the head, in eight strokes
+		var a := TAU * i / 8.0
+		var c := Vector3(cos(a), sin(a), 0) * high * 0.11 + Vector3(0, high * 0.87, 0)
+		strokes.append([c, Vector2(high * 0.09, thick), rad_to_deg(a) + 90.0])
+	for side in [-1.0, 1.0]:
+		# sides of the coat: flared for her, straight for him
+		strokes.append([Vector3(side * high * (0.11 if coat != null else 0.095), high * 0.53, 0), Vector2(high * 0.35, thick), 90.0 + (side * 14.0 if coat != null else 0.0)])
+		strokes.append([Vector3(side * high * 0.19, high * 0.56, 0), Vector2(high * 0.28, thick), side * -55.0])           # arms
+		strokes.append([Vector3(side * high * 0.07, high * 0.17, 0), Vector2(high * 0.34, thick), 90.0 + side * 6.0])      # legs
+	strokes.append([Vector3(0, high * 0.72, 0), Vector2(high * 0.19, thick), 0.0])
+	strokes.append([Vector3(0, high * 0.355, 0), Vector2(high * (0.31 if coat != null else 0.2), thick), 0.0])
+	if coat != null:     # coloured in, and rubbed out first
+		var fill := box(at, "Coat", Vector3(high * 0.2, high * 0.34, 0.004), Vector3(0, high * 0.535, -0.004), coat, 0.001)
+		fill.add_to_group("mara_yellow", true)
+	for s in strokes:
+		box(at, "Stroke", Vector3(s[1].x, s[1].y, 0.006), s[0], "final_ink", 0.001, Vector3(0, 0, s[2]))
+
 ## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
 func _room_091() -> void:
 	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
@@ -649,3 +671,36 @@ func _room_093() -> void:
 		solid(tile, Vector3(0.56, 0.3, 0.06), Vector3.ZERO)
 	posts(r, -4.4)
 	note_card(r, note(93), Vector3(0, 3.36, -5.94))
+
+## Door 094: her drawing across the far wall, and two paper figures standing in front of it.
+func _room_094() -> void:
+	var r: Node3D = final_room(root, 94, RubRoom.new(), 7.0, 6.0, "bed_drawing", "time_wall_then", "time_floor_then")
+	r.far_reach = 3.4
+	var d := group(r, "Drawing", Vector3(0, 0, -5.95))
+	box(d, "Sheet", Vector3(4.6, 2.5, 0.01), Vector3(0, 1.55, 0), "final_paper", 0.002)
+	box(d, "Day", Vector3(1.55, 2.3, 0.008), Vector3(1.45, 1.55, 0.006), "time_moon", 0.002)
+	rod(d, "Sun", Vector3(1.85, 2.3, 0.008), Vector3(1.85, 2.3, 0.016), 0.2, "time_white", 24)
+	box(d, "Grass", Vector3(1.55, 0.12, 0.006), Vector3(1.45, 0.46, 0.012), "time_green", 0.002)
+	box(d, "Doorway", Vector3(0.76, 1.72, 0.006), Vector3(0.25, 1.25, 0.01), "final_ink", 0.002)
+	for x in [-0.42, 0.42]:
+		box(d, "Post", Vector3(0.09, 1.75, 0.008), Vector3(0.25 + x, 1.27, 0.014), "time_steel", 0.002)
+	box(d, "Lintel", Vector3(0.93, 0.09, 0.008), Vector3(0.25, 2.15, 0.014), "time_steel", 0.002)
+	# the small ones she drew herself: the tall man, and the girl in her yellow coat
+	var man := group(d, "Man", Vector3(-1.75, 1.75, 0.012))
+	_figure(man, 0.55, null)
+	var girl := group(d, "Girl", Vector3(-1.25, 1.75, 0.012))
+	_figure(girl, 0.38, "mara_crayon")
+	for who in [["His", "his", 1.25, null], ["Hers", "hers", 0.9, "mara_crayon"]]:
+		var f: Node3D = interactive(r, RoomTap.new(), who[0], {"what": who[1]}, RubRoom.HOME[who[0]])
+		var high: float = who[2]
+		box(f, "Paper", Vector3(high * 0.5, high * 1.04, 0.008), Vector3(0, high * 0.5 + 0.02, -0.012), "time_white", 0.003)
+		_figure(group(f, "Lines"), high, who[3])
+		solid(f, Vector3(high * 0.55, high * 1.05, 0.08), Vector3(0, high * 0.52, 0))
+	var door_tap: Node3D = interactive(r, RoomTap.new(), "Doorway", {"what": "doorway"}, Vector3(0.25, 1.75, -5.93))
+	solid(door_tap, Vector3(0.7, 0.7, 0.02), Vector3.ZERO)
+	var corner: Node3D = interactive(r, RoomTap.new(), "Corner", {"what": "corner"}, Vector3(2.0, 0.62, -5.93))
+	box(corner, "Slip", Vector3(0.36, 0.16, 0.006), Vector3.ZERO, "time_white", 0.002, Vector3(0, 0, -7))
+	for k in 2:
+		box(corner, "Line", Vector3(0.26, 0.014, 0.002), Vector3(0, 0.025 - 0.05 * k, 0.006), "final_ink", 0.001, Vector3(0, 0, -7))
+	solid(corner, Vector3(0.42, 0.24, 0.04), Vector3.ZERO)
+	note_card(r, note(94), Vector3(0, 3.18, -5.93))

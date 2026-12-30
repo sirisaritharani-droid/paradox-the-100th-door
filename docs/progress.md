@@ -57,9 +57,10 @@ all worlds and give a short summary without spoiling anything.
 - 091 The Kite: built, its test passes. Committed and pushed.
 - 092 Eleven Chairs: built, its test passes. Committed and pushed.
 - 093 Picture Dominoes: built, its test passes. Committed and pushed.
+- 094 Rubbed Out: built, its test passes. Committed and pushed.
 
 ## Left
-Doors 094-100.
+Doors 095-100 (095 and 096 are in the current task).
 
 ## Skipped
 None.
