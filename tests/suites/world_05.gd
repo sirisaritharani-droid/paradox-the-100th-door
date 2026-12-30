@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -325,3 +325,20 @@ func _door_089() -> void:
 		await _tap(89, "Isle%d" % int(move[1]), "Bridge to here"))
 	await _go_out(89)
 	await _after_door(89, "duck_walked")
+
+func _door_090() -> void:
+	await _go_in(90)
+	var room: TeaRoom = _room(90)
+	await _walk_local(90, [[-2.3, -0.8]])
+	for i in 3:
+		await _tap(90, "Cup%d" % i, "Put out %s" % TeaRoom.CUPS[i], 0.05)
+	check(GameState.has_flag("tea_laid"), "the table is laid")
+	var cup: Node3D = room.get_node("Cup0")
+	check(await _until(func(): return cup.position.distance_to(TeaRoom.HERS) < 0.01, 5.0), "and the big cup slides to her chair")
+	await _walk_local(90, [[-1.2, -0.9], [-0.55, -1.7]])
+	await _tap(90, "Saucer", "Look under the saucer")
+	check("evidence_tea" in Journal.found, "the saucer is noted")
+	game.document_view.close()
+	await _walk_local(90, [[0.0, -1.4]])
+	await _go_out(90)
+	await _after_door(90, "tea_laid")

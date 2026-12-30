@@ -1,0 +1,6 @@
+{"id": 90, "title": "Tea for Three", "world": 5, "difficulty": "Easy", "complete": "flag:door_091_open", "note": "Lay the table.",
+ "objectives": [
+  {"text": "Find the kitchen", "done": "flag:door_090_entered", "hint": "Go through Door 090."},
+  {"text": "Lay the table", "done": "flag:tea_laid", "hint": "The three cups are on the little stool by the wall. Tap each one to put it out."},
+  {"text": "Leave the room", "done": "flag:door_091_open", "hint": "Walk back out to the corridor."}
+ ]}

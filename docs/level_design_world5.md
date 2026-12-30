@@ -181,6 +181,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** under the saucer, in adult letters: "I still take it the way you made it. M."
 **Sounds:** china, a kettle.
 
+**As built:** the cups are on a tray by the wall. Once all are out the big one slides to the pulled-out chair; the saucer it left can then be read.
+
 ### 091 The Kite (puzzle)
 
 **Room:** a hill inside a concrete hall, wind lines drawn in the air.

@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -49,6 +49,7 @@ func _world() -> void:
 	_room_087()
 	_room_088()
 	_room_089()
+	_room_090()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -454,3 +455,44 @@ func _room_089() -> void:
 		solid(isle, Vector3(0.44, 0.44, 0.08), Vector3.ZERO)
 	posts(r, -4.4)
 	note_card(r, note(89), Vector3(2.45, 1.6, -5.94))
+
+## Door 090: the kitchen, half then and half now, with a line down the middle of it.
+func _room_090() -> void:
+	var r: Node3D = final_room(root, 90, TeaRoom.new(), 7.0, 6.0, "bed_tea", "final_wall", "time_floor_now")
+	box(r, "Then", Vector3(3.5, 0.008, 6.0), Vector3(-1.75, 0.004, -3.0), "time_floor_then", 0.001)
+	box(r, "ThenWall", Vector3(3.48, 3.6, 0.008), Vector3(-1.74, 1.8, -5.95), "time_wall_then", 0.001)
+	box(r, "Line", Vector3(0.03, 0.006, 6.0), Vector3(0, 0.012, -3.0), "final_glow", 0.001)
+	block(r, "Table", Vector3(1.8, 0.08, 1.1), Vector3(0, 0.71, -3.0), "time_wood")
+	for x in [-0.8, 0.8]:
+		for z in [-2.55, -3.45]:
+			box(r, "Leg", Vector3(0.08, 0.67, 0.08), Vector3(x, 0.335, z), "time_wood", 0.012)
+	# his chair, hers as a child, and the grown woman's, pulled out
+	_chair(r, Vector3(-1.35, 0, -2.8), 90.0, 0.48, "time_wood")
+	_chair(r, Vector3(-0.2, 0, -3.95), 0.0, 0.36, "time_rose")
+	_chair(r, Vector3(1.6, 0, -2.55), -60.0, 0.48, "time_wood_old")
+	rod(r, "Stool", Vector3(-2.7, 0, -1.9), Vector3(-2.7, 0.66, -1.9), 0.05, "time_wood", 10)
+	box(r, "Tray", Vector3(0.9, 0.04, 0.34), Vector3(-2.7, 0.68, -1.9), "time_steel", 0.01)
+	solid(r, Vector3(0.9, 0.7, 0.34), Vector3(-2.7, 0.35, -1.9))
+	var cups := [[0.075, 0.12, "time_blue"], [0.058, 0.09, "time_rose"], [0.045, 0.065, "time_white"]]
+	for i in 3:
+		var cup: Node3D = interactive(r, RoomTap.new(), "Cup%d" % i, {"what": "cup%d" % i}, Vector3(-3.0 + 0.3 * i, 0.7, -1.9))
+		var w: float = cups[i][0]
+		var h: float = cups[i][1]
+		lathe(cup, "Cup", [Vector2(0.001, 0.0), Vector2(w * 0.7, 0.0), Vector2(w, h), Vector2(w * 0.85, h), Vector2(0.001, 0.02)], cups[i][2])
+		var handle := TorusMesh.new()
+		handle.inner_radius = h * 0.2
+		handle.outer_radius = h * 0.34
+		mesh(cup, "Handle", handle, cups[i][2], Vector3(w, h * 0.55, 0), Vector3(90, 0, 0))
+		solid(cup, Vector3(0.22, 0.2, 0.22), Vector3(0, 0.09, 0))
+	var saucer: Node3D = interactive(r, RoomTap.new(), "Saucer", {"what": "saucer"}, Vector3(-0.55, 0.755, -2.75))
+	lathe(saucer, "Dish", [Vector2(0.001, 0.0), Vector2(0.09, 0.0), Vector2(0.13, 0.012), Vector2(0.001, 0.008)], "time_white")
+	solid(saucer, Vector3(0.28, 0.03, 0.28), Vector3(0, 0.0, 0))
+	note_card(r, note(90), Vector3(-1.7, 2.0, -5.93))
+
+func _chair(r: Node3D, pos: Vector3, yaw: float, high: float, material: String) -> void:
+	var c := group(r, "Chair", pos, yaw)
+	box(c, "Seat", Vector3(0.45, 0.06, 0.45), Vector3(0, high, 0), material, 0.015)
+	box(c, "Back", Vector3(0.45, 0.55, 0.05), Vector3(0, high + 0.3, -0.21), material, 0.015)
+	for x in [-0.19, 0.19]:
+		for z in [-0.19, 0.19]:
+			box(c, "Leg", Vector3(0.05, high, 0.05), Vector3(x, high * 0.5, z), material, 0.008)

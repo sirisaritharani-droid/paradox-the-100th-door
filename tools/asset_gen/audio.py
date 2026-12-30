@@ -557,6 +557,11 @@ save('sfx/plank_set',mixat(.6,(0,bp(nz(.05),200,1200)*env(.05,.002,70)),(.03,bp(
 q=T(.22);save('sfx/duck',mixat(.5,(0,np.sin(2*np.pi*(620*q-500*q*q))*np.sign(np.sin(2*np.pi*31*q))*.2*np.sin(np.pi*q/.22))),.35)
 d=12.;t=T(d);bed=bp(nz(d),150,520)*.11+.012*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_bath',loop(bed,1.5),.2,0)
+# Door 090: china set down, and a cup sliding on wood
+save('sfx/cup_down',mixat(.5,(0,clang([1900,3100,4300],.25,24)*.35),(.004,bp(nz(.02),300,1200)*env(.02,.001,160))),.4)
+q=T(1.4);save('sfx/cup_slide',mixat(1.8,(0,bp(nz(1.4),500,2600)*np.sin(np.pi*q/1.4)*(.6+.4*np.sin(2*np.pi*17*q))*.3),(1.4,clang([2000,3200],.3,20)*.2)),.35)
+d=12.;t=T(d);bed=bp(nz(d),60,210)*.11+.012*tone(82.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_tea',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

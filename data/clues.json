@@ -75,5 +75,6 @@
   "evidence_less": {"title": "A label on the floor", "kind": "note", "evidence": true, "world": 5, "text": "A luggage label, tied to nothing.\n\nThis is what it is like."},
   "evidence_tin": {"title": "Inside the lid of the tin", "kind": "note", "evidence": true, "world": 5, "text": "Scratched inside the lid with a hairgrip:\n\nDaddy is too big\nfor the tin."},
   "evidence_who": {"title": "Behind the last frame", "kind": "note", "evidence": true, "world": 5, "text": "On the back of the photograph, in crayon:\n\nWho is that man?\n\nM."},
+  "evidence_tea": {"title": "Under the saucer", "kind": "note", "evidence": true, "world": 5, "text": "On the underside of the saucer, in a grown-up hand:\n\nI still take it\nthe way you made it.\n\nM."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }
