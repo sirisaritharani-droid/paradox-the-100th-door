@@ -23,16 +23,22 @@ Doors 001-046 were finished before this task.
 - 055 The Boss Chair: test 37/37. Committed and pushed.
 
 ## Left
-then the final tests and summary.
+Nothing: Doors 047 to 055 are done. Next in the plan is Door 056, on ring 4 (the lift does not go there yet).
+
+## Final tests
+Shared 729, World 1 1365, World 2 1135, World 3 770, bridge 113: all passed. In the first full run one check in
+Door 020 ("the player can walk again") failed once; it passed alone and in a second full World 1 run.
 
 ## Skipped
 None.
 
 ## For the user to check
 - Door 048: the floor puzzle is a tilted board at table height, not a floor. The blocks make a few big shapes, and there is only one solution: check it is not too hard.
-- Door 052: play it by hand once; the eight pieces must use both shapes or one shape cleverly, check it feels fair.
+- Door 052: play it by hand once and check it feels fair.
 - Door 053: listen to the four goodnights; each should sound more wrong than the last.
 - Door 054: play it by hand once; it is five turns from done.
+- No new sound has been listened to, and no new door has been played by hand: only the tests and pictures.
+- Door 020: watch for the one-off test failure above coming back.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in
