@@ -1,0 +1,6 @@
+{"id": 63, "title": "Bean Pots", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_064_open",
+ "objectives": [
+  {"text": "Open Door 063", "done": "flag:door_063_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Make a way up to the shelf", "done": "flag:peg_taken", "hint": "Go back and plant the seeds, then come to now and look. The pots must climb one step at a time towards the shelf, and the crates count too. Then take the peg."},
+  {"text": "Come back out to the hall", "done": "flag:door_064_open", "hint": "Back to the doorway and out."}
+ ]}

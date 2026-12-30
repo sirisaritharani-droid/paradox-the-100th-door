@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -235,3 +235,49 @@ func _door_062() -> void:
 	await _walk_local(62, [[0.0, -10.5]])
 	await _go_out(62)
 	await _after_door(62, "floor_crossed")
+
+func _door_063() -> void:
+	await _go_in(63)
+	var room: PotRoom = _room(63)
+	var count := 0
+	for a in 4:
+		for b in 4:
+			for c in 4:
+				for d in 4:
+					count += 1 if BeanPots.solved([a, b, c, d]) else 0
+	check(count == 1, "one planting makes the stairs")
+	check(room.prompt_for("peg") == "Too high to reach", "the peg is out of reach")
+	await _walk_local(63, [[-1.8, -1.3]])
+	await _tap(63, "Core", "Go back", 0.9)
+	await _walk_local(63, [[0.0, -1.9]])
+	await _walk_local(63, [[-1.9, -1.9], [-1.9, -4.0]])
+	await _tap(63, "Pot0", "Pick a seed first", 0.2)
+	# a wrong planting, then Start again
+	await _walk_local(63, [[-1.9, -4.0], [-1.9, -1.9], [0.8, -1.9]])
+	await _tap(63, "Seed3", "Take the three-leaf seed", 0.7)
+	await _walk_local(63, [[-1.9, -1.9], [-1.9, -4.0]])
+	await _tap(63, "Pot0", "Plant the three-leaf seed here", 0.2)
+	check(room.planted == [3, 0, 0, 0] and room.get_node("Past/Pot0/Sprout3").visible, "it is planted")
+	await _walk_local(63, [[-1.9, -4.0], [-1.9, -1.9], [2.0, -1.9], [2.0, -2.8]])
+	await _tap(63, "Again", "Start again", 0.5)
+	check(room.planted == [0, 0, 0, 0], "dug up")
+	await _walk_local(63, [[2.0, -1.9]])
+	for i in 4:
+		var seed_kind: int = BeanPots.ANSWER[i]
+		await _walk_local(63, [[-2.0 + seed_kind, -1.9]])
+		await _tap(63, "Seed%d" % seed_kind, "seed", 0.7)
+		var x := -1.8 + 1.2 * i
+		var aisle := -1.9 if x < 0 else 2.0
+		await _walk_local(63, [[aisle, -1.9], [aisle, -4.0], [x, -4.0]])
+		await _tap(63, "Pot%d" % i, "Plant the", 0.2)
+		await _walk_local(63, [[aisle, -4.0], [aisle, -1.9]])
+	check(BeanPots.solved(room.planted), "the stairs are planted")
+	await _walk_local(63, [[-1.8, -1.3]])
+	await _tap(63, "Core", "Come back to now", 0.9)
+	check(not room.past and room.get_node("Present/Vine3/V2").visible, "and they have grown")
+	await _walk_local(63, [[2.0, -1.9], [2.0, -3.6], [2.6, -3.9]])
+	await _tap(63, "Peg", "Take the peg", 0.08)
+	check(GameState.has_flag("peg_taken") and not room.get_node("Present/Peg").visible, "the peg is down")
+	await _walk_local(63, [[2.0, -1.9], [0.0, -1.9]])
+	await _go_out(63)
+	await _after_door(63, "peg_taken")

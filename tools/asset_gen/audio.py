@@ -441,6 +441,11 @@ d=.45;t=T(d);save('sfx/plank_creak',bp(nz(d),250,900)*(.5+.5*np.sin(2*np.pi*38*t
 save('sfx/cushion_thump',mixat(.5,(0,bp(nz(.25),40,320)*env(.25,.004,22)),(.01,tone(78,.3,16)*.7)),.5)
 d=12.;t=T(d);bed=bp(nz(d),50,160)*.11+.012*tone(65.4,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*2.0+.7,tone(1250,.12,30)*.12) for i in range(6)])
 save('ambient/bed_floor',loop(bed,1.5),.2,0)
+# Door 063: a seed pressed into soil, a wooden peg lifted, a sill garden with a far bird
+save('sfx/seed_pat',mixat(.3,(0,bp(nz(.12),200,1400)*env(.12,.004,40)),(.07,bp(nz(.08),150,800)*env(.08,.004,50)*.7)),.4)
+save('sfx/peg_lift',mixat(.8,(0,bp(nz(.03),900,3000)*env(.03,.001,140)*.8),(.06,tone(523,.5,7)*.35),(.18,tone(698,.55,6)*.3)),.45)
+d=12.;t=T(d);bed=bp(nz(d),80,420)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,.09,35)*.1) for x,f in ((2.1,2400),(2.25,2900),(7.6,2600),(7.73,3100))])
+save('ambient/bed_garden',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

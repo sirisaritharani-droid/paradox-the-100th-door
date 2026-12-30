@@ -16,9 +16,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - Step 2: the World 4 setup (hallway, "Go on", saving, replay, profiles, Doors tab, tests). `shared` 790, `world=4` 39, `bridge` 131, all passed.
 - 061 The Core: test 33/33. Committed and pushed.
 - 062 Floor Is Water: test 53/53. Committed and pushed.
+- 063 Bean Pots: test 87/87. Committed and pushed.
 
 ## Left
-063, 064, 065, 066, 067, 068, 069, 070.
+064, 065, 066, 067, 068, 069, 070.
 
 ## Skipped
 None.

@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -43,6 +43,7 @@ func _world() -> void:
 	_hall(group(root, "Hall"))
 	_room_061()
 	_room_062()
+	_room_063()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -156,3 +157,71 @@ func _room_062() -> void:
 		for i in 3:
 			box(g, "Cupboard", Vector3(0.8, 0.7, 0.3), Vector3(-1.2 + 1.2 * i, 2.2, -11.82), "time_green" if half[1] else "time_wood_old", 0.02)
 	stopped_clock(r.get_node("Past"), Vector3(1.9, 2.2, -11.93), 0.0, 7.2, 10, 0.26)
+
+## Door 063: a sill garden. Plant bean seeds then, and climb what has grown now.
+func _room_063() -> void:
+	var r := time_room(root, 63, PotRoom.new(), 7.0, 7.0, "bed_garden")
+	core_stand(r, Vector3(-2.7, 0, -1.3))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	var shelf := group(r, "Shelf", Vector3.ZERO)
+	box(shelf, "Board", Vector3(0.7, 0.07, 1.0), Vector3(3.1, 2.05, -5.0), "time_steel", 0.01)
+	for z in [-4.6, -5.4]:
+		box(shelf, "Bracket", Vector3(0.3, 0.3, 0.05), Vector3(3.3, 1.88, z), "time_steel", 0.01)
+	for i in 4:
+		var x := -1.8 + 1.2 * i
+		var rise: float = BeanPots.BASES[i] * BeanPots.STEP
+		for k in BeanPots.BASES[i]:
+			block(r, "Crate", Vector3(0.62, BeanPots.STEP - 0.01, 0.62), Vector3(x, BeanPots.STEP * (k + 0.5), -5.0), "time_wood_old")
+		var pot: Node3D = interactive(then, RoomTap.new(), "Pot%d" % i, {"what": "pot%d" % i}, Vector3(x, rise, -5.0))
+		var shape := [Vector2(0.001, 0.0), Vector2(0.17, 0.01), Vector2(0.23, BeanPots.POT), Vector2(0.19, BeanPots.POT), Vector2(0.001, BeanPots.POT - 0.04)]
+		lathe(pot, "Clay", shape, "time_rose")
+		solid(pot, Vector3(0.5, BeanPots.POT + 0.2, 0.5), Vector3(0, BeanPots.POT * 0.5 + 0.1, 0))
+		lathe(group(now, "OldPot%d" % i, Vector3(x, rise, -5.0)), "Clay", shape, "time_wood_old")
+		var vine := group(now, "Vine%d" % i, Vector3(x, rise + BeanPots.POT, -5.0))
+		for s in range(1, 4):
+			var sprout := group(pot, "Sprout%d" % s, Vector3(0, BeanPots.POT, 0))
+			_leaves(sprout, s, 0.06)
+			var v := group(vine, "V%d" % s, Vector3.ZERO)
+			var h: float = s * BeanPots.STEP
+			rod(v, "Stem", Vector3(0, -0.04, 0), Vector3(0, h, 0), 0.035, "time_green", 8)
+			lathe(group(v, "Top", Vector3(0, h - 0.05, 0)), "Leaf", [Vector2(0.001, 0.0), Vector2(0.34, 0.03), Vector2(0.001, 0.05)], "time_green")
+			for k in s * 2:
+				var side_x := 0.11 if k % 2 == 0 else -0.11
+				box(v, "Leaf", Vector3(0.18, 0.02, 0.1), Vector3(side_x, 0.08 + k * 0.14, 0), "time_green", 0.008, Vector3(0, k * 40, side_x * 180))
+	for s in range(1, 4):
+		var dish: Node3D = interactive(then, RoomTap.new(), "Seed%d" % s, {"what": "seed%d" % s}, Vector3(-2.0 + s, 0, -2.8))
+		rod(dish, "Leg", Vector3(0, 0, 0), Vector3(0, 0.62, 0), 0.04, "time_wood", 8)
+		lathe(group(dish, "Bowl", Vector3(0, 0.62, 0)), "Dish", [Vector2(0.001, 0.0), Vector2(0.2, 0.03), Vector2(0.22, 0.07), Vector2(0.001, 0.05)], "time_white")
+		box(dish, "Bean", Vector3(0.11, 0.06, 0.07), Vector3(0, 0.71, 0.08), "time_wood", 0.028)
+		# the picture on its card: how many leaves it grows
+		box(dish, "Card", Vector3(0.34, 0.3, 0.02), Vector3(0, 0.95, -0.12), "time_white", 0.004)
+		rod(dish, "Drawn", Vector3(0, 0.83, -0.105), Vector3(0, 1.06, -0.105), 0.008, "time_green", 6)
+		for k in s:
+			var lx := 0.055 if k % 2 == 0 else -0.055
+			box(dish, "DrawnLeaf", Vector3(0.1, 0.045, 0.006), Vector3(lx, 0.88 + 0.07 * k, -0.105), "time_green", 0.002, Vector3(0, 0, lx * 500))
+		solid(dish, Vector3(0.48, 1.1, 0.4), Vector3(0, 0.55, 0))
+	var again: Node3D = interactive(then, RoomTap.new(), "Again", {"what": "again"}, Vector3(2.7, 0, -2.8))
+	rod(again, "Handle", Vector3(0, 0.0, 0), Vector3(0, 0.8, 0), 0.03, "time_wood", 8)
+	box(again, "Grip", Vector3(0.22, 0.05, 0.05), Vector3(0, 0.82, 0), "time_wood", 0.02)
+	box(again, "Blade", Vector3(0.24, 0.28, 0.03), Vector3(0, 0.14, 0), "time_steel", 0.01)
+	solid(again, Vector3(0.34, 0.9, 0.3), Vector3(0, 0.45, 0))
+	var peg: Node3D = interactive(now, RoomTap.new(), "Peg", {"what": "peg"}, Vector3(2.9, 2.09, -5.0))
+	_peg(peg)
+	solid(peg, Vector3(0.3, 0.3, 0.4), Vector3(0, 0.12, 0))
+	_peg(group(then, "PegThen", Vector3(2.9, 2.09, -5.0)))
+	box(then, "Window", Vector3(3.2, 1.3, 0.02), Vector3(0, 2.4, -6.95), "time_moon", 0.004)
+	for x in [-1.6, 0.0, 1.6]:
+		box(then, "Frame", Vector3(0.07, 1.4, 0.06), Vector3(x, 2.4, -6.93), "time_wood", 0.006)
+
+## A little plant with `count` leaves on it.
+func _leaves(at: Node, count: int, step: float) -> void:
+	rod(at, "Shoot", Vector3.ZERO, Vector3(0, 0.08 + count * step, 0), 0.012, "time_green", 6)
+	for k in count:
+		var x := 0.06 if k % 2 == 0 else -0.06
+		box(at, "Leaf", Vector3(0.11, 0.015, 0.07), Vector3(x, 0.07 + k * step, 0), "time_green", 0.006, Vector3(0, 0, x * 450))
+
+func _peg(at: Node) -> void:
+	rod(at, "Shank", Vector3(0, 0.05, -0.14), Vector3(0, 0.05, 0.1), 0.022, "time_white", 8)
+	box(at, "Bow", Vector3(0.05, 0.14, 0.09), Vector3(0, 0.08, 0.14), "time_white", 0.03)
+	box(at, "Tooth", Vector3(0.03, 0.09, 0.03), Vector3(0, 0.02, -0.12), "time_white", 0.006)

@@ -93,6 +93,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Puzzle: plant then, climb now.** Then: three empty pots in a row and three seeds marked with a picture of how tall they grow (one leaf, two, three). Tap a seed, tap a pot. Now: each seed has grown to its height. A vine is a step only if it rises one step above the one before it, so the stairs must go low, middle, high toward the shelf. Tap the peg once they do. **Start again** digs all three up.
 - **Journal.** "Make a way up to the shelf." **E.V.A.** "You measured them every morning. Both of you."
 
+### Door 063 as built
+- A room 7 m by 7 m with four pots (not three: with three the answer was obvious), on crates 0, 1, 0 and 2 steps high. Seeds do not run out.
+- Vine tops must be 1, 2, 3 and 4 steps high towards the shelf, so the answer is one, one, three and two leaves. The peg is then tapped from the floor.
+- Rules `bean_pots.gd`, script `pot_room.gd`. Sounds `seed_pat`, `peg_lift`, `bed_garden`.
+
 ### Door 064: Someone Still (scary, 2 min)
 - **Room.** A dim corridor room with two stands. Now: empty. Then: empty. Each swap back to now, a hooded figure in a yellow raincoat stands a little nearer, very still, in a doorway.
 - **Do.** Swap, walk to the far stand, swap again. At the third "now" the figure is gone and the far door is open; a wooden rabbit sits where it stood.

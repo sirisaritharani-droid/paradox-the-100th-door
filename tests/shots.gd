@@ -19,6 +19,8 @@ const VIEWS := {
 	"w4_061_then": [Vector3(-7.70, 0.00, -4.20), Vector3(-9.50, 0.60, -4.20), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set,drawing_taken", "", false],
 	"w4_062_now": [Vector3(2.70, 0.00, -10.00), Vector3(7.80, 0.00, -10.00), W4 + ",door_061_open,door_062_open,door_062_entered,eva_062_said", "", false],
 	"w4_062_far": [Vector3(7.80, 0.00, -8.00), Vector3(11.80, 0.00, -10.80), W4 + ",door_061_open,door_062_open,door_062_entered,eva_062_said", "", false],
+	"w4_063_then": [Vector3(-3.20, 0.00, -16.00), Vector3(-6.80, 0.70, -16.00), W4 + ",door_061_open,door_062_open,door_063_open,door_063_entered,eva_063_said,shot_past", "", false],
+	"w4_063_now": [Vector3(-4.10, 0.00, -15.00), Vector3(-7.30, 1.00, -17.00), W4 + ",door_061_open,door_062_open,door_063_open,door_063_entered,eva_063_said,peg_taken", "", false],
 	"w4_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W4, "", false],
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],
@@ -405,6 +407,11 @@ func _ready() -> void:
 		game.player.light.global_transform = game.player.camera.global_transform
 		game.world.set_process(false)
 		_stage(id, game)
+		if GameState.flags.has("shot_past"):      # a World 4 room always loads as "now"
+			for room in game.world.find_children("Room*", "Node3D", false, false):
+				if room is TimeRoom:
+					room.past = true
+					room.show_time()
 		for i in 14:
 			await get_tree().process_frame
 			game.player.look_toward(v[1])
