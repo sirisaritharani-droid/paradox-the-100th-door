@@ -399,6 +399,12 @@ save('sfx/child_giggle',verb(mixat(.9,(0,_hee(780)),(.14,_hee(860)*.9),(.27,_hee
 save('sfx/lock_click',mixat(.3,(0,bp(nz(.02),900,5000)*env(.02,.001,170)),(.08,clang([620,1470,2300],.18,40)*.6)),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,200)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_boss',loop(bed,1.5),.2,0)
+# Door 056: a box sliding, a lid, a small happy squeak, and a soft bed
+d=.7;t=T(d);save('sfx/box_slide',bp(nz(d),250,1600)*np.sin(np.pi*t/d)**1.5*(.8+.2*np.sin(2*np.pi*23*t)),.22)
+save('sfx/box_lid',mixat(.2,(0,bp(nz(.025),500,3000)*env(.025,.001,150)),(0,tone(260,.12,45)*.6),(.05,bp(nz(.02),900,4000)*env(.02,.001,190)*.4)),.35)
+d=.35;t=T(d);save('sfx/toy_squeak',np.sin(2*np.pi*np.cumsum(1100+700*np.sin(np.pi*t/d))/SR)*np.sin(np.pi*t/d)**2,.25)
+d=12.;t=T(d);bed=bp(nz(d),80,250)*.11+.012*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_rabbit',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

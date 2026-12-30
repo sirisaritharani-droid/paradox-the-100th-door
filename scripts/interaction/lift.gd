@@ -5,7 +5,7 @@ extends Node3D
 ## Children: the deck, its rails, its arm, Button (up) and ButtonDown.
 
 const HEIGHT := 8.0                                  ## from one ring to the next
-const OPENS := ["door_046_open", "door_051_open"]    ## what lets it go up from ring 1, then from ring 2
+const OPENS := ["door_046_open", "door_051_open", "door_056_open"]    ## what lets it go up from rings 1, 2 and 3
 const SECONDS := 5.0
 
 var riding := false

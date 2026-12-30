@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -598,28 +598,28 @@ func _door_050() -> void:
 	check(room.get_node("Tap0").prompt_text() == "" and room.get_node("Screen0").scene == "", "and the screens rest")
 	await _walk_local(50, [[5.0, -7.5]])
 	await _go_out(50)
-	await _ride_to_third()
+	await _ride_up_from(16.0)
 	await _after_door(50, "fake_found")
 
-## From cell 050 to the lift on ring 2, up to ring 3, and along to cell 051.
-func _ride_to_third() -> void:
+## From the last cell of a ring to the lift, up to the ring above (at `height`), and along to its first cell.
+func _ride_up_from(height: float) -> void:
 	var lift: Lift = game.world.get_node("Lift")
 	var round := func(points: Array): await walk(points.map(func(p):
 		var w := PrisonKit.around(p[0], p[1])
 		return [w.x, w.z]))
 	await round.call([[232.0, 14.0], [252.0, 13.4], [252.0, 11.2]])
-	check(lift.get_node("ButtonDown").prompt_text() == "Go down", "the lift can go down from ring 2")
+	check(lift.get_node("ButtonDown").prompt_text() == "Go down", "the lift can go down from here")
 	await use(lift.get_node("Button").global_position, "Go up")
-	check(await _until(func(): return not lift.riding and player.global_position.y > 15.9, 10.0), "the lift goes up to ring 3")
+	check(await _until(func(): return not lift.riding and player.global_position.y > height - 0.1, 10.0), "the lift goes up a ring")
 	await _frames(30)
-	check(absf(player.global_position.y - 16.0) < 0.15 and lift.get_node("Button").prompt_text() == "", "and stops there, the highest built")
+	check(absf(player.global_position.y - height) < 0.15 and lift.get_node("Button").prompt_text() == "", "and stops there, the highest built")
 	await round.call([[252.0, 14.0], [266.0, 14.0]])
 	var middle := PrisonKit.around(266.0, 9.0)
 	player.rotation.y = atan2(-(middle.x - player.global_position.x), -(middle.z - player.global_position.z))
 	Input.action_press("move_forward")
 	await _frames(120)
 	Input.action_release("move_forward")
-	check(absf(player.global_position.y - 16.0) < 0.15, "no falling off ring 3")
+	check(absf(player.global_position.y - height) < 0.15, "no falling off up there")
 	await round.call([[270.0, 14.0], [288.0, 14.4]])
 
 func _door_051() -> void:
@@ -795,4 +795,42 @@ func _door_055() -> void:
 	check(not room.sitting and not player.move_locked and player.eye_override < 0.0, "and up again")
 	await _walk_local(55, [[6.6, -9.3], [5.0, -7.5]])
 	await _go_out(55)
+	await _ride_up_from(24.0)
 	await _after_door(55, "badge_taken")
+
+func _door_056() -> void:
+	# the rules
+	var p := BoxSwap.new()
+	check(p.rounds.size() == 3 and p.boxes() == 3 and p.swaps.size() == 3 and p.swaps[0].x <= p.first and p.first <= p.swaps[0].y, "three rounds, and the first swap moves the rabbit")
+	check(not p.tap((p.where() + 1) % p.boxes()) and p.turn == 0, "a wrong box starts the round again")
+	for n in [3, 4, 5]:
+		check(p.boxes() == n and p.tap(p.where()), "%d boxes followed" % n)
+	check(p.solved(), "three rounds does it")
+
+	_level_checks(56)
+	_progress_w3(56)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 56, "the current door is 56")
+	check(absf(player.global_position.y - 24.0) < 0.15, "starting on ring 4")
+	await _go_in(56)
+	var room: BoxRoom = game.world.find_child("BoxRoom", true, false)
+	await _walk_local(56, [[8.2, -7.5]])
+	var tap := func(node: String, prompt: String):
+		await use(room.get_node(node).global_position + Vector3.UP * (0.02 if node == "Show" else 0.2), prompt)
+		await _frames(3)
+	check(room.get_node("Box0").prompt_text() == "", "no guessing before it is shown")
+	await tap.call("Show", "Show me")
+	check(room.busy and await _until(func(): return not room.busy, 15.0), "the rabbit goes in and the boxes move")
+	await tap.call("Box%d" % ((room.puzzle.where() + 1) % 3), "This one")
+	check(await _until(func(): return room.watched and not room.busy, 15.0) and room.puzzle.turn == 0, "wrong: the round plays again")
+	await tap.call("Show", "Show me again")
+	check(await _until(func(): return not room.busy, 15.0), "and can be watched again")
+	for i in 3:
+		check(await _until(func(): return room.watched and not room.busy, 15.0), "round %d shown" % (i + 1))
+		await tap.call("Box%d" % room.puzzle.where(), "This one")
+		check(await _until(func(): return room.puzzle.turn == i + 1, 6.0), "found her rabbit (%d)" % (i + 1))
+	check(GameState.has_flag("rabbit_followed") and room.get_node("Rabbit").visible, "three times")
+	await _walk_local(56, [[5.0, -7.5]])
+	await _go_out(56)
+	await _after_door(56, "rabbit_followed")

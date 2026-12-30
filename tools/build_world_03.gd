@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -61,6 +61,7 @@ func _world() -> void:
 	_room_053()
 	_room_054()
 	_room_055()
+	_room_056()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -126,7 +127,7 @@ func _ring_edges(r: Node3D, gaps: bool) -> void:
 ## The rings above are only looked at, so they have no bodies.
 func _ring(r: Node3D, i: int) -> void:
 	var ground := i == 0
-	var walkable := i <= 2
+	var walkable := i <= 3
 	if ground:
 		floor_disc(r, RADIUS + 0.3, "prison_floor")
 		for radius in [6.0, 11.0]:
@@ -168,7 +169,7 @@ func _ring(r: Node3D, i: int) -> void:
 					_chair(r, deg + 20.0 + k * 16.0)
 			3:      # Locked: bars of white light
 				for k in 4:
-					box(r, "LightBar", Vector3(0.1, 4.0, 0.1), around(deg + 18.0 + k * 12.0, RADIUS - 0.4, 2.0), "prison_white", 0.01)
+					box(r, "LightBar", Vector3(0.1, 4.0, 0.1), around(deg + 18.0 + k * 12.0, RADIUS - 0.12, 2.0), "prison_white", 0.01)
 	if walkable:
 		for deg in [324.0, 108.0]:
 			var light := OmniLight3D.new()
@@ -765,6 +766,46 @@ func _room_055() -> void:
 	rod(badge, "Ring", Vector3(0, 0.012, 0), Vector3(0, 0.016, 0), 0.09, "prison_paint_blue", 20)
 	rod(badge, "Middle", Vector3(0, 0.016, 0), Vector3(0, 0.02, 0), 0.065, "prison_white", 20)
 	solid(badge, Vector3(0.28, 0.08, 0.28), Vector3(0, 0.02, 0))
+
+## Door 056: a long table, five boxes, and her rabbit with its yellow ribbon and one bent ear.
+func _room_056() -> void:
+	var r := _room(56, "Room056_WhichRabbit", 8.0, 8.0, "bed_rabbit")
+	var room: Node3D = put(r, BoxRoom.new(), "BoxRoom")
+	block(room, "Table", Vector3(0.8, BoxRoom.TOP, 3.3), Vector3(9.55, BoxRoom.TOP * 0.5, -7.5), "prison_door")
+	for i in 5:
+		var tap: Node3D = interactive(room, RoomTap.new(), "Box%d" % i, {"what": str(i)}, Vector3(9.5, BoxRoom.TOP, -7.5 + (i - 2) * BoxRoom.SPACE))
+		box(tap, "Floor", Vector3(0.36, 0.02, 0.36), Vector3(0, 0.01, 0), "prison_steel", 0.004)
+		for k in [-0.17, 0.17]:
+			box(tap, "Wall", Vector3(0.36, 0.23, 0.02), Vector3(0, 0.125, k), "prison_steel", 0.004)
+			box(tap, "Wall", Vector3(0.02, 0.23, 0.32), Vector3(k, 0.125, 0), "prison_steel", 0.004)
+		var lid := group(tap, "Lid", Vector3(0, 0.25, 0))
+		box(lid, "Top", Vector3(0.39, 0.035, 0.39), Vector3.ZERO, "prison_teal", 0.01)
+		solid(tap, Vector3(0.38, 0.29, 0.38), Vector3(0, 0.14, 0))
+	var rabbit := group(room, "Rabbit", Vector3(9.5, BoxRoom.TOP, -7.5))
+	lathe(rabbit, "Body", [Vector2(0.075, 0.02), Vector2(0.085, 0.08), Vector2(0.04, 0.15), Vector2(0.001, 0.16)], "prison_white")
+	var head := SphereMesh.new()
+	head.radius = 0.062
+	head.height = 0.12
+	mesh(rabbit, "Head", head, "prison_white", Vector3(0, 0.2, 0))
+	rod(rabbit, "Ear", Vector3(0, 0.24, -0.032), Vector3(0, 0.36, -0.04), 0.018, "prison_white", 8)
+	rod(rabbit, "Ear", Vector3(0, 0.24, 0.032), Vector3(0, 0.31, 0.042), 0.018, "prison_white", 8)
+	rod(rabbit, "EarBent", Vector3(0, 0.31, 0.042), Vector3(-0.035, 0.325, 0.09), 0.018, "prison_white", 8)
+	var ribbon := rod(rabbit, "Ribbon", Vector3(0, 0.138, 0), Vector3(0, 0.162, 0), 0.052, "mara_crayon", 14)
+	ribbon.add_to_group("mara_yellow", true)
+	for z in [-0.028, 0.028]:
+		box(rabbit, "Bow", Vector3(0.02, 0.03, 0.045), Vector3(-0.055, 0.148, z), "mara_crayon", 0.006).add_to_group("mara_yellow", true)
+	for spot in [-0.03, 0.03]:
+		var dot := SphereMesh.new()
+		dot.radius = 0.008
+		dot.height = 0.016
+		mesh(rabbit, "Button", dot, "prison_dark", Vector3(-0.058, 0.212, spot))
+	for i in 3:
+		box(room, "Done%d" % i, Vector3(0.05, 0.1, 0.24), Vector3(11.56, 2.2, -7.95 + 0.45 * i), "prison_lamp_off", 0.02).name = "Done%d" % i
+	block(room, "Stand", Vector3(0.3, 0.9, 0.3), Vector3(8.95, 0.45, -6.1), "prison_door")
+	var key: Node3D = interactive(room, RoomTap.new(), "Show", {"what": "show"}, Vector3(8.95, 0.93, -6.1))
+	box(key, "Cap", Vector3(0.28, 0.06, 0.34), Vector3.ZERO, "prison_teal", 0.02)
+	label(key, "SHOW", Vector3(0, 0.032, 0), Vector3(-90, -90, 0), 0.08, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
+	solid(key, Vector3(0.3, 0.1, 0.36), Vector3(0, 0.02, 0))
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

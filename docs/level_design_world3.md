@@ -350,6 +350,13 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "She always knew. By one ear." *Leaves out:* who bent it.
 - **Sounds.** Box slide, a lid, a small happy squeak.
 
+### Door 056 as built
+- Boxes on a long table with teal lids. **SHOW** drops her rabbit (yellow ribbon, one bent ear) into one and swaps them two at a time, slowly; then tap a box. 3, 4 and 5 boxes, a lamp for each round. A wrong box opens empty and the round plays again with new swaps.
+- Rules `box_swap.gd`, `data/box_swap.json`; script `box_room.gd`. Sounds `box_slide`, `box_lid`, `toy_squeak`, `bed_rabbit`.
+
+### The lift to ring 4 as built
+- Goes up once `door_056_open` is set. Ring 4 can be walked on; its bars of light stand against the wall.
+
 ### Door 057: Lockdown (scary, 2-3 min)
 - **Memory.** Closing time at the lab. Doors shutting one after another, further off, then nearer.
 - **Room.** A curved row of cells with screens on the walls.

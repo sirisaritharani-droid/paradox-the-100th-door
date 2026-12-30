@@ -1,0 +1,6 @@
+{"id": 56, "title": "Which Rabbit", "world": 3, "difficulty": "Medium", "complete": "flag:door_057_open",
+ "objectives": [
+  {"text": "Open Door 056", "done": "flag:door_056_entered", "hint": "The first cell door on the fourth ring, with its lamp lit. The lift takes you up. Tap the door."},
+  {"text": "Find her rabbit, three times", "done": "flag:rabbit_followed", "hint": "Tap SHOW, then keep your eyes on the one box the rabbit went into. When the boxes stop, tap it. SHOW plays it again as often as you like."},
+  {"text": "Come back out to the ring", "done": "flag:door_057_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}

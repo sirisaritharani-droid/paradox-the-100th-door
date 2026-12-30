@@ -1,45 +1,33 @@
-# Progress: World 3, Doors 047 to 055
+# Progress: World 3
 
 A new session should read this file, then carry on with the first door under "Left".
 
 ## The task (given 2026-12-30)
-Build Doors 047 to 055 from `docs/level_design_world3.md`, one after the other, without stopping to ask anything.
+Build Doors 056 to 060 from `docs/level_design_world3.md`, one after the other, without stopping to ask anything.
 For each door: its sounds and E.V.A. recording, its replay entry, a test run with `world=3 only=N` (only that door),
 fix what fails, check pictures of the room and its notes, commit and push it by itself. If a failing test cannot be
-fixed after three tries, skip the door, write why here, and go on. A door on a higher ring: extend the lift.
-After each door, update this file. At the end: run `world=3`, `bridge`, then the full test (about 25 min), and give a
-short summary without spoiling the puzzles.
+fixed after three tries, skip the door, write why here, and go on. Extend the lift to every ring that needs it.
+Door 060 is the final challenge of World 3: extra care, 6 to 10 minutes, fair, a clear journal hint for every step,
+a reveal that cannot be missed, and an end card like Worlds 1 and 2 that says World 4 is coming.
+After each door, update this file. At the end: run the full test (about 32 min) and give a short summary without
+spoiling anything.
 
 ## Done
-Doors 001-046 were finished before this task.
-- 047 Birthdays: test 32/32, room and note checked. Committed and pushed.
-- 048 Keeping Watch: test passed, board checked. Committed and pushed.
-- 049 Deleting: test 32/32, checked. Committed and pushed.
-- 050 That Never Happened: test 62/62; the lift now reaches ring 3. Committed and pushed.
-- 051 The Original: test 33/33. Committed and pushed.
-- 052 Copy and Paste: test 61/61. Committed and pushed.
-- 053 The Wrong Goodnight: test 37/37. Committed and pushed.
-- 054 Bead Tray: test 45/45. Committed and pushed.
-- 055 The Boss Chair: test 37/37. Committed and pushed.
+Doors 001-055 were finished before this task.
+- 056 Which Rabbit: test 50/50; the lift now reaches ring 4 (Doors 045, 050, 055 re-tested). Committed and pushed.
 
 ## Left
-Nothing: Doors 047 to 055 are done. Next in the plan is Door 056, on ring 4 (the lift does not go there yet).
-
-## Final tests
-Shared 729, World 1 1365, World 2 1135, World 3 770, bridge 113: all passed. In the first full run one check in
-Door 020 ("the player can walk again") failed once; it passed alone and in a second full World 1 run.
+057, 058, 059, 060, then the full test and summary.
 
 ## Skipped
 None.
 
 ## For the user to check
-- Door 048: the floor puzzle is a tilted board at table height, not a floor. The blocks make a few big shapes, and there is only one solution: check it is not too hard.
-- Door 052: play it by hand once and check it feels fair.
+- Doors 047-055: no new sound has been listened to, and no new door has been played by hand: only the tests and pictures.
+- Door 048: the floor puzzle is a tilted board at table height, and it has one solution: check it is not too hard.
+- Doors 052 and 054: play them by hand once and check they feel fair.
 - Door 053: listen to the four goodnights; each should sound more wrong than the last.
-- Door 054: play it by hand once; it is five turns from done.
-- No new sound has been listened to, and no new door has been played by hand: only the tests and pictures.
-- Door 020 (fixed): stepping back out of the camera hall left the player stuck outside it. The one-off test failure
-  was the hall freeing the player one frame after it was crossed. Both are fixed in `security_hall.gd`.
+- Door 020 (fixed): stepping back out of the camera hall used to leave the player stuck outside it.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in
