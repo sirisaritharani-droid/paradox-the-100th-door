@@ -376,6 +376,13 @@ save('ambient/bed_fake',loop(bed,1.5),.2,0)
 d=1.8;t=T(d);save('sfx/copies_fade',verb(bp(nz(d),1800,6500)*np.exp(-1.6*t)*(.55+.45*np.sin(2*np.pi*(14-5*t)*t))*np.minimum(t/.06,1),.3),.3)
 d=12.;t=T(d);bed=bp(nz(d),80,260)*.11+.012*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(a+k*.11,bp(nz(.07),2000,5500)*env(.07,.02,40)*.03) for a in (1.0,7.3) for k in range(12)])
 save('ambient/bed_print',loop(bed,1.5),.2,0)
+# Door 052: a copy blip, a wooden block clack, the bridge settling, and a soft bed
+save('sfx/turn_click',mixat(.12,(0,bp(nz(.012),900,5000)*env(.012,.001,260)),(.03,tone(520,.06,70)*.5)),.35)
+save('sfx/copy_blip',mixat(.16,(0,tone(660,.07,30)*np.minimum(T(.07)/.005,1)),(.07,tone(990,.08,35)*np.minimum(T(.08)/.005,1))),.28)
+save('sfx/block_clack',mixat(.18,(0,bp(nz(.02),600,4000)*env(.02,.001,200)),(0,tone(420,.12,48)*.7),(0,tone(910,.06,90)*.3)),.45)
+save('sfx/bridge_settle',verb(mixat(1.6,(0,bp(nz(.9),80,400)*env(.9,.3,4)),(.85,tone(140,.4,14)),(.86,bp(nz(.05),500,3000)*env(.05,.001,90)*.5),(1.05,tone(320,.15,35)*.4)),.2),.6)
+d=12.;t=T(d);bed=bp(nz(d),80,240)*.11+.012*tone(110.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_paste',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

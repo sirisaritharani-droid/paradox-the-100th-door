@@ -1,0 +1,5 @@
+{
+ "_note": "Door 052. Fill the gap exactly with pasted copies. A piece is pasted with its [0,0] square on the square tapped.",
+ "width": 6, "height": 4, "each": 4,
+ "pieces": {"straight": [[-1, 0], [0, 0], [1, 0]], "corner": [[0, 0], [1, 0], [0, 1]]}
+}

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -645,3 +645,54 @@ func _door_051() -> void:
 	await _walk_local(51, [[5.0, -7.5]])
 	await _go_out(51)
 	await _after_door(51, "original_taken")
+
+func _door_052() -> void:
+	# the rules
+	var p := PasteFill.new()
+	check(p.width == 6 and p.height == 4 and p.each == 4 and p.shapes.size() == 2, "a gap six by four, and two pieces, four of each")
+	check(not p.paste(Vector2i(0, 0)) and p.paste(Vector2i(1, 0)), "a piece must fit inside the gap")
+	check(not p.paste(Vector2i(2, 0)), "and not on another")
+	check(p.left("straight") == 3 and p.delete(Vector2i(0, 0)) and p.left("straight") == 4, "a pasted piece can be deleted")
+	for y in 4:
+		p.paste(Vector2i(1, y))
+	check(p.left("straight") == 0 and not p.paste(Vector2i(4, 0)), "only four copies of each")
+	var taps := p.solution()
+	check(taps.size() == 8, "a search finds a way to fill it")
+
+	_level_checks(52)
+	_progress_w3(52)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 52, "the current door is 52")
+	await _go_in(52)
+	var room: PasteRoom = game.world.find_child("PasteRoom", true, false)
+	var board: Node3D = room.get_node("Board")
+	check(not room.get_node("Span").visible, "the bridge is broken")
+	await _walk_local(52, [[8.1, -7.5]])
+	var tap := func(node: String, prompt: String):
+		var at: Node3D = board.get_node(node)
+		await use(at.global_position + at.global_basis.y.normalized() * 0.03, prompt)
+		await _frames(4)
+	await tap.call("Tile_1_0", "Paste here")
+	check(room.puzzle.pasted.size() == 1 and room.puzzle.left("straight") == 3, "a copy is pasted")
+	await tap.call("Tile_2_0", "Delete this piece")
+	check(room.puzzle.pasted.is_empty(), "and deleted again")
+	await tap.call("Sample_corner", "Copy this piece")
+	await tap.call("Turn", "Turn it")
+	check(room.puzzle.picked == "corner" and room.puzzle.turns.corner == 1, "the other piece, turned")
+	await tap.call("Tile_2_1", "Paste here")
+	await tap.call("Again", "Start again")
+	check(room.puzzle.pasted.is_empty() and room.puzzle.turns.corner == 0, "Start again empties the gap")
+	for move in taps:
+		if room.puzzle.picked != move[0]:
+			await tap.call("Sample_" + move[0], "Copy this piece")
+		while room.puzzle.turns[move[0]] != move[1]:
+			await tap.call("Turn", "Turn it")
+		await tap.call("Tile_%d_%d" % [move[2].x, move[2].y], "Paste here")
+	check(room.puzzle.solved() and GameState.has_flag("bridge_mended"), "the gap is filled")
+	await _frames(300)
+	check(room.get_node("Span").visible and room.get_node("Train").position.z > -5.0, "the bridge settles and the train crosses")
+	check(board.get_node("Tile_0_0").prompt_text() == "", "and the board rests")
+	await _walk_local(52, [[5.0, -7.5]])
+	await _go_out(52)
+	await _after_door(52, "bridge_mended")

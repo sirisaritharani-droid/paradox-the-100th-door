@@ -40,6 +40,8 @@ const VIEWS := {
 	"w3_051_walls": [Vector3(-20.14, 16.00, -11.80), Vector3(-21.10, 17.60, -17.90), W3 + ",door_046_open,door_047_open,door_048_open,door_049_open,door_050_open,door_051_open,door_051_entered,eva_051_said", "", false],
 	"w3_051_real": [Vector3(-21.76, 16.00, -16.85), Vector3(-23.28, 17.45, -17.03), W3 + ",door_046_open,door_047_open,door_048_open,door_049_open,door_050_open,door_051_open,door_051_entered,eva_051_said", "", false],
 	"w3_051_left": [Vector3(-21.31, 16.00, -15.97), Vector3(-23.21, 17.49, -17.09), W3 + ",door_046_open,door_047_open,door_048_open,door_049_open,door_050_open,door_051_open,door_051_entered,eva_051_said,original_found", "", false],
+	"w3_052_board": [Vector3(8.15, 16.00, -23.50), Vector3(9.00, 17.42, -23.50), W3 + ",door_046_open,door_047_open,door_048_open,door_049_open,door_050_open,door_051_open,door_052_open,door_052_entered,eva_052_said", "", false],
+	"w3_052_done": [Vector3(6.30, 16.00, -23.50), Vector3(11.00, 16.90, -23.50), W3 + ",door_046_open,door_047_open,door_048_open,door_049_open,door_050_open,door_051_open,door_052_open,door_052_entered,eva_052_said,bridge_mended", "", false],
 	"w3_arrival": [Vector3(0, 0, 13.0), Vector3(-2.0, 3.6, 0.0), W3, "", false],
 	"w3_up": [Vector3(0, 0, 12.0), Vector3(-1.0, 24.0, -6.0), W3, "", false],
 	"w3_041_cell": [Vector3(-9.5, 0, -1.5), Vector3(-15.2, 2.2, -4.9), W3, "", false],

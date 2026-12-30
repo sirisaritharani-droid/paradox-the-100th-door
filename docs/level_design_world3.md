@@ -294,6 +294,11 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "You may copy as many as you are given." *Leaves out:* who decides how many.
 - **Sounds.** Copy blip, block clack, the bridge settling.
 
+### Door 052 as built
+- The gap is a board of 24 big squares tilted at table height. Tap a piece to copy it, **TURN** turns the picked one, tap a square to paste (the dot on the sample lands on that square), tap a pasted piece to delete it. A number beside each piece shows how many copies are left. **AGAIN** empties the gap.
+- Along the far wall the real block bridge is broken. When the gap is filled its middle settles in and her wooden train crosses.
+- Rules `paste_fill.gd`, `data/paste_fill.json`; scripts `paste_room.gd`, `tap_board.gd`. Sounds `copy_blip`, `block_clack`, `bridge_settle`, `bed_paste`.
+
 ### Door 053: The Wrong Goodnight (scary, 2 min)
 - **Memory.** One night he was so tired she thought a stranger had come home wearing his face.
 - **Room.** A copy of the first bedroom from Door 001, with small things wrong: the clock runs backwards, the bed is too long. A man sits with his back to the player.

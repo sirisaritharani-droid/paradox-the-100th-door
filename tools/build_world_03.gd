@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -57,6 +57,7 @@ func _world() -> void:
 	_room_049()
 	_room_050()
 	_room_051()
+	_room_052()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -576,6 +577,49 @@ func _room_051() -> void:
 	var room: Node3D = put(r, PrintRoom.new(), "PrintRoom")
 	var sheet: Node3D = interactive(room, RoomTap.new(), "Sheet", {"what": "sheet"}, PrintRoom.REAL)
 	solid(sheet, Vector3(PrintRoom.PAPER.x + 0.04, PrintRoom.PAPER.y + 0.04, 0.04), Vector3.ZERO)
+
+## Door 052: the gap in the block bridge on a tilted board, two pieces to copy, and the real bridge along the far wall.
+func _room_052() -> void:
+	var r := _room(52, "Room052_CopyPaste", 8.0, 8.0, "bed_paste")
+	var room: Node3D = put(r, PasteRoom.new(), "PasteRoom")
+	var board: Node3D = put(room, TapBoard.new(), "Board")
+	_slant(board, Vector3(9.0, 1.45, -7.5))
+	var s: float = PasteRoom.SQUARE
+	box(board, "Back", Vector3(s * 6 + 0.08, 0.05, s * 4 + 0.08), Vector3(0, -0.04, 0), "prison_door", 0.02)
+	for y in 4:
+		for x in 6:
+			_tile(board, "Tile_%d_%d" % [x, y], "%d_%d" % [x, y], PasteRoom.spot(Vector2i(x, y)), s, "prison_dark")
+	for spot in [["straight", -0.19], ["corner", 0.19]]:
+		var sample: Node3D = interactive(board, RoomTap.new(), "Sample_" + spot[0], {"what": "sample_" + spot[0]}, Vector3(-0.78, 0, spot[1]))
+		box(sample, "Plate", Vector3(0.34, 0.03, 0.34), Vector3(0, -0.015, 0), "prison_door", 0.01)
+		for k in 3:
+			var u: float = PasteRoom.SAMPLE - 0.008
+			box(sample, "Block%d" % k, Vector3(u, 0.05, u), Vector3.ZERO, "prison_steel", 0.008).name = "Block%d" % k
+		box(sample, "Dot", Vector3(0.028, 0.006, 0.028), Vector3.ZERO, "prison_dark", 0.003)
+		var mark := group(sample, "Mark")
+		for k in [-0.165, 0.165]:
+			box(mark, "Edge", Vector3(0.34, 0.02, 0.016), Vector3(0, 0.008, k), "prison_teal", 0.003)
+			box(mark, "Edge", Vector3(0.016, 0.02, 0.34), Vector3(k, 0.008, 0), "prison_teal", 0.003)
+		label(sample, "4", Vector3(-0.23, 0.01, 0), Vector3(-90, 0, 0), 0.09, Color(0.82, 0.9, 1.0), "barlow-condensed-latin-600-normal", false).name = "Left"
+		solid(sample, Vector3(0.34, 0.08, 0.34), Vector3(0, 0.02, 0))
+	for spot in [["Turn", "turn", "TURN", -0.15], ["Again", "again", "AGAIN", 0.15]]:
+		var key: Node3D = interactive(board, RoomTap.new(), spot[0], {"what": spot[1]}, Vector3(0.74, 0, spot[3]))
+		box(key, "Cap", Vector3(0.32, 0.04, 0.22), Vector3.ZERO, "prison_steel", 0.015)
+		label(key, spot[2], Vector3(0, 0.022, 0), Vector3(-90, 0, 0), 0.07, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
+		solid(key, Vector3(0.33, 0.08, 0.23), Vector3(0, 0.01, 0))
+	block(room, "Stand", Vector3(0.3, 1.05, 1.5), Vector3(9.3, 0.525, -7.5), "prison_door")
+	# the bridge of blocks along the far wall: two ends, the piece that fills it, and her wooden train
+	for z in [-10.15, -4.85]:
+		box(room, "BridgeEnd", Vector3(0.45, 0.22, 2.2), Vector3(11.35, 2.22, z), "prison_door", 0.03)
+	var span := group(room, "Span", Vector3(11.35, 2.27, -7.5))
+	for i in 6:
+		box(span, "Piece", Vector3(0.45, 0.12, 0.5), Vector3(0, 0, -1.29 + 0.516 * i), ["prison_paint_blue", "prison_paint_green", "prison_paint_pink"][i % 3], 0.02)
+	var train := group(room, "Train", Vector3(11.35, 2.33, -10.5))
+	train.set_meta("there", -4.6)
+	for i in 3:
+		box(train, "Car", Vector3(0.22, 0.18 if i < 2 else 0.3, 0.28), Vector3(0, 0.19 if i < 2 else 0.25, 0.34 * i), ["prison_paint_blue", "prison_paint_green", "prison_paint_pink"][i], 0.04)
+		for z in [-0.09, 0.09]:
+			rod(train, "Axle", Vector3(-0.14, 0.07, 0.34 * i + z), Vector3(0.14, 0.07, 0.34 * i + z), 0.065, "prison_steel", 10)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:
