@@ -436,6 +436,11 @@ d=1.1;t=T(d);save('sfx/time_shift',mixat(1.5,(0,bp(nz(d),500,3500)*np.sin(np.pi*
 save('sfx/core_set',mixat(.7,(0,bp(nz(.02),900,5000)*env(.02,.001,180)),(.02,tone(196,.3,14)*.6),(.1,tone(784,.6,6)*.3)),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,200)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*1.0+.2,bp(nz(.015),1800,4500)*env(.015,.001,260)*.2) for i in range(11)])
 save('ambient/bed_study',loop(bed,1.5),.2,0)
+# Door 062: a plank giving, a cushion landed on, a quiet kitchen with a dripping tap
+d=.45;t=T(d);save('sfx/plank_creak',bp(nz(d),250,900)*(.5+.5*np.sin(2*np.pi*38*t))*np.sin(np.pi*t/d)**2,.35)
+save('sfx/cushion_thump',mixat(.5,(0,bp(nz(.25),40,320)*env(.25,.004,22)),(.01,tone(78,.3,16)*.7)),.5)
+d=12.;t=T(d);bed=bp(nz(d),50,160)*.11+.012*tone(65.4,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*2.0+.7,tone(1250,.12,30)*.12) for i in range(6)])
+save('ambient/bed_floor',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061}
+	var doors := {61: _door_061, 62: _door_062}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -195,3 +195,43 @@ func _door_061() -> void:
 	await _walk_local(61, [[0.3, -3.0]])
 	await _go_out(61)
 	await _after_door(61, "drawing_taken")
+
+func _door_062() -> void:
+	await _go_in(62)
+	var room: FloorRoom = _room(62)
+	check(not TwoFloors.solve().is_empty(), "there is a way across")
+	for i in TwoFloors.STANDS.size():
+		var fewer: Array = TwoFloors.STANDS.duplicate()
+		fewer.remove_at(i)
+		check(TwoFloors.solve(fewer).is_empty(), "stand %d is needed" % i)
+	check(room.prompt_for("core0") == "Step onto its tile", "a stand cannot be used from another tile")
+	# the unseen edge: walk at a gap and be stopped
+	player.global_position = _at(62, -2.0, -0.6, 0.02)
+	await _frames(3)
+	var ahead := _at(62, -2.0, -6.0)
+	player.rotation.y = atan2(-(ahead.x - player.global_position.x), -(ahead.z - player.global_position.z))
+	Input.action_press("move_forward")
+	await _frames(240)
+	Input.action_release("move_forward")
+	check(room.to_local(player.global_position).z > -3.0, "a gap stops the player (%v)" % room.to_local(player.global_position))
+	player.global_position = _at(62, 0.0, -0.6, 0.02)
+	await _frames(3)
+	var swaps := 0
+	var on := TwoFloors.START
+	for step in TwoFloors.solve():
+		if step is int:
+			swaps += 1
+			await _tap(62, "Core%d" % step, "Come back to now" if room.past else "Go back", 0.9)
+		else:
+			var w := FloorRoom.cell_centre(step)
+			if on == TwoFloors.START:
+				await _walk_local(62, [[w.x, -0.6]])
+			await _walk_local(62, [[w.x, w.z]])
+			on = step
+	await _frames(5)
+	check(swaps == 3, "three swaps")
+	check(GameState.has_flag("floor_crossed"), "across")
+	check(not room.has_node("Past/Gaps") and not room.has_node("Present/Gaps"), "and the floor is whole")
+	await _walk_local(62, [[0.0, -10.5]])
+	await _go_out(62)
+	await _after_door(62, "floor_crossed")

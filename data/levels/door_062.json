@@ -1,0 +1,6 @@
+{"id": 62, "title": "Floor Is Water", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_063_open",
+ "objectives": [
+  {"text": "Open Door 062", "done": "flag:door_062_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Get across the floor", "done": "flag:floor_crossed", "hint": "Swap at a stand and look where the floor goes. Stand on the stand's tile to use it."},
+  {"text": "Come back out to the hall", "done": "flag:door_063_open", "hint": "The floor is whole now. Walk straight back to the door."}
+ ]}

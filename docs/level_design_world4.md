@@ -83,6 +83,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Journal.** "Get across the floor." Hints "Swap at a stand and look where the floor goes." **E.V.A.** "The floor was never water. You both agreed it was."
 - **Sounds.** Splashless: a wooden creak, a cushion thump.
 
+### Door 062 as built
+- A kitchen 5.4 m by 12 m, floor in 1 m tiles, 5 across and 9 long. A stand works only from its own tile, so a swap never leaves the player over a gap.
+- The way across needs all three stands and at least three swaps. Crossing mends the floor in both times.
+- Rules `two_floors.gd`, script `floor_room.gd`. Sounds `plank_creak`, `cushion_thump`, `bed_floor`.
+
 ### Door 063: Bean Pots (puzzle, 2-3 min)
 - **Room.** A sill garden below a high shelf that holds a key-shaped peg.
 - **Puzzle: plant then, climb now.** Then: three empty pots in a row and three seeds marked with a picture of how tall they grow (one leaf, two, three). Tap a seed, tap a pot. Now: each seed has grown to its height. A vine is a step only if it rises one step above the one before it, so the stairs must go low, middle, high toward the shelf. Tap the peg once they do. **Start again** digs all three up.
