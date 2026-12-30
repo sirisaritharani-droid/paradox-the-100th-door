@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := []          ## the doors that open: each has a room behind it
+const BUILT := [81]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -40,6 +40,7 @@ func _world() -> void:
 	root.set_script(load("res://scripts/worlds/world_05.gd"))
 	_environment(root)
 	_hall(group(root, "Hall"))
+	_room_081()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -112,3 +113,25 @@ func _grown(h: Node3D, n: int) -> void:
 			box(h, "Screen", Vector3(0.06, 0.7, 1.1), Vector3(x + side(n) * 0.1, 2.1, z), "prison_screen", 0.02)
 		2:
 			stopped_clock(h, Vector3(x + side(n) * 0.11, 2.1, z), 90.0 * side(n), (n * 5) % 12 + 0.3, (n * 17) % 60)
+
+## Door 081: the near end of the corridor made into a child's room, with eight little doors to put to bed.
+func _room_081() -> void:
+	var r: Node3D = final_room(root, 81, GoodnightRoom.new(), 8.0, 6.0, "bed_goodnight", "time_wall_then", "final_floor")
+	var names := ["study", "shed", "lift", "kitchen", "bath", "stairs", "attic", "yours"]
+	var places := [[Vector3(-3.95, 0, -2.0), 90.0], [Vector3(-3.95, 0, -4.2), 90.0], [Vector3(-2.4, 0, -5.95), 0.0], [Vector3(-0.8, 0, -5.95), 0.0],
+		[Vector3(0.8, 0, -5.95), 0.0], [Vector3(2.4, 0, -5.95), 0.0], [Vector3(3.95, 0, -4.2), -90.0], [Vector3(3.95, 0, -2.0), -90.0]]
+	for i in GoodnightRoom.DOORS:
+		var d: Node3D = interactive(r, RoomTap.new(), "Little%d" % i, {"what": "little%d" % i}, places[i][0], places[i][1])
+		box(d, "Slab", Vector3(0.66, 1.25, 0.05), Vector3(0, 0.66, 0.03), "time_blue" if i % 2 == 0 else "time_green", 0.02)
+		for k in [-0.37, 0.37]:
+			box(d, "Post", Vector3(0.07, 1.33, 0.08), Vector3(k, 0.665, 0.04), "time_wood", 0.012)
+		box(d, "Lintel", Vector3(0.81, 0.07, 0.08), Vector3(0, 1.33, 0.04), "time_wood", 0.012)
+		box(d, "Knob", Vector3(0.06, 0.06, 0.05), Vector3(0.21, 0.66, 0.08), "time_steel", 0.028)
+		box(d, "Glow", Vector3(0.62, 0.035, 0.03), Vector3(0, 0.03, 0.075), "final_glow", 0.008)
+		label(d, names[i], Vector3(0, 1.5, 0.03), Vector3.ZERO, 0.13, Color(0.95, 0.97, 1.0), "caveat-latin-500-normal", false)
+		solid(d, Vector3(0.7, 1.3, 0.12), Vector3(0, 0.66, 0.04))
+	note_card(r, note(81), Vector3(0, 2.25, -5.94))
+
+## The few words on a door's note, from its data file.
+func note(n: int) -> String:
+	return String(LevelManager.read_json("res://data/levels/door_%03d.json" % n).note)

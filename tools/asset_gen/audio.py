@@ -514,6 +514,10 @@ save('ambient/bed_keeper',loop(bed,1.5),.2,0)
 d=12.;t=T(d);hum=sum(tone(55*h,d)/h**1.7 for h in(1,2,3))*.17*(.82+.18*np.sin(2*np.pi*t/6))+bp(nz(d),120,500)*.05
 hum+=mixat(d,*[(i*2.0,bp(nz(.015),1800,4500)*env(.015,.001,260)*.14) for i in range(6)],*[(x,tone(f,.5,11)*.05) for x,f in((1.3,1318),(5.7,988),(8.9,1175))])
 save('ambient/final_hum',loop(hum,.2),.26,0)
+# Door 081: a small latch and a light going off, in a child's room at night
+save('sfx/goodnight_latch',mixat(.6,(0,bp(nz(.02),900,3500)*env(.02,.001,180)),(.09,bp(nz(.012),2000,6000)*env(.012,.001,300)*.6),(.1,tone(392,.45,9)*.25)),.45)
+d=12.;t=T(d);bed=bp(nz(d),50,200)*.11+.012*tone(73.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_goodnight',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -1,0 +1,6 @@
+{"id": 81, "title": "Goodnight, Doors", "world": 5, "difficulty": "Easy", "complete": "flag:door_082_open", "note": "Put the doors to bed.",
+ "objectives": [
+  {"text": "Go in", "done": "flag:door_081_entered", "hint": "The lamp over Door 081 is lit."},
+  {"text": "Put the doors to bed", "done": "flag:doors_asleep", "hint": "Tap each little door to say goodnight. The last one stays lit."},
+  {"text": "Leave the room", "done": "flag:door_082_open", "hint": "Walk back out to the corridor."}
+ ]}

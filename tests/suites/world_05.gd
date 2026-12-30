@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {}
+	var doors := {81: _door_081}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -179,3 +179,22 @@ func _test_arrival() -> void:
 	check(game.world.name == "Final" and player.global_position.distance_to(spot) < 0.3, "back where the player stood")
 	Narrative.clear()
 	game.free()
+
+func _door_081() -> void:
+	await _go_in(81)
+	var room: GoodnightRoom = _room(81)
+	await _walk_local(81, [[2.6, -2.0]])
+	await _tap(81, "Little7", "Say goodnight to the others first", 0.7)
+	var spots := [[-2.6, -2.0], [-2.6, -4.2], [-2.4, -4.6], [-0.8, -4.6], [0.8, -4.6], [2.4, -4.6], [2.6, -4.2]]
+	for i in 7:
+		await _walk_local(81, [spots[i]])
+		await _tap(81, "Little%d" % i, "Say goodnight", 0.7)
+		check(not room.get_node("Little%d/Glow" % i).visible, "its light goes out")
+	check(GameState.has_flag("doors_asleep") and room.get_node("Little7/Glow").visible, "the last one stays lit")
+	await _walk_local(81, [[2.6, -2.2]])
+	await _tap(81, "Little7", "Read the chalk", 0.7)
+	check("evidence_goodnight" in Journal.found, "the chalk is noted")
+	game.document_view.close()
+	await _walk_local(81, [[0.0, -2.2]])
+	await _go_out(81)
+	await _after_door(81, "doors_asleep")

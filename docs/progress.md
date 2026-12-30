@@ -44,6 +44,7 @@ all worlds and give a short summary without spoiling anything.
 
 ## World 5
 - Setup: scene, "Go on" from the World 4 card, save (version 3, keeps endings seen), replay, players, Doors tab, `world=5` test.
+- 081 Goodnight, Doors: built, its test passes. Committed and pushed.
 
 ## Left
 Nothing from either task. World 5 (Doors 081-100) is planned in `level_design_world5.md`; nothing of it is built.

@@ -7,6 +7,7 @@ signal finished
 ## The rooms behind the doors. "solved" is the flag that says it is done: coming back out to the hall then finishes the door.
 ## "size" is [width, depth] of the room; "eva" is said a few steps in.
 const ROOMS := {
+	81: {"node": "Room081", "solved": "doors_asleep", "size": [8.0, 6.0], "eva": "eva_081"},
 }
 
 @onready var environment: Environment = $WorldEnvironment.environment

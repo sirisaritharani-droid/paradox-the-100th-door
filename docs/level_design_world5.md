@@ -92,6 +92,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** a chalk tally on the last door. "Goodnight number 100. Not yet."
 **Sounds:** soft latch, a light switching off.
 
+**As built:** the eight doors stand round a small room; seven are tapped, and the eighth then reads as evidence.
+
 ### 082 Cat's Cradle (puzzle)
 
 **Room:** ruin stone and a kitchen chair; glowing threads stretched between pins on a big frame.
