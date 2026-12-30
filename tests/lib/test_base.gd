@@ -139,6 +139,21 @@ func _click(c: Control) -> void:
 		await get_tree().process_frame
 
 # --- playthrough -----------------------------------------------------------------
+## The real game as it stands on arriving in World 4: every door of Worlds 1 to 3 done, and gone on.
+func _progress_after_world3() -> void:
+	_progress_after_world2()
+	for f in ["world3_started", "world3_arrived"]:
+		GameState.flags[f] = true
+	for level in LevelManager.levels:
+		if Worlds.of_door(int(level.id)) != 3:
+			continue
+		for o in level.objectives:
+			for part in o.done.split(","):
+				if part.begins_with("flag:"):
+					GameState.flags[part.trim_prefix("flag:")] = true
+		GameState.flags[level.complete.trim_prefix("flag:")] = true
+	GameState.flags["world3_complete"] = true
+
 func _start() -> void:
 	game = load("res://scenes/main/game_root.tscn").instantiate()
 	add_child(game)

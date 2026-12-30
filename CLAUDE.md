@@ -2,6 +2,7 @@
 
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md` and is complete: its scene, the way into it, Doors 021-040 and its end card are built.
 World 3 (doors 041-060) is planned in `docs/level_design_world3.md` and is complete: its scene, the way into it, Doors 041-060, the lift to rings 2, 3 and 4, and its end card (World 4 is coming) are built.
+World 4 (doors 061-080) is planned in `docs/level_design_world4.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests); none of its doors are yet.
 Doors 001-060 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
@@ -14,6 +15,7 @@ godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a 
 godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
 godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-040 so far)
 godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (about 12 min; `only=41` for one door)
+godot --headless res://tests/run_tests.tscn -- world=4   # World 4 only (`only=61` for one door)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 36 min)
@@ -22,6 +24,7 @@ godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
 timeout 120 godot --headless res://tools/build_world_02.tscn   # REBUILDS the World 2 scene (ruins.tscn), same warning
 timeout 120 godot --headless res://tools/build_world_03.tscn   # REBUILDS the World 3 scene (prison.tscn), same warning
+timeout 120 godot --headless res://tools/build_world_04.tscn   # REBUILDS the World 4 scene (timeline.tscn), same warning
 ```
 On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
@@ -50,7 +53,7 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 
 ## Rules
 
-- `tools/build_world_02.gd` overwrites `ruins.tscn` in the same way, and `tools/build_world_03.gd` overwrites `prison.tscn`.
+- `tools/build_world_02.gd` overwrites `ruins.tscn` in the same way, and `tools/build_world_03.gd` overwrites `prison.tscn`, and `tools/build_world_04.gd` overwrites `timeline.tscn`.
 - A `MultiMesh` built by a headless builder keeps no positions. Use `scatter()` in `tools/ruin_kit.gd` (`scripts/worlds/scatter.gd`).
 - Several people can play on one computer. `Profiles` (scripts/saving/profiles.gd) keeps the list; each player's save is `player_<id>.json` and `SaveManager.player` says whose it is. Settings are shared.
 - Any tool or test that loads the game must set `SaveManager.root` to its own folder first: the worlds save by themselves.

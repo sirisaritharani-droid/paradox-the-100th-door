@@ -39,6 +39,21 @@
     0.0
    ],
    "missing_hint": "Something is still hidden in the cells behind you. Look at the screens."
+  },
+  "4": {
+   "title": "The Broken Timeline",
+   "scene": "res://scenes/worlds/world_04_timeline/timeline.tscn",
+   "entry_flag": "world4_started",
+   "done_flag": "world4_complete",
+   "first_door": 61,
+   "last_door": 80,
+   "arrival": [
+    0.0,
+    0.02,
+    3.0,
+    0.0
+   ],
+   "missing_hint": "Something is still hidden behind the doors. Look in both times."
   }
  }
 }

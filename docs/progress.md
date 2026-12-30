@@ -13,12 +13,14 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 
 ## Done
 - Step 1: the plan.
+- Step 2: the World 4 setup (hallway, "Go on", saving, replay, profiles, Doors tab, tests). `shared` 790, `world=4` 39, `bridge` 131, all passed.
 
 ## Left
-Step 2 (setup), then 061, 062, 063, 064, 065, 066, 067, 068, 069, 070.
+061, 062, 063, 064, 065, 066, 067, 068, 069, 070.
 
 ## Skipped
 None.
 
 ## For the user to check
 - World 3: Door 060 has not been played by hand; new sounds (047-060) have not been listened to.
+- The Door 060 test (`world=3 only=60`) hung once, for over 10 minutes, and then passed three times in a row in 73 s. Cause unknown.

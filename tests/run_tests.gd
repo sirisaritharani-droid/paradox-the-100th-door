@@ -5,18 +5,20 @@ extends Node
 ##   godot --headless res://tests/run_tests.tscn -- world=1 only=14       one door, from the flags that lead to it
 ##   godot --headless res://tests/run_tests.tscn -- world=2 [only=27]     World 2 only
 ##   godot --headless res://tests/run_tests.tscn -- world=3               World 3 only
+##   godot --headless res://tests/run_tests.tscn -- world=4 [only=63]     World 4 only
 ##   godot --headless res://tests/run_tests.tscn -- shared                data lint, save format, menus and keys
 ##   godot --headless res://tests/run_tests.tscn -- bridge                the worlds meeting: replay, the end card, the Doors tabs
-## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, and 99 is the replay test.
+## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, 61 to 80 World 4, and 99 is the replay test.
 
 const SUITES := {
 	"shared": "res://tests/suites/shared.gd",
 	"world_01": "res://tests/suites/world_01.gd",
 	"world_02": "res://tests/suites/world_02.gd",
 	"world_03": "res://tests/suites/world_03.gd",
+	"world_04": "res://tests/suites/world_04.gd",
 	"bridge": "res://tests/suites/bridge.gd",
 }
-const ORDER := ["shared", "world_01", "world_02", "world_03", "bridge"]
+const ORDER := ["shared", "world_01", "world_02", "world_03", "world_04", "bridge"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

@@ -1,0 +1,79 @@
+extends Node3D
+## Runs World 4, The Broken Timeline: one long hallway with a room behind each door.
+## Rooms come door by door. What is here is the hall, the arrival and the way World 4 saves.
+
+signal finished
+
+## The rooms behind the doors. "solved" is the flag that says it is done: coming back out to the hall then finishes the door.
+## "size" is [width, depth] of the room; "eva" is said a few steps in.
+const ROOMS := {
+}
+
+@onready var environment: Environment = $WorldEnvironment.environment
+var player: Player
+var _autosave := {}
+var _lamps: Array = []     ## the lamp over each door: lit once that door is open
+
+func _ready() -> void:
+	player = get_tree().get_first_node_in_group("player")
+	environment = environment.duplicate()     # settings change it, and the scene's own copy must stay as built
+	$WorldEnvironment.environment = environment
+	EventBus.flag_set.connect(_on_flag)
+	EventBus.settings_changed.connect(func(): Settings.apply_environment(environment))
+	Settings.apply_environment(environment)
+	Audio.ambience("timeline_hum", -12.0, 4.0)
+	# World 4 saves whenever a flag that any of its doors asks for is set, so a new door cannot forget to.
+	for level in LevelManager.levels:
+		if Worlds.of_door(int(level.id)) != 4:
+			continue
+		for o in level.objectives:
+			for part in String(o.done).split(",", false):
+				if part.begins_with("flag:"):
+					_autosave[part.trim_prefix("flag:")] = true
+		for part in String(level.complete).split(",", false):
+			if part.begins_with("flag:"):
+				_autosave[part.trim_prefix("flag:")] = true
+	_lamps = find_children("DoorLamp*", "MeshInstance3D", true, false)
+	_light_lamps()
+	if not GameState.has_flag("world4_arrived"):
+		_arrive()
+
+func _arrive() -> void:
+	GameState.set_flag("world4_arrived")
+	await get_tree().create_timer(3.0, false).timeout
+	Narrative.say("eva_arrival4")
+
+func _light_lamps() -> void:
+	for lamp in _lamps:
+		var n := int(lamp.get_meta("number"))
+		var lit := GameState.has_flag("door_%03d_open" % n)
+		lamp.material_override = load("res://assets/materials/time_lamp_%s.tres" % ("on" if lit else "off"))
+		for c in lamp.get_parent().get_children():
+			if c is Label3D:
+				c.modulate.a = 0.95 if lit else 0.35
+
+func _physics_process(_delta: float) -> void:
+	for n in ROOMS:
+		_room(n, ROOMS[n])
+
+## A room is only drawn once its door is open and the player is at it or in it. Going back into the hall with it done
+## finishes the door.
+func _room(n: int, data: Dictionary) -> void:
+	var room: Node3D = get_node(data.node)
+	var at := room.to_local(player.global_position)     # x along the hall, -z into the room, +z out in the hall
+	var size: Array = data.size
+	var near: bool = absf(at.x) < size[0] * 0.5 + 0.5 and at.z > -size[1] - 1.0 and at.z < 4.5
+	var entered := GameState.has_flag("door_%03d_entered" % n)
+	room.visible = entered and near
+	if not entered or not near:
+		return
+	if data.has("eva") and at.z < -1.5 and not GameState.has_flag(data.eva + "_said"):
+		GameState.set_flag(data.eva + "_said")
+		Narrative.say(data.eva)
+	if GameState.has_flag(data.solved) and at.z > 0.9 and absf(at.x) < 3.0:
+		GameState.set_flag("door_%03d_open" % (n + 1))
+
+func _on_flag(flag: String) -> void:
+	_light_lamps()
+	if _autosave.has(flag) and not Replay.active:
+		SaveManager.save_game(player)

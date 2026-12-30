@@ -427,6 +427,10 @@ save('sfx/key_type',mixat(.09,(0,bp(nz(.018),1500,7000)*env(.018,.001,220)),(0,t
 d=3.0;t=T(d);save('sfx/power_down',np.sin(2*np.pi*np.cumsum(150*np.exp(-t*.75)+28)/SR)*np.minimum(t*8,1)*np.exp(-t*.9)+bp(nz(d),60,300)*np.exp(-t*1.4)*.2,.4)
 d=12.;t=T(d);bed=bp(nz(d),300,900)*.11+.012*tone(220,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_admin',loop(bed,1.5),.2,0)
+# World 4: the long hallway. A low warm hum, and two clocks that do not agree
+d=12.;t=T(d);hum=sum(tone(65.4*h,d)/h**1.8 for h in(1,2,3))*.16*(.85+.15*np.sin(2*np.pi*t/6))+bp(nz(d),150,600)*.05
+hum+=mixat(d,*[(i*1.0,bp(nz(.015),2000,5000)*env(.015,.001,260)*.16) for i in range(12)],*[(.4+i*1.5,bp(nz(.02),900,2500)*env(.02,.001,200)*.11) for i in range(8)])
+save('ambient/timeline_hum',loop(hum,.2),.26,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

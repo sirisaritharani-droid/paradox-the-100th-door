@@ -13,7 +13,9 @@ const DOOR_19 := DOOR_18 + ",door_018_entered,station_0_found,station_1_found,st
 const DOOR_20 := DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_open"   ## everything up to the door of Door 020
 const W2 := "intro,world1_complete,door_021_open,world2_started,world2_arrived"
 const W3 := W2 + ",world2_complete,door_041_open,world3_started,world3_arrived"
+const W4 := W3 + ",world3_complete,door_061_open,world4_started,world4_arrived"
 const VIEWS := {
+	"w4_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W4, "", false],
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],
 	"w3_042_room": [Vector3(5.00, 0.00, -23.50), Vector3(9.50, 0.00, -23.50), W3 + ",door_041_near,door_041_entered,switched_on,door_042_open,door_042_entered,eva_042_said", "", false],

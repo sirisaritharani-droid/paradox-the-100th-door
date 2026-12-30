@@ -36,11 +36,11 @@ static func make(on_replay: Callable, on_current: Callable, columns := 5) -> Con
 		for w in shown:
 			var t := Button.new()
 			t.name = "TabWorld%d" % w
-			t.text = "World %d   %s" % [w, Worlds.info(w).title]
+			t.text = "World %d\n%s" % [w, Worlds.info(w).title]     # two lines, so four tabs fit across
 			t.custom_minimum_size = Vector2(0, 64)
 			t.focus_mode = Control.FOCUS_ALL
 			t.add_theme_font_override("font", UiKit.font("bold"))
-			t.add_theme_font_size_override("font_size", 24)
+			t.add_theme_font_size_override("font_size", 20)
 			t.add_theme_color_override("font_color", UiKit.DIM)
 			t.add_theme_color_override("font_hover_color", Color.WHITE)
 			t.add_theme_color_override("font_disabled_color", Color.WHITE)
