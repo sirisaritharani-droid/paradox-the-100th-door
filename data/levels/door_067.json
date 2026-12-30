@@ -1,0 +1,6 @@
+{"id": 67, "title": "The Little Engine", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_068_open",
+ "objectives": [
+  {"text": "Open Door 067", "done": "flag:door_067_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Put her train in the order it is in now", "done": "flag:train_ordered", "hint": "Look at the old train now, engine first. Go back and use Pull in and Push out. The siding holds three, and the last car in comes out first."},
+  {"text": "Come back out to the hall", "done": "flag:door_068_open", "hint": "Back to the doorway and out."}
+ ]}

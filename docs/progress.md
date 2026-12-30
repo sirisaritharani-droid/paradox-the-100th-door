@@ -20,9 +20,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 064 Someone Still: test 48/48. Committed and pushed.
 - 065 Safe Places: test 69/69. Committed and pushed.
 - 066 Taller: test 31/31. Committed and pushed.
+- 067 The Little Engine: test 67/67. Committed and pushed.
 
 ## Left
-067, 068, 069, 070.
+068, 069, 070.
 
 ## Skipped
 None.

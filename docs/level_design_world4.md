@@ -135,6 +135,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Puzzle: shunting.** Tap **Pull in** to move the front car of the line into the siding, **Push out** to move the last car in the siding to the new line. Make the new line match the old train seen now. The siding holds three. **Undo** and **Start again**. Shortest is about 10 moves.
 - **Journal.** "Put her train in the order it is in now." **E.V.A.** "The bell always went last."
 
+### Door 067 as built
+- A table 3.4 m wide: the waiting line nearest, the siding in the middle, the new train at the back, each read left to right. Four posts: Pull in, Push out, Undo, Again.
+- Twelve moves at the shortest, and the siding is filled once. Any car may be pushed out; Undo takes it back.
+- Rules `shunting.gd`, script `engine_room.gd`. Sounds `wagon_roll`, `toy_bell`, `bed_engine`.
+
 ### Door 068: Waiting Up (scary, 2 min)
 - **Room.** A hall-end bedroom at night. Then: a child's bed with the covers thrown back, a lamp. Now: bare frame, dark.
 - **Do.** Knocks come from the wardrobe: two, a wait. Knock back once. Swap. The wardrobe is now open in the other time. Look inside.

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -372,3 +372,33 @@ func _door_066() -> void:
 	await _walk_local(66, [[0.0, -2.8]])
 	await _go_out(66)
 	await _after_door(66, "marks_seen")
+
+func _door_067() -> void:
+	await _go_in(67)
+	var room: EngineRoom = _room(67)
+	await _walk_local(67, [[-1.7, -1.3]])
+	await _tap(67, "Core", "Go back", 0.9)
+	var press := func(node: String, x: float, prompt: String):
+		await _walk_local(67, [[x, -1.4]])
+		await _tap(67, node, prompt, 0.83)
+	check(room.prompt_for("push") == "" and room.prompt_for("undo") == "", "nothing to push or undo yet")
+	for i in 3:
+		await press.call("Pull", -1.05, "Pull in the front car")
+	check(room.prompt_for("pull") == "The siding is full", "the siding holds three")
+	await press.call("Undo", 0.35, "Undo")
+	check(room.train.siding == [4, 2], "undo takes one back")
+	await press.call("Again", 1.05, "Start again")
+	check(room.train.line == Shunting.START and room.train.siding.is_empty(), "and again starts over")
+	var moves := "PPPOOPOOPPOO"
+	for move in moves:
+		if move == "P":
+			await press.call("Pull", -1.05, "Pull in")
+		else:
+			await press.call("Push", -0.35, "Push out")
+	check(GameState.has_flag("train_ordered"), "the train is in order")
+	check(room.get_node("Past/Car6").position.is_equal_approx(EngineRoom.spot(0, 5)), "the bell goes last")
+	await _walk_local(67, [[1.9, -1.4], [-1.7, -1.3]])
+	await _tap(67, "Core", "Come back to now", 0.9)
+	await _walk_local(67, [[0.0, -1.3]])
+	await _go_out(67)
+	await _after_door(67, "train_ordered")

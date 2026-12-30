@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -47,6 +47,7 @@ func _world() -> void:
 	_room_064()
 	_room_065()
 	_room_066()
+	_room_067()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -374,3 +375,66 @@ func _room_066() -> void:
 	var now: Node3D = r.get_node("Present")
 	box(now, "Stool", Vector3(0.45, 0.4, 0.45), Vector3(1.7, 0.16, -3.5), "time_wood_old", 0.03, Vector3(0, 20, 88))
 	box(now, "Crayon", Vector3(0.025, 0.025, 0.16), Vector3(0.8, 0.02, -3.85), "mara_crayon", 0.01, Vector3(0, 55, 0)).add_to_group("mara_yellow", true)
+
+## Door 067: a toy railway on a low table, with one siding.
+func _room_067() -> void:
+	var r := time_room(root, 67, EngineRoom.new(), 7.0, 6.0, "bed_engine")
+	core_stand(r, Vector3(-2.7, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Table", Vector3(3.4, 0.08, 1.8), Vector3(0, 0.72, -3.55), wood)
+		for x in [-1.6, 1.6]:
+			for z in [-2.75, -4.35]:
+				box(half, "Leg", Vector3(0.1, 0.68, 0.1), Vector3(x, 0.34, z), wood, 0.012)
+		for row in 3:
+			for k in [-0.09, 0.09]:
+				box(half, "Rail", Vector3(3.1, 0.012, 0.018), Vector3(0, 0.766, EngineRoom.spot(row, 0).z + k), "time_steel", 0.002)
+	# the old train, left as she left it
+	for i in 6:
+		_wagon(group(now, "Old%d" % (i + 1), EngineRoom.spot(0, i)), i + 1)
+	for i in 6:
+		_wagon(group(then, "Car%d" % (i + 1), EngineRoom.spot(2, i)), i + 1)
+	var posts := [["Pull", "pull", "PULL IN"], ["Push", "push", "PUSH OUT"], ["Undo", "undo", "UNDO"], ["Again", "again", "AGAIN"]]
+	for i in posts.size():
+		var tap: Node3D = interactive(then, RoomTap.new(), posts[i][0], {"what": posts[i][1]}, Vector3(-1.05 + 0.7 * i, 0, -2.2))
+		rod(tap, "Post", Vector3.ZERO, Vector3(0, 0.8, 0), 0.035, "time_steel", 10)
+		box(tap, "Cap", Vector3(0.36, 0.05, 0.18), Vector3(0, 0.82, 0), "time_blue" if i < 2 else "time_dark", 0.015)
+		label(tap, posts[i][2], Vector3(0, 0.848, 0), Vector3(-90, 0, 0), 0.075, Color(0.95, 0.97, 1.0))
+		solid(tap, Vector3(0.38, 0.9, 0.2), Vector3(0, 0.45, 0))
+
+## One car of the toy train, standing on its wheels at the origin and facing left. 1 engine ... 6 bell.
+func _wagon(at: Node, kind: int) -> void:
+	var colour: String = ["time_red", "time_white", "time_blue", "time_green", "time_rose", "time_steel"][kind - 1]
+	box(at, "Bed", Vector3(0.4, 0.05, 0.22), Vector3(0, 0.055, 0), colour, 0.012)
+	for x in [-0.13, 0.13]:
+		for z in [-0.1, 0.1]:
+			rod(at, "Wheel", Vector3(x, 0.035, z - 0.012), Vector3(x, 0.035, z + 0.012), 0.035, "time_dark", 10)
+	match kind:
+		1:
+			box(at, "Boiler", Vector3(0.24, 0.14, 0.16), Vector3(-0.06, 0.15, 0), "time_red", 0.05)
+			box(at, "Cab", Vector3(0.13, 0.2, 0.18), Vector3(0.12, 0.18, 0), "time_red", 0.02)
+			rod(at, "Chimney", Vector3(-0.12, 0.2, 0), Vector3(-0.12, 0.34, 0), 0.03, "time_dark", 10)
+		2:
+			box(at, "Cow", Vector3(0.22, 0.13, 0.12), Vector3(0.02, 0.16, 0), "time_white", 0.04)
+			box(at, "CowHead", Vector3(0.1, 0.1, 0.1), Vector3(-0.13, 0.22, 0), "time_white", 0.03)
+			for x in [-0.01, 0.08]:
+				box(at, "Spot", Vector3(0.06, 0.06, 0.125), Vector3(x, 0.18, 0), "time_dark", 0.02)
+			for z in [-0.035, 0.035]:
+				box(at, "Horn", Vector3(0.02, 0.06, 0.02), Vector3(-0.13, 0.3, z), "time_dark", 0.006)
+		3:
+			var moon := SphereMesh.new()
+			moon.radius = 0.11
+			moon.height = 0.22
+			mesh(at, "Moon", moon, "time_moon", Vector3(0, 0.2, 0))
+		4:
+			rod(at, "Trunk", Vector3(0, 0.07, 0), Vector3(0, 0.14, 0), 0.025, "time_wood", 8)
+			lathe(group(at, "Crown", Vector3(0, 0.13, 0)), "Leaves", [Vector2(0.001, 0.0), Vector2(0.13, 0.01), Vector2(0.001, 0.26)], "time_green")
+		5:
+			box(at, "Fish", Vector3(0.24, 0.13, 0.08), Vector3(-0.03, 0.18, 0), "time_rose", 0.055)
+			box(at, "Tail", Vector3(0.09, 0.09, 0.03), Vector3(0.12, 0.18, 0), "time_rose", 0.006, Vector3(0, 0, 45))
+			box(at, "Dot", Vector3(0.025, 0.025, 0.085), Vector3(-0.1, 0.2, 0), "time_dark", 0.006)
+		6:
+			lathe(group(at, "Bell", Vector3(0, 0.08, 0)), "Cup", [Vector2(0.001, 0.0), Vector2(0.12, 0.0), Vector2(0.09, 0.04), Vector2(0.065, 0.16), Vector2(0.001, 0.2)], "time_steel")
+			box(at, "Loop", Vector3(0.05, 0.05, 0.025), Vector3(0, 0.3, 0), "time_steel", 0.012)
