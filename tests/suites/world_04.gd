@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -660,3 +660,24 @@ func _door_076() -> void:
 	await _walk_local(76, [[-1.6, -1.2]])
 	await _go_out(76)
 	await _after_door(76, "button_won")
+
+func _door_077() -> void:
+	await _go_in(77)
+	var room: CallingDoorRoom = _room(77)
+	await _walk_local(77, [[0.0, -4.0]])
+	check(await _until(func(): return room.calls > 0, 4.0), "a voice calls from behind the door")
+	await _walk_local(77, [[0.0, -8.6]])
+	await _tap(77, "DoorNow", "Open the door")
+	check(GameState.has_flag("called_now") and not GameState.has_flag("voices_heard"), "open now, and only one heard")
+	await _walk_local(77, [[-1.6, -1.2]])
+	await _tap(77, "Core", "Go back", 0.9)
+	var before := room.calls
+	await _walk_local(77, [[0.0, -4.0]])
+	check(await _until(func(): return room.calls > before, 4.0), "then the other voice")
+	await _walk_local(77, [[0.0, -8.6]])
+	await _tap(77, "DoorThen", "Open the door")
+	check(GameState.has_flag("voices_heard") and "evidence_same_call" in Journal.found, "both heard, and it is noted")
+	game.document_view.close()
+	await _walk_local(77, [[0.0, -2.0]])
+	await _go_out(77)
+	await _after_door(77, "voices_heard")

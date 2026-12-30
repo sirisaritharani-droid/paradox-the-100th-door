@@ -68,5 +68,6 @@
   "evidence_one_coat": {"title": "A photograph", "kind": "note", "evidence": true, "world": 4, "text": "A photograph. One yellow raincoat, two faces in the hood.\n\nOn the back:\nUs, the last wet Sunday."},
   "evidence_backwards": {"title": "The same minute", "kind": "note", "evidence": true, "world": 4, "text": "All the clocks say the same minute.\n\nIt is the minute the machine was switched on."},
   "evidence_long_drawing": {"title": "The end of the drawing", "kind": "drawing", "evidence": true, "world": 4, "text": "The last picture is of a tall person in a yellow coat, holding a rabbit by one ear."},
+  "evidence_same_call": {"title": "A recording label", "kind": "note", "evidence": true, "world": 4, "text": "A recording label:\n\nTwo voices. The same word, the same way."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

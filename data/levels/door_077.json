@@ -1,0 +1,6 @@
+{"id": 77, "title": "Both Doors", "world": 4, "difficulty": "Scary", "complete": "flag:door_078_open",
+ "objectives": [
+  {"text": "Open Door 077", "done": "flag:door_077_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Open the far door, then and now", "done": "flag:voices_heard", "hint": "Someone calls from behind the far door. Open it, go back with the core and open it again. Nothing here can hurt you."},
+  {"text": "Come back out to the hall", "done": "flag:door_078_open", "hint": "Back to the doorway and out."}
+ ]}

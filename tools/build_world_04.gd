@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -57,6 +57,7 @@ func _world() -> void:
 	_room_074()
 	_room_075()
 	_room_076()
+	_room_077()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -834,3 +835,32 @@ func _room_076() -> void:
 	_post(then, "Again", "again", "AGAIN", Vector3(1.6, 0, -2.6), "time_dark")
 	label(then, "Take the last one and you lose.", Vector3(0, 1.85, -5.94), Vector3.ZERO, 0.16, Color(0.95, 0.96, 1.0))
 	then.get_child(then.get_child_count() - 1).name = "Said"
+
+## Door 077: a short passage with one door at the end, and the same word from behind it in both times.
+func _room_077() -> void:
+	var r := time_room(root, 77, CallingDoorRoom.new(), 6.0, 10.0, "bed_night")
+	core_stand(r, Vector3(-2.4, 0, -1.2))
+	var voice := AudioStreamPlayer3D.new()
+	voice.unit_size = 6.0
+	put(r, voice, "Call", Vector3(0, 1.4, -9.8))
+	for half in [r.get_node("Past"), r.get_node("Present")]:
+		var past: bool = half.name == "Past"
+		var side: String = "Then" if past else "Now"
+		var wood := "time_wood" if past else "time_wood_old"
+		(half.get_node("Light") as OmniLight3D).light_energy = 1.0
+		# the dark behind the door, and the little recorder left there
+		box(half, "Dark", Vector3(1.22, 2.3, 0.04), Vector3(0, 1.15, -9.94), "time_dark", 0.001)
+		box(half, "Recorder", Vector3(0.42, 0.24, 0.12), Vector3(0, 0.92, -9.91), "time_steel", 0.02)
+		for x in [-0.1, 0.1]:
+			rod(half, "Reel", Vector3(x, 0.94, -9.85), Vector3(x, 0.94, -9.83), 0.065, "time_dark", 14)
+		box(half, "Label", Vector3(0.24, 0.05, 0.004), Vector3(0, 0.84, -9.846), "time_white", 0.001)
+		box(half, "Shelf", Vector3(0.7, 0.04, 0.16), Vector3(0, 0.78, -9.9), wood, 0.006)
+		for x in [-0.67, 0.67]:
+			box(half, "Jamb", Vector3(0.12, 2.42, 0.14), Vector3(x, 1.21, -9.93), wood, 0.01)
+		box(half, "Lintel", Vector3(1.46, 0.12, 0.14), Vector3(0, 2.36, -9.93), wood, 0.01)
+		var swing := group(half, "Swing" + side, Vector3(-0.61, 0, -9.82))
+		box(swing, "Leaf", Vector3(1.22, 2.3, 0.06), Vector3(0.61, 1.15, 0), wood, 0.008)
+		box(swing, "Panel", Vector3(0.8, 0.8, 0.02), Vector3(0.61, 1.6, 0.035), "time_wood_old" if past else "time_wood", 0.006)
+		box(swing, "Knob", Vector3(0.06, 0.06, 0.06), Vector3(1.08, 1.05, 0.06), "time_steel", 0.028)
+		var tap: Node3D = interactive(half, RoomTap.new(), "Door" + side, {"what": "door_" + side.to_lower()}, Vector3(0, 1.15, -9.72))
+		solid(tap, Vector3(1.22, 2.3, 0.08), Vector3.ZERO)

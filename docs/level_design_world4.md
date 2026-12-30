@@ -220,6 +220,11 @@ Ten buttons. Take one, two or three; she does the same. Whoever takes the last o
 ### Door 077: Both Doors (scary, 2 min)
 A voice calls "Daddy?" from behind a door then, and a grown voice from the same door now. Follow both. **Clue** `evidence_same_call`: "A recording label: Two voices. The same word, the same way."
 
+### Door 077 as built
+- A short passage with one door. While it is shut, "Daddy?" comes from behind it: a child's voice then, a woman's now (new line `grown_daddy`). E.V.A. says "You have heard that word more times than you can count." Sound `door_creak`.
+- Behind the door is a small recorder on a shelf. Opening it in both times keeps the label as evidence. Nothing can fail.
+- Script `calling_door.gd`.
+
 ### Door 078: Tidy the Shed (puzzle, 4-5 min)
 Crates on a small floor grid. Tap a crate, tap an arrow to push it one square. Put them on the marks. A wall that is broken now is whole then. Undo and Start again. **E.V.A.** "A den needs a door only one person can find."
 
