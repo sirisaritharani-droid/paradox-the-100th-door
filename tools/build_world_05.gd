@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -41,6 +41,7 @@ func _world() -> void:
 	_environment(root)
 	_hall(group(root, "Hall"))
 	_room_081()
+	_room_082()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -135,3 +136,37 @@ func _room_081() -> void:
 ## The few words on a door's note, from its data file.
 func note(n: int) -> String:
 	return String(LevelManager.read_json("res://data/levels/door_%03d.json" % n).note)
+
+## Door 082: a kitchen chair among ruin stones, and a frame of pins and threads on the far wall.
+func _room_082() -> void:
+	var r: Node3D = final_room(root, 82, ThreadRoom.new(), 7.0, 6.0, "bed_threads", "ruin_slate", "final_floor")
+	r.number = 82
+	r.far_reach = 3.0
+	var c := ThreadRoom.CENTRE
+	box(r, "Board", Vector3(2.2, 2.2, 0.03), Vector3(c.x, c.y, -5.96), "final_ink", 0.01)
+	for k in [-1.0, 1.0]:
+		box(r, "Rail", Vector3(2.34, 0.09, 0.08), c + Vector3(0, k * 1.13, -0.04), "time_wood", 0.012)
+		box(r, "Rail", Vector3(0.09, 2.34, 0.08), c + Vector3(k * 1.13, 0, -0.04), "time_wood", 0.012)
+	for i in 7:
+		box(r, "Thread%d" % i, Vector3(1.0, 0.022, 0.012), c, "final_glow", 0.002)
+	for i in 6:
+		var pin: Node3D = interactive(r, RoomTap.new(), "Pin%d" % i, {"what": "pin%d" % i}, ThreadRoom.place(i, 6))
+		rod(pin, "Head", Vector3(0, 0, -0.06), Vector3(0, 0, 0.02), 0.075, "final_paper", 16)
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.095
+		ring.outer_radius = 0.125
+		mesh(pin, "Ring", ring, "final_glow", Vector3(0, 0, 0.0), Vector3(90, 0, 0))
+		solid(pin, Vector3(0.3, 0.3, 0.14), Vector3.ZERO)
+	posts(r, -4.4)
+	# the chair he sat in while she held the string
+	box(r, "Seat", Vector3(0.5, 0.07, 0.5), Vector3(-2.6, 0.48, -4.6), "time_wood", 0.02)
+	box(r, "Back", Vector3(0.5, 0.6, 0.06), Vector3(-2.6, 0.82, -4.84), "time_wood", 0.02)
+	for x in [-2.82, -2.38]:
+		for z in [-4.38, -4.82]:
+			box(r, "Leg", Vector3(0.06, 0.46, 0.06), Vector3(x, 0.23, z), "time_wood", 0.012)
+	note_card(r, note(82), Vector3(2.45, 1.6, -5.94))
+
+## The two posts of a puzzle room.
+func posts(r: Node3D, z: float) -> void:
+	word_post(r, "Undo", "undo", "UNDO", Vector3(-1.6, 0, z))
+	word_post(r, "Again", "again", "AGAIN", Vector3(1.6, 0, z))

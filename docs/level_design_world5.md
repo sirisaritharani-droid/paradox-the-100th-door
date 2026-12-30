@@ -102,6 +102,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **E.V.A.:** "You were better at this with her hands doing half."
 **Sounds:** thread hum, pin click, a soft chord when a frame is free.
 
+**As built:** two frames on one wall (5 pins, then 6); one swap, then two. Rules in `scripts/puzzles/thread_tangle.gd`, boards in `data/world5_puzzles.json`.
+
 ### 083 One Thing Less (scary)
 
 **Room:** the bedroom from Door 004, complete. A game: one thing goes each time the player looks away.

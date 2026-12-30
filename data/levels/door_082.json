@@ -1,0 +1,6 @@
+{"id": 82, "title": "Cat's Cradle", "world": 5, "difficulty": "Easy", "complete": "flag:door_083_open", "note": "Swap the pins.\nNo threads may cross.",
+ "objectives": [
+  {"text": "Look at the frame", "done": "flag:door_082_entered", "hint": "Go through Door 082."},
+  {"text": "Untangle the threads", "done": "flag:threads_free", "hint": "Tap a pin, then another, to swap them. A thread that is red crosses one. The first frame needs one swap, the second two."},
+  {"text": "Leave the room", "done": "flag:door_083_open", "hint": "Walk back out to the corridor."}
+ ]}

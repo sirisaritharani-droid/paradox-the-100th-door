@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081}
+	var doors := {81: _door_081, 82: _door_082}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -198,3 +198,35 @@ func _door_081() -> void:
 	await _walk_local(81, [[0.0, -2.2]])
 	await _go_out(81)
 	await _after_door(81, "doors_asleep")
+
+## Where the player stands to work a puzzle wall, then each board's moves as the data gives them, with Undo and Again tried first.
+func _solve_wall(n: int, taps: Callable) -> void:
+	var room: PuzzleRoom = _room(n)
+	await _walk_local(n, [[0.0, -3.9]])
+	var start: Variant = room.puzzle.now.duplicate(true)
+	var wrong: Array = room.puzzle.board()["try"]
+	await taps.call(wrong)
+	check(room.puzzle.stage == 0 and room.puzzle.now != start, "a move changes the board")
+	await _post(n, "Undo")
+	check(room.puzzle.now == start, "Undo takes it back")
+	await taps.call(wrong)
+	await _post(n, "Again")
+	check(room.puzzle.now == start and not room.puzzle.can_undo(), "Again starts the board over")
+	for stage in room.puzzle.boards.size():
+		check(room.puzzle.stage == stage and not room.puzzle.is_solved(), "board %d is not solved yet" % (stage + 1))
+		for move in room.puzzle.board().solution:
+			await taps.call(move)
+	check(room.done(), "solved")
+
+func _post(n: int, which: String) -> void:
+	await _walk_local(n, [[-1.0 if which == "Undo" else 1.0, -3.9]])
+	await _tap(n, which, which, 0.8)
+	await _walk_local(n, [[0.0, -3.9]])
+
+func _door_082() -> void:
+	await _go_in(82)
+	await _solve_wall(82, func(move: Array):
+		await _tap(82, "Pin%d" % int(move[0]), "Pick up this pin")
+		await _tap(82, "Pin%d" % int(move[1]), "Swap with this pin"))
+	await _go_out(82)
+	await _after_door(82, "threads_free")

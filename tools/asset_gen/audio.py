@@ -518,6 +518,11 @@ save('ambient/final_hum',loop(hum,.2),.26,0)
 save('sfx/goodnight_latch',mixat(.6,(0,bp(nz(.02),900,3500)*env(.02,.001,180)),(.09,bp(nz(.012),2000,6000)*env(.012,.001,300)*.6),(.1,tone(392,.45,9)*.25)),.45)
 d=12.;t=T(d);bed=bp(nz(d),50,200)*.11+.012*tone(73.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_goodnight',loop(bed,1.5),.2,0)
+# Door 082: a pin in wood, a small chord when a board is done, and thread humming
+save('sfx/pin_click',mixat(.25,(0,bp(nz(.012),1200,5000)*env(.012,.001,260)),(.008,tone(523,.2,30)*.3)),.45)
+save('sfx/board_done',mixat(1.3,(0,tone(440,1.0,4)*.4),(.12,tone(554,1.0,4)*.32),(.24,tone(659,1.0,4)*.28)),.45)
+d=12.;t=T(d);bed=bp(nz(d),60,240)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_threads',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

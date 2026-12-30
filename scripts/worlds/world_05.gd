@@ -8,6 +8,7 @@ signal finished
 ## "size" is [width, depth] of the room; "eva" is said a few steps in.
 const ROOMS := {
 	81: {"node": "Room081", "solved": "doors_asleep", "size": [8.0, 6.0], "eva": "eva_081"},
+	82: {"node": "Room082", "solved": "threads_free", "size": [7.0, 6.0], "eva": "eva_082"},
 }
 
 @onready var environment: Environment = $WorldEnvironment.environment
