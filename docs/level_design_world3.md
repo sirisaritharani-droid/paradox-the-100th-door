@@ -250,6 +250,11 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "I would not go back for anything." *Leaves out:* what was on the part that is gone.
 - **Sounds.** Dry clicks, a hollow drop, one long exhale at the door.
 
+### Door 049 as built
+- An 18 m walkway over a black floor, with rails. The metre pieces behind vanish with a click, never nearer than about three steps, and only as you walk. An unseen wall sits at the gap, so there is no going back into it and no falling.
+- Pieces ahead fade and come back slowly (not at all with Calm scares). The far door is never locked and comes out in the passage by the cell door.
+- Scripts `delete_walk.gd`, `feed_door.gd` (shared with Door 043). Sounds `delete_click`, `hollow_drop`, `bed_delete`, and `long_exhale` at the door.
+
 ### Door 050: That Never Happened (puzzle, 3 min)
 - **Memory.** Her bedtime stories: the rain went up, the cat was bigger than the house. He pretended to believe her.
 - **Room.** Four big screens, each looping a few seconds of a memory.

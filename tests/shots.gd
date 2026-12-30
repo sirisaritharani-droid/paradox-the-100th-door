@@ -33,6 +33,8 @@ const VIEWS := {
 	"w3_047_eight": [Vector3(13.20, 8.00, -23.80), Vector3(14.35, 9.40, -22.00), W3 + ",door_046_open,floor_one_colour,door_047_open,door_047_entered,eva_047_said,frame_pressed", "", false],
 	"w3_048_board": [Vector3(24.70, 8.00, -0.03), Vector3(25.13, 9.40, 1.30), W3 + ",door_046_open,door_047_open,frame_pressed,door_048_open,door_048_entered,eva_048_said", "", false],
 	"w3_048_done": [Vector3(24.70, 8.00, -0.03), Vector3(25.13, 9.40, 1.30), W3 + ",door_046_open,door_047_open,frame_pressed,door_048_open,door_048_entered,eva_048_said,all_watched", "", false],
+	"w3_049_walk": [Vector3(8.96, 8.00, 22.54), Vector3(2.49, 8.80, 27.24), W3 + ",door_046_open,door_047_open,door_048_open,all_watched,door_049_open,door_049_entered,eva_049_said", "", false],
+	"w3_049_back": [Vector3(2.49, 8.00, 27.24), Vector3(7.34, 8.00, 23.71), W3 + ",door_046_open,door_047_open,door_048_open,all_watched,door_049_open,door_049_entered,eva_049_said", "", false],
 	"w3_arrival": [Vector3(0, 0, 13.0), Vector3(-2.0, 3.6, 0.0), W3, "", false],
 	"w3_up": [Vector3(0, 0, 12.0), Vector3(-1.0, 24.0, -6.0), W3, "", false],
 	"w3_041_cell": [Vector3(-9.5, 0, -1.5), Vector3(-15.2, 2.2, -4.9), W3, "", false],

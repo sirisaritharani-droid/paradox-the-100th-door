@@ -14,9 +14,10 @@ short summary without spoiling the puzzles.
 Doors 001-046 were finished before this task.
 - 047 Birthdays: test 32/32, room and note checked. Committed and pushed.
 - 048 Keeping Watch: test passed, board checked. Committed and pushed.
+- 049 Deleting: test 32/32, checked. Committed and pushed.
 
 ## Left
-049, 050, 051 (ring 3: extend the lift), 052, 053, 054, 055, then the final tests and summary.
+050, 051 (ring 3: extend the lift), 052, 053, 054, 055, then the final tests and summary.
 
 ## Skipped
 None.

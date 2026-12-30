@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -54,6 +54,7 @@ func _world() -> void:
 	_room_046()
 	_room_047()
 	_room_048()
+	_room_049()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -526,6 +527,28 @@ func _room_048() -> void:
 	var again := _tile(board, "Again", "again", Vector3(-1.14, 0, 0.6), 0.34, "prison_steel")
 	label(again, "AGAIN", Vector3(0, 0.015, 0), Vector3(-90, 0, 0), 0.07, Color(0.03, 0.05, 0.09), "barlow-condensed-latin-600-normal", false)
 	block(r, "Stand", Vector3(0.5, 0.66, 1.5), Vector3(9.05, 0.33, -7.5), "prison_door")
+
+## Door 049: a long walkway over the dark, with rails, and a far door that is never locked.
+func _room_049() -> void:
+	var r := _room(49, "Room049_Deleting", 20.0, 4.0, "bed_delete")
+	var room: Node3D = put(r, DeleteWalk.new(), "DeleteWalk")
+	box(room, "Dark", Vector3(19.9, 0.006, 3.9), Vector3(13.75, 0.004, -7.5), "prison_dark", 0.001)
+	for i in DeleteWalk.PIECES:
+		var piece := box(room, "Piece", Vector3(0.96, 0.012, 1.66), Vector3(DeleteWalk.FIRST_X + 0.5 + i, 0.016, -7.5), "prison_steel", 0.003)
+		piece.name = "Piece%d" % i
+	for z in [-8.4, -6.6]:
+		box(room, "Rail", Vector3(19.2, 0.06, 0.06), Vector3(13.9, 1.0, z), "prison_teal", 0.01)
+		solid(room, Vector3(19.4, 1.1, 0.08), Vector3(14.0, 0.55, z))
+		for k in 10:
+			box(room, "Post", Vector3(0.06, 1.0, 0.06), Vector3(4.4 + k * 2.1, 0.5, z), "prison_steel", 0.01)
+	var wall := group(room, "Wall", Vector3(DeleteWalk.FIRST_X, 0, -7.5))
+	solid(wall, Vector3(0.1, 1.6, 1.8), Vector3(-0.1, 0.8, 0))
+	var door: Node3D = interactive(room, FeedDoor.new(), "FarDoor", {"done": DeleteWalk.DONE, "sigh": "long_exhale"}, Vector3(23.55, 0, -7.5))
+	box(door, "Leaf", Vector3(0.08, 2.4, 1.1), Vector3(0, 1.2, 0), "prison_door", 0.01)
+	for z in [-0.6, 0.6]:
+		box(door, "Jamb", Vector3(0.12, 2.5, 0.08), Vector3(-0.02, 1.25, z), "prison_white", 0.01)
+	box(door, "Head", Vector3(0.12, 0.08, 1.28), Vector3(-0.02, 2.5, 0), "prison_white", 0.01)
+	solid(door, Vector3(0.2, 2.5, 1.3), Vector3(0, 1.25, 0))
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

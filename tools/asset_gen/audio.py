@@ -362,6 +362,11 @@ save('sfx/lamp_click',mixat(.12,(0,bp(nz(.012),2000,8000)*env(.012,.001,300)),(.
 save('sfx/all_clear',verb(mixat(2.0,(0,tone(392,1.7,2.4)),(.18,tone(493.9,1.6,2.4)),(.36,tone(587.3,1.5,2.4))),.35),.4)
 d=12.;t=T(d);bed=bp(nz(d),60,180)*.11+.012*tone(82.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_watch',loop(bed,1.5),.2,0)
+# Door 049: a dry click as floor goes, something hollow falling a long way, and a bed of empty air
+save('sfx/delete_click',mixat(.09,(0,bp(nz(.012),1500,7000)*env(.012,.001,350)),(.004,tone(430,.05,120)*.4)),.4)
+save('sfx/hollow_drop',verb(mixat(1.4,(0,np.sin(2*np.pi*np.cumsum(180*np.exp(-2.5*T(.9))+40)/SR)*env(.9,.01,4)),(.7,bp(nz(.2),60,250)*env(.2,.005,25)*.5)),.6),.4)
+d=12.;t=T(d);bed=bp(nz(d),40,110)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+bp(nz(d),600,1400)*.008
+save('ambient/bed_delete',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

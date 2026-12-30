@@ -1,0 +1,6 @@
+{"id": 49, "title": "Deleting", "world": 3, "difficulty": "Story", "complete": "flag:door_050_open",
+ "objectives": [
+  {"text": "Open Door 049", "done": "flag:door_049_entered", "hint": "The next cell door with a lit lamp on the second ring. Tap it."},
+  {"text": "Walk to the far door", "done": "flag:walk_crossed", "hint": "It stops when you stop. Walk to the end, then tap the door."},
+  {"text": "Come back out to the ring", "done": "flag:door_050_open", "hint": "Down the short passage, and out of the cell door."}
+ ]}

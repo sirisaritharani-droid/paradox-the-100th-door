@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -527,3 +527,37 @@ func _door_048() -> void:
 	await _walk_local(48, [[5.0, -7.5]])
 	await _go_out(48)
 	await _after_door(48, "all_watched")
+
+func _door_049() -> void:
+	_level_checks(49)
+	_progress_w3(49)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 49, "the current door is 49")
+	await _go_in(49)
+	var room: DeleteWalk = game.world.find_child("DeleteWalk", true, false)
+	await _frames(20)
+	check(GameState.has_flag("eva_049_said") and room.gone == 0, "nothing is gone at first")
+	await _walk_local(49, [[12.0, -7.5]])
+	var gone := room.gone
+	check(gone >= 3 and not room.get_node("Piece0").visible, "walking on, the floor behind goes (%d)" % gone)
+	check(DeleteWalk.FIRST_X + gone < 12.0 - DeleteWalk.SHORT + 0.2, "but never nearer than three steps")
+	await _frames(90)
+	check(room.gone == gone, "it stops when the player stops")
+	player.look_toward(_at(49, 0.0, -7.5, 9.6))
+	Input.action_press("move_forward")
+	await _frames(240)
+	Input.action_release("move_forward")
+	var back := room.to_local(player.global_position)
+	check(back.x > DeleteWalk.FIRST_X + room.gone - 0.2 and absf(player.global_position.y - 8.0) < 0.15, "no walking back into the gap, and no falling")
+	Settings.values.calm_scares = true
+	await _walk_local(49, [[22.6, -7.5]])
+	check(room.gone == DeleteWalk.PIECES or room.gone >= 14, "most of the walkway is gone at the door")
+	await use(_at(49, 23.55, -7.5, 1.3), "Go through the far door")
+	check(await _until(func(): return GameState.has_flag("walk_crossed") and not GameState.cutscene, 8.0), "the far door opens, with Calm scares on")
+	Settings.values.calm_scares = false
+	check(player.global_position.distance_to(_at(49, 0.0, -2.0)) < 0.4, "and comes out where the passage began")
+	await _walk_local(49, [[0.0, -0.6], [0.0, 1.6]])
+	await _frames(5)
+	check(GameState.has_flag("door_050_open"), "back out on the ring, the next door opens")
+	await _after_door(49, "walk_crossed")
