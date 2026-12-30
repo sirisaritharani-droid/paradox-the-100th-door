@@ -1,0 +1,6 @@
+{"id": 93, "title": "Picture Dominoes", "world": 5, "difficulty": "Easy", "complete": "flag:door_094_open", "note": "Same animal meets\nsame animal.",
+ "objectives": [
+  {"text": "Look at the rug", "done": "flag:door_093_entered", "hint": "Go through Door 093."},
+  {"text": "Close the ring", "done": "flag:ring_closed", "hint": "Tap a domino, then a place on the ring. Tap a laid one to turn it, and again to take it back. Touching ends must show the same animal. One way round, from the top: cat cat, cat rabbit, rabbit rabbit, rabbit fish, fish mouse, mouse duck, duck fish, fish cat."},
+  {"text": "Leave the room", "done": "flag:door_094_open", "hint": "Walk back out to the corridor."}
+ ]}

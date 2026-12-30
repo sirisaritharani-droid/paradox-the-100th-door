@@ -210,6 +210,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Note:** "Same animal meets same animal."
 **Sounds:** wood clacks, a closing chime.
 
+**As built:** the rug hangs on the far wall with the dominoes in two stacks beside it. Five animals, told apart by shape and colour; two dominoes are doubles, because eight different pairs cannot close a ring. A teal dot shows where two neighbours agree. Rules in `scripts/puzzles/domino_ring.gd`.
+
 ### 094 Rubbed Out (story: the price)
 
 **Room:** her big drawing fills one wall: a steel door, a tall man, a girl in yellow. Two large paper figures stand in front, his and hers. The door in the drawing has room for one.

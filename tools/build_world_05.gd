@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -52,6 +52,7 @@ func _world() -> void:
 	_room_090()
 	_room_091()
 	_room_092()
+	_room_093()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -517,6 +518,39 @@ func _coat(c: Node3D) -> void:
 		box(c, "Lapel", Vector3(0.035, 0.27, 0.012), Vector3(x, 0.96, 0.065), "final_slate", 0.002, Vector3(0, 0, -x * 340))
 	box(c, "Front", Vector3(0.012, 0.3, 0.008), Vector3(0, 0.72, 0.065), "final_slate", 0.001)
 
+## A round dot, flat against a domino.
+func _blob(at: Node, pos: Vector3, radius: float, material: String) -> void:
+	rod(at, "Blob", pos, pos + Vector3(0, 0, 0.006), radius, material, 16)
+
+## A picture of an animal, told apart by shape as well as colour: cat, rabbit, fish, duck, mouse.
+func _animal(a: Node3D, kind: int) -> void:
+	match kind:
+		0:     # cat: a round head with two pointed ears
+			_blob(a, Vector3(0, -0.015, 0), 0.065, "final_ink")
+			for x in [-0.045, 0.045]:
+				_point(a, "Ear", Vector3(x, 0.055, 0.004), Vector2(0.05, 0.07), 0.0, "final_ink")
+			for x in [-0.025, 0.025]:
+				_blob(a, Vector3(x, -0.005, 0.006), 0.011, "final_glow")
+		1:     # rabbit: two long ears
+			_blob(a, Vector3(0, -0.04, 0), 0.052, "final_rose")
+			for x in [-0.026, 0.026]:
+				box(a, "Ear", Vector3(0.03, 0.11, 0.006), Vector3(x, 0.045, 0.003), "final_rose", 0.001, Vector3(0, 0, -x * 250))
+		2:     # fish: a long body and a tail
+			box(a, "Body", Vector3(0.12, 0.08, 0.006), Vector3(-0.018, 0, 0.003), "final_teal", 0.002)
+			_point(a, "Nose", Vector3(-0.098, 0, 0.003), Vector2(0.08, 0.042), 90.0, "final_teal")
+			_point(a, "Tail", Vector3(0.068, 0, 0.003), Vector2(0.1, 0.056), 90.0, "final_teal")
+			_blob(a, Vector3(-0.05, 0.012, 0.006), 0.011, "final_ink")
+		3:     # duck: a body, a head up on one side, a beak
+			box(a, "Body", Vector3(0.14, 0.066, 0.006), Vector3(0.01, -0.035, 0.003), "time_green", 0.002)
+			_blob(a, Vector3(-0.035, 0.035, 0), 0.045, "time_green")
+			_point(a, "Beak", Vector3(-0.095, 0.03, 0.003), Vector2(0.038, 0.048), 90.0, "final_ink")
+			_blob(a, Vector3(-0.042, 0.047, 0.006), 0.01, "final_ink")
+		4:     # mouse: two big round ears
+			for x in [-0.052, 0.052]:
+				_blob(a, Vector3(x, 0.042, 0), 0.042, "time_wood")
+			_point(a, "Face", Vector3(0, -0.03, 0.004), Vector2(0.12, 0.11), 180.0, "time_wood")
+			_blob(a, Vector3(0, -0.075, 0.006), 0.013, "final_ink")
+
 ## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
 func _room_091() -> void:
 	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
@@ -590,3 +624,28 @@ func _room_092() -> void:
 		box(card, "Line", Vector3(0.14, 0.008, 0.002), Vector3(0, 0.03 - 0.03 * k, 0.007), "final_ink", 0.001, Vector3(-18, 0, 0))
 	solid(card, Vector3(0.28, 0.2, 0.1), Vector3.ZERO)
 	note_card(r, note(92), Vector3(0, 2.4, -15.94), 0.0, 2.6)
+
+## Door 093: a ruin floor under cell lights, and the rug of dominoes hung on the far wall.
+func _room_093() -> void:
+	var r: Node3D = final_room(root, 93, DominoRoom.new(), 8.0, 6.0, "bed_rug", "prison_wall", "ruin_slate")
+	r.number = 93
+	r.far_reach = 3.6
+	box(r, "Fringe", Vector3(3.1, 2.75, 0.01), DominoRoom.CENTRE + Vector3(0, 0, -0.07), "final_teal", 0.004)
+	box(r, "Rug", Vector3(2.9, 2.55, 0.012), DominoRoom.CENTRE + Vector3(0, 0, -0.06), "final_slate", 0.004)
+	for i in 8:
+		var slot: Node3D = interactive(r, RoomTap.new(), "Slot%d" % i, {"what": "slot%d" % i}, DominoRoom.spot(i) + Vector3(0, 0, -0.04))
+		box(slot, "Mark", Vector3(0.56, 0.3, 0.006), Vector3.ZERO, "prison_dark", 0.002, Vector3(0, 0, -45.0 * i))
+		solid(slot, Vector3(0.4, 0.4, 0.03), Vector3.ZERO)
+		var link := group(r, "Match%d" % i, DominoRoom.spot(i + 0.5, DominoRoom.RADIUS - 0.22))
+		rod(link, "Dot", Vector3(0, 0, -0.02), Vector3(0, 0, 0.01), 0.04, "final_glow", 12)
+	var tiles: Array = LevelManager.read_json("res://data/world5_puzzles.json")["093"][0].tiles
+	for i in 8:
+		var tile: Node3D = interactive(r, RoomTap.new(), "Domino%d" % i, {"what": "domino%d" % i}, DominoRoom.tray(i))
+		box(tile, "Picked", Vector3(0.62, 0.36, 0.01), Vector3(0, 0, -0.022), "final_glow", 0.004)
+		box(tile, "Wood", Vector3(0.56, 0.3, 0.03), Vector3.ZERO, "final_paper", 0.012)
+		box(tile, "Middle", Vector3(0.012, 0.24, 0.004), Vector3(0, 0, 0.016), "final_ink", 0.001)
+		_animal(group(tile, "A", Vector3(-0.14, 0, 0.022)), int(tiles[i][0]))
+		_animal(group(tile, "B", Vector3(0.14, 0, 0.022)), int(tiles[i][1]))
+		solid(tile, Vector3(0.56, 0.3, 0.06), Vector3.ZERO)
+	posts(r, -4.4)
+	note_card(r, note(93), Vector3(0, 3.36, -5.94))

@@ -56,14 +56,16 @@ all worlds and give a short summary without spoiling anything.
 - 090 Tea for Three: built, its test passes. Committed and pushed.
 - 091 The Kite: built, its test passes. Committed and pushed.
 - 092 Eleven Chairs: built, its test passes. Committed and pushed.
+- 093 Picture Dominoes: built, its test passes. Committed and pushed.
 
 ## Left
-Doors 093-100 (093 is in the current task).
+Doors 094-100.
 
 ## Skipped
 None.
 
 ## For the user to check
+- World 5 (Doors 081-093) has not been played by hand, its new sounds and voice lines have not been listened to, and it has not been tried with touch or on the MacBook Air. The notes in 083, 088 and 092 are now enlarged for reading from across the room.
 - World 4 (Doors 061-080) has not been played by hand. The test walks it; pictures are still frames, so moving things (clocks, the gears, the reveal in 080) have not been watched.
 - **Door 080 most of all:** play it through once. Check it takes 6 to 10 minutes, the journal hints are enough, and the reveal plays at a good pace. The hints are written to give each answer in full.
 - The new World 4 sounds and voice lines have not been listened to (E.V.A., and the woman's voice in 077 and 080).

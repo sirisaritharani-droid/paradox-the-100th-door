@@ -572,6 +572,11 @@ q=T(.5);save('sfx/coat_turn',bp(nz(.5),500,2600)*np.sin(np.pi*q/.5)**2*.4*(.7+.3
 q=T(.55);save('sfx/chair_creak',np.sin(2*np.pi*(190*q+60*q*q))*np.sign(np.sin(2*np.pi*23*q))*.3*np.sin(np.pi*q/.55)**2+bp(nz(.55),900,2000)*np.sin(np.pi*q/.55)*.04,.3)
 d=12.;t=T(d);bed=bp(nz(d),90,340)*.11+.012*tone(58.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_chairs',loop(bed,1.5),.2,0)
+# Door 093: wooden dominoes, and the ring closing
+q=T(.09);save('sfx/wood_clack',(bp(nz(.09),700,3800)*.5+np.sin(2*np.pi*720*q)*.35)*np.exp(-55*q),.4)
+save('sfx/ring_chime',mixat(1.6,*[(k*.14,np.sin(2*np.pi*f*T(1.0))*np.exp(-4*T(1.0))*.18) for k,f in enumerate([523.25,659.25,783.99,1046.5])]),.35)
+d=12.;t=T(d);bed=bp(nz(d),110,420)*.11+.012*tone(65.6,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_rug',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
