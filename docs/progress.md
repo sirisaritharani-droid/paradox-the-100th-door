@@ -21,9 +21,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 065 Safe Places: test 69/69. Committed and pushed.
 - 066 Taller: test 31/31. Committed and pushed.
 - 067 The Little Engine: test 67/67. Committed and pushed.
+- 068 Waiting Up: test 38/38. Committed and pushed.
 
 ## Left
-068, 069, 070.
+069, 070.
 
 ## Skipped
 None.

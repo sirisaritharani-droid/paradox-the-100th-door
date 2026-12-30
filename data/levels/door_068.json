@@ -1,0 +1,6 @@
+{"id": 68, "title": "Waiting Up", "world": 4, "difficulty": "Scary", "complete": "flag:door_069_open",
+ "objectives": [
+  {"text": "Open Door 068", "done": "flag:door_068_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Answer the knocking", "done": "flag:wardrobe_seen", "hint": "Knock once on the wardrobe. Then use the stand and look inside the wardrobe in the other time."},
+  {"text": "Come back out to the hall", "done": "flag:door_069_open", "hint": "Back to the doorway and out."}
+ ]}

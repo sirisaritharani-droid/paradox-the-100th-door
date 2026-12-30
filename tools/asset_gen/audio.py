@@ -464,6 +464,10 @@ d=.45;t=T(d);save('sfx/wagon_roll',bp(nz(d),120,800)*(.55+.45*(np.sin(2*np.pi*17
 save('sfx/toy_bell',mixat(1.6,(0,tone(1568,1.4,3)*.5),(.01,tone(2349,.9,5)*.25),(.45,tone(1568,1.1,4)*.35)),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,240)*.11+.012*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.025),700,2200)*env(.025,.001,130)*.14) for x in (1.9,2.15,6.6,6.85,11.0)])
 save('ambient/bed_engine',loop(bed,1.5),.2,0)
+# Door 068: one knock on a wardrobe door, and a very still night
+save('sfx/wardrobe_knock',mixat(.5,(0,bp(nz(.05),200,900)*env(.05,.001,70)),(.004,tone(118,.3,16)*.8),(.01,tone(236,.2,24)*.3)),.6)
+d=12.;t=T(d);bed=bp(nz(d),35,110)*.11+.012*tone(41.2,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.2),2500,5000)*env(.2,.06,14)*.025) for x in (2.2,5.0,9.6)])
+save('ambient/bed_waiting',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

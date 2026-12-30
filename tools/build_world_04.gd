@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -48,6 +48,7 @@ func _world() -> void:
 	_room_065()
 	_room_066()
 	_room_067()
+	_room_068()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -438,3 +439,49 @@ func _wagon(at: Node, kind: int) -> void:
 		6:
 			lathe(group(at, "Bell", Vector3(0, 0.08, 0)), "Cup", [Vector2(0.001, 0.0), Vector2(0.12, 0.0), Vector2(0.09, 0.04), Vector2(0.065, 0.16), Vector2(0.001, 0.2)], "time_steel")
 			box(at, "Loop", Vector3(0.05, 0.05, 0.025), Vector3(0, 0.3, 0), "time_steel", 0.012)
+
+## Door 068: a bedroom at night, and somebody knocking from inside the wardrobe.
+func _room_068() -> void:
+	var r := time_room(root, 68, WaitingRoom.new(), 7.0, 8.0, "bed_waiting")
+	(r.get_node("Present/Light") as OmniLight3D).light_energy = 1.0
+	(r.get_node("Past/Light") as OmniLight3D).light_energy = 0.9
+	core_stand(r, Vector3(-2.7, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	# the wardrobe, the same in both times
+	var body := group(r, "Body", Vector3(1.6, 0, -7.55))
+	box(body, "Back", Vector3(1.5, 2.3, 0.06), Vector3(0, 1.15, -0.3), "time_wood_old", 0.01)
+	for x in [-0.72, 0.72]:
+		box(body, "Side", Vector3(0.06, 2.3, 0.66), Vector3(x, 1.15, 0), "time_wood", 0.01)
+	box(body, "Top", Vector3(1.6, 0.1, 0.72), Vector3(0, 2.32, 0), "time_wood", 0.02)
+	box(body, "Base", Vector3(1.5, 0.12, 0.66), Vector3(0, 0.06, 0), "time_wood", 0.01)
+	solid(body, Vector3(1.5, 2.3, 0.6), Vector3(0, 1.15, -0.03))
+	for half in [[now, "Door", "knock"], [then, "Shut", ""]]:
+		var shut := group(half[0], half[1], Vector3(1.6, 0, -7.2))
+		for x in [-0.345, 0.345]:
+			box(shut, "Leaf", Vector3(0.68, 2.14, 0.05), Vector3(x, 1.19, 0), "time_wood", 0.012)
+			box(shut, "Knob", Vector3(0.05, 0.05, 0.05), Vector3(x * 0.2, 1.15, 0.05), "time_white", 0.022)
+	var knock: Node3D = interactive(now, RoomTap.new(), "Knock", {"what": "knock"}, Vector3(1.6, 0, -7.15))
+	solid(knock, Vector3(1.4, 2.1, 0.06), Vector3(0, 1.19, 0))
+	var open := group(then, "Open", Vector3(1.6, 0, -7.2))
+	for k in [-1.0, 1.0]:
+		box(open, "Leaf", Vector3(0.05, 2.14, 0.68), Vector3(k * 0.72, 1.19, 0.34), "time_wood", 0.012)
+	# scratched on the back board: two strokes, and one by itself
+	for x in [-0.22, -0.12, 0.22]:
+		box(open, "Scratch", Vector3(0.022, 0.3, 0.006), Vector3(x, 1.3, -0.605), "time_white", 0.002, Vector3(0, 0, 6))
+	var inside: Node3D = interactive(then, RoomTap.new(), "Inside", {"what": "inside"}, Vector3(1.6, 0, -7.2))
+	solid(inside, Vector3(1.3, 2.0, 0.06), Vector3(0, 1.19, -0.1))
+	# then: her bed with the covers thrown back, and the lamp left on. now: the bare frame
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Frame", Vector3(1.1, 0.24, 2.0), Vector3(-2.6, 0.24, -6.4), wood)
+		for z in [-5.42, -7.38]:
+			box(half, "End", Vector3(1.14, 0.75 if z < -6.0 else 0.5, 0.07), Vector3(-2.6, 0.4, z), wood, 0.02)
+		block(half, "NightTable", Vector3(0.45, 0.55, 0.45), Vector3(-1.6, 0.275, -7.4), wood)
+	box(then, "Mattress", Vector3(1.0, 0.16, 1.9), Vector3(-2.6, 0.44, -6.4), "time_white", 0.06)
+	box(then, "Pillow", Vector3(0.6, 0.12, 0.35), Vector3(-2.6, 0.58, -7.05), "time_white", 0.05)
+	box(then, "Covers", Vector3(1.08, 0.12, 0.9), Vector3(-2.52, 0.55, -5.85), "time_rose", 0.05, Vector3(0, 14, 0))
+	lathe(group(then, "Lamp", Vector3(-1.6, 0.55, -7.4)), "Shade", [Vector2(0.001, 0.0), Vector2(0.06, 0.02), Vector2(0.02, 0.2), Vector2(0.14, 0.22), Vector2(0.08, 0.4), Vector2(0.001, 0.4)], "time_moon")
+	for z in [-5.8, -6.2, -6.6, -7.0]:
+		box(now, "Slat", Vector3(0.96, 0.03, 0.12), Vector3(-2.6, 0.38, z), "time_dark", 0.004)
+	box(now, "Window", Vector3(1.2, 1.1, 0.02), Vector3(-0.9, 2.0, -7.95), "time_dark", 0.004)

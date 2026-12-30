@@ -146,6 +146,10 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Never fails.** **Journal.** "Answer the knocking." **E.V.A.** "Two, and then you do one. That is how it goes."
 - **Clue** `evidence_one_more`: "Scratched inside the wardrobe: I did two. You do one. I am still waiting."
 
+### Door 068 as built
+- A bedroom 7 m by 8 m. The knocks only come in "now", two and a pause, and stop for good once answered. The wardrobe is then open in "then". Calm scares makes the knocks soft.
+- Script `waiting_room.gd`. Sounds `wardrobe_knock`, `bed_waiting`.
+
 ### Door 069: The Kitchen Clock (puzzle, 3-4 min)
 - **Room.** The kitchen clock's works, opened out on the wall. Now: the clock is stopped and its gear pegs are bare. Then: four gears lie in the tray.
 - **Puzzle: gear train.** Take gears then, fit them on pegs. A gear turns the next only if their edges touch. Join the winding wheel to the hand wheel. Two of the gears are needed in the right places; the sizes are plain to see. Tap a fitted gear to take it off. Swap to now and the clock runs.

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -402,3 +402,29 @@ func _door_067() -> void:
 	await _walk_local(67, [[0.0, -1.3]])
 	await _go_out(67)
 	await _after_door(67, "train_ordered")
+
+func _door_068() -> void:
+	await _go_in(68)
+	var room: WaitingRoom = _room(68)
+	check(await _until(func(): return room.knocks >= 2, 6.0), "two knocks")
+	await _walk_local(68, [[-1.7, -1.3]])
+	await _tap(68, "Core", "Go back", 0.9)
+	await _walk_local(68, [[1.6, -5.8]])
+	check(room.prompt_for("inside") == "" and room.get_node("Past/Shut").visible, "the wardrobe is shut")
+	await _walk_local(68, [[-1.7, -1.3]])
+	await _tap(68, "Core", "Come back to now", 0.9)
+	await _walk_local(68, [[1.6, -5.8]])
+	await _tap(68, "Knock", "Knock once", 1.2)
+	var heard := room.knocks
+	await _frames(400)
+	check(GameState.has_flag("knocked_back") and room.knocks == heard, "answered, and it stops")
+	await _walk_local(68, [[-1.7, -1.3]])
+	await _tap(68, "Core", "Go back", 0.9)
+	await _walk_local(68, [[1.6, -5.8]])
+	check(room.get_node("Past/Open").visible, "it is open then")
+	await _tap(68, "Inside", "Look inside", 1.3)
+	check(GameState.has_flag("wardrobe_seen") and "evidence_one_more" in Journal.found, "the scratches are noted")
+	game.document_view.close()
+	await _walk_local(68, [[0.0, -4.0]])
+	await _go_out(68)
+	await _after_door(68, "wardrobe_seen")
