@@ -24,13 +24,21 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 068 Waiting Up: test 38/38. Committed and pushed.
 - 069 The Kitchen Clock: test 53/53. Committed and pushed.
 - 070 One Coat: test 34/34. Committed and pushed.
+- Final runs: `world=4` 552 passed, 0 failed (about 4.5 min); `bridge` 131 passed, 0 failed.
 
 ## Left
-070.
+Nothing from this task. Next would be Doors 071-080 (planned in `docs/level_design_world4.md`, ending with the Timekeeper).
 
 ## Skipped
 None.
 
 ## For the user to check
+- World 4 Doors 061-070 have not been played by hand. The test walks them; pictures are still frames, so the clock turning (069) has not been watched.
+- The new World 4 sounds and E.V.A. lines have not been listened to.
+- The "now" rooms are deliberately dim. Check they are not too dark on your screen, and check touch and the Fast setting on the MacBook Air.
+- Scares (064, 068): check they feel right, with Calm scares on and off.
+- A puzzle left half done (063 pots, 065 hiding places, 067 train, 069 gears) starts fresh after quitting. Finished doors are saved.
+- After Door 070 the lamp of Door 071 lights, but it stays shut: it is not built yet, and there is no card saying so.
+- Plan changes made while building are under "Door 0NN as built" in `docs/level_design_world4.md` (for example, 063 has four pots, not three).
 - World 3: Door 060 has not been played by hand; new sounds (047-060) have not been listened to.
 - The Door 060 test (`world=3 only=60`) hung once, for over 10 minutes, and then passed three times in a row in 73 s. Cause unknown.
