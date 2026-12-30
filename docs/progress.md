@@ -21,7 +21,7 @@ Doors 001-055 were finished before this task.
 - 060 The Administrator: test 110/110. Committed and pushed.
 
 ## Left
-Only the full test of all worlds, then the summary.
+Nothing. World 3 is complete. The full test of all worlds passed: 4476 checks, 0 failed.
 
 ## Skipped
 None.
