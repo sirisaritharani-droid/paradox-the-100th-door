@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -55,6 +55,7 @@ func _world() -> void:
 	_room_093()
 	_room_094()
 	_room_095()
+	_room_096()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -574,6 +575,27 @@ func _figure(at: Node, high: float, coat: Variant) -> void:
 	for s in strokes:
 		box(at, "Stroke", Vector3(s[1].x, s[1].y, 0.006), s[0], "final_ink", 0.001, Vector3(0, 0, s[2]))
 
+## The four things for the baskets, standing on a floor 0.18 below the node: ball, duck, block, wooden rabbit.
+func _toy(t: Node3D, kind: int) -> void:
+	var base := -0.285
+	match kind:
+		0:
+			var ball := SphereMesh.new()
+			ball.radius = 0.095
+			ball.height = 0.19
+			mesh(t, "Ball", ball, "final_rose", Vector3(0, base + 0.215, 0.04))
+		1:
+			box(t, "Body", Vector3(0.19, 0.11, 0.13), Vector3(0.01, base + 0.18, 0.04), "time_green", 0.05)
+			box(t, "Head", Vector3(0.09, 0.09, 0.09), Vector3(-0.055, base + 0.27, 0.04), "time_green", 0.042)
+			box(t, "Beak", Vector3(0.05, 0.025, 0.05), Vector3(-0.11, base + 0.265, 0.04), "final_cream", 0.008)
+		2:
+			box(t, "Block", Vector3(0.18, 0.18, 0.13), Vector3(0, base + 0.215, 0.04), "final_teal", 0.012)
+		3:
+			box(t, "Body", Vector3(0.16, 0.17, 0.11), Vector3(0, base + 0.21, 0.04), "time_white", 0.06)
+			box(t, "Skull", Vector3(0.12, 0.11, 0.1), Vector3(0, base + 0.33, 0.05), "time_white", 0.048)
+			for x in [-0.033, 0.033]:
+				box(t, "Ear", Vector3(0.032, 0.14, 0.022), Vector3(x, base + 0.45, 0.04), "time_white", 0.01, Vector3(0, 0, -x * 180))
+
 ## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
 func _room_091() -> void:
 	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
@@ -751,3 +773,44 @@ func _room_095() -> void:
 	box(drawn, "Handle", Vector3(0.14, 0.05, 0.01), Vector3(0.5, 1.1, 0), "final_paper", 0.002)
 	label(drawn, "100", Vector3(0, 1.62, 0.012), Vector3.ZERO, 0.42, Color(0.90, 0.92, 0.95))
 	note_card(r, note(95), Vector3(0, 2.85, -15.94), 0.0, 2.4)
+
+## Door 096: a two-floor ruin drawn on the far wall: a ledge for each floor, a pulley and two baskets.
+func _room_096() -> void:
+	var r: Node3D = final_room(root, 96, BasketRoom.new(), 7.0, 6.0, "bed_treehouse", "ruin_slate", "time_wood")
+	r.number = 96
+	r.far_reach = 3.8
+	for y in [BasketRoom.TOP, BasketRoom.BOTTOM]:
+		for k in [-1.0, 1.0]:
+			box(r, "Ledge", Vector3(1.55, 0.06, 0.3), Vector3(k * 2.25, y - 0.2, -5.85), "time_wood", 0.012)
+	for k in [-1.0, 1.0]:
+		var x: float = k * BasketRoom.BASKET_X
+		rod(r, "Wheel", Vector3(x, BasketRoom.WHEEL, -5.95), Vector3(x, BasketRoom.WHEEL, -5.8), 0.14, "time_steel", 20)
+	box(r, "Beam", Vector3(1.9, 0.09, 0.09), Vector3(0, BasketRoom.WHEEL + 0.17, -5.9), "time_wood", 0.012)
+	for side in 2:
+		var basket := group(r, "Basket" + "AB"[side])
+		box(basket, "Floor", Vector3(1.08, 0.05, 0.24), Vector3(0, -0.2, 0.02), "time_wood", 0.01)
+		box(basket, "Back", Vector3(1.08, 0.3, 0.02), Vector3(0, -0.04, -0.09), "time_dark", 0.006)
+		for x in [-0.55, 0.55]:
+			box(basket, "End", Vector3(0.04, 0.3, 0.24), Vector3(x, -0.05, 0.02), "time_wood", 0.008)
+			rod(basket, "Handle", Vector3(x, 0.08, -0.06), Vector3(0, 0.55, -0.06), 0.012, "final_cream", 6)
+		box(group(r, "Rope" + "AB"[side]), "Line", Vector3(0.022, 1.0, 0.022), Vector3.ZERO, "final_cream", 0.002)
+	for i in 4:
+		var t: Node3D = interactive(r, RoomTap.new(), BasketRoom.THINGS[i], {"what": "thing%d" % i}, Vector3(BasketRoom.SHELF[i], BasketRoom.TOP, BasketRoom.Z))
+		_toy(t, i)
+		box(t, "Tag", Vector3(0.25, 0.14, 0.012), Vector3(0, -0.255, 0.15), "final_ink", 0.004)
+		var weight: int = TwoBaskets.WEIGHTS[i]
+		for n in weight:     # its weight, as that many big dots, four to a row
+			var in_row := mini(4, weight - 4 * (n / 4))
+			var at := Vector3((n % 4 - (in_row - 1) * 0.5) * 0.062, -0.255 + (0.0 if weight <= 4 else 0.03 - 0.06 * (n / 4)), 0.156)
+			rod(t, "Dot", at, at + Vector3(0, 0, 0.008), 0.021, "final_paper", 10)
+		solid(t, Vector3(0.25, 0.58, 0.14), Vector3(0, -0.01, 0.1))
+	var lever: Node3D = interactive(r, RoomTap.new(), "Lever", {"what": "lever"}, Vector3(0, 1.45, -5.9))
+	box(lever, "Plate", Vector3(0.3, 0.5, 0.04), Vector3.ZERO, "time_steel", 0.015)
+	var handle := group(lever, "Handle", Vector3(0, -0.12, 0.04))
+	rod(handle, "Stick", Vector3.ZERO, Vector3(0, 0.26, 0.08), 0.028, "final_cream", 8)
+	box(handle, "Knob", Vector3(0.1, 0.1, 0.1), Vector3(0, 0.28, 0.09), "final_rose", 0.045)
+	solid(lever, Vector3(0.36, 0.56, 0.16), Vector3(0, 0, 0.04))
+	var count := label(r, "PULLS  0", Vector3(2.35, 3.2, -5.94), Vector3.ZERO, 0.17, Color(0.95, 0.97, 1.0))
+	count.name = "Count"
+	posts(r, -4.4)
+	note_card(r, note(96), Vector3(-2.35, 3.15, -5.94))

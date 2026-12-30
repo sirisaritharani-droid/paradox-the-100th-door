@@ -22,6 +22,7 @@ const ROOMS := {
 	93: {"node": "Room093", "solved": "ring_closed", "size": [8.0, 6.0], "eva": "eva_093"},
 	94: {"node": "Room094", "solved": "rubbed_both", "size": [7.0, 6.0]},
 	95: {"node": "Room095", "solved": "last_passed", "size": [4.0, 16.0]},
+	96: {"node": "Room096", "solved": "rabbit_down", "size": [7.0, 6.0], "eva": "eva_096"},
 }
 
 @onready var environment: Environment = $WorldEnvironment.environment

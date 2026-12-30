@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -428,3 +428,21 @@ func _door_095() -> void:
 	await _walk_local(95, [[0.0, -1.5]])
 	await _go_out(95)
 	await _after_door(95, "last_passed")
+
+func _door_096() -> void:
+	await _go_in(96)
+	var room: BasketRoom = _room(96)
+	await _walk_local(96, [[0.0, -3.9]])
+	await _tap(96, "Lever", "Pull the lever")
+	check(room.puzzle.now.pulls == 0, "the lever does not budge with nothing in")
+	await _solve_wall(96, func(move):
+		if int(move) == TwoBaskets.PULL:
+			var before: int = room.puzzle.now.pulls
+			await _tap(96, "Lever", "Pull the lever")
+			check(room.puzzle.now.pulls == before + 1, "pull %d goes" % (before + 1))
+		else:
+			await _tap(96, BasketRoom.THINGS[int(move)], "the %s" % BasketRoom.NAMES[int(move)], 0.08))
+	check(room.puzzle.now.pulls == 7, "in seven pulls, as the journal says")
+	check(GameState.has_flag("duck_down") and GameState.has_flag("block_down"), "the steps on the way are noted")
+	await _go_out(96)
+	await _after_door(96, "rabbit_down")

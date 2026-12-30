@@ -585,6 +585,12 @@ save('ambient/bed_drawing',loop(bed,1.5),.2,0)
 save('sfx/tape_hiss',mixat(1.1,(0,bp(nz(.05),150,900)*env(.05,.002,60)),(.03,bp(nz(1.0),2500,9000)*.12*np.sin(np.pi*T(1.0))**.5)),.3)
 d=12.;t=T(d);bed=bp(nz(d),60,260)*.11+.012*tone(49.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_last',loop(bed,1.5),.2,0)
+# Door 096: wicker, a pulley wheel, a lever that will not go
+save('sfx/basket_creak',mixat(.25,(0,bp(nz(.09),500,2200)*env(.09,.004,35)),(.08,bp(nz(.12),350,1600)*env(.12,.004,30)*.6)),.35)
+q=T(1.1);save('sfx/pulley',(np.sin(2*np.pi*(310*q+25*np.sin(2*np.pi*3*q)))*.12*(.5+.5*np.sign(np.sin(2*np.pi*9*q)))+bp(nz(1.1),200,1200)*.3)*np.sin(np.pi*q/1.1)**.5,.4)
+q=T(.2);save('sfx/lever_stuck',mixat(.35,(0,np.sin(2*np.pi*150*q)*np.exp(-30*q)+bp(nz(.2),600,2500)*np.exp(-60*q)*.5),(.14,np.sin(2*np.pi*120*q)*np.exp(-35*q)*.6)),.4)
+d=12.;t=T(d);bed=bp(nz(d),160,700)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_treehouse',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

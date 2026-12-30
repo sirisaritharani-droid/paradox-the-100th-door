@@ -252,6 +252,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Note:** "Heavy goes down. Only by one."
 Weights are shown as that many big dots. The journal hint walks through the pulls.
 
+**As built:** the two floors are two ledges on the far wall, with the lever between the baskets and a count of pulls. Things move between a ledge and the basket on that floor with one tap each. The journal has a hint for the duck, the block and the rabbit, spelling out every pull from the start. Seven pulls is the fewest. Rules in `scripts/puzzles/two_baskets.gd`.
+
 ### 097 Windows at Night (puzzle, gentle)
 
 **Room:** a dark car-window view of the facility, a 3 by 3 wall of windows.
