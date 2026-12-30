@@ -55,9 +55,10 @@ all worlds and give a short summary without spoiling anything.
 - 089 Bath Islands: built, its test passes. Committed and pushed.
 - 090 Tea for Three: built, its test passes. Committed and pushed.
 - 091 The Kite: built, its test passes. Committed and pushed.
+- 092 Eleven Chairs: built, its test passes. Committed and pushed.
 
 ## Left
-Doors 092-100 (092 and 093 are in the current task).
+Doors 093-100 (093 is in the current task).
 
 ## Skipped
 None.

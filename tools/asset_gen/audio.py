@@ -567,6 +567,11 @@ save('sfx/kite_flap',mixat(.45,(0,bp(nz(.12),300,2500)*env(.12,.004,30)),(.11,bp
 q=T(1.1);save('sfx/gust',bp(nz(1.1),250,900)*np.sin(np.pi*q/1.1)**2*.6,.3)
 d=12.;t=T(d);bed=bp(nz(d),200,900)*.11+.012*tone(73.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_hill',loop(bed,1.5),.2,0)
+# Door 092: a coat moving, and a chair taking weight
+q=T(.5);save('sfx/coat_turn',bp(nz(.5),500,2600)*np.sin(np.pi*q/.5)**2*.4*(.7+.3*np.sin(2*np.pi*9*q)),.25)
+q=T(.55);save('sfx/chair_creak',np.sin(2*np.pi*(190*q+60*q*q))*np.sign(np.sin(2*np.pi*23*q))*.3*np.sin(np.pi*q/.55)**2+bp(nz(.55),900,2000)*np.sin(np.pi*q/.55)*.04,.3)
+d=12.;t=T(d);bed=bp(nz(d),90,340)*.11+.012*tone(58.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_chairs',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

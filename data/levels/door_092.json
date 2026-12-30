@@ -1,0 +1,6 @@
+{"id": 92, "title": "Eleven Chairs", "world": 5, "difficulty": "Easy", "complete": "flag:door_093_open", "note": "Walk to the end.\nYou need not sit.",
+ "objectives": [
+  {"text": "Look down the corridor", "done": "flag:door_092_entered", "hint": "Go through Door 092."},
+  {"text": "Walk past the chairs", "done": "flag:chairs_passed", "hint": "Walk to the end of the corridor, past the empty chair. You do not have to sit."},
+  {"text": "Leave the room", "done": "flag:door_093_open", "hint": "Walk back out to the corridor."}
+ ]}

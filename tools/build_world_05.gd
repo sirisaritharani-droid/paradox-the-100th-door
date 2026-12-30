@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -51,6 +51,7 @@ func _world() -> void:
 	_room_089()
 	_room_090()
 	_room_091()
+	_room_092()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -504,6 +505,18 @@ func _chair(r: Node3D, pos: Vector3, yaw: float, high: float, material: String) 
 		for z in [-0.19, 0.19]:
 			box(c, "Leg", Vector3(0.05, high, 0.05), Vector3(x, high * 0.5, z), material, 0.008)
 
+## A lab coat sitting upright with nobody in it, facing +z.
+func _coat(c: Node3D) -> void:
+	box(c, "Body", Vector3(0.42, 0.56, 0.22), Vector3(0, 0.83, -0.05), "final_paper", 0.06)
+	box(c, "Lap", Vector3(0.4, 0.09, 0.42), Vector3(0, 0.56, 0.1), "final_paper", 0.03)
+	for x in [-0.25, 0.25]:
+		box(c, "Arm", Vector3(0.11, 0.44, 0.13), Vector3(x, 0.84, -0.02), "final_paper", 0.04, Vector3(-18, 0, x * 24))
+		box(c, "Cuff", Vector3(0.11, 0.09, 0.3), Vector3(x * 0.8, 0.63, 0.14), "final_paper", 0.03)
+	box(c, "Neck", Vector3(0.15, 0.03, 0.13), Vector3(0, 1.115, -0.05), "final_ink", 0.01)
+	for x in [-0.055, 0.055]:
+		box(c, "Lapel", Vector3(0.035, 0.27, 0.012), Vector3(x, 0.96, 0.065), "final_slate", 0.002, Vector3(0, 0, -x * 340))
+	box(c, "Front", Vector3(0.012, 0.3, 0.008), Vector3(0, 0.72, 0.065), "final_slate", 0.001)
+
 ## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
 func _room_091() -> void:
 	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
@@ -553,3 +566,27 @@ func _room_091() -> void:
 		_point(wind, "Head", Vector3(0, size * 0.22, 0), Vector2(size * 0.65, size * 0.42), 0.0, "final_glow")
 	posts(r, -4.4)
 	note_card(r, note(91), Vector3(-2.55, 1.9, -5.94))
+
+## Door 092: a white corridor, eleven chairs in a row, a coat sitting on each. The twelfth is empty.
+func _room_092() -> void:
+	var r: Node3D = final_room(root, 92, ChairRow.new(), 4.0, 16.0, "bed_chairs", "time_white", "final_floor")
+	(r.get_node("Light") as OmniLight3D).light_energy = 1.1
+	var far := OmniLight3D.new()
+	far.light_color = Color(0.84, 0.92, 0.95)
+	far.light_energy = 0.7
+	far.omni_range = 6.0
+	put(r, far, "Light2", Vector3(0, 2.8, -13.5))
+	for i in 11:
+		var seat := group(r, "Seat%d" % i, Vector3(-1.45, 0, ChairRow.chair_z(i)), 90.0)     # +z faces the walkway
+		_chair(seat, Vector3.ZERO, 0.0, 0.48, "time_dark")
+		solid(seat, Vector3(0.5, 1.3, 0.6), Vector3(0, 0.65, 0.05))
+		_coat(group(seat, "Coat"))
+	var empty := group(r, "Empty", Vector3(-0.95, 0, ChairRow.EMPTY), 62.0)
+	_chair(empty, Vector3.ZERO, 0.0, 0.48, "time_dark")
+	solid(empty, Vector3(0.5, 1.1, 0.5), Vector3(0, 0.55, 0))
+	var card: Node3D = interactive(r, RoomTap.new(), "Card", {"what": "card"}, Vector3(-1.12, 0.065, ChairRow.chair_z(10) + 0.24), 90.0)
+	box(card, "Paper", Vector3(0.2, 0.13, 0.008), Vector3.ZERO, "final_paper", 0.001, Vector3(-18, 0, 0))
+	for k in 3:
+		box(card, "Line", Vector3(0.14, 0.008, 0.002), Vector3(0, 0.03 - 0.03 * k, 0.007), "final_ink", 0.001, Vector3(-18, 0, 0))
+	solid(card, Vector3(0.28, 0.2, 0.1), Vector3.ZERO)
+	note_card(r, note(92), Vector3(0, 2.4, -15.94), 0.0, 2.6)

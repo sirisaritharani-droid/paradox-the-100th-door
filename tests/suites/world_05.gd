@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -349,3 +349,22 @@ func _door_091() -> void:
 		await _tap(91, "Arrow%d" % int(move), "Move"))
 	await _go_out(91)
 	await _after_door(91, "kite_home")
+
+func _door_092() -> void:
+	await _go_in(92)
+	var room: ChairRow = _room(92)
+	await _walk_local(92, [[0.3, -5.0]])
+	await _frames(100)
+	check(room.passed > 0 and room.passed < 11, "some chairs are passed")
+	check(absf((room.get_node("Seat0/Coat") as Node3D).rotation.y) > 0.3, "a coat behind has turned to follow")
+	check(not GameState.has_flag("chairs_passed"), "not at the end yet")
+	await _walk_local(92, [[0.2, -11.8]])
+	await _tap(92, "Card", "Read the card")
+	check("evidence_chairs" in Journal.found, "the card is noted")
+	game.document_view.close()
+	await _walk_local(92, [[0.4, -12.8], [0.4, -15.0]])
+	await _frames(5)
+	check(room.passed == 11 and GameState.has_flag("chairs_passed"), "walking past the empty chair is enough")
+	await _walk_local(92, [[0.4, -12.8], [0.3, -1.5], [0.0, -1.2]])
+	await _go_out(92)
+	await _after_door(92, "chairs_passed")

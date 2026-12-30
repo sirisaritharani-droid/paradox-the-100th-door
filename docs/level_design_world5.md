@@ -201,6 +201,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** a card on the eleventh chair: "Do not sit down and think about it. That is when you decide to forget."
 **Sounds:** cloth, chair creaks.
 
+**As built:** the chairs stand along the left wall, the twelfth pulled out into the way. The card stands on the floor against the eleventh. Coats turn up to 40 degrees, 18 with `calm_scares`, and the sounds are quieter.
+
 ### 093 Picture Dominoes (puzzle)
 
 **Room:** a rug on a ruin floor under cell lights.
