@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -62,6 +62,7 @@ func _world() -> void:
 	_room_054()
 	_room_055()
 	_room_056()
+	_room_057()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -806,6 +807,54 @@ func _room_056() -> void:
 	box(key, "Cap", Vector3(0.28, 0.06, 0.34), Vector3.ZERO, "prison_teal", 0.02)
 	label(key, "SHOW", Vector3(0, 0.032, 0), Vector3(-90, -90, 0), 0.08, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
 	solid(key, Vector3(0.3, 0.1, 0.36), Vector3(0, 0.02, 0))
+
+## Door 057: a long passage of cells, five a side, shutters up; at the far end a lit doorway and a screen beside it.
+func _room_057() -> void:
+	var r := _room(57, "Room057_Lockdown", 22.0, 3.6, "bed_lockdown")
+	var room: Node3D = put(r, Lockdown.new(), "Lockdown")
+	for i in 10:
+		var left := i < 5
+		var cell := group(room, "Cell%d" % i, Vector3(6.2 + 3.5 * (i % 5), 0, -9.13 if left else -5.87), 0.0 if left else 180.0)
+		box(cell, "Dark", Vector3(1.6, 2.7, 0.02), Vector3(0, 1.35, 0), "prison_dark", 0.003)
+		for x in [-0.86, 0.86]:
+			box(cell, "Post", Vector3(0.12, 2.75, 0.14), Vector3(x, 1.375, 0.04), "prison_steel", 0.02)
+		box(cell, "Head", Vector3(1.84, 0.14, 0.14), Vector3(0, 2.8, 0.04), "prison_steel", 0.02)
+		box(cell, "Lamp", Vector3(0.4, 0.09, 0.05), Vector3(0, 2.98, 0.04), "prison_lamp_on", 0.02).name = "Lamp"
+		var shutter := group(cell, "Shutter", Vector3(0, 4.1, 0.05))
+		box(shutter, "Plate", Vector3(1.6, 2.65, 0.06), Vector3.ZERO, "prison_door", 0.02)
+		for x in [-0.45, -0.15, 0.15, 0.45]:
+			box(shutter, "Bar", Vector3(0.06, 2.55, 0.04), Vector3(x, 0, 0.045), "prison_steel", 0.01)
+	var lens := group(room, "Lens", Vector3(17.5, 5.6, -7.5))
+	rod(lens, "Arm", Vector3(0, 0.3, 0), Vector3(0, 2.4, 0), 0.07, "prison_dark", 8)
+	var ball := SphereMesh.new()
+	ball.radius = 0.34
+	ball.height = 0.68
+	mesh(lens, "Case", ball, "prison_steel")
+	var eye := SphereMesh.new()
+	eye.radius = 0.16
+	eye.height = 0.32
+	mesh(lens, "Glass", eye, "prison_lens", Vector3(-0.24, -0.08, 0))
+	# the one door that stays: a frame of light on the far wall
+	for z in [-8.95, -7.65]:
+		box(room, "LitPost", Vector3(0.08, 2.6, 0.1), Vector3(25.58, 1.3, z), "prison_lamp_on", 0.01)
+	box(room, "LitHead", Vector3(0.08, 0.1, 1.4), Vector3(25.58, 2.62, -8.3), "prison_lamp_on", 0.01)
+	box(room, "ScreenCase", Vector3(0.08, 1.75, 1.3), Vector3(25.57, 1.65, -6.6), "prison_steel", 0.03)
+	box(room, "Screen", Vector3(0.02, 1.6, 1.16), Vector3(25.52, 1.65, -6.6), "prison_screen", 0.004)
+	# someone in a yellow raincoat, seen from behind
+	var figure := group(room, "Figure", Vector3(25.49, 1.25, -6.6))
+	var coat := lathe(figure, "Coat", [Vector2(0.19, 0.0), Vector2(0.11, 0.38), Vector2(0.075, 0.45), Vector2(0.001, 0.47)], "mara_crayon", Vector3(0, -0.25, 0))
+	coat.scale.x = 0.1
+	coat.add_to_group("mara_yellow", true)
+	var hood := SphereMesh.new()
+	hood.radius = 0.095
+	hood.height = 0.19
+	var head := mesh(figure, "Hood", hood, "mara_crayon", Vector3(0, 0.28, 0))
+	head.scale.x = 0.1
+	head.add_to_group("mara_yellow", true)
+	for z in [-0.06, 0.06]:
+		box(figure, "Leg", Vector3(0.01, 0.2, 0.055), Vector3(0, -0.34, z), "prison_dark", 0.004)
+	var look: Node3D = interactive(room, RoomTap.new(), "Look", {"what": "look"}, Vector3(25.5, 1.65, -6.6))
+	solid(look, Vector3(0.1, 1.7, 1.25), Vector3.ZERO)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

@@ -1,8 +1,8 @@
 # PARADOX: The 100th Door
 
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md` and is complete: its scene, the way into it, Doors 021-040 and its end card are built.
-World 3 (doors 041-060) is planned in `docs/level_design_world3.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests), and Doors 041-056, with the lift to rings 2 and 3.
-Doors 001-056 are playable.
+World 3 (doors 041-060) is planned in `docs/level_design_world3.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests), and Doors 041-057, with the lift to rings 2 and 3.
+Doors 001-057 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 

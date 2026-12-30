@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -834,3 +834,31 @@ func _door_056() -> void:
 	await _walk_local(56, [[5.0, -7.5]])
 	await _go_out(56)
 	await _after_door(56, "rabbit_followed")
+
+func _door_057() -> void:
+	_level_checks(57)
+	_progress_w3(57)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 57, "the current door is 57")
+	await _go_in(57)
+	var room: Lockdown = game.world.find_child("Lockdown", true, false)
+	await _frames(100)
+	check(room.shut >= 1 and room.shut < 5 and not room.lens_done, "the first shutters come down")
+	check(room.get_node("Look").prompt_text() == "" and not room.get_node("Figure").visible, "the screen is dark of anyone")
+	await _walk_local(57, [[14.0, -7.5]])
+	await _frames(100)
+	check(room.lens_done and room.get_node("Lens").visible, "the lens comes down to look")
+	await _walk_local(57, [[21.0, -7.5]])
+	await _frames(20)
+	check(GameState.has_flag("lockdown_walked") and room.get_node("Figure").visible, "at the lit door someone walks away on the screen")
+	await _walk_local(57, [[24.2, -6.8]])
+	await _frames(400)
+	check(room.shut == 10 and not room.get_node("Lens").visible, "all shut, and the lens has gone; the way stayed open")
+	await use(room.get_node("Look").global_position, "Look at the picture")
+	check("evidence_still" in Journal.found, "the picture is evidence")
+	game.document_view.close()
+	await _frames(3)
+	await _walk_local(57, [[5.0, -7.5]])
+	await _go_out(57)
+	await _after_door(57, "lockdown_walked")

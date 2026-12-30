@@ -15,9 +15,10 @@ spoiling anything.
 ## Done
 Doors 001-055 were finished before this task.
 - 056 Which Rabbit: test 50/50; the lift now reaches ring 4 (Doors 045, 050, 055 re-tested). Committed and pushed.
+- 057 Lockdown: test 35/35. Committed and pushed.
 
 ## Left
-057, 058, 059, 060, then the full test and summary.
+058, 059, 060, then the full test and summary.
 
 ## Skipped
 None.
@@ -28,6 +29,7 @@ None.
 - Doors 052 and 054: play them by hand once and check they feel fair.
 - Door 053: listen to the four goodnights; each should sound more wrong than the last.
 - Door 020 (fixed): stepping back out of the camera hall used to leave the player stuck outside it.
+- Door 057: walk it once with sound, and once with Calm scares on. The passage is straight, not curved as planned.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in

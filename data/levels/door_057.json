@@ -1,0 +1,6 @@
+{"id": 57, "title": "Lockdown", "world": 3, "difficulty": "Story", "complete": "flag:door_058_open",
+ "objectives": [
+  {"text": "Open Door 057", "done": "flag:door_057_entered", "hint": "The next cell door with a lit lamp on the fourth ring. Tap it."},
+  {"text": "Walk to the lit door", "done": "flag:lockdown_walked", "hint": "The lit door will not shut. Walk straight on to the far end."},
+  {"text": "Come back out to the ring", "done": "flag:door_058_open", "hint": "Back along the cells, through the doorway and out of the cell door."}
+ ]}

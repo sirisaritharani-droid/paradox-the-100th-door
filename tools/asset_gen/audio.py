@@ -405,6 +405,13 @@ save('sfx/box_lid',mixat(.2,(0,bp(nz(.025),500,3000)*env(.025,.001,150)),(0,tone
 d=.35;t=T(d);save('sfx/toy_squeak',np.sin(2*np.pi*np.cumsum(1100+700*np.sin(np.pi*t/d))/SR)*np.sin(np.pi*t/d)**2,.25)
 d=12.;t=T(d);bed=bp(nz(d),80,250)*.11+.012*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_rabbit',loop(bed,1.5),.2,0)
+# Door 057: a steel shutter (and a soft one for calm scares), a motor, a held tone, and a low bed
+save('sfx/steel_slam',verb(mixat(.6,(0,bp(nz(.06),200,3500)*env(.06,.001,70)),(0,clang([140,233,371,620],.5,11)*.7),(0,tone(62,.3,14))),.3),.6)
+save('sfx/slam_soft',verb(mixat(.5,(0,bp(nz(.12),100,700)*env(.12,.02,30)),(0,tone(90,.3,16)*.6)),.3),.25)
+d=1.6;t=T(d);save('sfx/motor_whine',(np.sin(2*np.pi*np.cumsum(180+140*np.minimum(t/.5,1))/SR)*.6+bp(nz(d),400,1500)*.3)*np.minimum(t/.2,1)*np.minimum((d-t)/.4,1),.22)
+d=2.8;t=T(d);save('sfx/held_tone',(tone(311,d)+.5*tone(466.5,d))*np.minimum(t/.6,1)*np.minimum((d-t)/.9,1),.14)
+d=12.;t=T(d);bed=bp(nz(d),40,150)*.11+.012*tone(61.7,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_lockdown',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

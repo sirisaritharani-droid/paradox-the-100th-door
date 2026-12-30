@@ -367,6 +367,11 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** Steel slams (soft with Calm scares), a motor whine, a held tone.
 - **Clue.** `evidence_still`: "A camera picture from inside the computer. Someone in a yellow raincoat, walking away. The date on it is today."
 
+### Door 057 as built
+- A long straight passage (not curved) with five cells a side. The shutters come down one at a time, ahead and behind, each putting out its lamp; they are flat on the walls and never in the way. Calm scares makes the slam a soft thud. Halfway, a red lens drops from the roof, looks for three seconds and goes.
+- At the end a doorway stays framed in light. The screen beside it shows the yellow raincoat walking away; tap it for the camera picture.
+- Script `lockdown.gd`. Sounds `steel_slam`, `slam_soft`, `motor_whine`, `held_tone`, `bed_lockdown`.
+
 ### Door 058: End Over End (puzzle, 3-4 min)
 - **Memory.** Her long wooden block would not be carried, only tipped end over end into the toy box.
 - **Room.** A floor of squares over the dark, a tall block as long as two squares, and a square hole.
