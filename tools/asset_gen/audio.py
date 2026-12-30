@@ -450,6 +450,11 @@ save('ambient/bed_garden',loop(bed,1.5),.2,0)
 save('sfx/still_note',mixat(2.6,(0,bp(nz(.5),600,2500)*np.sin(np.pi*T(.5)/.5)**2*.18),(.25,tone(98,2.2,1.4)*.5),(.25,tone(147,2.0,2)*.18)),.4)
 d=12.;t=T(d);bed=bp(nz(d),40,120)*.11+.012*tone(49.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.3),300,900)*env(.3,.05,12)*.08) for x in (3.4,9.8)])
 save('ambient/bed_still',loop(bed,1.5),.2,0)
+# Door 065: a toy picked up, a toy tucked away, a bedroom with a slow music-box note
+save('sfx/toy_lift',mixat(.35,(0,bp(nz(.1),500,2000)*env(.1,.004,45)*.6),(.05,tone(660,.25,14)*.35)),.4)
+save('sfx/toy_stow',mixat(.45,(0,bp(nz(.18),150,700)*env(.18,.006,25)),(.1,tone(330,.3,12)*.3)),.45)
+d=12.;t=T(d);bed=bp(nz(d),60,220)*.11+.012*tone(73.4,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,1.1,4)*.06) for x,f in ((1.5,1047),(2.3,880),(3.1,1319),(8.4,988))])
+save('ambient/bed_hide',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

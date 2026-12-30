@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -306,3 +306,52 @@ func _door_064() -> void:
 	await _walk_local(64, [[0.0, -13.0], [0.0, -6.0]])
 	await _go_out(64)
 	await _after_door(64, "figure_gone")
+
+func _door_065() -> void:
+	await _go_in(65)
+	var room: HideRoom = _room(65)
+	var count := 0
+	for a in 6:
+		for b in 6:
+			for c in 6:
+				count += 1 if SafePlaces.safe([a, b, c]) else 0
+	check(count == 1, "one way of hiding them is safe")
+	await _walk_local(65, [[-1.7, -1.3]])
+	await _tap(65, "Core", "Go back", 0.9)
+	await _walk_local(65, [[-0.6, -1.3]])
+	await _tap(65, "Treasure2", "Pick up the bear", 0.3)
+	await _walk_local(65, [[2.0, -1.3], [2.2, -2.2]])
+	await _tap(65, "Place2", "Too small for the bear")
+	check(room.at[2] == -1, "the bear does not go in the drawer")
+	# hide the bear where it will not last, look, and start again
+	await _walk_local(65, [[1.4, -3.4], [1.2, -5.4]])
+	await _tap(65, "Place3", "Hide the bear here")
+	await _walk_local(65, [[0.72, -3.4], [0.72, -1.3], [-2.0, -1.3]])
+	await _tap(65, "Core", "Come back to now", 0.9)
+	check(not GameState.has_flag("treasures_safe") and not room.get_node("Present/Kept2").visible, "the shelf fell")
+	await _tap(65, "Core", "Go back", 0.9)
+	await _walk_local(65, [[1.4, -1.6]])
+	await _tap(65, "Again", "Start again", 0.3)
+	check(room.at == [-1, -1, -1], "all three back on the table")
+	# the marble in the drawer
+	await _walk_local(65, [[-1.5, -1.6]])
+	await _tap(65, "Treasure0", "Pick up the marble", 0.07)
+	await _walk_local(65, [[2.0, -1.3], [2.2, -2.2]])
+	await _tap(65, "Place2", "Hide the marble here")
+	# the book in the nook
+	await _walk_local(65, [[2.0, -1.3], [-0.75, -1.4]])
+	await _tap(65, "Treasure1", "Pick up the book", 0.05)
+	await _walk_local(65, [[-2.4, -1.4], [-2.4, -3.6], [-2.3, -3.6]])
+	await _tap(65, "Place1", "Hide the book here")
+	# the bear on the window seat
+	await _walk_local(65, [[-2.4, -3.6], [-2.4, -1.4], [0.0, -1.4]])
+	await _tap(65, "Treasure2", "Pick up the bear", 0.3)
+	await _walk_local(65, [[-2.4, -1.4], [-2.4, -5.2], [-1.6, -5.4]])
+	await _tap(65, "Place0", "Hide the bear here")
+	await _walk_local(65, [[-2.4, -5.2], [-2.4, -1.8], [-2.0, -1.3]])
+	await _tap(65, "Core", "Come back to now", 0.9)
+	check(GameState.has_flag("treasures_safe"), "all three are still here")
+	check(range(3).all(func(t): return room.get_node("Present/Kept%d" % t).visible), "and can be seen")
+	await _walk_local(65, [[-1.0, -1.3]])
+	await _go_out(65)
+	await _after_door(65, "treasures_safe")

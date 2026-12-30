@@ -23,6 +23,8 @@ const VIEWS := {
 	"w4_063_now": [Vector3(-4.10, 0.00, -15.00), Vector3(-7.30, 1.00, -17.00), W4 + ",door_061_open,door_062_open,door_063_open,door_063_entered,eva_063_said,peg_taken", "", false],
 	"w4_064_figure": [Vector3(10.30, 0.00, -21.80), Vector3(13.90, 0.80, -22.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_064_entered,eva_064_said,shot_figure", "", false],
 	"w4_064_rabbit": [Vector3(5.10, 0.00, -22.00), Vector3(9.30, 0.40, -21.50), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_064_entered,eva_064_said,figure_gone", "", false],
+	"w4_065_then": [Vector3(-3.10, 0.00, -28.40), Vector3(-6.80, 0.60, -27.70), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_065_entered,eva_065_said,shot_past", "", false],
+	"w4_065_now": [Vector3(-3.70, 0.00, -27.40), Vector3(-7.80, 0.50, -28.60), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_065_entered,eva_065_said,treasures_safe", "", false],
 	"w4_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W4, "", false],
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],

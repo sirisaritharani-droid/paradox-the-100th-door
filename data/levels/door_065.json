@@ -1,0 +1,6 @@
+{"id": 65, "title": "Safe Places", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_066_open",
+ "objectives": [
+  {"text": "Open Door 065", "done": "flag:door_065_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Hide her three treasures so they are still here now", "done": "flag:treasures_safe", "hint": "Look round the room now to see which places are still standing and dry. Then go back, tap a treasure and tap a place big enough for it. Come back to now when all three are hidden."},
+  {"text": "Come back out to the hall", "done": "flag:door_066_open", "hint": "Back to the doorway and out."}
+ ]}

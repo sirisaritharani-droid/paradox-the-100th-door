@@ -18,9 +18,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 062 Floor Is Water: test 53/53. Committed and pushed.
 - 063 Bean Pots: test 87/87. Committed and pushed.
 - 064 Someone Still: test 48/48. Committed and pushed.
+- 065 Safe Places: test 69/69. Committed and pushed.
 
 ## Left
-065, 066, 067, 068, 069, 070.
+066, 067, 068, 069, 070.
 
 ## Skipped
 None.

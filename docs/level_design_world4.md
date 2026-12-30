@@ -115,6 +115,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Puzzle: hide what must survive.** Then: three treasures and six places. Tap a treasure, tap a place. Now: a treasure is still there only if its place is still standing and dry, and is big enough for it (shown by shape). Save all three. **Start again** takes them back.
 - **Journal.** "Hide her three treasures so they are still here now." **E.V.A.** "She asked you to promise. You did."
 
+### Door 065 as built
+- A bedroom 7 m square. White pads show how big a place is. Pick a treasure up, tap a place; a place holds one thing, and a treasure can be picked up again.
+- The window seat, wall nook and drawer last; the high shelf falls, the floorboard floods and the bed collapses. Only one way of hiding all three is safe.
+- Rules `safe_places.gd`, script `hide_room.gd`. Sounds `toy_lift`, `toy_stow`, `bed_hide`.
+
 ### Door 066: Taller (story, 1-2 min)
 - **Room.** A doorway with height marks. Then: seven marks, the last new. Now: the same frame, and above the seven, more marks in yellow crayon, up to a grown woman's height.
 - **Do.** Swap, look at the marks in both times.

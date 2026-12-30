@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -45,6 +45,7 @@ func _world() -> void:
 	_room_062()
 	_room_063()
 	_room_064()
+	_room_065()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -277,3 +278,71 @@ func _room_064() -> void:
 	box(rabbit, "Ear", Vector3(0.04, 0.2, 0.03), Vector3(-0.04, 0.42, 0.06), "time_wood", 0.014, Vector3(0, 0, 8))
 	box(rabbit, "WornEar", Vector3(0.04, 0.2, 0.03), Vector3(0.05, 0.41, 0.06), "time_white", 0.014, Vector3(0, 0, -14))
 	solid(rabbit, Vector3(0.34, 0.55, 0.36), Vector3(0, 0.27, 0.02))
+
+## Door 065: her bedroom. Hide three treasures then, so that they are still here now.
+func _room_065() -> void:
+	var r := time_room(root, 65, HideRoom.new(), 7.0, 7.0, "bed_hide")
+	core_stand(r, Vector3(-2.7, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	# where each place is, and how big it is (the white pad shows it)
+	var spots := [Vector3(-1.6, 0.55, -6.6), Vector3(-3.3, 1.0, -3.6), Vector3(3.0, 0.72, -2.2),
+		Vector3(1.6, 1.75, -6.75), Vector3(0.0, 0.02, -4.6), Vector3(1.75, 0.02, -5.2)]
+	for p in spots.size():
+		var side_len: float = [0.22, 0.36, 0.52][SafePlaces.ROOM[p] - 1]
+		var pad: Node3D = interactive(then, RoomTap.new(), "Place%d" % p, {"what": "place%d" % p}, spots[p])
+		box(pad, "Pad", Vector3(side_len, 0.02, side_len), Vector3(0, -0.01, 0), "time_white", 0.003)
+		solid(pad, Vector3(side_len, 0.06, side_len), Vector3(0, 0, 0))
+		box(now, "Pad", Vector3(side_len, 0.02, side_len), spots[p] + Vector3(0, -0.01, 0), "time_steel", 0.003) if p < 3 else null
+	for t in 3:
+		var home := Vector3(-1.5 + 0.75 * t, 0.62, -2.4)
+		var toy: Node3D = interactive(then, RoomTap.new(), "Treasure%d" % t, {"what": "treasure%d" % t}, home)
+		_treasure(toy, t)
+		var size: Vector3 = [Vector3(0.17, 0.17, 0.17), Vector3(0.3, 0.14, 0.24), Vector3(0.34, 0.5, 0.3)][t]
+		solid(toy, size, Vector3(0, size.y * 0.5, 0))
+		_treasure(group(now, "Kept%d" % t, home), t)
+	block(then, "ToyTable", Vector3(2.0, 0.08, 0.6), Vector3(-0.75, 0.56, -2.4), "time_wood")
+	for x in [-1.65, 0.15]:
+		box(then, "TableLeg", Vector3(0.08, 0.54, 0.5), Vector3(x, 0.27, -2.4), "time_wood", 0.01)
+	box(r, "Ledge", Vector3(0.14, 0.06, 0.66), Vector3(-3.42, 0.95, -3.6), "time_steel", 0.008)
+	for k in [-0.33, 0.33]:
+		box(r, "NookSide", Vector3(0.14, 0.62, 0.05), Vector3(-3.42, 1.25, -3.6 + k), "time_steel", 0.008)
+	box(r, "NookHead", Vector3(0.14, 0.05, 0.71), Vector3(-3.42, 1.57, -3.6), "time_steel", 0.008)
+	block(r, "Seat", Vector3(1.6, 0.52, 0.55), Vector3(-1.6, 0.26, -6.7), "time_steel")
+	block(r, "Dresser", Vector3(0.4, 0.95, 0.9), Vector3(3.28, 0.47, -2.2), "time_wood_old")
+	box(r, "Drawer", Vector3(0.3, 0.06, 0.6), Vector3(3.0, 0.68, -2.2), "time_wood_old", 0.008)
+	# then: whole. now: the shelf down, the floor flooded, the bed collapsed
+	box(then, "Window", Vector3(1.6, 1.3, 0.02), Vector3(-1.6, 1.9, -6.95), "time_moon", 0.004)
+	box(then, "HighShelf", Vector3(0.9, 0.05, 0.36), Vector3(1.6, 1.7, -6.78), "time_wood", 0.006)
+	box(then, "Board", Vector3(0.7, 0.012, 0.7), Vector3(0.0, 0.003, -4.6), "time_wood", 0.002)
+	block(then, "Bed", Vector3(1.2, 0.3, 2.0), Vector3(2.7, 0.55, -5.2), "time_blue")
+	for z in [-4.3, -6.1]:
+		box(then, "BedLeg", Vector3(1.2, 0.4, 0.1), Vector3(2.7, 0.2, z), "time_wood", 0.01)
+	box(now, "FallenShelf", Vector3(0.9, 0.05, 0.36), Vector3(1.5, 0.22, -6.6), "time_wood_old", 0.006, Vector3(24, 12, 32))
+	box(now, "ShelfMark", Vector3(0.9, 0.04, 0.02), Vector3(1.6, 1.7, -6.95), "time_dark", 0.002)
+	box(now, "Flood", Vector3(1.1, 0.014, 1.1), Vector3(0.0, 0.006, -4.6), "time_blue", 0.004)
+	box(now, "BrokenBoard", Vector3(0.6, 0.04, 0.18), Vector3(0.45, 0.06, -4.2), "time_wood_old", 0.006, Vector3(0, 35, 12))
+	block(now, "FallenBed", Vector3(1.2, 0.22, 2.0), Vector3(2.45, 0.11, -5.2), "time_wood_old")
+	box(now, "Mattress", Vector3(1.1, 0.14, 1.9), Vector3(2.35, 0.27, -5.2), "time_wall_now", 0.05, Vector3(0, 6, -5))
+	var again: Node3D = interactive(then, RoomTap.new(), "Again", {"what": "again"}, Vector3(1.4, 0, -2.4))
+	lathe(again, "Basket", [Vector2(0.001, 0.0), Vector2(0.16, 0.01), Vector2(0.22, 0.4), Vector2(0.19, 0.4), Vector2(0.001, 0.08)], "time_wood")
+	solid(again, Vector3(0.44, 0.5, 0.44), Vector3(0, 0.25, 0))
+
+## A marble, a book or a bear, standing on its own origin.
+func _treasure(at: Node, kind: int) -> void:
+	if kind == 0:
+		var ball := SphereMesh.new()
+		ball.radius = 0.07
+		ball.height = 0.14
+		mesh(at, "Marble", ball, "time_glow", Vector3(0, 0.07, 0))
+	elif kind == 1:
+		box(at, "Cover", Vector3(0.28, 0.09, 0.22), Vector3(0, 0.045, 0), "time_red", 0.008)
+		box(at, "Pages", Vector3(0.25, 0.06, 0.23), Vector3(0.02, 0.045, 0), "time_white", 0.003)
+	else:
+		box(at, "Tummy", Vector3(0.26, 0.24, 0.2), Vector3(0, 0.14, 0), "time_rose", 0.09)
+		box(at, "Face", Vector3(0.22, 0.2, 0.18), Vector3(0, 0.34, 0), "time_rose", 0.085)
+		for x in [-0.09, 0.09]:
+			box(at, "Ear", Vector3(0.08, 0.08, 0.05), Vector3(x, 0.45, 0), "time_rose", 0.025)
+			box(at, "Foot", Vector3(0.1, 0.08, 0.14), Vector3(x, 0.04, 0.09), "time_rose", 0.035)
+		for x in [-0.04, 0.04]:
+			box(at, "Dot", Vector3(0.025, 0.025, 0.01), Vector3(x, 0.36, 0.095), "time_dark", 0.004)
