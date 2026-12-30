@@ -141,6 +141,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **E.V.A.:** "She called it the tin of things that must not get lost."
 **Clue (evidence):** inside the lid: "Daddy is too big for the tin."
 
+**As built:** the marble, the clay sun, the paper badge and the wooden rabbit on four stands; the lid's writing can be read while it is open.
+
 ### 087 Snowflakes (puzzle)
 
 **Room:** a paper-white room with snow falling inside a ruin.

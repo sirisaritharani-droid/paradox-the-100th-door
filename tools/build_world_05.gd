@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -45,6 +45,7 @@ func _world() -> void:
 	_room_083()
 	_room_084()
 	_room_085()
+	_room_086()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -270,3 +271,55 @@ func _room_085() -> void:
 		mesh(marble, "RingB", b, "final_ink", Vector3.ZERO, Vector3(90, 0, 0))
 	posts(r, -4.4)
 	note_card(r, note(85), Vector3(2.45, 1.6, -5.94))
+
+## Door 086: a small dark room, a biscuit tin on a table, and one thing from each earlier world round it.
+func _room_086() -> void:
+	var r: Node3D = final_room(root, 86, TinRoom.new(), 6.0, 6.0, "bed_tin", "time_wall_now", "time_floor_then")
+	(r.get_node("Light") as OmniLight3D).light_energy = 1.0
+	var t := TinRoom.TIN
+	block(r, "Table", Vector3(0.9, 0.07, 0.8), Vector3(t.x, t.y - 0.07, t.z), "time_wood")
+	for x in [-0.38, 0.38]:
+		for z in [-0.33, 0.33]:
+			box(r, "Leg", Vector3(0.07, t.y - 0.1, 0.07), Vector3(x, (t.y - 0.1) * 0.5, t.z + z), "time_wood", 0.012)
+	var tin: Node3D = interactive(r, RoomTap.new(), "Tin", {"what": "tin"}, t)
+	box(tin, "Base", Vector3(0.56, 0.02, 0.42), Vector3(0, -0.02, 0), "final_slate", 0.006)
+	for z in [-0.21, 0.21]:
+		box(tin, "Side", Vector3(0.56, 0.14, 0.02), Vector3(0, 0.05, z), "final_slate", 0.006)
+	for x in [-0.28, 0.28]:
+		box(tin, "End", Vector3(0.02, 0.14, 0.42), Vector3(x, 0.05, 0), "final_slate", 0.006)
+	solid(tin, Vector3(0.56, 0.1, 0.42), Vector3(0, 0.02, 0))
+	var lid := group(r, "Lid", t)
+	box(lid, "Top", Vector3(0.6, 0.03, 0.46), Vector3.ZERO, "final_slate", 0.008)
+	box(lid, "Paint", Vector3(0.4, 0.004, 0.28), Vector3(0, 0.018, 0), "final_rose", 0.002)
+	var under: Node3D = interactive(r, RoomTap.new(), "Inside", {"what": "inside"}, t + Vector3(0, 0.34, -0.22))
+	for i in 3:
+		box(under, "Scratch", Vector3(0.26 - 0.04 * i, 0.012, 0.004), Vector3(0, 0.06 - 0.05 * i, 0), "final_paper", 0.001)
+	solid(under, Vector3(0.56, 0.36, 0.05), Vector3.ZERO)
+	var stands := [Vector3(-1.7, 0, -2.4), Vector3(-1.4, 0, -4.4), Vector3(1.4, 0, -4.4), Vector3(1.7, 0, -2.4)]
+	for i in 4:
+		var at: Vector3 = stands[i] + Vector3(0, 0.83, 0)
+		rod(r, "Stand", stands[i], stands[i] + Vector3(0, 0.78, 0), 0.05, "time_steel", 10)
+		box(r, "Plate", Vector3(0.36, 0.04, 0.36), stands[i] + Vector3(0, 0.78, 0), "time_steel", 0.01)
+		solid(r, Vector3(0.36, 0.8, 0.36), stands[i] + Vector3(0, 0.4, 0))
+		var thing: Node3D = interactive(r, RoomTap.new(), "Thing%d" % i, {"what": "thing%d" % i}, at)
+		match i:
+			0:
+				var ball := SphereMesh.new()
+				ball.radius = 0.08
+				ball.height = 0.16
+				mesh(thing, "Marble", ball, "time_blue", Vector3(0, 0.05, 0))
+			1:
+				rod(thing, "Disc", Vector3(0, 0.0, 0), Vector3(0, 0.04, 0), 0.09, "time_rose", 16)
+				for k in 8:
+					var a := TAU * k / 8.0
+					rod(thing, "Ray", Vector3(cos(a) * 0.1, 0.02, sin(a) * 0.1), Vector3(cos(a) * 0.16, 0.02, sin(a) * 0.16), 0.014, "time_rose", 6)
+			2:
+				rod(thing, "Badge", Vector3(0, 0.0, 0), Vector3(0, 0.012, 0), 0.13, "final_paper", 20)
+				label(thing, "BOSS", Vector3(0, 0.016, 0), Vector3(-90, 0, 0), 0.08, Color(0.6, 0.1, 0.15))
+			3:
+				box(thing, "Body", Vector3(0.13, 0.13, 0.17), Vector3(0, 0.05, 0), "time_wood", 0.05)
+				box(thing, "Skull", Vector3(0.1, 0.09, 0.09), Vector3(0, 0.16, 0.04), "time_wood", 0.04)
+				for x in [-0.03, 0.03]:
+					box(thing, "Ear", Vector3(0.028, 0.14, 0.02), Vector3(x, 0.27, 0.03), "time_wood", 0.008, Vector3(0, 0, -x * 250))
+		solid(thing, Vector3(0.34, 0.3, 0.34), Vector3(0, 0.1, 0))
+	note_card(r, note(86), Vector3(0, 2.1, -5.94))

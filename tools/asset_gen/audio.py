@@ -536,6 +536,13 @@ save('sfx/marble_up',mixat(.3,(0,clang([2100,3300],.22,26)*.4)),.35)
 save('sfx/marble_in',mixat(.5,(0,clang([1700,2650,4100],.3,18)*.45),(.07,clang([1750,2700],.2,30)*.2)),.4)
 d=12.;t=T(d);bed=bp(nz(d),80,340)*.11+.012*tone(103.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+bp(nz(d),2500,6000)*.012
 save('ambient/bed_jars',loop(bed,1.5),.2,0)
+# Door 086: four small things into a tin, and its lid
+save('sfx/tin_clay',mixat(.5,(0,bp(nz(.04),300,1500)*env(.04,.001,90)),(.005,clang([640,1900],.3,16)*.25)),.4)
+save('sfx/tin_paper',mixat(.6,(0,bp(nz(.3),2500,7000)*env(.3,.05,12)*.4),(.02,clang([2400],.2,30)*.1)),.35)
+save('sfx/tin_wood',mixat(.4,(0,bp(nz(.05),150,900)*env(.05,.001,70)),(.004,tone(210,.2,25)*.5)),.45)
+save('sfx/tin_lid',mixat(1.0,(0,clang([520,1240,2380],.7,7)*.45),(.03,bp(nz(.05),600,3000)*env(.05,.001,80)*.5)),.45)
+d=12.;t=T(d);bed=bp(nz(d),40,130)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_tin',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

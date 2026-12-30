@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -270,3 +270,22 @@ func _door_085() -> void:
 		await _tap(85, "Jar%d" % int(move[1]), "Drop it in", 0.45))
 	await _go_out(85)
 	await _after_door(85, "marbles_sorted")
+
+func _door_086() -> void:
+	await _go_in(86)
+	var room: TinRoom = _room(86)
+	await _walk_local(86, [[0.0, -1.9]])
+	await _tap(86, "Inside", "Read inside the lid")
+	check("evidence_tin" in Journal.found, "the lid is noted")
+	game.document_view.close()
+	await _tap(86, "Tin", "Something is still out")
+	var spots := [[-1.0, -1.7], [-0.75, -4.4], [0.75, -4.4], [1.0, -1.7]]
+	for i in 4:
+		await _walk_local(86, [spots[i]])
+		await _tap(86, "Thing%d" % i, "Put %s in" % TinRoom.THINGS[i], 0.05)
+		check(room.get_node("Thing%d" % i).position.distance_to(TinRoom.slot(i)) < 0.01, "it is in the tin")
+	await _walk_local(86, [[0.0, -1.9]])
+	await _tap(86, "Tin", "Close the lid")
+	check(GameState.has_flag("tin_closed") and not room.get_node("Thing0").visible, "shut, with everything in it")
+	await _go_out(86)
+	await _after_door(86, "tin_closed")

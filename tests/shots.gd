@@ -21,6 +21,7 @@ const VIEWS := {
 	"w5_083": [Vector3(-3.50, 0.00, -16.00), Vector3(-8.30, 0.90, -16.20), W5 + ",door_082_open,door_083_open,door_083_entered,eva_083_said", "", false],
 	"w5_084": [Vector3(5.20, 0.00, -22.00), Vector3(8.30, 1.50, -22.00), W5 + ",door_082_open,door_083_open,door_084_open,door_084_entered,eva_084_said", "", false],
 	"w5_085": [Vector3(-5.70, 0.00, -28.00), Vector3(-8.30, 1.35, -28.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_085_entered,eva_085_said", "", false],
+	"w5_086": [Vector3(3.40, 0.00, -34.00), Vector3(6.30, 0.90, -34.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_086_entered,eva_086_said", "", false],
 	"w5_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W5, "", false],
 	"w5_far": [Vector3(0.00, 0.00, -112.00), Vector3(0.00, 1.60, -122.00), W5, "", false],
 	"w4_061_now": [Vector3(-3.10, 0.00, -4.60), Vector3(-6.80, 0.90, -3.80), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set", "", false],
