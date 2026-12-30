@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -355,3 +355,20 @@ func _door_065() -> void:
 	await _walk_local(65, [[-1.0, -1.3]])
 	await _go_out(65)
 	await _after_door(65, "treasures_safe")
+
+func _door_066() -> void:
+	await _go_in(66)
+	var room: HeightRoom = _room(66)
+	await _walk_local(66, [[0.6, -2.8]])
+	await _tap(66, "MarksNow", "Look at the marks", 1.2)
+	check(not GameState.has_flag("marks_seen"), "one time is not enough")
+	check(room.prompt_for("marks") == "Now look in the other time", "and it says so")
+	await _walk_local(66, [[-1.0, -1.5]])
+	await _tap(66, "Core", "Go back", 0.9)
+	await _walk_local(66, [[0.6, -2.8]])
+	await _tap(66, "MarksThen", "Look at the marks", 1.2)
+	check(GameState.has_flag("marks_seen") and "evidence_marks" in Journal.found, "both seen, and noted")
+	game.document_view.close()
+	await _walk_local(66, [[0.0, -2.8]])
+	await _go_out(66)
+	await _after_door(66, "marks_seen")

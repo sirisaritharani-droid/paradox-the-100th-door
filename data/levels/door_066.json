@@ -1,0 +1,6 @@
+{"id": 66, "title": "Taller", "world": 4, "difficulty": "Story", "complete": "flag:door_067_open",
+ "objectives": [
+  {"text": "Open Door 066", "done": "flag:door_066_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Look at the door frame, then and now", "done": "flag:marks_seen", "hint": "Tap the marks on the right side of the frame. Then use the stand and tap them again in the other time."},
+  {"text": "Come back out to the hall", "done": "flag:door_067_open", "hint": "Back to the doorway and out."}
+ ]}

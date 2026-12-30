@@ -455,6 +455,10 @@ save('sfx/toy_lift',mixat(.35,(0,bp(nz(.1),500,2000)*env(.1,.004,45)*.6),(.05,to
 save('sfx/toy_stow',mixat(.45,(0,bp(nz(.18),150,700)*env(.18,.006,25)),(.1,tone(330,.3,12)*.3)),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,220)*.11+.012*tone(73.4,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,1.1,4)*.06) for x,f in ((1.5,1047),(2.3,880),(3.1,1319),(8.4,988))])
 save('ambient/bed_hide',loop(bed,1.5),.2,0)
+# Door 066: a pencil drawn across paint, and a house settling
+save('sfx/pencil_tick',mixat(.4,(0,bp(nz(.18),2000,6000)*np.sin(np.pi*T(.18)/.18)*.5),(.2,bp(nz(.02),900,3000)*env(.02,.001,160))),.35)
+d=12.;t=T(d);bed=bp(nz(d),50,200)*.11+.012*tone(82.4,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.04),400,1400)*env(.04,.001,90)*.2) for x in (2.6,7.1,10.4)])
+save('ambient/bed_marks',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

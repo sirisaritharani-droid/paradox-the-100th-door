@@ -126,6 +126,10 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Journal.** "Look at the door frame, then and now." **E.V.A.** "I did not see who made the new ones."
 - **Clue** `evidence_marks`: "Seven pencil marks in your handwriting. Above them, ten marks in yellow crayon."
 
+### Door 066 as built
+- A room 5 m by 6 m with a white door frame standing in it. The marks on the right post are tapped once in each time, in either order.
+- Script `height_room.gd`. Sounds `pencil_tick`, `bed_marks`.
+
 ### Door 067: The Little Engine (puzzle, 3-4 min)
 - **Room.** A toy railway on a low table with one siding. Now: the old train, faded, stands in the order she left it. Then: the cars are mixed.
 - **Puzzle: shunting.** Tap **Pull in** to move the front car of the line into the siding, **Push out** to move the last car in the siding to the new line. Make the new line match the old train seen now. The siding holds three. **Undo** and **Start again**. Shortest is about 10 moves.

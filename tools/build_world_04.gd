@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -46,6 +46,7 @@ func _world() -> void:
 	_room_063()
 	_room_064()
 	_room_065()
+	_room_066()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -346,3 +347,30 @@ func _treasure(at: Node, kind: int) -> void:
 			box(at, "Foot", Vector3(0.1, 0.08, 0.14), Vector3(x, 0.04, 0.09), "time_rose", 0.035)
 		for x in [-0.04, 0.04]:
 			box(at, "Dot", Vector3(0.025, 0.025, 0.01), Vector3(x, 0.36, 0.095), "time_dark", 0.004)
+
+## Door 066: a door frame with her height on it.
+func _room_066() -> void:
+	var r := time_room(root, 66, HeightRoom.new(), 5.0, 6.0, "bed_marks")
+	core_stand(r, Vector3(-1.8, 0, -1.5))
+	var frame := group(r, "Frame", Vector3(0, 0, -4.2))
+	for x in [-0.66, 0.66]:
+		box(frame, "Post", Vector3(0.32, 2.35, 0.14), Vector3(x, 1.17, 0), "time_white", 0.012)
+		solid(frame, Vector3(0.32, 2.35, 0.14), Vector3(x, 1.17, 0))
+	box(frame, "Lintel", Vector3(1.64, 0.2, 0.14), Vector3(0, 2.45, 0), "time_white", 0.012)
+	for half in [["Past", "MarksThen"], ["Present", "MarksNow"]]:
+		var tap: Node3D = interactive(r.get_node(half[0]), RoomTap.new(), half[1], {"what": "marks"}, Vector3(0.66, 0, -4.1))
+		solid(tap, Vector3(0.34, 1.4, 0.04), Vector3(0, 1.2, 0.02))
+		for i in 7:
+			var y := 0.62 + 0.095 * i
+			box(tap, "Pencil", Vector3(0.14 + 0.02 * (i % 2), 0.012, 0.004), Vector3(-0.04, y, -0.026), "time_dark", 0.001)
+		if half[0] == "Present":
+			for i in 10:
+				var y := 1.30 + 0.052 * i
+				box(tap, "Crayon", Vector3(0.16 + 0.03 * (i % 3), 0.02, 0.004), Vector3(0.02, y, -0.026), "mara_crayon", 0.001).add_to_group("mara_yellow", true)
+	var then: Node3D = r.get_node("Past")
+	box(then, "Rug", Vector3(1.8, 0.012, 1.4), Vector3(0, 0.006, -3.0), "time_blue", 0.004)
+	block(then, "Stool", Vector3(0.45, 0.4, 0.45), Vector3(1.6, 0.2, -3.6), "time_wood")
+	box(then, "Pencil", Vector3(0.02, 0.012, 0.2), Vector3(1.6, 0.41, -3.6), "time_red", 0.005, Vector3(0, 30, 0))
+	var now: Node3D = r.get_node("Present")
+	box(now, "Stool", Vector3(0.45, 0.4, 0.45), Vector3(1.7, 0.16, -3.5), "time_wood_old", 0.03, Vector3(0, 20, 88))
+	box(now, "Crayon", Vector3(0.025, 0.025, 0.16), Vector3(0.8, 0.02, -3.85), "mara_crayon", 0.01, Vector3(0, 55, 0)).add_to_group("mara_yellow", true)
