@@ -547,6 +547,11 @@ save('ambient/bed_tin',loop(bed,1.5),.2,0)
 save('sfx/snip',mixat(.35,(0,bp(nz(.012),3000,9000)*env(.012,.001,280)),(.07,bp(nz(.015),2000,8000)*env(.015,.001,220)*.9),(.072,tone(2900,.1,60)*.15)),.45)
 d=12.;t=T(d);bed=bp(nz(d),120,420)*.11+.012*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/6))*.7
 save('ambient/bed_snow',loop(bed,1.5),.2,0)
+# Door 088: an old frame shifting, and a glass that catches up
+save('sfx/frame_creak',mixat(.9,(0,bp(nz(.4),300,1400)*np.sin(np.pi*T(.4)/.4)*(.5+.5*np.sin(2*np.pi*23*T(.4)))*.5),(.42,bp(nz(.02),500,2000)*env(.02,.001,140)*.4)),.35)
+save('sfx/mirror_late',mixat(1.6,(0,tone(196,1.4,2.5)*.35),(.05,tone(294,1.3,3)*.2)),.35)
+d=12.;t=T(d);bed=bp(nz(d),55,150)*.11+.012*tone(65.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_photos',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

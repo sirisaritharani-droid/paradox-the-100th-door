@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -47,6 +47,7 @@ func _world() -> void:
 	_room_085()
 	_room_086()
 	_room_087()
+	_room_088()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -379,3 +380,48 @@ func _room_087() -> void:
 		solid(notch, Vector3(0.2, 0.24, 0.08), Vector3.ZERO)
 	posts(r, -4.4)
 	note_card(r, note(87), Vector3(2.5, 1.2, -5.94))
+
+## Door 088: a long narrow hallway, two photographs on each wall, and a mirror at the end.
+func _room_088() -> void:
+	var r: Node3D = final_room(root, 88, PhotoHall.new(), 4.0, 14.0, "bed_photos", "time_wall_now", "time_floor_then")
+	(r.get_node("Light") as OmniLight3D).light_energy = 1.2
+	var far := OmniLight3D.new()
+	far.light_color = Color(0.72, 0.84, 0.95)
+	far.light_energy = 0.8
+	far.omni_range = 6.0
+	put(r, far, "Light2", Vector3(0, 2.8, -12.0))
+	for i in 4:
+		var k := -1.0 if i % 2 == 0 else 1.0
+		var p := group(r, "Photo%d" % i, Vector3(k * 1.94, 1.55, PhotoHall.AT[i]), -90.0 * k)     # +z comes out of the wall
+		box(p, "Frame", Vector3(1.16, 1.36, 0.04), Vector3.ZERO, "time_wood", 0.012)
+		box(p, "Paper", Vector3(1.0, 1.2, 0.02), Vector3(0, 0, 0.02), "time_wall_then", 0.002)
+		var man := group(p, "Man", Vector3(-0.2, -0.1, 0.035))
+		box(man, "Body", Vector3(0.28, 0.58, 0.012), Vector3(0, -0.02, 0), "time_dark", 0.004)
+		rod(man, "Head", Vector3(0, 0.4, -0.006), Vector3(0, 0.4, 0.006), 0.11, "time_dark", 18)
+		for x in [-0.07, 0.07]:
+			box(man, "Leg", Vector3(0.1, 0.24, 0.012), Vector3(x, -0.43, 0), "time_dark", 0.004)
+		var child := group(p, "Child", Vector3(0.24, -0.27, 0.035))
+		box(child, "Body", Vector3(0.2, 0.32, 0.012), Vector3(0, -0.05, 0), "final_rose", 0.004)
+		for x in [-0.05, 0.05]:
+			box(child, "Leg", Vector3(0.05, 0.16, 0.012), Vector3(x, -0.29, 0), "final_rose", 0.004)
+		var head := group(child, "Head", Vector3(0, 0.22, 0.02))
+		var skull := SphereMesh.new()
+		skull.radius = 0.09
+		skull.height = 0.18
+		mesh(head, "Skull", skull, "final_cream")
+		for x in [-0.03, 0.03]:
+			box(head, "Eye", Vector3(0.018, 0.022, 0.01), Vector3(x, 0.01, 0.088), "time_dark", 0.004)
+		box(head, "Hair", Vector3(0.2, 0.09, 0.14), Vector3(0, 0.065, -0.02), "time_wood", 0.035)
+	var back: Node3D = interactive(r, RoomTap.new(), "Back", {"what": "back"}, Vector3(1.93, 0.72, PhotoHall.AT[3]), -90.0)
+	box(back, "Corner", Vector3(0.24, 0.12, 0.02), Vector3(0, 0, 0.005), "final_paper", 0.002, Vector3(0, 0, 12))
+	solid(back, Vector3(0.34, 0.2, 0.08), Vector3.ZERO)
+	var mirror := group(r, "Mirror", Vector3(0, 0, -13.94))
+	box(mirror, "Frame", Vector3(1.4, 2.3, 0.05), Vector3(0, 1.25, -0.02), "time_steel", 0.012)
+	box(mirror, "Glass", Vector3(1.24, 2.14, 0.02), Vector3(0, 1.25, 0.01), "prison_screen", 0.004)
+	var me := group(mirror, "Self", Vector3(0, 0, 0.03))
+	box(me, "Coat", Vector3(0.5, 0.9, 0.01), Vector3(0, 0.98, 0), "final_slate", 0.004)
+	rod(me, "Head", Vector3(0, 1.62, -0.005), Vector3(0, 1.62, 0.005), 0.17, "final_cream", 20)
+	for x in [-0.12, 0.12]:
+		box(me, "Leg", Vector3(0.16, 0.4, 0.01), Vector3(x, 0.33, 0), "time_dark", 0.004)
+	me.visible = false
+	note_card(r, note(88), Vector3(0, 2.75, -13.94))

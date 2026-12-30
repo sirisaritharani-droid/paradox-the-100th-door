@@ -161,6 +161,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** the back of the last frame: "Who is that man? M."
 **Sounds:** frames creaking, a child's "Daddy?" very quietly, once.
 
+**As built:** four photographs, then the mirror. The child's "Daddy?" is the recording from Door 037.
+
 ### 089 Bath Islands (puzzle)
 
 **Room:** a flooded ruin court with tiles like a bathroom.
