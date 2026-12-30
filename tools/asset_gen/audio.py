@@ -417,6 +417,8 @@ save('sfx/wood_thump',mixat(.22,(0,tone(96,.18,26)*.9),(0,tone(233,.1,45)*.35),(
 d=1.3;t=T(d);save('sfx/long_drop',mixat(1.8,(0,np.sin(2*np.pi*np.cumsum(520-330*t/d)/SR)*np.sin(np.pi*t/d)**1.5*.25),(1.35,tone(58,.4,11)*.8),(1.35,bp(nz(.06),100,600)*env(.06,.001,60)*.5)),.35)
 d=12.;t=T(d);bed=bp(nz(d),60,210)*.11+.012*tone(98,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_block',loop(bed,1.5),.2,0)
+# Door 059: a very quiet hum in an emptied store
+d=12.;t=T(d);save('ambient/bed_file',loop(bp(nz(d),40,120)*.05+.014*tone(65.4,d)*(.7+.3*np.sin(2*np.pi*t/12)),1.5),.12,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

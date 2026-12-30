@@ -17,9 +17,10 @@ Doors 001-055 were finished before this task.
 - 056 Which Rabbit: test 50/50; the lift now reaches ring 4 (Doors 045, 050, 055 re-tested). Committed and pushed.
 - 057 Lockdown: test 35/35. Committed and pushed.
 - 058 End Over End: test 60/60. Committed and pushed.
+- 059 The Last File: test 34/34. Committed and pushed.
 
 ## Left
-059, 060, then the full test and summary.
+060, then the full test and summary.
 
 ## Skipped
 None.

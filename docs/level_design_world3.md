@@ -394,6 +394,10 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** A very quiet hum, the child's voice (`"child": true`), a lift.
 - **Clue.** `evidence_delete_log`: "Delete list. Everything about Mara. Removed by: Administrator. Reason: you asked me to."
 
+### Door 059 as built
+- A store 20 m by 12 m: six rows of see-through outlines where files were, and one small solid block at the far end. **Play it** asks her question; then the way on opens, E.V.A. speaks, and a delete list appears beside it to be read (`evidence_delete_log`). It can be played again.
+- Script `last_file.gd`. Sounds `bed_file`, `child_remember`, `lift_ride`.
+
 ### Door 060: The Administrator (final challenge, 6-10 min)
 - **Memory.** Catch me. She ran round the kitchen at bedtime and he pushed chairs into her way until there was nowhere left to go.
 - **Room.** The top of the tower: a bright white room. In the middle, a board of big square tiles floats over the dark, with a rail all round it. The player **walks round the outside** and never steps on the board. The Administrator is a white block on one tile, blinking like a text cursor (the one on the World 2 card). The red lens cannot see in here.

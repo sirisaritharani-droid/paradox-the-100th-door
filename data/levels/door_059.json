@@ -1,0 +1,6 @@
+{"id": 59, "title": "The Last File", "world": 3, "difficulty": "Story", "complete": "flag:door_060_open",
+ "objectives": [
+  {"text": "Open Door 059", "done": "flag:door_059_entered", "hint": "The next cell door round the ring, with its lamp lit. Tap it."},
+  {"text": "Find the one file left, and play it", "done": "flag:file_played", "hint": "Walk to the far end of the store. One small block is still solid. Tap it."},
+  {"text": "Come back out to the ring", "done": "flag:door_060_open", "hint": "Back the way you came, to the doorway and out of the cell door."}
+ ]}

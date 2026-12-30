@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057, 58: _door_058}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057, 58: _door_058, 59: _door_059}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -899,3 +899,27 @@ func _door_058() -> void:
 	await _walk_local(58, [[5.0, -7.2]])
 	await _go_out(58)
 	await _after_door(58, "block_in_hole")
+
+func _door_059() -> void:
+	_level_checks(59)
+	check(ResourceLoader.exists("res://assets/audio/voice/child_remember.ogg"), "her question was recorded")
+	_progress_w3(59)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 59, "the current door is 59")
+	await _go_in(59)
+	var room: LastFile = game.world.find_child("LastFile", true, false)
+	var sheet: Node3D = room.get_node("Sheet")
+	check(not sheet.visible, "no list before the file is played")
+	await _walk_local(59, [[19.6, -7.5]])
+	await use(room.get_node("File").global_position + Vector3.UP * 0.17, "Play it")
+	check(room.busy and not GameState.has_flag("file_played"), "it asks first")
+	check(await _until(func(): return GameState.has_flag("file_played"), 10.0), "then it is played")
+	await _frames(3)
+	await use(sheet.global_position + Vector3.UP * 0.01, "Read the delete list")
+	await _frames(3)
+	check("evidence_delete_log" in Journal.found, "the delete list is kept as evidence")
+	game.document_view.close()
+	await _walk_local(59, [[19.0, -7.5], [5.0, -7.5]])
+	await _go_out(59)
+	await _after_door(59, "file_played")

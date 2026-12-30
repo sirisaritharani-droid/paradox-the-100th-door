@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -64,6 +64,7 @@ func _world() -> void:
 	_room_056()
 	_room_057()
 	_room_058()
+	_room_059()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -895,6 +896,36 @@ func _room_058() -> void:
 	box(again, "Cap", Vector3(0.17, 0.05, 0.28), Vector3.ZERO, "prison_white", 0.016)
 	label(again, "AGAIN", Vector3(0, 0.027, 0), Vector3(-90, -90, 0), 0.055, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
 	solid(again, Vector3(0.18, 0.08, 0.3), Vector3(0, 0.01, 0))
+
+## Door 059: a huge store with its files all gone, row after row of their outlines, and one small block still solid.
+func _room_059() -> void:
+	var r := _room(59, "Room059_LastFile", 20.0, 12.0, "bed_file")
+	var room: Node3D = put(r, LastFile.new(), "LastFile")
+	for side in [-1.0, 1.0]:
+		for row in 3:
+			var z: float = -7.5 + side * (1.9 + 1.45 * row)
+			for i in 14:
+				var x := 6.4 + 1.2 * i
+				box(room, "Gone", Vector3(0.75, 1.5, 0.55), Vector3(x, 0.75, z), "prison_ghost", 0.03)
+				box(room, "Foot", Vector3(0.79, 0.03, 0.59), Vector3(x, 0.015, z), "prison_steel", 0.005)
+			solid(room, Vector3(16.4, 1.5, 0.6), Vector3(14.2, 0.75, z))
+	block(room, "Stand", Vector3(0.42, 0.95, 0.42), Vector3(20.6, 0.475, -7.5), "prison_door")
+	var file: Node3D = interactive(room, RoomTap.new(), "File", {"what": "file"}, Vector3(20.6, 0.95, -7.5))
+	box(file, "Block", Vector3(0.24, 0.24, 0.24), Vector3(0, 0.17, 0), "prison_white", 0.025)
+	box(file, "Band", Vector3(0.246, 0.03, 0.246), Vector3(0, 0.17, 0), "prison_teal", 0.004)
+	solid(file, Vector3(0.3, 0.3, 0.3), Vector3(0, 0.17, 0))
+	block(room, "SheetStand", Vector3(0.34, 0.82, 0.5), Vector3(20.5, 0.41, -6.55), "prison_door")
+	var sheet: Node3D = interactive(room, RoomTap.new(), "Sheet", {"what": "sheet"}, Vector3(20.5, 0.83, -6.55))
+	box(sheet, "Page", Vector3(0.28, 0.01, 0.38), Vector3.ZERO, "prison_white", 0.002)
+	for i in 6:
+		box(sheet, "Line", Vector3(0.012, 0.004, 0.28 - 0.05 * (i % 3)), Vector3(0.09 - 0.035 * i, 0.007, -0.02), "prison_dark", 0.001)
+	solid(sheet, Vector3(0.32, 0.08, 0.42), Vector3(0, 0.02, 0))
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(20.3, 2.0, -7.5)
+	glow.light_color = Color(0.85, 0.92, 1.0)
+	glow.light_energy = 0.9
+	glow.omni_range = 4.0
+	put(room, glow, "Glow")
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:
