@@ -543,6 +543,10 @@ save('sfx/tin_wood',mixat(.4,(0,bp(nz(.05),150,900)*env(.05,.001,70)),(.004,tone
 save('sfx/tin_lid',mixat(1.0,(0,clang([520,1240,2380],.7,7)*.45),(.03,bp(nz(.05),600,3000)*env(.05,.001,80)*.5)),.45)
 d=12.;t=T(d);bed=bp(nz(d),40,130)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_tin',loop(bed,1.5),.2,0)
+# Door 087: round scissors
+save('sfx/snip',mixat(.35,(0,bp(nz(.012),3000,9000)*env(.012,.001,280)),(.07,bp(nz(.015),2000,8000)*env(.015,.001,220)*.9),(.072,tone(2900,.1,60)*.15)),.45)
+d=12.;t=T(d);bed=bp(nz(d),120,420)*.11+.012*tone(130.8,d)*(.6+.4*np.sin(2*np.pi*t/6))*.7
+save('ambient/bed_snow',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

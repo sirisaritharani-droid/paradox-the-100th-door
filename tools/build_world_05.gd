@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -46,6 +46,7 @@ func _world() -> void:
 	_room_084()
 	_room_085()
 	_room_086()
+	_room_087()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -323,3 +324,58 @@ func _room_086() -> void:
 					box(thing, "Ear", Vector3(0.028, 0.14, 0.02), Vector3(x, 0.27, 0.03), "time_wood", 0.008, Vector3(0, 0, -x * 250))
 		solid(thing, Vector3(0.34, 0.3, 0.34), Vector3(0, 0.1, 0))
 	note_card(r, note(86), Vector3(0, 2.1, -5.94))
+
+## Door 087: a white room in a ruin, with snow standing still in the air.
+func _room_087() -> void:
+	var r: Node3D = final_room(root, 87, SnowRoom.new(), 7.0, 6.0, "bed_snow", "ruin_pale", "final_floor")
+	r.number = 87
+	r.far_reach = 3.0
+	for i in 60:
+		var flake := SphereMesh.new()
+		flake.radius = 0.012
+		flake.height = 0.024
+		mesh(r, "Snow", flake, "final_paper", Vector3(-3.2 + fmod(i * 1.73, 1.6), 0.4 + fmod(i * 0.91, 2.9), -1.0 - fmod(i * 1.21, 4.4)))
+	for pair in [["Hers", -0.95, "hers"], ["Yours", 0.95, "yours"]]:
+		var flake := group(r, pair[0], Vector3(pair[1], 1.9, -5.9))
+		box(flake, "Card", Vector3(1.2, 1.2, 0.02), Vector3(0, 0, -0.04), "final_ink", 0.01)
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.55
+		disc.bottom_radius = 0.55
+		disc.height = 0.012
+		disc.radial_segments = 12
+		mesh(flake, "Paper", disc, "final_paper", Vector3(0, 0, -0.02), Vector3(90, 0, 0))
+		for i in SnowCuts.PLACES:
+			var hole := group(flake, "Hole%d" % i)
+			var edge := i / 3
+			var radius: float = [0.17, 0.3, 0.43][i % 3]
+			for k in 6:
+				var a := deg_to_rad(60.0 * k + 30.0 * edge)
+				var at := Vector3(sin(a) * radius, cos(a) * radius, -0.008)
+				if edge == 0:
+					box(hole, "Diamond", Vector3(0.075, 0.075, 0.01), at, "final_ink", 0.002, Vector3(0, 0, 45 - rad_to_deg(a)))
+				else:
+					rod(hole, "Round", at, at + Vector3(0, 0, 0.006), 0.048, "final_ink", 12)
+		label(flake, pair[2], Vector3(0, -0.72, 0), Vector3.ZERO, 0.14, Color(0.95, 0.97, 1.0), "caveat-latin-500-normal", false)
+	# the folded paper: a tall triangle, point down, with three places on each edge
+	var mid := Vector3(0, 1.35, -5.9)
+	var tri := PrismMesh.new()
+	tri.size = Vector3(0.8, 1.15, 0.015)
+	mesh(r, "Folded", tri, "final_cream", mid + Vector3(0, 0, -0.02), Vector3(0, 0, 180))
+	for i in SnowCuts.PLACES:
+		var edge := i / 3
+		var up: float = [-0.3, 0.02, 0.34][i % 3]
+		var wide := 0.4 * (up + 0.575) / 1.15
+		var at := mid + Vector3((wide + 0.02) * (-1.0 if edge == 0 else 1.0), up, 0)
+		var notch: Node3D = interactive(r, RoomTap.new(), "Notch%d" % i, {"what": "notch%d" % i}, at)
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.07
+		ring.outer_radius = 0.085
+		mesh(notch, "Ring", ring, "final_glow", Vector3.ZERO, Vector3(90, 0, 0))
+		var cut := group(notch, "Cut")
+		if edge == 0:
+			box(cut, "Diamond", Vector3(0.095, 0.095, 0.012), Vector3(0, 0, 0.004), "final_ink", 0.002, Vector3(0, 0, 45))
+		else:
+			rod(cut, "Round", Vector3(0, 0, 0), Vector3(0, 0, 0.012), 0.063, "final_ink", 14)
+		solid(notch, Vector3(0.2, 0.24, 0.08), Vector3.ZERO)
+	posts(r, -4.4)
+	note_card(r, note(87), Vector3(2.5, 1.2, -5.94))

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -289,3 +289,10 @@ func _door_086() -> void:
 	check(GameState.has_flag("tin_closed") and not room.get_node("Thing0").visible, "shut, with everything in it")
 	await _go_out(86)
 	await _after_door(86, "tin_closed")
+
+func _door_087() -> void:
+	await _go_in(87)
+	await _solve_wall(87, func(move):
+		await _tap(87, "Notch%d" % int(move), "here" if not int(move) in _room(87).puzzle.now else "Mend it"))
+	await _go_out(87)
+	await _after_door(87, "snow_matched")

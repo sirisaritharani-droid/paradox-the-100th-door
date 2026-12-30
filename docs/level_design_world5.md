@@ -150,6 +150,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Note:** "Make yours look like hers."
 **Sounds:** scissors, paper unfolding.
 
+**As built:** three snowflakes (2, 3, 4 cuts). Left-edge cuts make diamonds, right-edge cuts make rounds, so the two are told apart. Rules in `scripts/puzzles/snow_cuts.gd`.
+
 ### 088 Who Is That (scary)
 
 **Room:** a long hallway hung with photographs of the player and Mara.
