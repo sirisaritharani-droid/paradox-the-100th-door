@@ -10,6 +10,7 @@ const ROOMS := {
 	61: {"node": "Room061", "solved": "drawing_taken", "size": [7.0, 8.0], "eva": "eva_061"},
 	62: {"node": "Room062", "solved": "floor_crossed", "size": [5.4, 12.0], "eva": "eva_062"},
 	63: {"node": "Room063", "solved": "peg_taken", "size": [7.0, 7.0], "eva": "eva_063"},
+	64: {"node": "Room064", "solved": "figure_gone", "size": [6.0, 14.0], "eva": "eva_064"},
 }
 
 @onready var environment: Environment = $WorldEnvironment.environment

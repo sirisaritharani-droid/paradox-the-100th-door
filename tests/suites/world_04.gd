@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -281,3 +281,28 @@ func _door_063() -> void:
 	await _walk_local(63, [[2.0, -1.9], [0.0, -1.9]])
 	await _go_out(63)
 	await _after_door(63, "peg_taken")
+
+func _door_064() -> void:
+	await _go_in(64)
+	var room: StillRoom = _room(64)
+	var figure: Node3D = room.get_node("Present/Figure")
+	var near := [[-1.8, -1.6]]
+	var far := [[1.8, -8.6]]
+	check(not room.past and not figure.visible, "nobody there")
+	for round in 3:
+		await _walk_local(64, near)
+		await _tap(64, "Core0", "Go back", 0.9)
+		check(room.past and not figure.is_visible_in_tree(), "nobody then")
+		check(room.prompt_for("core0") == "It is quiet. Try the other one.", "that stand is used up")
+		await _walk_local(64, far)
+		await _tap(64, "Core1", "Come back to now", 0.9)
+		if round < 2:
+			check(figure.visible and is_equal_approx(figure.position.z, StillRoom.SPOTS[round]), "somebody, time %d" % (round + 1))
+	check(GameState.has_flag("figure_gone") and not figure.visible and not room.get_node("FarDoor").visible, "gone, and the far door is open")
+	await _walk_local(64, [[0.0, -6.0]])
+	await _tap(64, "Rabbit", "Look at the rabbit", 0.25)
+	check("evidence_rabbit_ear" in Journal.found, "the rabbit is remembered")
+	game.document_view.close()
+	await _walk_local(64, [[0.0, -13.0], [0.0, -6.0]])
+	await _go_out(64)
+	await _after_door(64, "figure_gone")

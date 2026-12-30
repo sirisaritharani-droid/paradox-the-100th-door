@@ -17,9 +17,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 061 The Core: test 33/33. Committed and pushed.
 - 062 Floor Is Water: test 53/53. Committed and pushed.
 - 063 Bean Pots: test 87/87. Committed and pushed.
+- 064 Someone Still: test 48/48. Committed and pushed.
 
 ## Left
-064, 065, 066, 067, 068, 069, 070.
+065, 066, 067, 068, 069, 070.
 
 ## Skipped
 None.

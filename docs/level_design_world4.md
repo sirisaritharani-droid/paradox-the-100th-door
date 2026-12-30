@@ -105,6 +105,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Journal.** "Go to the far end." **E.V.A.** "She only wants to be seen." **Sounds.** Cloth, one low note.
 - **Clue** `evidence_rabbit_ear`: "A wooden rabbit, left on the floor. One ear is worn smooth, as if somebody always carried it by that ear."
 
+### Door 064 as built
+- A corridor 6 m by 14 m with a shut door near the far end and two stands. The stand just used says to try the other one.
+- The figure is at the far door the first time back and halfway down the second, and only moves during a swap. No sting; a cloth rustle and a low note.
+- Script `still_room.gd`. Sounds `still_note`, `bed_still`.
+
 ### Door 065: Safe Places (puzzle, 3-4 min)
 - **Room.** A bedroom. Now: ruined, and it shows what happened to each place (the shelf fell, the floor hole flooded, the window seat is fine, and so on).
 - **Puzzle: hide what must survive.** Then: three treasures and six places. Tap a treasure, tap a place. Now: a treasure is still there only if its place is still standing and dry, and is big enough for it (shown by shape). Save all three. **Start again** takes them back.

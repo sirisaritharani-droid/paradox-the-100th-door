@@ -446,6 +446,10 @@ save('sfx/seed_pat',mixat(.3,(0,bp(nz(.12),200,1400)*env(.12,.004,40)),(.07,bp(n
 save('sfx/peg_lift',mixat(.8,(0,bp(nz(.03),900,3000)*env(.03,.001,140)*.8),(.06,tone(523,.5,7)*.35),(.18,tone(698,.55,6)*.3)),.45)
 d=12.;t=T(d);bed=bp(nz(d),80,420)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,.09,35)*.1) for x,f in ((2.1,2400),(2.25,2900),(7.6,2600),(7.73,3100))])
 save('ambient/bed_garden',loop(bed,1.5),.2,0)
+# Door 064: cloth settling and one low note, and a long quiet corridor
+save('sfx/still_note',mixat(2.6,(0,bp(nz(.5),600,2500)*np.sin(np.pi*T(.5)/.5)**2*.18),(.25,tone(98,2.2,1.4)*.5),(.25,tone(147,2.0,2)*.18)),.4)
+d=12.;t=T(d);bed=bp(nz(d),40,120)*.11+.012*tone(49.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.3),300,900)*env(.3,.05,12)*.08) for x in (3.4,9.8)])
+save('ambient/bed_still',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

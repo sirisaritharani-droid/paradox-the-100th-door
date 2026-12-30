@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -44,6 +44,7 @@ func _world() -> void:
 	_room_061()
 	_room_062()
 	_room_063()
+	_room_064()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -225,3 +226,54 @@ func _peg(at: Node) -> void:
 	rod(at, "Shank", Vector3(0, 0.05, -0.14), Vector3(0, 0.05, 0.1), 0.022, "time_white", 8)
 	box(at, "Bow", Vector3(0.05, 0.14, 0.09), Vector3(0, 0.08, 0.14), "time_white", 0.03)
 	box(at, "Tooth", Vector3(0.03, 0.09, 0.03), Vector3(0, 0.02, -0.12), "time_white", 0.006)
+
+## Door 064: a dim corridor and someone standing very still in it.
+func _room_064() -> void:
+	var r := time_room(root, 64, StillRoom.new(), 6.0, 14.0, "bed_still")
+	(r.get_node("Present/Light") as OmniLight3D).light_energy = 1.3
+	core_stand(r, Vector3(-2.6, 0, -1.6), "Core0", "core0")
+	core_stand(r, Vector3(2.6, 0, -8.6), "Core1", "core1")
+	# the far doorway
+	for k in [-1.0, 1.0]:
+		solid(r, Vector3(2.3, 3.6, 0.2), Vector3(k * 1.85, 1.8, -12.1))
+		box(r, "Partition", Vector3(2.3, 3.6, 0.2), Vector3(k * 1.85, 1.8, -12.1), "time_wood_old", 0.02)
+		box(r, "Post", Vector3(0.12, 2.6, 0.26), Vector3(k * 0.76, 1.3, -12.1), "time_steel", 0.02)
+	box(r, "Head", Vector3(1.4, 1.0, 0.2), Vector3(0, 3.1, -12.1), "time_wood_old", 0.02)
+	var far := group(r, "FarDoor", Vector3(0, 0, -12.1))
+	box(far, "Slab", Vector3(1.4, 2.6, 0.08), Vector3(0, 1.3, 0), "time_blue", 0.02)
+	box(far, "Knob", Vector3(0.07, 0.07, 0.07), Vector3(0.5, 1.05, 0.08), "time_steel", 0.03)
+	solid(far, Vector3(1.4, 2.6, 0.2), Vector3(0, 1.3, 0))
+	# side doors that stay shut, so the corridor has somewhere to stand in
+	for half in ["Present", "Past"]:
+		var g: Node3D = r.get_node(half)
+		var wood := "time_wood_old" if half == "Present" else "time_wood"
+		for z in [-4.0, -7.0, -10.0]:
+			for k in [-1.0, 1.0]:
+				box(g, "SideDoor", Vector3(0.06, 2.3, 1.0), Vector3(k * 2.93, 1.15, z), wood, 0.02)
+	var then: Node3D = r.get_node("Past")
+	for z in [-3.0, -6.0, -9.0]:
+		box(then, "Rug", Vector3(1.6, 0.012, 1.8), Vector3(0, 0.006, z), "time_blue", 0.004)
+	var now: Node3D = r.get_node("Present")
+	var figure := group(now, "Figure", Vector3(0, 0, -11.6))
+	var coat := group(figure, "Coat", Vector3.ZERO)
+	lathe(coat, "Body", [Vector2(0.27, 0.22), Vector2(0.22, 0.62), Vector2(0.19, 0.92), Vector2(0.11, 1.03), Vector2(0.07, 1.06)], "raincoat")
+	for x in [-1.0, 1.0]:
+		lathe(coat, "Sleeve", [Vector2(0.06, -0.45), Vector2(0.055, -0.2), Vector2(0.07, 0.0), Vector2(0.01, 0.05)], "raincoat", Vector3(x * 0.21, 0.93, 0), Vector3(0, 0, x * 7))
+	var hood := SphereMesh.new()
+	hood.radius = 0.15
+	hood.height = 0.32
+	mesh(coat, "Hood", hood, "raincoat", Vector3(0, 1.17, 0))
+	for m in coat.find_children("*", "MeshInstance3D", true, false):
+		m.add_to_group("mara_yellow", true)
+	var shade := SphereMesh.new()
+	shade.radius = 0.11
+	shade.height = 0.23
+	mesh(figure, "Shade", shade, "time_dark", Vector3(0, 1.16, 0.07))
+	for x in [-0.09, 0.09]:
+		rod(figure, "Leg", Vector3(x, 0, 0), Vector3(x, 0.26, 0), 0.05, "time_dark", 8)
+	var rabbit: Node3D = interactive(now, RoomTap.new(), "Rabbit", {"what": "rabbit"}, Vector3(0.75, 0, -5.0))
+	box(rabbit, "Body", Vector3(0.2, 0.2, 0.24), Vector3(0, 0.11, 0), "time_wood", 0.08)
+	box(rabbit, "Skull", Vector3(0.15, 0.14, 0.14), Vector3(0, 0.27, 0.07), "time_wood", 0.06)
+	box(rabbit, "Ear", Vector3(0.04, 0.2, 0.03), Vector3(-0.04, 0.42, 0.06), "time_wood", 0.014, Vector3(0, 0, 8))
+	box(rabbit, "WornEar", Vector3(0.04, 0.2, 0.03), Vector3(0.05, 0.41, 0.06), "time_white", 0.014, Vector3(0, 0, -14))
+	solid(rabbit, Vector3(0.34, 0.55, 0.36), Vector3(0, 0.27, 0.02))

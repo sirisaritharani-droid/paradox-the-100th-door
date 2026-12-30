@@ -62,5 +62,6 @@
   "evidence_delete_log": {"title": "A delete list", "kind": "note", "evidence": true, "world": 3, "text": "Delete list.\n\nEverything about Mara.\n\nRemoved by: Administrator.\nReason: you asked me to."},
   "evidence_administrator": {"title": "Administrator", "kind": "printout", "evidence": true, "world": 3, "text": "ADMINISTRATOR.\n\nMade by: Elias Voss.\nMy job: keep you from remembering.\n\nTimes I have done it: 11.\nYou asked me every time."},
   "evidence_two_of_us": {"title": "A drawing of two people", "kind": "note", "evidence": true, "world": 4, "text": "A drawing of a man and a girl.\n\nShe has written:\n\"Do it again from the start.\""},
+  "evidence_rabbit_ear": {"title": "A wooden rabbit", "kind": "note", "evidence": true, "world": 4, "text": "A wooden rabbit, left on the floor.\n\nOne ear is worn smooth, as if somebody always carried it by that ear."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

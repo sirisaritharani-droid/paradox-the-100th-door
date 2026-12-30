@@ -1,0 +1,6 @@
+{"id": 64, "title": "Someone Still", "world": 4, "difficulty": "Scary", "complete": "flag:door_065_open",
+ "objectives": [
+  {"text": "Open Door 064", "done": "flag:door_064_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Go to the far end", "done": "flag:figure_gone", "hint": "Use a stand, walk to the other stand and use that one. Keep going between them. Nothing here can hurt you."},
+  {"text": "Come back out to the hall", "done": "flag:door_065_open", "hint": "Back to the doorway and out."}
+ ]}
