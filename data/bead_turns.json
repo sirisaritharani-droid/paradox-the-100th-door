@@ -1,0 +1,5 @@
+{
+ "_note": "Door 054. Rows of beads, one colour each when done. A knob turns the four round it a quarter turn clockwise. The start is the answer with these knobs turned the other way, in order.",
+ "rows": ["prison_paint_blue", "prison_paint_green", "prison_paint_pink", "prison_white"],
+ "back": [[0, 0], [2, 1], [1, 2], [1, 0], [2, 2]]
+}

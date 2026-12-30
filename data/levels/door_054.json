@@ -1,0 +1,6 @@
+{"id": 54, "title": "Bead Tray", "world": 3, "difficulty": "Medium", "complete": "flag:door_055_open",
+ "objectives": [
+  {"text": "Open Door 054", "done": "flag:door_054_entered", "hint": "The next cell door with a lit lamp on the third ring. Tap it."},
+  {"text": "Put each colour in its own row", "done": "flag:beads_sorted", "hint": "A knob moves four beads at once. Copy the picture on the wall: do the top row first, then leave it alone."},
+  {"text": "Come back out to the ring", "done": "flag:door_055_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}

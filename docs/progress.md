@@ -19,9 +19,10 @@ Doors 001-046 were finished before this task.
 - 051 The Original: test 33/33. Committed and pushed.
 - 052 Copy and Paste: test 61/61. Committed and pushed.
 - 053 The Wrong Goodnight: test 37/37. Committed and pushed.
+- 054 Bead Tray: test 45/45. Committed and pushed.
 
 ## Left
-054, 055, then the final tests and summary.
+055, then the final tests and summary.
 
 ## Skipped
 None.
@@ -30,6 +31,7 @@ None.
 - Door 048: the floor puzzle is a tilted board at table height, not a floor. The blocks make a few big shapes, and there is only one solution: check it is not too hard.
 - Door 052: play it by hand once; the eight pieces must use both shapes or one shape cleverly, check it feels fair.
 - Door 053: listen to the four goodnights; each should sound more wrong than the last.
+- Door 054: play it by hand once; it is five turns from done.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in

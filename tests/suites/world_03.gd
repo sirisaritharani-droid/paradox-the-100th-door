@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -725,3 +725,47 @@ func _door_053() -> void:
 	await _go_out(53)
 	check(GameState.has_flag("wrong_room_left"), "he was walked out on")
 	await _after_door(53, "wrong_room_left")
+
+func _door_054() -> void:
+	# the rules
+	var p := BeadTurns.new()
+	check(p.beads.size() == 16 and p.back.size() == 5 and not p.solved(), "sixteen beads, five turns from done")
+	var start := p.beads.duplicate()
+	p.turn(Vector2i(0, 0))
+	check(p.at(Vector2i(1, 0)) == start[0] and p.at(Vector2i(1, 1)) == start[1] and p.at(Vector2i(0, 0)) == start[4], "a knob moves four beads a quarter turn")
+	check(p.undo() and p.beads == start and not p.undo(), "Undo takes it back")
+	p.turn(Vector2i(2, 2))
+	p.reset()
+	check(p.beads == start and p.taken.is_empty(), "Start again goes to the start")
+	for i in range(p.back.size() - 1, -1, -1):
+		p.turn(p.back[i])
+	check(p.solved(), "the five turns undone solve it")
+
+	_level_checks(54)
+	_progress_w3(54)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 54, "the current door is 54")
+	await _go_in(54)
+	var room: BeadRoom = game.world.find_child("BeadRoom", true, false)
+	var board: Node3D = room.get_node("Board")
+	await _walk_local(54, [[8.1, -7.5]])
+	var tap := func(node: String, prompt: String):
+		var at: Node3D = board.get_node(node)
+		await use(at.global_position + at.global_basis.y.normalized() * 0.04, prompt)
+		await _frames(20)
+	await tap.call("Knob_0_0", "Turn these four")
+	check(room.puzzle.taken.size() == 1 and room.get_node("Board/Bead_0_0").material_override.resource_path.ends_with(room.puzzle.rows[room.puzzle.at(Vector2i.ZERO)] + ".tres"), "the beads move")
+	await tap.call("Undo", "Take it back")
+	check(room.puzzle.beads == start, "and Undo")
+	await tap.call("Knob_1_1", "Turn these four")
+	await tap.call("Again", "Start again")
+	check(room.puzzle.beads == start, "and Start again")
+	for i in range(room.puzzle.back.size() - 1, -1, -1):
+		var knob: Vector2i = room.puzzle.back[i]
+		await tap.call("Knob_%d_%d" % [knob.x, knob.y], "Turn these four")
+	check(room.puzzle.solved() and GameState.has_flag("beads_sorted"), "each colour in its own row")
+	check(board.get_node("Knob_0_0").prompt_text() == "", "and the knobs rest")
+	await _walk_local(54, [[5.0, -7.5]])
+	await _go_out(54)
+	await _after_door(54, "beads_sorted")

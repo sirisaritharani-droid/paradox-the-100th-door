@@ -323,6 +323,10 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "Everything in its place. He liked that more than she did." *Leaves out:* what he put away.
 - **Sounds.** Bead rattle, a turn click, a settled chime.
 
+### Door 054 as built
+- A tray of sixteen big beads tilted at table height, with nine knobs where they meet; the picture of the finished rows is on the wall behind. **UNDO** and **AGAIN** beside the tray. The start is five turns from done.
+- Rules `bead_turns.gd`, `data/bead_turns.json`; script `bead_room.gd`. Sounds `bead_rattle`, `settled_chime`, `bed_beads` (and `turn_click`).
+
 ### Door 055: The Boss Chair (story, 1-2 min)
 - **Memory.** She sat in his big chair and said she was in charge of the computer. He had to ask her nicely for the secret word.
 - **Room.** A copy of his office. The chair is far too big for the small cushion on it.

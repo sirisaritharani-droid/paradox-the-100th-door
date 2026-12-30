@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -59,6 +59,7 @@ func _world() -> void:
 	_room_051()
 	_room_052()
 	_room_053()
+	_room_054()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -683,6 +684,39 @@ func _room_053() -> void:
 		_clock(three, Vector3(spot[0], spot[1], spot[2]), 0.0)
 	_clock(three, Vector3(8.0, 2.6, -11.3), 90.0)
 	_clock(three, Vector3(7.0, 1.7, -3.7), -90.0)
+
+## Door 054: the bead tray tilted up at table height, and on the far wall the picture of how it should be.
+func _room_054() -> void:
+	var r := _room(54, "Room054_BeadTray", 8.0, 8.0, "bed_beads")
+	var room: Node3D = put(r, BeadRoom.new(), "BeadRoom")
+	var board: Node3D = put(room, TapBoard.new(), "Board")
+	_slant(board, Vector3(9.0, 1.45, -7.5))
+	var s: float = BeadRoom.SPACE
+	var rules := BeadTurns.new()
+	box(board, "Back", Vector3(s * 4 + 0.08, 0.05, s * 4 + 0.08), Vector3(0, -0.03, 0), "prison_door", 0.02)
+	var bead := SphereMesh.new()
+	bead.radius = 0.072
+	bead.height = 0.11
+	for y in 4:
+		for x in 4:
+			mesh(board, "Bead_%d_%d" % [x, y], bead, "prison_white", BeadRoom.spot(Vector2i(x, y))).name = "Bead_%d_%d" % [x, y]
+	for y in 3:
+		for x in 3:
+			var knob: Node3D = interactive(board, RoomTap.new(), "Knob_%d_%d" % [x, y], {"what": "%d_%d" % [x, y]}, Vector3((x - 1) * s, 0.02, (y - 1) * s))
+			rod(knob, "Cap", Vector3(0, -0.02, 0), Vector3(0, 0.035, 0), 0.036, "prison_steel", 12)
+			box(knob, "Grip", Vector3(0.052, 0.008, 0.012), Vector3(0, 0.04, 0), "prison_dark", 0.002)
+			solid(knob, Vector3(0.1, 0.08, 0.1), Vector3(0, 0.03, 0))
+	for spot in [["Undo", "undo", "UNDO", -0.15], ["Again", "again", "AGAIN", 0.15]]:
+		var key: Node3D = interactive(board, RoomTap.new(), spot[0], {"what": spot[1]}, Vector3(0.64, 0, spot[3]))
+		box(key, "Cap", Vector3(0.3, 0.04, 0.22), Vector3.ZERO, "prison_steel", 0.015)
+		label(key, spot[2], Vector3(0, 0.022, 0), Vector3(-90, 0, 0), 0.07, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
+		solid(key, Vector3(0.31, 0.08, 0.23), Vector3(0, 0.01, 0))
+	block(room, "Stand", Vector3(0.3, 1.0, 0.9), Vector3(9.3, 0.5, -7.5), "prison_door")
+	var picture := group(room, "Picture", Vector3(11.55, 2.75, -7.5))
+	box(picture, "Board", Vector3(0.04, 0.98, 0.98), Vector3.ZERO, "prison_dark", 0.01)
+	for y in 4:
+		for x in 4:
+			rod(picture, "Dot", Vector3(-0.02, (1.5 - y) * 0.22, (x - 1.5) * 0.22), Vector3(-0.035, (1.5 - y) * 0.22, (x - 1.5) * 0.22), 0.085, rules.rows[y], 16)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

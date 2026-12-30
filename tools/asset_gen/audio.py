@@ -388,6 +388,11 @@ save('sfx/chair_creak',mixat(.6,(0,bp(np.sign(np.sin(2*np.pi*np.cumsum(38+22*T(.
 save('sfx/clock_skip',mixat(.7,*[(a,bp(nz(.014),1500,5000)*env(.014,.001,260)) for a in (0,.09,.13,.42)]),.35)
 d=12.;t=T(d);bed=bp(nz(d),60,190)*.11+.012*tone(77.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(a,bp(nz(.012),1400,4200)*env(.012,.001,280)*.05) for a in (.3,1.3,2.3,2.55,4.4,5.4,5.62,8.1,9.1,10.1,10.3,11.4)])
 save('ambient/bed_wrong',loop(bed,1.5),.2,0)
+# Door 054: beads rattling, a chime when they are all in place, and a soft bed
+save('sfx/bead_rattle',mixat(.3,*[(a,bp(nz(.012),1800,6500)*env(.012,.001,280)*rng.uniform(.5,1)) for a in (0,.025,.04,.075,.1,.15,.19)]),.3)
+save('sfx/settled_chime',verb(mixat(1.4,(0,tone(587,1.0,4)*np.minimum(T(1.0)/.01,1)),(.12,tone(740,1.0,4)*.8),(.24,tone(880,1.0,4)*.7)),.2),.4)
+d=12.;t=T(d);bed=bp(nz(d),80,230)*.11+.012*tone(123.5,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_beads',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
