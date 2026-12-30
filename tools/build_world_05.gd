@@ -211,7 +211,7 @@ func _room_083() -> void:
 	var mark: Node3D = interactive(r, RoomTap.new(), "Mark", {"what": "mark"}, Vector3(1.8, 0.012, -3.0))
 	box(mark, "Tag", Vector3(0.16, 0.006, 0.1), Vector3(0.05, 0, 0.05), "final_paper", 0.001, Vector3(0, 30, 0))
 	solid(mark, Vector3(0.3, 0.04, 0.3), Vector3.ZERO)
-	note_card(r, note(83), Vector3(1.0, 1.9, -7.94))
+	note_card(r, note(83), Vector3(1.3, 1.9, -7.94), 0.0, 2.2)
 
 ## Door 084: chalk squares on a cracked wall, under the pale sky of then.
 func _room_084() -> void:
@@ -426,7 +426,7 @@ func _room_088() -> void:
 	for x in [-0.12, 0.12]:
 		box(me, "Leg", Vector3(0.16, 0.4, 0.01), Vector3(x, 0.33, 0), "time_dark", 0.004)
 	me.visible = false
-	note_card(r, note(88), Vector3(0, 2.75, -13.94))
+	note_card(r, note(88), Vector3(0, 3.0, -13.94), 0.0, 2.4)
 
 ## Door 089: a flooded ruin court with bathroom tiles, and the pond drawn on the far wall.
 func _room_089() -> void:

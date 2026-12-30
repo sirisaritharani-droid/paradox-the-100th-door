@@ -63,12 +63,17 @@ func final_room(at: Node, n: int, node: Node3D, width: float, depth: float, ambi
 	return node
 
 ## A card on a wall with a few short lines on it, facing +z unless turned. The words come from the door's data file.
-func note_card(at: Node, text: String, pos: Vector3, yaw := 0.0) -> void:
+## `big` enlarges it, for a card that is read from across a long room.
+func note_card(at: Node, text: String, pos: Vector3, yaw := 0.0, big := 1.0) -> void:
 	var c := group(at, "NoteCard", pos, yaw)
+	c.scale = Vector3(big, big, 1.0)
 	var lines := text.count("\n") + 1
 	box(c, "Card", Vector3(1.5, 0.14 * lines + 0.14, 0.02), Vector3.ZERO, "final_paper", 0.004)
 	var l := label(c, text, Vector3(0, 0, 0.012), Vector3.ZERO, 0.11, Color(0.05, 0.07, 0.12), "caveat-latin-500-normal", false)
 	l.line_spacing = -18.0
+	if big > 1.0:     # thicker strokes, or thin handwriting fades out across a long room
+		l.outline_size = int(big * 4.0)
+		l.outline_modulate = l.modulate
 
 ## A post with a word on its cap, to tap.
 func word_post(at: Node, node_name: String, what: String, word: String, pos: Vector3, yaw := 0.0) -> Node3D:
