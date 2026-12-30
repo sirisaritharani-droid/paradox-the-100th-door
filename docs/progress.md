@@ -13,15 +13,16 @@ short summary without spoiling the puzzles.
 ## Done
 Doors 001-046 were finished before this task.
 - 047 Birthdays: test 32/32, room and note checked. Committed and pushed.
+- 048 Keeping Watch: test passed, board checked. Committed and pushed.
 
 ## Left
-048, 049, 050, 051 (ring 3: extend the lift), 052, 053, 054, 055, then the final tests and summary.
+049, 050, 051 (ring 3: extend the lift), 052, 053, 054, 055, then the final tests and summary.
 
 ## Skipped
 None.
 
 ## For the user to check
-- Nothing yet.
+- Door 048: the floor puzzle is a tilted board at table height, not a floor. The blocks make a few big shapes, and there is only one solution: check it is not too hard.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -483,3 +483,47 @@ func _door_047() -> void:
 	await _walk_local(47, [[6.0, -7.5]])
 	await _go_out(47)
 	await _after_door(47, "frame_pressed")
+
+func _door_048() -> void:
+	# the rules: every placing tried
+	var p := WatchLines.new()
+	var ways := p.solutions()
+	check(ways.size() == 1, "one way to watch the whole floor (%d)" % ways.size())
+	check(not p.solved() and not p.place(0, p.blocks[0]), "a doll cannot stand on a block")
+	p.place(0, ways[0][0])
+	check(p.lit().size() > 1 and not p.solved() and not p.place(1, ways[0][0]), "one doll lights lines, and two cannot share a square")
+
+	_level_checks(48)
+	_progress_w3(48)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 48, "the current door is 48")
+	await _go_in(48)
+	var room: WatchRoom = game.world.find_child("WatchRoom", true, false)
+	await _walk_local(48, [[7.8, -7.5]])
+	var tap := func(n: String, expected: String):
+		await use(room.get_node(n).global_position, expected)
+		await _frames(6)
+	var tile := func(c: Vector2i) -> String: return "Tile_%d_%d" % [c.x, c.y]
+	await tap.call("Doll0", "Take this doll")
+	await tap.call(tile.call(ways[0][1]), "Set the doll here")
+	check(room.puzzle.at[0] == ways[0][1], "the doll is set down")
+	await tap.call("Doll0", "Pick up the doll")
+	check(room.puzzle.at[0] == WatchLines.AWAY and room.picked == 0, "and picked up again")
+	await tap.call(tile.call(ways[0][1]), "Set the doll here")
+	await tap.call("Again", "Start again")
+	check(room.puzzle.at.count(WatchLines.AWAY) == 3, "Start again takes them all off")
+	# every open square can be tapped from where the player stands
+	await tap.call("Doll0", "Take")
+	for cell in room.puzzle.open_squares():
+		await tap.call(tile.call(cell), "Set the doll here")
+		await tap.call(tile.call(cell), "Pick up the doll")
+	await tap.call("Doll0", "Put it back")
+	for i in 3:
+		await tap.call("Doll%d" % i, "Take this doll")
+		await tap.call(tile.call(ways[0][i]), "Set the doll here")
+	check(GameState.has_flag("all_watched"), "nowhere is dark")
+	check(room.get_node("Again").prompt_text() == "", "and the dolls stay")
+	await _walk_local(48, [[5.0, -7.5]])
+	await _go_out(48)
+	await _after_door(48, "all_watched")

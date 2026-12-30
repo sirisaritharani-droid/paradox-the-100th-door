@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -53,6 +53,7 @@ func _world() -> void:
 	_room_045()
 	_room_046()
 	_room_047()
+	_room_048()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -479,6 +480,52 @@ func _room_047() -> void:
 		mesh(photo, "Head", head, "white", Vector3(-0.03, feet + tall * 0.7 + head.radius * 0.8, 0.02))
 	var eight: Node3D = interactive(room, RoomTap.new(), "Eight", {"what": "eight"}, Vector3(4.9 + 1.35 * 7, 1.55, -5.99))
 	solid(eight, Vector3(0.9, 1.05, 0.06), Vector3(0, 0, -0.01))
+
+## A board tilted up toward the player, who faces +x: across it is its x, up it is its -z, and out of it its y.
+func _slant(room: Node3D, pos: Vector3, tilt := 60.0) -> Node3D:
+	var t := deg_to_rad(tilt)
+	room.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(-sin(t), cos(t), 0), Vector3(-cos(t), -sin(t), 0)), pos)
+	return room
+
+## A square on a tilted board that can be tapped.
+func _tile(board: Node3D, node_name: String, what: String, pos: Vector3, size: float, material: String) -> Node3D:
+	var tile: Node3D = interactive(board, RoomTap.new(), node_name, {"what": what}, pos)
+	box(tile, "Face", Vector3(size - 0.025, 0.016, size - 0.025), Vector3.ZERO, material, 0.004)
+	solid(tile, Vector3(size - 0.01, 0.03, size - 0.01), Vector3.ZERO)
+	return tile
+
+## Door 048: the dolls' floor, tilted up like a drawing board, with tall blocks on it and three dolls beside it.
+func _room_048() -> void:
+	var r := _room(48, "Room048_KeepingWatch", 8.0, 8.0, "bed_watch")
+	var board: Node3D = put(r, WatchRoom.new(), "WatchRoom")
+	_slant(board, Vector3(9.0, 1.45, -7.5))
+	var s: float = WatchRoom.SQUARE
+	var rules := WatchLines.new()
+	box(board, "Back", Vector3(s * 7 + 0.1, 0.05, s * 7 + 0.1), Vector3(0, -0.04, 0), "prison_door", 0.02)
+	for row in 7:
+		for column in 7:
+			var cell := Vector2i(column, row)
+			if cell in rules.blocks:
+				box(board, "Tall", Vector3(s - 0.015, 0.13, s - 0.015), WatchRoom.spot(cell) + Vector3(0, 0.05, 0), "prison_steel", 0.02)
+			else:
+				_tile(board, "Tile_%d_%d" % [column, row], "%d_%d" % [column, row], WatchRoom.spot(cell), s, "prison_dark")
+	box(board, "Shelf", Vector3(0.34, 0.03, 1.08), Vector3(WatchRoom.RACK_X, -0.02, 0), "prison_door", 0.01)
+	for i in 3:
+		var doll: Node3D = interactive(board, RoomTap.new(), "Doll%d" % i, {"what": "doll%d" % i}, WatchRoom.rack(i) + Vector3(0, 0.02, 0))
+		lathe(doll, "Body", [Vector2(0.075, 0.0), Vector2(0.03, 0.13), Vector2(0.001, 0.14)], "prison_white", Vector3(0, 0.025, 0.1), Vector3(-90, 0, 0))
+		var head := SphereMesh.new()
+		head.radius = 0.062
+		head.height = 0.124
+		mesh(doll, "Head", head, "prison_ghost", Vector3(0, 0.04, -0.055))
+		var eye := SphereMesh.new()
+		eye.radius = 0.016
+		eye.height = 0.032
+		for x in [-0.024, 0.024]:
+			mesh(doll, "Look", eye, "prison_lamp_on", Vector3(x, 0.098, -0.06))
+		solid(doll, Vector3(0.18, 0.1, 0.23), Vector3(0, 0.04, 0.01))
+	var again := _tile(board, "Again", "again", Vector3(-1.14, 0, 0.6), 0.34, "prison_steel")
+	label(again, "AGAIN", Vector3(0, 0.015, 0), Vector3(-90, 0, 0), 0.07, Color(0.03, 0.05, 0.09), "barlow-condensed-latin-600-normal", false)
+	block(r, "Stand", Vector3(0.5, 0.66, 1.5), Vector3(9.05, 0.33, -7.5), "prison_door")
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

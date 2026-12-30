@@ -236,6 +236,11 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "Nobody can watch everything. Somebody tried." *Leaves out:* who.
 - **Sounds.** A doll set down, a lamp click, a soft all-clear.
 
+### Door 048 as built
+- The floor is a tilted board at table height, so every square can be tapped from one spot. Lit squares glow, dark ones are black, tall blocks stand out of the board, and the three dolls wait on a shelf beside it. **Again** starts over.
+- Tapping a doll on the board picks it up again. There is one way to light every square, and the test tries every placing.
+- The tilted board and its tappable squares are `_slant()` and `_tile()` in the builder. Scripts `watch_lines.gd`, `watch_room.gd`. Sounds `doll_set`, `lamp_click`, `all_clear`, `bed_watch`.
+
 ### Door 049: Deleting (scary, 2 min)
 - **Memory.** The dream where someone rubbed out the floor behind her.
 - **Room.** A long walkway over the dark, with rails.

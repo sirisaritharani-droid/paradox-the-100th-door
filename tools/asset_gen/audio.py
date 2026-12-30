@@ -356,6 +356,12 @@ save('ambient/bed_paint',loop(bed,1.5),.2,0)
 save('sfx/shutter',mixat(.25,(0,bp(nz(.025),1200,6000)*env(.025,.001,150)),(.07,bp(nz(.03),700,3500)*env(.03,.001,110)*.7),(.07,tone(180,.08,60)*.3)),.4)
 d=12.;t=T(d);bed=bp(nz(d),70,220)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(k*1.5+.4,bp(nz(.015),1500,4000)*env(.015,.001,250)*.05) for k in range(7)])
 save('ambient/bed_frames',loop(bed,1.5),.2,0)
+# Door 048: a doll set down, a lamp clicking, a soft all-clear, and a bed like a night light
+save('sfx/doll_set',mixat(.25,(0,bp(nz(.05),200,1800)*env(.05,.002,80)),(.0,tone(150,.18,35)*.7)),.5)
+save('sfx/lamp_click',mixat(.12,(0,bp(nz(.012),2000,8000)*env(.012,.001,300)),(.01,tone(2100,.08,70)*.3)),.35)
+save('sfx/all_clear',verb(mixat(2.0,(0,tone(392,1.7,2.4)),(.18,tone(493.9,1.6,2.4)),(.36,tone(587.3,1.5,2.4))),.35),.4)
+d=12.;t=T(d);bed=bp(nz(d),60,180)*.11+.012*tone(82.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_watch',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
