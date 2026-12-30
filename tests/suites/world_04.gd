@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -616,3 +616,19 @@ func _door_074() -> void:
 	await _walk_local(74, [[-1.6, -1.2]])
 	await _go_out(74)
 	await _after_door(74, "potatoes_printed")
+
+func _door_075() -> void:
+	await _go_in(75)
+	var room: DrawingRoom = _room(75)
+	await _walk_local(75, [[-1.6, -4.0], [-1.6, -10.2]])
+	await _tap(75, "EndNow", "Look at the last picture")
+	check(room.get_node("Present/SaidNow").visible and not GameState.has_flag("long_drawing_seen"), "it goes on; only half seen")
+	await _walk_local(75, [[0.0, -8.0], [1.6, -1.2]])
+	await _tap(75, "Core", "Go back", 0.9)
+	await _walk_local(75, [[-1.6, -4.0], [-1.6, -7.0]])
+	await _tap(75, "EndThen", "Look at the last picture")
+	check(GameState.has_flag("long_drawing_seen") and "evidence_long_drawing" in Journal.found, "both ends seen, and it is noted")
+	game.document_view.close()
+	await _walk_local(75, [[-1.0, -2.0], [0.0, -1.0]])
+	await _go_out(75)
+	await _after_door(75, "long_drawing_seen")

@@ -493,6 +493,8 @@ d=12.;t=T(d);bed=bp(nz(d),45,130)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/
 save('ambient/bed_night',loop(bed,1.5),.2,0)
 # Door 074: a wet potato pressed onto paper
 save('sfx/potato_stamp',mixat(.5,(0,bp(nz(.09),150,900)*env(.09,.004,40)),(.02,tone(92,.18,14)*.5),(.16,bp(nz(.05),900,3000)*env(.05,.002,90)*.25)),.5)
+# Door 075: one slow pencil line on paper
+save('sfx/pencil_line',mixat(.8,(0,bp(nz(.7),1800,5200)*env(.7,.12,4)),(.04,bp(nz(.6),300,900)*env(.6,.1,5)*.4)),.3)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

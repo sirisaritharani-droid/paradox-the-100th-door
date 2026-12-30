@@ -1,0 +1,6 @@
+{"id": 75, "title": "The Long Drawing", "world": 4, "difficulty": "Story", "complete": "flag:door_076_open",
+ "objectives": [
+  {"text": "Open Door 075", "done": "flag:door_075_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Find the last picture, then and now", "done": "flag:long_drawing_seen", "hint": "Walk along the drawing to its end and tap the last picture. Then go back with the core and do the same."},
+  {"text": "Come back out to the hall", "done": "flag:door_076_open", "hint": "Back to the doorway and out."}
+ ]}

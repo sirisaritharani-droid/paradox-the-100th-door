@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -55,6 +55,7 @@ func _world() -> void:
 	_room_072()
 	_room_073()
 	_room_074()
+	_room_075()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -765,3 +766,45 @@ func _room_074() -> void:
 		solid(stamp, Vector3(0.44, 0.6, 0.28), Vector3(0, 0.3, -0.03))
 	_post(then, "Undo", "undo", "UNDO", Vector3(-1.8, 0, -2.6), "time_dark")
 	_post(then, "Again", "again", "AGAIN", Vector3(1.8, 0, -2.6), "time_dark")
+
+## Door 075: a long paper on the left wall, one figure for each year.
+func _room_075() -> void:
+	var r := time_room(root, 75, DrawingRoom.new(), 6.0, 12.0, "bed_paint")
+	core_stand(r, Vector3(2.4, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var past: bool = half == then
+		(half.get_node("Light") as OmniLight3D).light_energy = 1.3
+		var count := 7 if past else 11
+		var last := -2.2 - 0.8 * (count - 1)
+		box(half, "Paper", Vector3(0.02, 1.3, 2.7 - 2.2 - last), Vector3(-2.95, 1.5, (-1.7 + last - 0.5) * 0.5), "time_white", 0.004)
+		for i in count:
+			_person(group(half, "Figure%d" % i, Vector3(-2.93, 0.98, -2.2 - 0.8 * i), 90.0), i, i == 10)
+		var side: String = "Then" if past else "Now"
+		var tap: Node3D = interactive(half, RoomTap.new(), "End" + side, {"what": "end_" + side.to_lower()}, Vector3(-2.9, 1.5, last))
+		solid(tap, Vector3(0.1, 1.2, 0.72), Vector3.ZERO)
+		var said := group(half, "Said" + side, Vector3(-2.93, 2.32, last), 90.0)
+		label(said, "The paper stops here." if past else "It goes on past seven.", Vector3.ZERO, Vector3.ZERO, 0.09, Color(0.95, 0.96, 1.0))
+
+## One drawn person, standing on the group's origin, facing out of the wall. Taller each year; the coat does not grow as fast.
+func _person(g: Node3D, i: int, grown: bool) -> void:
+	var h := 0.36 + 0.055 * i
+	var coat := h * (0.46 - 0.016 * i)
+	var shoulder := h * 0.7
+	for x in [-1.0, 1.0]:
+		box(g, "Leg", Vector3(0.018, shoulder - coat * 0.5, 0.004), Vector3(x * 0.035, (shoulder - coat * 0.5) * 0.5, 0), "time_dark", 0.001)
+	box(g, "Coat", Vector3(0.11 + 0.006 * i, coat, 0.006), Vector3(0, shoulder - coat * 0.5, 0.002), "mara_crayon", 0.002).add_to_group("mara_yellow", true)
+	var head := CylinderMesh.new()
+	head.top_radius = 0.055 + 0.002 * i
+	head.bottom_radius = head.top_radius
+	head.height = 0.006
+	mesh(g, "Head", head, "time_dark", Vector3(0, shoulder + head.top_radius + 0.012, 0), Vector3(90, 0, 0))
+	for x in [-1.0, 1.0]:
+		if not (grown and x > 0):
+			box(g, "Arm", Vector3(0.014, h * 0.3, 0.004), Vector3(x * (0.085 + 0.004 * i), shoulder - h * 0.15, 0), "time_dark", 0.001, Vector3(0, 0, x * 16))
+	if grown:       # holding a rabbit by one ear
+		box(g, "Arm", Vector3(0.22, 0.016, 0.004), Vector3(0.17, shoulder - 0.03, 0), "time_dark", 0.001)
+		box(g, "Ear", Vector3(0.022, 0.14, 0.006), Vector3(0.28, shoulder - 0.1, 0.002), "time_wood", 0.006)
+		box(g, "OtherEar", Vector3(0.022, 0.11, 0.006), Vector3(0.33, shoulder - 0.13, 0.002), "time_wood", 0.006, Vector3(0, 0, -30))
+		box(g, "Rabbit", Vector3(0.09, 0.14, 0.008), Vector3(0.28, shoulder - 0.23, 0.002), "time_wood", 0.035)

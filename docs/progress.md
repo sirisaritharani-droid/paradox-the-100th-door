@@ -34,9 +34,10 @@ all worlds and give a short summary without spoiling anything.
 - 072 Mixing Blue: test 46/46. Committed and pushed.
 - 073 The Night Before: test 35/35. Committed and pushed.
 - 074 Potato Prints: test 43/43. Committed and pushed.
+- 075 The Long Drawing: test 34/34. Committed and pushed.
 
 ## Left
-075, 076, 077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
+076, 077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
 
 ## Skipped
 None.

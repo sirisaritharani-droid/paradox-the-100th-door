@@ -204,6 +204,11 @@ Four stamps, each covering part of a paper. Later stamps cover earlier ones. Tap
 ### Door 075: The Long Drawing (story, 2 min)
 A paper along the wall. Then: it ends at seven. Now: it goes on, the figures taller, the coat shorter on the girl. **Clue** `evidence_long_drawing`: "The last picture is of a tall person in a yellow coat, holding a rabbit by one ear."
 
+### Door 075 as built
+- A paper along the left wall of a long room: seven figures then, eleven now, each taller, the yellow coat shorter on her. The last one holds a rabbit by one ear.
+- The note comes once the last picture has been tapped in both times, in either order.
+- Script `drawing_room.gd`. Sound `pencil_line`.
+
 ### Door 076: Last Button (puzzle, 2-3 min)
 Ten buttons. Take one, two or three; she does the same. Whoever takes the last one loses. She plays well but not perfectly the first time. Again at any time. **E.V.A.** "You let her win. Later you could not stop her."
 

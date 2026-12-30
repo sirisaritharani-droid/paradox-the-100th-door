@@ -2,8 +2,8 @@
 
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md` and is complete: its scene, the way into it, Doors 021-040 and its end card are built.
 World 3 (doors 041-060) is planned in `docs/level_design_world3.md` and is complete: its scene, the way into it, Doors 041-060, the lift to rings 2, 3 and 4, and its end card (World 4 is coming) are built.
-World 4 (doors 061-080) is planned in `docs/level_design_world4.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests); Doors 061-074 are built.
-Doors 001-074 are playable.
+World 4 (doors 061-080) is planned in `docs/level_design_world4.md`. Its setup is built (scene, the way in, saving, replay, Doors tab, tests); Doors 061-075 are built.
+Doors 001-075 are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 
