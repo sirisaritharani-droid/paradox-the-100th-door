@@ -16,9 +16,10 @@ Doors 001-046 were finished before this task.
 - 048 Keeping Watch: test passed, board checked. Committed and pushed.
 - 049 Deleting: test 32/32, checked. Committed and pushed.
 - 050 That Never Happened: test 62/62; the lift now reaches ring 3. Committed and pushed.
+- 051 The Original: test 33/33. Committed and pushed.
 
 ## Left
-051 (ring 3: extend the lift), 052, 053, 054, 055, then the final tests and summary.
+052, 053, 054, 055, then the final tests and summary.
 
 ## Skipped
 None.

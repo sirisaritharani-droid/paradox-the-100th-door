@@ -1,0 +1,6 @@
+{"id": 51, "title": "The Original", "world": 3, "difficulty": "Story", "complete": "flag:door_052_open",
+ "objectives": [
+  {"text": "Open Door 051", "done": "flag:door_051_entered", "hint": "The first cell door on the third ring, with its lamp lit. Tap it."},
+  {"text": "Find her real drawing", "done": "flag:original_found", "hint": "All the grey ones are copies. Look along the walls for the one that still has its yellow, then tap it."},
+  {"text": "Take it, and come back out", "done": "flag:door_052_open", "hint": "Tap the drawing again, then go out through the doorway and the cell door."}
+ ]}

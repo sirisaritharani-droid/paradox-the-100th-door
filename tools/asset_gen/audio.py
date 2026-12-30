@@ -372,6 +372,10 @@ save('sfx/screen_click',mixat(.15,(0,bp(nz(.02),900,5000)*env(.02,.001,180)),(.0
 d=.4;t=T(d);save('sfx/soft_wrong',bp(np.sign(np.sin(2*np.pi*95*t)),60,900)*np.minimum(t/.03,1)*np.minimum((d-t)/.12,1),.22)
 d=12.;t=T(d);bed=bp(nz(d),90,320)*.11+.012*tone(103.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(k*.25,bp(nz(.01),1500,5000)*env(.01,.001,300)*.015) for k in range(46)])
 save('ambient/bed_fake',loop(bed,1.5),.2,0)
+# Door 051: copies whispering away, and a bed with a printer running somewhere far off
+d=1.8;t=T(d);save('sfx/copies_fade',verb(bp(nz(d),1800,6500)*np.exp(-1.6*t)*(.55+.45*np.sin(2*np.pi*(14-5*t)*t))*np.minimum(t/.06,1),.3),.3)
+d=12.;t=T(d);bed=bp(nz(d),80,260)*.11+.012*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(a+k*.11,bp(nz(.07),2000,5500)*env(.07,.02,40)*.03) for a in (1.0,7.3) for k in range(12)])
+save('ambient/bed_print',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

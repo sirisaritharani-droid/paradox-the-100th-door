@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -621,3 +621,27 @@ func _ride_to_third() -> void:
 	Input.action_release("move_forward")
 	check(absf(player.global_position.y - 16.0) < 0.15, "no falling off ring 3")
 	await round.call([[270.0, 14.0], [288.0, 14.4]])
+
+func _door_051() -> void:
+	_level_checks(51)
+	_progress_w3(51)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 51, "the current door is 51")
+	check(absf(player.global_position.y - 16.0) < 0.15, "starting on ring 3")
+	await _go_in(51)
+	var room: PrintRoom = game.world.find_child("PrintRoom", true, false)
+	check(room.count > 200 and room.copies.all(func(m): return m.visible), "walls of copies")
+	var sheet: Node3D = room.get_node("Sheet")
+	await _walk_local(51, [[9.1, -10.0]])
+	await use(sheet.global_position, "Press the one with yellow")
+	check(GameState.has_flag("original_found") and not GameState.has_flag("original_taken"), "the real one is found")
+	await _frames(130)
+	check(not room.copies.any(func(m): return m.visible) and sheet.visible, "the copies go and one sheet is left")
+	await use(sheet.global_position, "Take it")
+	check("evidence_original" in Journal.found and GameState.has_flag("original_taken") and not sheet.visible, "taken, and it is evidence")
+	game.document_view.close()
+	await _frames(3)
+	await _walk_local(51, [[5.0, -7.5]])
+	await _go_out(51)
+	await _after_door(51, "original_taken")

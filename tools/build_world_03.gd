@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -56,6 +56,7 @@ func _world() -> void:
 	_room_048()
 	_room_049()
 	_room_050()
+	_room_051()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -568,6 +569,13 @@ func _room_050() -> void:
 	for i in 3:
 		box(room, "Done%d" % i, Vector3(0.05, 0.1, 0.24), Vector3(11.56, 2.5, -7.95 + 0.45 * i), "prison_lamp_off", 0.02).name = "Done%d" % i
 	_button(room, "Press_again", "again", "AGAIN", "Start this round again", FakeRoom.SOLVED, Vector3(9.2, 0.85, -6.2), "prison_steel")
+
+## Door 051: her drawing hangs on the left wall among all its copies (the room's script draws them).
+func _room_051() -> void:
+	var r := _room(51, "Room051_Original", 8.0, 8.0, "bed_print")
+	var room: Node3D = put(r, PrintRoom.new(), "PrintRoom")
+	var sheet: Node3D = interactive(room, RoomTap.new(), "Sheet", {"what": "sheet"}, PrintRoom.REAL)
+	solid(sheet, Vector3(PrintRoom.PAPER.x + 0.04, PrintRoom.PAPER.y + 0.04, 0.04), Vector3.ZERO)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

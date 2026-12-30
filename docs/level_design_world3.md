@@ -281,6 +281,10 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** A printer's whisper, paper lifting.
 - **Clue.** `evidence_original`: "Her drawing of the two of you. On the back, in his writing: The copies lose the yellow."
 
+### Door 051 as built
+- About 250 grey prints on three walls (one mesh of paper and one of lines a wall). The real one hangs among them on the left wall, at head height. Tapping it fades the copies; tapping it again takes it and shows its back.
+- Script `print_room.gd`. Sounds `copies_fade`, `bed_print`.
+
 ### Door 052: Copy and Paste (puzzle, 3-4 min)
 - **Memory.** Her wooden train. When the block road broke, they made more of the same pieces.
 - **Room.** A broken bridge: a hole 6 squares by 4. Two sample pieces on a stand, a straight one of three and a corner one of three.
