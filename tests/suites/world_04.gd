@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077, 78: _door_078, 79: _door_079}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077, 78: _door_078, 79: _door_079, 80: _door_080}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -61,7 +61,7 @@ func _tap(n: int, node: String, prompt: String, lift := 0.0) -> void:
 
 func _level_checks(n: int) -> void:
 	var level: Dictionary = LevelManager.levels[n - 1]
-	check(int(level.id) == n and level.objectives.size() == 3, "door %d has three objectives" % n)
+	check(int(level.id) == n and level.objectives.size() == (6 if n == 80 else 3), "door %d has its objectives" % n)
 	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
 	check(Replay.info(n).get("world", 1) == 4 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
 	check(ResourceLoader.exists("res://assets/audio/voice/eva_%03d.ogg" % n), "door %d has its E.V.A. recording" % n)
@@ -735,3 +735,118 @@ func _door_079() -> void:
 	await _walk_local(79, [[0.0, -1.5]])
 	await _go_out(79)
 	await _after_door(79, "wet_coat_touched")
+
+func _door_080() -> void:
+	# one way for each board
+	check(not Timekeeper.way_across().is_empty(), "there is a way across")
+	for i in 2:
+		var fewer: Array = Timekeeper.STANDS.duplicate()
+		fewer.remove_at(i)
+		check(Timekeeper.way_across(fewer).is_empty(), "stand %d is needed" % i)
+	var plantings := 0
+	for a in 4:
+		for b in 4:
+			for c in 4:
+				plantings += 1 if Timekeeper.vines_stand([a, b, c]) else 0
+	check(plantings == 1 and Timekeeper.vines_stand(Timekeeper.SEEDS), "one planting makes the stairs")
+	var trains := []
+	for code in 625:
+		var at := [code % 5 - 1, code / 5 % 5 - 1, code / 25 % 5 - 1, code / 125 % 5 - 1]
+		var legal := range(4).all(func(g): return at[g] < 0 or Timekeeper.fits(at, g, at[g]))
+		if legal and Timekeeper.joined(at):
+			trains.append(at)
+	check(trains == [Timekeeper.ANSWER], "one train of gears drives the hand (%s)" % str(trains))
+	await _go_in(80)
+	var room: KeeperRoom = _room(80)
+	var ended := [false]
+	game.world.finished.disconnect(game._ending)
+	game.world.finished.connect(func(): ended[0] = true)
+	var hand: Node3D = room.get_node("Hand")
+	# stage one
+	check(room.prompt_for("core0") == "Step onto its tile", "a stand cannot be used from another tile")
+	await _walk_local(80, [[-0.5, -0.9], [-1.5, -0.9], [-1.5, -1.2]])
+	await _walk_local(80, [[1.5, -0.9], [1.5, -2.0]])
+	await _walk_local(80, [[1.5, -3.0]])
+	await _tap(80, "AgainR", "Start again", 0.83)
+	check(room.to_local(player.global_position).z > -1.3 and not room.past, "start again returns to the door")
+	var on := Timekeeper.START
+	var swaps := 0
+	for step in Timekeeper.way_across():
+		if step is int:
+			swaps += 1
+			await _tap(80, "CoreL" if step == 0 else "CoreR", "Come back to now" if room.past else "Go back", 0.9)
+		else:
+			var w := KeeperRoom.cell_centre(step)
+			if on == Timekeeper.START:
+				await _walk_local(80, [[w.x, -0.9]])
+			await _walk_local(80, [[w.x, w.z]])
+			on = step
+	await _frames(5)
+	check(swaps == 2 and GameState.has_flag("face_crossed"), "across the face, with two swaps")
+	check(not room.has_node("Past/Gaps") and not room.has_node("Present/Gaps"), "and the floor is whole")
+	await _frames(130)
+	check(is_equal_approx(hand.rotation.y, -TAU / 3.0), "the hand has moved a third")
+	# stage two
+	await _walk_local(80, [[on.x - 1.5, -7.9], [2.8, -7.9]])
+	if not room.past:
+		await _tap(80, "CoreB", "Go back", 0.9)
+	await _walk_local(80, [[-1.2, -8.0]])
+	await _tap(80, "Pot0", "Pick a seed first", 0.2)
+	await _walk_local(80, [[-3.4, -8.1]])
+	await _tap(80, "Seed1", "Take the one-leaf seed", 0.7)
+	await _walk_local(80, [[0.0, -7.9]])
+	await _tap(80, "Pot1", "Plant the one-leaf seed here", 0.2)
+	await _walk_local(80, [[-1.0, -7.9]])
+	await _tap(80, "Again2", "Start again", 0.83)
+	check(room.planted == [0, 0, 0], "dug up")
+	for i in 3:
+		var kind: int = Timekeeper.SEEDS[i]
+		await _walk_local(80, [[-4.0 + 0.6 * kind, -8.1]])
+		await _tap(80, "Seed%d" % kind, "seed", 0.7)
+		await _walk_local(80, [[-1.2 + 1.2 * i, -7.9]])
+		await _tap(80, "Pot%d" % i, "Plant the", 0.2)
+	await _walk_local(80, [[2.8, -7.9]])
+	await _tap(80, "CoreB", "Come back to now", 0.9)
+	await _walk_local(80, [[2.2, -8.0]])
+	await _tap(80, "Key", "Take the winding key", 0.25)
+	check(GameState.has_flag("vines_climbed"), "the key is taken")
+	await _frames(130)
+	check(is_equal_approx(hand.rotation.y, -TAU / 3.0 * 2.0), "the hand has moved two thirds")
+	# stage three
+	await _walk_local(80, [[0.0, -8.0], [0.0, -10.8], [2.2, -11.2]])
+	await _tap(80, "CoreC", "Go back", 0.9)
+	for g in 4:
+		var peg: int = Timekeeper.ANSWER[g]
+		if peg < 0:
+			continue
+		await _walk_local(80, [[-2.4, -13.0], [-2.8, [-11.9, -12.55, -13.4, -14.45][g]]])
+		await _tap(80, "Gear%d" % g, "Pick up", 0.0)
+		var x: float = Timekeeper.PEGS[peg].x
+		await _walk_local(80, [[-2.4, -13.0], [x, -16.3]])
+		await _tap(80, "Peg%d" % peg, "Fit the gear here", 0.0)
+	check(room.at == Timekeeper.ANSWER and not GameState.has_flag("gears_driven"), "fitted, then")
+	await _walk_local(80, [[0.0, -13.0], [2.2, -11.2]])
+	await _tap(80, "CoreC", "Come back to now", 0.9)
+	check(GameState.has_flag("gears_driven"), "and now it drives the hand")
+	# the reveal
+	check(room.signing and room.get_node("Reveal").visible, "two of her stand on the face")
+	check(room.prompt_for("core") == "", "nothing else can be touched")
+	check(await _until(func(): return GameState.ui_open, 30.0), "she speaks, and the page opens")
+	check("evidence_age" in Journal.found and not room.get_node("Reveal/Child").visible, "only the grown one is left, and the page is kept")
+	check(not GameState.has_flag("seen_her"), "the door waits for the page to be closed")
+	game.document_view.close()
+	check(await _until(func(): return GameState.has_flag("seen_her"), 20.0), "then the door opens")
+	await _frames(110)
+	check(is_equal_approx(hand.rotation.y, -TAU), "the hand is at the hour")
+	await _walk_local(80, [[2.6, -13.0], [2.8, -15.5], [4.0, -15.5]])
+	await _frames(10)
+	check(GameState.has_flag("world4_complete") and GameState.has_flag("door_081_open") and ended[0], "out through the door: World 4 is finished")
+	check(SaveManager.load_game() and Worlds.card_pending() == 4, "saved: loading comes back to the card")
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	await _frames(3)
+	var said: Array = card.find_children("*", "Label", true, false).map(func(l): return l.text)
+	check("World 4 is complete." in said and "World 5 is coming." in said, "the card says World 5 is coming")
+	check(card.find_child("BackToMenu", true, false) is Button, "with a way to the menu")
+	card.queue_free()
+	await _after_door(80, "seen_her")

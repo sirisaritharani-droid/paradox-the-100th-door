@@ -1,0 +1,9 @@
+{"id": 80, "title": "The Timekeeper", "world": 4, "difficulty": "Final", "complete": "flag:door_081_open",
+ "objectives": [
+  {"text": "Open Door 080", "done": "flag:door_080_entered", "hint": "The last door with a lit lamp. Tap it."},
+  {"text": "Cross the clock face", "done": "flag:face_crossed", "hint": "A stand works only from its own tile. Step onto the far right tile of the first row, then the one beyond it, beside the right-hand stand, and go back. Cross the next row all the way to the left, step on to the tile beside the left-hand stand, come back to now, and go straight on. AGAIN returns you to the door."},
+  {"text": "Grow the vines and take the winding key", "done": "flag:vines_climbed", "hint": "The tops must climb like stairs, each one step higher than the one on its left. Plant then: one leaf on the left, three in the middle, two on the right. Come back to now and take the key."},
+  {"text": "Fit the gears that drive the hand", "done": "flag:gears_driven", "hint": "Go back. The red wheel must turn the blue one through gears whose teeth touch. You need three: the small one, the middle one and the biggest. Then come back to now."},
+  {"text": "Look at her", "done": "flag:seen_her", "hint": "Watch. Then close the page when you have read it."},
+  {"text": "Walk out through the open door", "done": "flag:door_081_open", "hint": "The door in the right wall, near the far end."}
+ ]}

@@ -50,6 +50,12 @@ const VIEWS := {
 	"w4_078_now": [Vector3(3.50, 0.00, -106.00), Vector3(6.80, 0.40, -106.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_078_entered,eva_078_said", "", false],
 	"w4_079_then": [Vector3(-5.50, 0.00, -112.20), Vector3(-8.30, 0.90, -111.60), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_079_entered,eva_079_said,little_coat_hung,shot_past", "", false],
 	"w4_079_now": [Vector3(-5.90, 0.00, -112.00), Vector3(-8.30, 1.10, -112.50), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_079_entered,eva_079_said,little_coat_hung", "", false],
+	"w4_080_cross": [Vector3(2.60, 0.00, -118.00), Vector3(7.30, 0.10, -118.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_080_open,door_080_entered,eva_080_said", "", false],
+	"w4_080_vines": [Vector3(9.10, 0.00, -118.00), Vector3(11.80, 0.80, -118.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_080_open,door_080_entered,eva_080_said,face_crossed,shot_past", "", false],
+	"w4_080_vines_now": [Vector3(9.10, 0.00, -118.00), Vector3(11.80, 1.00, -117.60), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_080_open,door_080_entered,eva_080_said,face_crossed,shot_grown", "", false],
+	"w4_080_gears": [Vector3(16.90, 0.00, -118.00), Vector3(20.30, 1.20, -118.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_080_open,door_080_entered,eva_080_said,face_crossed,vines_climbed,shot_past", "", false],
+	"w4_080_reveal": [Vector3(13.30, 0.00, -118.00), Vector3(15.80, 1.15, -118.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_080_open,door_080_entered,eva_080_said,face_crossed,vines_climbed,gears_driven,shot_two", "", false],
+	"w4_080_after": [Vector3(13.70, 0.00, -118.30), Vector3(16.80, 1.10, -116.60), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_073_open,door_074_open,door_075_open,door_076_open,door_077_open,door_078_open,door_079_open,door_080_open,door_080_entered,eva_080_said,face_crossed,vines_climbed,gears_driven,seen_her", "", false],
 	"w4_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W4, "", false],
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],
@@ -444,6 +450,14 @@ func _ready() -> void:
 			var paint: SkyRoom = game.world.get_node("Room072")
 			paint.mix.scoops = [2, 1, 1]
 			paint._dress()
+		if GameState.flags.has("shot_grown"):
+			var keeper: KeeperRoom = game.world.get_node("Room080")
+			keeper.planted = [1, 3, 2]
+			keeper._dress()
+		if GameState.flags.has("shot_two"):
+			var keeper: KeeperRoom = game.world.get_node("Room080")
+			keeper.signing = true
+			keeper.get_node("Reveal").visible = true
 		if GameState.flags.has("shot_past"):      # a World 4 room always loads as "now"
 			for room in game.world.find_children("Room*", "Node3D", false, false):
 				if room is TimeRoom:

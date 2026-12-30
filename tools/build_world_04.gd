@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -60,6 +60,7 @@ func _world() -> void:
 	_room_077()
 	_room_078()
 	_room_079()
+	_room_080()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -959,3 +960,175 @@ func _hung(g: Node3D, s: float, material: String, yellow: bool) -> void:
 	if yellow:
 		for p: Node in parts:
 			p.add_to_group("mara_yellow", true)
+
+## Door 080: the Timekeeper's room. A crossing, a sill garden, a clock to drive, and the middle of the great face.
+func _room_080() -> void:
+	var r := time_room(root, 80, KeeperRoom.new(), 9.0, 18.0, "bed_keeper")
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		(half.get_node("Light") as OmniLight3D).omni_range = 16.0
+		(half.get_node("Light") as OmniLight3D).light_energy = 1.3
+	var mid := OmniLight3D.new()
+	mid.omni_range = 9.0
+	mid.light_energy = 0.7
+	mid.light_color = Color(0.85, 0.9, 1.0)
+	put(r, mid, "FarLight", Vector3(0, 2.6, -13.0))
+	# the great face, and its one long hand
+	var her: Vector3 = KeeperRoom.HER
+	for k in 12:
+		var a := TAU * k / 12.0
+		box(r, "Hour", Vector3(0.12, 0.006, 0.7 if k % 3 == 0 else 0.4), her + Vector3(sin(a) * 3.9, 0.02, -cos(a) * 3.9), "time_white", 0.002, Vector3(0, -30 * k, 0))
+	var hand := group(r, "Hand", her + Vector3(0, 0.03, 0))
+	box(hand, "Blade", Vector3(0.14, 0.012, 3.6), Vector3(0, 0, -1.6), "time_white", 0.004)
+	box(hand, "Tail", Vector3(0.22, 0.012, 0.7), Vector3(0, 0, 0.4), "time_white", 0.004)
+	lathe(r, "Boss", [Vector2(0.001, 0.0), Vector2(0.2, 0.01), Vector2(0.16, 0.04), Vector2(0.001, 0.05)], "time_steel", her)
+	_keeper_floor(r, then, now)
+	_keeper_vines(r, then, now)
+	_keeper_gears(r, then, now)
+	_keeper_reveal(r)
+	# the way out, in the right wall
+	var door := group(r, "ExitDoor", Vector3(4.44, 0, -15.5))
+	box(door, "Leaf", Vector3(0.08, 2.3, 1.2), Vector3(0, 1.15, 0), "time_wood_old", 0.01)
+	solid(door, Vector3(0.1, 2.3, 1.2), Vector3(0, 1.15, 0))
+	box(r, "Beyond", Vector3(0.02, 2.3, 1.2), Vector3(4.49, 1.15, -15.5), "time_moon", 0.001)
+	for z in [-14.84, -16.16]:
+		box(r, "Jamb", Vector3(0.16, 2.42, 0.12), Vector3(4.44, 1.21, z), "time_steel", 0.01)
+	box(r, "Lintel", Vector3(0.16, 0.12, 1.44), Vector3(4.44, 2.36, -15.5), "time_steel", 0.01)
+
+## Stage one: five rows of four tiles between two low rails, a stand beyond each rail.
+func _keeper_floor(r: Node3D, then: Node3D, now: Node3D) -> void:
+	for x in [-2.04, 2.04]:
+		block(r, "Rail", Vector3(0.08, 0.6, 5.0), Vector3(x, 0.3, -4.0), "time_steel")
+		for z in [-1.46, -6.54]:
+			block(r, "EndRail", Vector3(2.5, 0.6, 0.08), Vector3(signf(x) * 3.25, 0.3, z), "time_steel")
+	for i in 2:
+		var at := KeeperRoom.cell_centre(Timekeeper.STANDS[i])
+		var side_x := signf(at.x)
+		core_stand(r, Vector3(side_x * 2.45, 0, at.z), "CoreL" if i == 0 else "CoreR", "core%d" % i)
+		_post(r, "AgainL" if i == 0 else "AgainR", "again1", "AGAIN", Vector3(side_x * 2.45, 0, at.z - 0.75), "time_dark")
+	for half in [[now, false, "time_wood_old"], [then, true, "time_wood"]]:
+		var g: Node3D = half[0]
+		var gaps := group(g, "Gaps", Vector3.ZERO)
+		for y in Timekeeper.ROWS.size():
+			for x in Timekeeper.COLS:
+				var cell := Vector2i(x, y)
+				var at := KeeperRoom.cell_centre(cell)
+				if Timekeeper.floor_at(cell, half[1]):
+					box(g, "Tile", Vector3(0.94, 0.014, 0.94), at + Vector3(0, 0.006, 0), "time_moon" if cell in Timekeeper.STANDS else half[2], 0.004)
+				else:
+					box(gaps, "Hole", Vector3(1.0, 0.006, 1.0), at + Vector3(0, 0.003, 0), "time_dark", 0.001)
+					solid(gaps, Vector3(1.0, 0.5, 1.0), at + Vector3(0, 0.25, 0))
+
+## Stage two: three pots on crates, three kinds of seed, and the winding key on a high shelf.
+func _keeper_vines(r: Node3D, then: Node3D, now: Node3D) -> void:
+	core_stand(r, Vector3(3.6, 0, -7.2), "CoreB", "core")
+	var shelf := Vector3(2.55, 5 * BeanPots.STEP, -8.9)
+	box(r, "KeyShelf", Vector3(0.6, 0.06, 0.5), shelf, "time_steel", 0.01)
+	box(r, "KeyBracket", Vector3(0.05, 0.3, 0.3), shelf + Vector3(0.28, -0.17, 0), "time_steel", 0.01)
+	rod(r, "KeyPole", shelf + Vector3(0.28, -shelf.y, 0), shelf + Vector3(0.28, -0.2, 0), 0.04, "time_steel", 8)
+	var key: Node3D = interactive(now, RoomTap.new(), "Key", {"what": "key"}, shelf + Vector3(0, 0.03, 0))
+	rod(key, "Shank", Vector3(0, 0.04, 0), Vector3(0, 0.3, 0), 0.025, "time_white", 8)
+	box(key, "Bow", Vector3(0.22, 0.1, 0.04), Vector3(0, 0.34, 0), "time_white", 0.02)
+	box(key, "Bit", Vector3(0.09, 0.07, 0.04), Vector3(0.04, 0.07, 0), "time_white", 0.008)
+	solid(key, Vector3(0.34, 0.44, 0.24), Vector3(0, 0.22, 0))
+	var shape := [Vector2(0.001, 0.0), Vector2(0.17, 0.01), Vector2(0.23, BeanPots.POT), Vector2(0.19, BeanPots.POT), Vector2(0.001, BeanPots.POT - 0.04)]
+	for i in 3:
+		var x := -1.2 + 1.2 * i
+		var rise: float = Timekeeper.BASES[i] * BeanPots.STEP
+		for k in Timekeeper.BASES[i]:
+			block(r, "Crate", Vector3(0.62, BeanPots.STEP - 0.01, 0.62), Vector3(x, BeanPots.STEP * (k + 0.5), -8.9), "time_wood_old")
+		var pot: Node3D = interactive(then, RoomTap.new(), "Pot%d" % i, {"what": "pot%d" % i}, Vector3(x, rise, -8.9))
+		lathe(pot, "Clay", shape, "time_rose")
+		solid(pot, Vector3(0.5, BeanPots.POT + 0.2, 0.5), Vector3(0, BeanPots.POT * 0.5 + 0.1, 0))
+		lathe(group(now, "OldPot%d" % i, Vector3(x, rise, -8.9)), "Clay", shape, "time_wood_old")
+		var vine := group(now, "Vine%d" % i, Vector3(x, rise + BeanPots.POT, -8.9))
+		for s in range(1, 4):
+			_leaves(group(pot, "Sprout%d" % s, Vector3(0, BeanPots.POT, 0)), s, 0.06)
+			var v := group(vine, "V%d" % s, Vector3.ZERO)
+			var h: float = s * BeanPots.STEP
+			rod(v, "Stem", Vector3(0, -0.04, 0), Vector3(0, h, 0), 0.035, "time_green", 8)
+			lathe(group(v, "Top", Vector3(0, h - 0.05, 0)), "Leaf", [Vector2(0.001, 0.0), Vector2(0.34, 0.03), Vector2(0.001, 0.05)], "time_green")
+			for k in s * 2:
+				var side_x := 0.11 if k % 2 == 0 else -0.11
+				box(v, "Leaf", Vector3(0.18, 0.02, 0.1), Vector3(side_x, 0.08 + k * 0.14, 0), "time_green", 0.008, Vector3(0, k * 40, side_x * 180))
+	for s in range(1, 4):
+		var dish: Node3D = interactive(then, RoomTap.new(), "Seed%d" % s, {"what": "seed%d" % s}, Vector3(-4.0 + 0.6 * s, 0, -7.2))
+		rod(dish, "Leg", Vector3.ZERO, Vector3(0, 0.62, 0), 0.04, "time_wood", 8)
+		lathe(group(dish, "Bowl", Vector3(0, 0.62, 0)), "Dish", [Vector2(0.001, 0.0), Vector2(0.2, 0.03), Vector2(0.22, 0.07), Vector2(0.001, 0.05)], "time_white")
+		box(dish, "Bean", Vector3(0.11, 0.06, 0.07), Vector3(0, 0.71, 0.08), "time_wood", 0.028)
+		box(dish, "Card", Vector3(0.34, 0.3, 0.02), Vector3(0, 0.95, -0.12), "time_white", 0.004)
+		_leaves(group(dish, "Drawn", Vector3(0, 0.83, -0.105)), s, 0.055)
+		solid(dish, Vector3(0.46, 1.1, 0.34), Vector3(0, 0.55, -0.03))
+	_post(then, "Again2", "again2", "AGAIN", Vector3(-1.0, 0, -7.1), "time_dark")
+	# the low fence before the clock, with its gate
+	for x in [-2.75, 2.75]:
+		block(r, "Fence", Vector3(3.5, 0.9, 0.08), Vector3(x, 0.45, -10.0), "time_steel")
+	var gate := group(r, "Gate", Vector3(0, 0, -10.0))
+	box(gate, "Bar", Vector3(2.0, 0.9, 0.08), Vector3(0, 0.45, 0), "time_blue", 0.01)
+	solid(gate, Vector3(2.0, 0.9, 0.1), Vector3(0, 0.45, 0))
+
+## Stage three: the great clock's works on the far wall, its gears on a table by the left wall.
+func _keeper_gears(r: Node3D, then: Node3D, now: Node3D) -> void:
+	core_stand(r, Vector3(3.2, 0, -11.2), "CoreC", "core")
+	var board: Vector3 = KeeperRoom.BOARD
+	box(r, "Board", Vector3(2.9, 1.7, 0.04), board + Vector3(-0.1, 0.1, -0.1), "time_dark", 0.01)
+	_cog(group(r, "Drive", KeeperRoom.on_board(Timekeeper.DRIVE)), Timekeeper.DRIVE_R, "time_red")
+	_cog(group(r, "HandWheel", KeeperRoom.on_board(Timekeeper.HANDS)), Timekeeper.HANDS_R, "time_blue")
+	for p in Timekeeper.PEGS.size():
+		var where: Vector3 = KeeperRoom.on_board(Timekeeper.PEGS[p])
+		rod(r, "Pin", where + Vector3(0, 0, -0.08), where + Vector3(0, 0, 0.05), 0.024, "time_white", 10)
+		var peg: Node3D = interactive(then, RoomTap.new(), "Peg%d" % p, {"what": "peg%d" % p}, where)
+		solid(peg, Vector3(0.18, 0.18, 0.08), Vector3(0, 0, -0.03))
+	var zs := [-11.9, -12.55, -13.4, -14.45]
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "GearTable", Vector3(0.85, 0.08, 3.6), Vector3(-3.95, 0.72, -13.3), wood)
+		for z in [-11.65, -14.95]:
+			box(half, "Leg", Vector3(0.7, 0.68, 0.08), Vector3(-3.95, 0.34, z), wood, 0.012)
+	for g in 4:
+		var radius: float = Timekeeper.RADII[g]
+		var home := Vector3(-3.95, 0.8, zs[g])
+		var gear: Node3D = interactive(then, RoomTap.new(), "Gear%d" % g, {"what": "gear%d" % g}, home)
+		_cog(group(gear, "Turn", Vector3.ZERO), radius, "time_steel")
+		solid(gear, Vector3(radius * 1.4, radius * 1.4, 0.1), Vector3.ZERO)
+		var copy := group(now, "Copy%d" % g, home)
+		_cog(group(copy, "Turn", Vector3.ZERO), radius, "time_steel")
+	_post(then, "Again3", "again3", "AGAIN", Vector3(-2.6, 0, -11.0), "time_dark")
+
+## The two of her, facing the door they will not yet let the player through.
+func _keeper_reveal(r: Node3D) -> void:
+	var reveal := group(r, "Reveal", KeeperRoom.HER)
+	var glow := OmniLight3D.new()
+	glow.omni_range = 5.0
+	glow.light_energy = 1.6
+	glow.light_color = Color(0.92, 0.95, 1.0)
+	put(reveal, glow, "Glow", Vector3(0, 2.4, 1.2))
+	_her(group(reveal, "Child", Vector3(-0.42, 0, 0)), 0.68)
+	_her(group(reveal, "Woman", Vector3(0.36, 0, 0)), 1.0)
+
+## A person in a yellow raincoat, hood up, holding a wooden rabbit by one ear. `s` is her size against a grown woman's.
+func _her(g: Node3D, s: float) -> void:
+	var yellow := []
+	for x in [-0.09, 0.09]:
+		box(g, "Leg", Vector3(0.11, 0.6, 0.12) * s, Vector3(x, 0.3, 0) * s, "time_dark", 0.03 * s)
+	yellow.append(lathe(g, "Coat", [Vector2(0.001, 0.52 * s), Vector2(0.28 * s, 0.52 * s), Vector2(0.17 * s, 1.34 * s), Vector2(0.09 * s, 1.42 * s), Vector2(0.001, 1.42 * s)], "raincoat"))
+	lathe(g, "Head", [Vector2(0.001, -0.13 * s), Vector2(0.09 * s, -0.09 * s), Vector2(0.115 * s, 0.01 * s), Vector2(0.085 * s, 0.1 * s), Vector2(0.001, 0.13 * s)], "time_rose", Vector3(0, 1.55, 0) * s)
+	box(g, "Hair", Vector3(0.25, 0.2, 0.17) * s, Vector3(0, 1.6, -0.05) * s, "time_dark", 0.08 * s)
+	var hood := group(g, "Hood", Vector3(0, 1.58, -0.02) * s)
+	yellow.append(box(hood, "Back", Vector3(0.34, 0.36, 0.14) * s, Vector3(0, 0.02, -0.11) * s, "raincoat", 0.06 * s))
+	yellow.append(box(hood, "Top", Vector3(0.34, 0.09, 0.3) * s, Vector3(0, 0.18, -0.02) * s, "raincoat", 0.04 * s))
+	for x in [-0.15, 0.15]:
+		yellow.append(box(hood, "Side", Vector3(0.06, 0.34, 0.24) * s, Vector3(x, 0.02, -0.03) * s, "raincoat", 0.025 * s))
+	# the arm that knocks
+	var knock := group(g, "Knock", Vector3(-0.2, 1.3, 0.02) * s)
+	yellow.append(rod(knock, "Arm", Vector3.ZERO, Vector3(-0.09, -0.3, 0.14) * s, 0.055 * s, "raincoat", 10))
+	box(knock, "Hand", Vector3(0.08, 0.08, 0.08) * s, Vector3(-0.1, -0.33, 0.16) * s, "time_rose", 0.03 * s)
+	# and the one that holds the rabbit
+	yellow.append(rod(g, "Holding", Vector3(0.2, 1.3, 0.02) * s, Vector3(0.36, 1.0, 0.2) * s, 0.055 * s, "raincoat", 10))
+	box(g, "Ear", Vector3(0.035, 0.2, 0.025) * s, Vector3(0.36, 0.9, 0.22) * s, "time_wood", 0.01 * s)
+	box(g, "OtherEar", Vector3(0.035, 0.17, 0.025) * s, Vector3(0.43, 0.86, 0.22) * s, "time_wood", 0.01 * s, Vector3(0, 0, -35))
+	box(g, "RabbitHead", Vector3(0.12, 0.12, 0.1) * s, Vector3(0.37, 0.76, 0.22) * s, "time_wood", 0.05 * s)
+	box(g, "RabbitBody", Vector3(0.15, 0.22, 0.12) * s, Vector3(0.38, 0.6, 0.22) * s, "time_wood", 0.06 * s)
+	for m: Node in yellow:
+		m.add_to_group("mara_yellow", true)

@@ -504,6 +504,12 @@ save('sfx/crate_push',mixat(.5,(0,bp(nz(.32),90,700)*env(.32,.05,5)),(.27,tone(7
 # Door 079: a raincoat moved, and water dripping from it
 save('sfx/coat_rustle',mixat(.6,(0,bp(nz(.3),700,3200)*env(.3,.08,6)),(.2,bp(nz(.25),500,2400)*env(.25,.06,8)*.7)),.35)
 save('sfx/coat_drip',verb(mixat(1.8,*[(t,tone(f,.07,45)*env(.07,.002,50)*.7) for t,f in ((.0,900),(.55,760),(1.25,830))]),.3),.45)
+# Door 080: the Timekeeper ticks; the hand moves on, or is turned back; the hour strikes
+save('sfx/keeper_step',mixat(1.6,*[(i*.16,bp(nz(.02),1500,5000)*env(.02,.001,200)*(.4+.07*i)) for i in range(7)],(1.15,tone(196,.45,7)*.5)),.5)
+save('sfx/keeper_back',mixat(1.0,*[(i*.07,(bp(nz(.02),1200,4000)*env(.02,.001,220))*(.6-.05*i)) for i in range(10)],(.7,tone(98,.3,9)*.4)),.4)
+save('sfx/keeper_hour',verb(mixat(4.0,(0,tone(262,3.5,1.1)*.4),(0,tone(523,3.0,1.6)*.2),(1.4,tone(262,2.6,1.3)*.35)),.5),.55)
+d=12.;t=T(d);bed=bp(nz(d),40,110)*.11+.012*tone(49.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*1.0,bp(nz(.015),900,3200)*env(.015,.001,260)*.3) for i in range(12)],*[(i*1.0+.5,bp(nz(.015),500,1800)*env(.015,.001,260)*.2) for i in range(12)])
+save('ambient/bed_keeper',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

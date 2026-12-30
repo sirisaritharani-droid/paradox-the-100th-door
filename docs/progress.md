@@ -39,6 +39,7 @@ all worlds and give a short summary without spoiling anything.
 - 077 Both Doors: test 34/34. Committed and pushed.
 - 078 Tidy the Shed: test 50/50. Committed and pushed.
 - 079 The Raincoat Hook: test 37/37. Committed and pushed.
+- 080 The Timekeeper: test 117/117, including the ending and its card. Committed and pushed.
 
 ## Left
 080 (the Timekeeper), then the full test of all worlds.

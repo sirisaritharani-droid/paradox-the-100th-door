@@ -250,6 +250,15 @@ Then: a hook set low, with his coat. Now: a hook set high, at a grown person's s
 - **The reveal (cannot be missed).** The hand reaches the hour. The stand lights on its own and both times are shown at once: the child, and the figure in the raincoat, in the same spot. Both hold the rabbit by one ear. Both knock twice and wait. The camera is turned to them. The figure lowers her hood; the child is gone, and the grown woman says, "You keep looking for me when I was seven." A document opens and must be closed: "Mara Voss. Age at entry: 7. Age today: 24." E.V.A.: "Now you have seen her."
 - **Then** the player walks to the open door, `world4_complete` is set, and the card says World 5 is coming.
 
+### Door 080 as built
+- One long room, 9 m by 18 m. The great face is marked round the far half, with one long hand that moves on a third per stage and is turned back a little on every AGAIN.
+- Stage 1: five rows of four tiles between low rails, a stand beyond each rail; a stand works only from its own tile. Two swaps, both stands needed. AGAIN returns to the door.
+- Stage 2: three pots on 1, 0 and 2 crates; one leaf, three leaves, two leaves. The winding key on the high shelf opens the gate in the low fence.
+- Stage 3: a new board of pegs; only the small, middle and biggest gears make the train, one way. Coming back to now drives it.
+- Reveal as planned: nothing else can be touched, the camera is turned to them, two knocks, the hood comes down, the line, the page (must be closed), E.V.A., and only then the panel in the right wall sinks. A loaded save plays it again if it was interrupted.
+- Walking out sets `world4_complete`; the card says World 5 is coming. Six journal steps, each with a hint.
+- Rules `timekeeper.gd`, room `keeper_room.gd`. Sounds `keeper_step`, `keeper_back`, `keeper_hour`, `bed_keeper`; lines `eva_080`, `grown_seven`, `eva_080_after`. The test solves every board, checks each has its solution, and loads the card.
+
 ## Puzzle kinds
 
 | New kind | Door | Closest old one, and why it differs |
