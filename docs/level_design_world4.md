@@ -173,6 +173,10 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 ### Door 071: Plate Stack (puzzle, 3 min)
 Toy plates of five sizes. Tap a plate and it and all above it flip over as one. Biggest at the bottom. Undo. Then/now: the picture of the finished stack is only on the wall then. **E.V.A.** "She never let you help with the last one."
 
+### Door 071 as built
+- A room 6 m square. Five plates on a low table, the picture of the finished stack on the wall in "then" only. Undo and Again posts.
+- Five flips at the fewest. Rules `flip_stack.gd`, script `plate_room.gd`. Sounds `plate_clack`, `bed_plates`.
+
 ### Door 072: Mixing Blue (puzzle, 3 min)
 Three jars (blue, white, green). Each tap pours one scoop. Match the sky painted then. Empty jar starts again. **E.V.A.** "Three blue, one white. You forgot once. She noticed."
 

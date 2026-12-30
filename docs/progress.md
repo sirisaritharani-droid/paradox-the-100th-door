@@ -11,6 +11,11 @@ A new session should read this file, then carry on with the first item under "Le
 After each step and door update this file. Do NOT run the full test of all worlds. At the end run `world=4` and `bridge`,
 then give a short summary without spoiling the ending. Make every choice yourself, the simplest good one, and write it down.
 
+## The second task (given 2026-12-30)
+Build Doors 071 to 080 the same way as 061-070. 080 (the Timekeeper) takes 6-10 minutes, fair, with a journal hint for every
+step and a reveal that cannot be missed; World 4 ends with a card saying World 5 is coming. At the end run the FULL test of
+all worlds and give a short summary without spoiling anything.
+
 ## Done
 - Step 1: the plan.
 - Step 2: the World 4 setup (hallway, "Go on", saving, replay, profiles, Doors tab, tests). `shared` 790, `world=4` 39, `bridge` 131, all passed.
@@ -25,9 +30,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 069 The Kitchen Clock: test 53/53. Committed and pushed.
 - 070 One Coat: test 34/34. Committed and pushed.
 - Final runs: `world=4` 552 passed, 0 failed (about 4.5 min); `bridge` 131 passed, 0 failed.
+- 071 Plate Stack: test 51/51. Committed and pushed.
 
 ## Left
-Nothing from this task. Next would be Doors 071-080 (planned in `docs/level_design_world4.md`, ending with the Timekeeper).
+072, 073, 074, 075, 076, 077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
 
 ## Skipped
 None.

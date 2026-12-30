@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -51,6 +51,7 @@ func _world() -> void:
 	_room_068()
 	_room_069()
 	_room_070()
+	_room_071()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -599,3 +600,42 @@ func _room_070() -> void:
 	for x in [-0.027, 0.027]:
 		box(copy, "Face", Vector3(0.038, 0.002, 0.045), Vector3(x, 0.002, -0.058), "time_white", 0.0008)
 	solid(photo, Vector3(0.36, 0.08, 0.4), Vector3(0, 0.02, 0))
+
+## Door 071: a low table with a stack of toy plates.
+func _room_071() -> void:
+	var r := time_room(root, 71, PlateRoom.new(), 6.0, 6.0, "bed_plates")
+	core_stand(r, Vector3(-2.4, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Table", Vector3(1.4, 0.1, 1.2), Vector3(0, PlateRoom.BASE - 0.05, -3.5), wood)
+		for x in [-0.6, 0.6]:
+			for z in [-3.0, -4.0]:
+				box(half, "Leg", Vector3(0.09, PlateRoom.BASE - 0.1, 0.09), Vector3(x, (PlateRoom.BASE - 0.1) * 0.5, z), wood, 0.012)
+	var colours := ["time_red", "time_blue", "time_steel", "time_green", "time_rose"]
+	for s in range(1, 6):
+		var plate: Node3D = interactive(then, RoomTap.new(), "Plate%d" % s, {"what": "plate%d" % s}, PlateRoom.spot(5 - s))
+		_plate(plate, s, colours[s - 1])
+		solid(plate, Vector3(0.94, PlateRoom.HIGH - 0.005, 0.94), Vector3(0, PlateRoom.HIGH * 0.5, 0))
+		_plate(group(now, "Old%d" % s, PlateRoom.spot(5 - s)), s, colours[s - 1])
+	_post(then, "Undo", "undo", "UNDO", Vector3(-1.35, 0, -2.3), "time_dark")
+	_post(then, "Again", "again", "AGAIN", Vector3(1.35, 0, -2.3), "time_dark")
+	# the picture she drew of it: biggest at the bottom, each in its own colour
+	box(then, "Paper", Vector3(1.3, 1.1, 0.02), Vector3(0, 2.25, -5.95), "time_white", 0.006)
+	for s in range(1, 6):
+		box(then, "Drawn", Vector3(0.14 + 0.19 * s, 0.16, 0.01), Vector3(0, 1.83 + 0.18 * (5 - s), -5.935), colours[s - 1], 0.004)
+
+## A toy plate of size 1 to 5, standing on its origin.
+func _plate(at: Node, size: int, material: String) -> void:
+	var r := 0.14 + 0.064 * size
+	var h: float = PlateRoom.HIGH
+	lathe(at, "Plate", [Vector2(0.001, 0.0), Vector2(r * 0.7, 0.0), Vector2(r, h - 0.035), Vector2(r, h - 0.01), Vector2(r * 0.78, h - 0.01), Vector2(0.001, h - 0.05)], material)
+
+## A post with a word on its cap.
+func _post(at: Node, node_name: String, what: String, word: String, pos: Vector3, cap: String) -> void:
+	var tap: Node3D = interactive(at, RoomTap.new(), node_name, {"what": what}, pos)
+	rod(tap, "Post", Vector3.ZERO, Vector3(0, 0.8, 0), 0.035, "time_steel", 10)
+	box(tap, "Cap", Vector3(0.36, 0.05, 0.18), Vector3(0, 0.82, 0), cap, 0.015)
+	label(tap, word, Vector3(0, 0.848, 0), Vector3(-90, 0, 0), 0.075, Color(0.95, 0.97, 1.0))
+	solid(tap, Vector3(0.38, 0.9, 0.2), Vector3(0, 0.45, 0))

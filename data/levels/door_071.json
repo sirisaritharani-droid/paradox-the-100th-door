@@ -1,0 +1,6 @@
+{"id": 71, "title": "Plate Stack", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_072_open",
+ "objectives": [
+  {"text": "Open Door 071", "done": "flag:door_071_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Stack her plates, biggest at the bottom", "done": "flag:plates_stacked", "hint": "Go back. Tapping a plate turns it and all above it over together. Get the biggest to the top first, then flip it to the bottom; then the next."},
+  {"text": "Come back out to the hall", "done": "flag:door_072_open", "hint": "Back to the doorway and out."}
+ ]}

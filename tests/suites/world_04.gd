@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -496,3 +496,34 @@ func _door_070() -> void:
 	await _walk_local(70, [[0.0, -1.3]])
 	await _go_out(70)
 	await _after_door(70, "photo_found")
+
+func _door_071() -> void:
+	await _go_in(71)
+	var room: PlateRoom = _room(71)
+	check(FlipStack.new().shortest().size() == 5, "five flips at the fewest")
+	await _walk_local(71, [[-1.6, -1.2]])
+	await _tap(71, "Core", "Go back", 0.9)
+	var plate := func(size: int, prompt: String):
+		await _walk_local(71, [[0.0, -1.7]])
+		var node: Node3D = room.get_node("Past/Plate%d" % size)
+		await use(node.global_position + room.global_basis * Vector3(0, 0.1, 0.46), prompt)
+		await _frames(3)
+	check(room.prompt_for("plate5") == "", "the top plate alone does not move")
+	await plate.call(FlipStack.START[0], "Flip from here up")
+	check(room.plates.stack == [5, 2, 4, 1, 3], "the whole stack turns over")
+	await _walk_local(71, [[-1.35, -1.4]])
+	await _tap(71, "Undo", "Undo", 0.83)
+	check(room.plates.stack == FlipStack.START, "and back")
+	await plate.call(FlipStack.START[1], "Flip from here up")
+	await _walk_local(71, [[1.35, -1.4]])
+	await _tap(71, "Again", "Start again", 0.83)
+	check(room.plates.stack == FlipStack.START, "start again")
+	for i in room.plates.shortest():
+		await plate.call(room.plates.stack[i], "Flip from here up")
+	check(GameState.has_flag("plates_stacked"), "stacked")
+	await _walk_local(71, [[-1.6, -1.2]])
+	await _tap(71, "Core", "Come back to now", 0.9)
+	check(is_equal_approx(room.get_node("Present/Old5").position.y, PlateRoom.spot(0).y), "still stacked now")
+	await _walk_local(71, [[0.0, -1.2]])
+	await _go_out(71)
+	await _after_door(71, "plates_stacked")
