@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -49,6 +49,7 @@ func _world() -> void:
 	_room_066()
 	_room_067()
 	_room_068()
+	_room_069()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -485,3 +486,62 @@ func _room_068() -> void:
 	for z in [-5.8, -6.2, -6.6, -7.0]:
 		box(now, "Slat", Vector3(0.96, 0.03, 0.12), Vector3(-2.6, 0.38, z), "time_dark", 0.004)
 	box(now, "Window", Vector3(1.2, 1.1, 0.02), Vector3(-0.9, 2.0, -7.95), "time_dark", 0.004)
+
+## Door 069: the kitchen clock opened out on the wall.
+func _room_069() -> void:
+	var r := time_room(root, 69, ClockRoom.new(), 6.0, 6.0, "bed_clock")
+	core_stand(r, Vector3(2.6, 0, -1.4))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	var board: Vector3 = ClockRoom.BOARD
+	box(r, "Board", Vector3(2.8, 1.5, 0.04), board + Vector3(0, 0.05, -0.1), "time_dark", 0.01)
+	_cog(group(r, "Drive", ClockRoom.on_board(GearTrain.DRIVE)), GearTrain.DRIVE_R, "time_red")
+	_cog(group(r, "HandWheel", ClockRoom.on_board(GearTrain.HANDS)), GearTrain.HANDS_R, "time_blue")
+	var face_at: Vector3 = board + Vector3(1.02, 0.3, -0.05)
+	rod(r, "Shaft", ClockRoom.on_board(GearTrain.HANDS) + Vector3(0, 0, -0.06), face_at + Vector3(0, 0, -0.03), 0.022, "time_steel", 8)
+	var face := CylinderMesh.new()
+	face.top_radius = 0.3
+	face.bottom_radius = 0.3
+	face.height = 0.04
+	mesh(r, "Face", face, "time_white", face_at, Vector3(90, 0, 0))
+	var hands := group(r, "Hands", face_at + Vector3(0, 0, 0.035))
+	for hand in [["Hour", 0.16, 0.035, 216.0], ["Minute", 0.25, 0.022, 60.0]]:
+		var h := group(hands, hand[0], Vector3.ZERO)
+		h.rotation.z = deg_to_rad(-hand[3])
+		box(h, "Blade", Vector3(hand[2], hand[1], 0.008), Vector3(0, hand[1] * 0.5 - 0.02, 0), "time_dark", 0.003)
+	for p in GearTrain.PEGS.size():
+		var where: Vector3 = ClockRoom.on_board(GearTrain.PEGS[p])
+		rod(r, "Pin", where + Vector3(0, 0, -0.08), where + Vector3(0, 0, 0.05), 0.024, "time_white", 10)
+		var peg: Node3D = interactive(then, RoomTap.new(), "Peg%d" % p, {"what": "peg%d" % p}, where)
+		solid(peg, Vector3(0.18, 0.18, 0.08), Vector3(0, 0, -0.03))
+	# the gears, on a table by the left wall, the small one nearest the door
+	var zs := [-2.9, -3.45, -4.1, -4.95]
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "GearTable", Vector3(0.85, 0.08, 2.9), Vector3(-2.52, 0.72, -3.95), wood)
+		for z in [-2.6, -5.3]:
+			box(half, "Leg", Vector3(0.7, 0.68, 0.08), Vector3(-2.52, 0.34, z), wood, 0.012)
+	for g in 4:
+		var radius: float = GearTrain.RADII[g]
+		var home := Vector3(-2.52, 0.8, zs[g])
+		var gear: Node3D = interactive(then, RoomTap.new(), "Gear%d" % g, {"what": "gear%d" % g}, home)
+		_cog(group(gear, "Turn", Vector3.ZERO), radius, "time_steel")
+		solid(gear, Vector3(radius * 1.4, radius * 1.4, 0.1), Vector3.ZERO)
+		var copy := group(now, "Copy%d" % g, home)
+		_cog(group(copy, "Turn", Vector3.ZERO), radius, "time_wood_old")
+	box(then, "Window", Vector3(0.02, 1.2, 1.4), Vector3(2.95, 2.0, -3.6), "time_moon", 0.004)
+
+## A toothed wheel facing +z, its teeth reaching its radius.
+func _cog(at: Node, radius: float, material: String) -> void:
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius - 0.035
+	disc.bottom_radius = radius - 0.035
+	disc.height = 0.05
+	disc.radial_segments = 32
+	mesh(at, "Disc", disc, material, Vector3.ZERO, Vector3(90, 0, 0))
+	var teeth := int(round(radius * TAU / 0.085))
+	for i in teeth:
+		var a := TAU * i / teeth
+		box(at, "Tooth", Vector3(0.05, 0.036, 0.05), Vector3(cos(a), sin(a), 0) * (radius - 0.025), material, 0.006, Vector3(0, 0, rad_to_deg(a)))
+	for k in [0.0, 90.0]:
+		box(at, "Spoke", Vector3(radius * 1.3, 0.03, 0.012), Vector3(0, 0, 0.028), "time_dark", 0.003, Vector3(0, 0, k))

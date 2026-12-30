@@ -31,6 +31,8 @@ const VIEWS := {
 	"w4_067_now": [Vector3(-3.90, 0.00, -40.00), Vector3(-6.10, 0.75, -40.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_067_entered,eva_067_said", "", false],
 	"w4_068_now": [Vector3(5.90, 0.00, -46.80), Vector3(9.80, 1.00, -45.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_068_entered,eva_068_said", "", false],
 	"w4_068_then": [Vector3(6.90, 0.00, -45.40), Vector3(9.80, 1.10, -44.50), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_068_entered,eva_068_said,knocked_back,shot_past", "", false],
+	"w4_069_then": [Vector3(-4.90, 0.00, -52.20), Vector3(-7.90, 1.00, -51.10), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_069_entered,eva_069_said,shot_past", "", false],
+	"w4_069_now": [Vector3(-6.20, 0.00, -52.20), Vector3(-8.20, 1.40, -52.10), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_069_entered,eva_069_said,clock_running", "", false],
 	"w4_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W4, "", false],
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],

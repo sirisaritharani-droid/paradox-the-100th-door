@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -428,3 +428,51 @@ func _door_068() -> void:
 	await _walk_local(68, [[0.0, -4.0]])
 	await _go_out(68)
 	await _after_door(68, "wardrobe_seen")
+
+func _door_069() -> void:
+	await _go_in(69)
+	var room: ClockRoom = _room(69)
+	var ways := []
+	for a in range(-1, 4):
+		for b in range(-1, 4):
+			for c in range(-1, 4):
+				for d in range(-1, 4):
+					var at := [a, b, c, d]
+					var fitted := range(4).all(func(g): return at[g] < 0 or GearTrain.fits(at, g, at[g]))
+					if fitted and GearTrain.joined(at):
+						ways.append(at)
+	check(ways.has(GearTrain.ANSWER), "the answer joins the wheels")
+	check(ways.all(func(w): return w[1] == 1 and w[2] == 0), "and every way uses the middle and large gears there (%s)" % str(ways))
+	await _walk_local(69, [[1.6, -1.4]])
+	await _tap(69, "Core", "Go back", 0.9)
+	var gear := func(g: int, prompt: String):
+		await _walk_local(69, [[-1.3, [-2.9, -3.45, -4.1, -4.95][g]]])
+		await _tap(69, "Gear%d" % g, prompt)
+	var peg := func(p: int, prompt: String):
+		var x: float = GearTrain.PEGS[p].x
+		await _walk_local(69, [[x, -4.7]])
+		await _tap(69, "Peg%d" % p, prompt)
+	await peg.call(0, "Pick up a gear first")
+	await gear.call(3, "Pick up the biggest gear")
+	await peg.call(0, "No room for it there")
+	await gear.call(0, "Pick up the small gear")
+	await peg.call(0, "Fit the gear here")
+	check(room.at == [0, -1, -1, -1], "fitted")
+	await _walk_local(69, [[-0.57, -4.7]])
+	await _tap(69, "Gear0", "Take it off")
+	check(room.at == [-1, -1, -1, -1], "and off again")
+	await gear.call(2, "Pick up the large gear")
+	await peg.call(0, "Fit the gear here")
+	await gear.call(1, "Pick up the middle gear")
+	await peg.call(1, "Fit the gear here")
+	await _walk_local(69, [[1.6, -1.4]])
+	check(not GameState.has_flag("clock_running"), "nothing until it is now")
+	await _tap(69, "Core", "Come back to now", 0.9)
+	check(GameState.has_flag("clock_running"), "the clock goes")
+	var hand: Node3D = room.get_node("Hands/Minute")
+	var before := hand.rotation.z
+	await _frames(30)
+	check(not is_equal_approx(hand.rotation.z, before), "its hands move")
+	await _walk_local(69, [[0.0, -1.4]])
+	await _go_out(69)
+	await _after_door(69, "clock_running")

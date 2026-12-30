@@ -155,6 +155,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Puzzle: gear train.** Take gears then, fit them on pegs. A gear turns the next only if their edges touch. Join the winding wheel to the hand wheel. Two of the gears are needed in the right places; the sizes are plain to see. Tap a fitted gear to take it off. Swap to now and the clock runs.
 - **Journal.** "Make the clock go." **E.V.A.** "You let her hold the small ones."
 
+### Door 069 as built
+- The clock's board is on the back wall with the red winding wheel, the blue hand wheel, four pins (two are spares) and the gears on a table at the left.
+- The large gear on the upper left pin and the middle one on the next join the wheels. The clock starts when the room comes back to now. A gear cannot be put where it would overlap.
+- Rules `gear_train.gd`, script `clock_room.gd`. Sounds `gear_click`, `clock_start`, `bed_clock`.
+
 ### Door 070: One Coat (story, 2 min)
 - **Room.** A porch. Then: rain on the window, his yellow raincoat on a hook, a camera on a stool. Now: the hook is empty.
 - **Do.** Press the camera then. Swap. Now, the photograph lies on the stool.

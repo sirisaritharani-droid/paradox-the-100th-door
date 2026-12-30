@@ -468,6 +468,11 @@ save('ambient/bed_engine',loop(bed,1.5),.2,0)
 save('sfx/wardrobe_knock',mixat(.5,(0,bp(nz(.05),200,900)*env(.05,.001,70)),(.004,tone(118,.3,16)*.8),(.01,tone(236,.2,24)*.3)),.6)
 d=12.;t=T(d);bed=bp(nz(d),35,110)*.11+.012*tone(41.2,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.2),2500,5000)*env(.2,.06,14)*.025) for x in (2.2,5.0,9.6)])
 save('ambient/bed_waiting',loop(bed,1.5),.2,0)
+# Door 069: a gear seated on its pin, a clock starting up, and a kitchen that was quiet
+save('sfx/gear_click',mixat(.3,(0,bp(nz(.015),1500,5000)*env(.015,.001,220)),(.012,tone(820,.2,22)*.4),(.09,bp(nz(.012),1000,4000)*env(.012,.001,260)*.6)),.45)
+save('sfx/clock_start',mixat(2.6,*[(i*.5,bp(nz(.02),1200,4200)*env(.02,.001,180)*(.5+.1*i)) for i in range(4)],(1.9,tone(659,.7,5)*.3),(1.9,tone(988,.5,7)*.15)),.45)
+d=12.;t=T(d);bed=bp(nz(d),55,190)*.11+.012*tone(69.3,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.05),300,1000)*env(.05,.002,80)*.1) for x in (3.1,8.8)])
+save('ambient/bed_clock',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

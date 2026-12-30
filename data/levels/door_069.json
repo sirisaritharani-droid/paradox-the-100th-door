@@ -1,0 +1,6 @@
+{"id": 69, "title": "The Kitchen Clock", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_070_open",
+ "objectives": [
+  {"text": "Open Door 069", "done": "flag:door_069_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Make the clock go", "done": "flag:clock_running", "hint": "Go back. Tap a gear on the table, then a peg. Gears turn each other only when their edges touch: join the red wheel to the blue one, then come to now."},
+  {"text": "Come back out to the hall", "done": "flag:door_070_open", "hint": "Back to the doorway and out."}
+ ]}

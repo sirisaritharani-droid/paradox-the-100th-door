@@ -22,9 +22,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 - 066 Taller: test 31/31. Committed and pushed.
 - 067 The Little Engine: test 67/67. Committed and pushed.
 - 068 Waiting Up: test 38/38. Committed and pushed.
+- 069 The Kitchen Clock: test 53/53. Committed and pushed.
 
 ## Left
-069, 070.
+070.
 
 ## Skipped
 None.
