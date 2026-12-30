@@ -17,6 +17,7 @@ const EYE_CROUCHED := 0.95
 var focus: Node = null       ## the interactable under the crosshair
 var light_out := false       ## a scene has put the torch out and it will not come on (Door 027)
 var move_locked := false     ## a scene holds the feet still but not the eyes (Door 020: the player steps by tapping plates)
+var reach := REACH           ## a scene with a wide board lets the player tap further (Door 060)
 var eye_override := -1.0     ## when 0 or more, a scene holds the eye at this height (Door 013: under the blanket)
 var pitch := 0.0
 var _crouched := false
@@ -109,7 +110,7 @@ func _look_for_focus() -> void:
 	if not active():
 		return
 	var from := camera.global_position
-	var query := PhysicsRayQueryParameters3D.create(from, from - camera.global_basis.z * REACH, 1, [get_rid()])
+	var query := PhysicsRayQueryParameters3D.create(from, from - camera.global_basis.z * reach, 1, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var node: Node = hit.get("collider")
 	while node and not node is Interactable:

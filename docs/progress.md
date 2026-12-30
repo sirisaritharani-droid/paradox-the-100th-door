@@ -18,9 +18,10 @@ Doors 001-055 were finished before this task.
 - 057 Lockdown: test 35/35. Committed and pushed.
 - 058 End Over End: test 60/60. Committed and pushed.
 - 059 The Last File: test 34/34. Committed and pushed.
+- 060 The Administrator: test 110/110. Committed and pushed.
 
 ## Left
-060, then the full test and summary.
+Only the full test of all worlds, then the summary.
 
 ## Skipped
 None.
@@ -32,6 +33,7 @@ None.
 - Door 053: listen to the four goodnights; each should sound more wrong than the last.
 - Door 020 (fixed): stepping back out of the camera hall used to leave the player stuck outside it.
 - Door 057: walk it once with sound, and once with Calm scares on. The passage is straight, not curved as planned.
+- Door 060: play it by hand. Are the three boards fair, and is it 6 to 10 minutes? Listen to the Administrator voice, which is new.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in

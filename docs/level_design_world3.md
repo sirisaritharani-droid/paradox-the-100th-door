@@ -431,6 +431,13 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 
 ---
 
+### Door 060 as built
+- Behind cell 060's door on ring 4, not above it: the room is the top of the tower in name only.
+- A white room, the board in the middle inside a rail; the player walks round it and can tap further than usual (3.6 m). Exit tiles are teal with small open doors. A faint arrow shows his next step. UNDO and AGAIN on the near rail; the far wall counts deletes and the fewest.
+- Stages: 5 by 5 (two ways out, 3 deletes), 6 by 6 (three, 4), 7 by 7 (four, 5). Each has many winning answers; one is stored. The test checks there is nothing shorter.
+- The reveal is as planned. The exit door opens only after both lines have been spoken. A new Administrator voice setting in `audio.py`.
+- Rules `tile_trap.gd`, `data/tile_trap.json`; script `admin_room.gd`.
+
 ## Puzzle kinds
 
 | New kind | Door | Closest old one, and why it differs |

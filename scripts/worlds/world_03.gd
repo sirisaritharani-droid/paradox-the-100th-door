@@ -26,6 +26,7 @@ const ROOMS := {
 	57: {"node": "Room057_Lockdown", "solved": "lockdown_walked", "dark": [0.82, 0.8], "eva": "eva_057", "rect": [-4.0, 30.0, -11.0, 3.0]},
 	58: {"node": "Room058_EndOverEnd", "solved": "block_in_hole", "dark": [0.55, 0.45], "eva": "eva_058"},
 	59: {"node": "Room059_LastFile", "solved": "file_played", "dark": [0.72, 0.68], "rect": [-4.0, 25.0, -15.0, 3.0]},
+	60: {"node": "Room060_Administrator", "solved": "world3_complete", "dark": [0.0, 0.0], "eva": "eva_060", "rect": [-4.0, 16.0, -14.0, 3.0]},
 }
 const ROOM_RECT := [-4.0, 14.0, -13.0, 3.0]     ## a room's passage and floor in its door's frame (x from, x to, z from, z to)
 

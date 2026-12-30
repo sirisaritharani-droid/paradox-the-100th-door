@@ -60,5 +60,6 @@
   "evidence_boss_badge": {"title": "A paper badge", "kind": "note", "evidence": true, "world": 3, "text": "A badge made of paper.\n\nIn crayon: ADMINISTRATOR.\n\nUnder it: Only Daddy knows my password."},
   "evidence_still": {"title": "A camera picture", "kind": "note", "evidence": true, "world": 3, "text": "A camera picture from inside the computer.\n\nSomeone in a yellow raincoat, walking away.\n\nThe date on it is today."},
   "evidence_delete_log": {"title": "A delete list", "kind": "note", "evidence": true, "world": 3, "text": "Delete list.\n\nEverything about Mara.\n\nRemoved by: Administrator.\nReason: you asked me to."},
+  "evidence_administrator": {"title": "Administrator", "kind": "printout", "evidence": true, "world": 3, "text": "ADMINISTRATOR.\n\nMade by: Elias Voss.\nMy job: keep you from remembering.\n\nTimes I have done it: 11.\nYou asked me every time."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

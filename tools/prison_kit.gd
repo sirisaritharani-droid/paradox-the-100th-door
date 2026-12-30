@@ -33,6 +33,16 @@ func make_prison_materials() -> void:
 		m.emission = glows[id][0]
 		m.emission_energy_multiplier = glows[id][1]
 		ResourceSaver.save(m, MAT + id + ".tres")
+	# Door 060 is a bright room at the top of the tower: white enough to read as white, without the bloom of a lamp
+	var bright := {"prison_room": [Color(0.80, 0.83, 0.87), 0.42], "prison_tile": [Color(0.62, 0.69, 0.78), 0.16]}
+	for id in bright:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = bright[id][0]
+		m.emission_enabled = true
+		m.emission = bright[id][0]
+		m.emission_energy_multiplier = bright[id][1]
+		m.roughness = 0.8
+		ResourceSaver.save(m, MAT + id + ".tres")
 	var off := StandardMaterial3D.new()
 	off.albedo_color = Color(0.05, 0.07, 0.09)
 	off.roughness = 0.3

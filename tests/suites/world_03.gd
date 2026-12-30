@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057, 58: _door_058, 59: _door_059}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057, 58: _door_058, 59: _door_059, 60: _door_060}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -53,7 +53,8 @@ func _walk_local(n: int, points: Array) -> void:
 
 func _level_checks(n: int) -> void:
 	var level: Dictionary = LevelManager.levels[n - 1]
-	check(int(level.id) == n and level.objectives.size() == 3, "door %d has three objectives" % n)
+	var steps := 6 if n == 60 else 3     # the last door has a step for each board
+	check(int(level.id) == n and level.objectives.size() == steps, "door %d has %d objectives" % [n, steps])
 	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
 	check(Replay.info(n).get("world", 1) == 3 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
 	check(ResourceLoader.exists("res://assets/audio/voice/eva_%03d.ogg" % n), "door %d has its E.V.A. recording" % n)
@@ -923,3 +924,91 @@ func _door_059() -> void:
 	await _walk_local(59, [[19.0, -7.5], [5.0, -7.5]])
 	await _go_out(59)
 	await _after_door(59, "file_played")
+
+func _door_060() -> void:
+	# the rules: each board has its answer, and nothing shorter
+	var p := TileTrap.new()
+	check(p.stages.size() == 3, "three boards")
+	for s in 3:
+		p.load_stage(s)
+		var answer: Array = p.stages[s].answer
+		check(answer.size() == 3 + s and p.size == 5 + s, "board %d is %d wide, with %d deletes" % [s + 1, 5 + s, 3 + s])
+		check(not p.wins_within(2 + s), "no shorter way to trap him on board %d" % (s + 1))
+		var result := ""
+		for i in answer.size():
+			result = p.delete(int(answer[i][1]) * p.size + int(answer[i][0]))
+			check(result == ("trapped" if i == answer.size() - 1 else "moved"), "board %d, delete %d: %s" % [s + 1, i + 1, result])
+	p.load_stage(0)
+	var start := [p.present, p.at]
+	check(p.delete(p.at) == "" and p.delete(2) == "", "not his own tile, and not a way out")
+	p.delete(0)
+	p.undo()
+	check(p.present == start[0] and p.at == start[1], "undo takes back a turn")
+	var out := ""
+	for cell in [24, 20, 4, 0, 14, 19, 23, 22]:
+		if out != "escaped":
+			var got := p.delete(cell)
+			out = got if got != "" else out
+	check(out == "escaped", "left alone, he gets out")
+
+	_level_checks(60)
+	for id in ["admin_stop", "eva_060_after"]:
+		check(ResourceLoader.exists("res://assets/audio/voice/%s.ogg" % id), "%s was recorded" % id)
+	_progress_w3(60)
+	await _start()
+	await _frames(5)
+	var ended := [false]
+	game.world.finished.disconnect(game._ending)
+	game.world.finished.connect(func(): ended[0] = true)
+	check(LevelManager.current_level().get("id") == 60, "the current door is 60")
+	await _go_in(60)
+	var room: AdminRoom = game.world.find_child("AdminRoom", true, false)
+	await _walk_local(60, [[6.5, -7.5]])
+	await _frames(5)
+	check(player.reach > Player.REACH, "a longer reach by the board")
+	# walks round the outside to whichever side is nearest the tile
+	var ring := [[6.65, -7.5], [6.65, -9.6], [8.75, -9.6], [10.85, -9.6], [10.85, -7.5], [10.85, -5.4], [8.75, -5.4], [6.65, -5.4]]
+	var here := [0]
+	var tap_tile := func(cell: int):
+		var to := room.square(cell)
+		var best := 0
+		for i in [0, 2, 4, 6]:
+			if Vector2(ring[i][0] - to.x, ring[i][1] - to.z).length() < Vector2(ring[best][0] - to.x, ring[best][1] - to.z).length():
+				best = i
+		while here[0] != best:
+			here[0] = posmod(here[0] + (1 if posmod(best - here[0], 8) <= 4 else -1), 8)
+			await _walk_local(60, [ring[here[0]]])
+		await use(room.to_global(to + Vector3.DOWN * 0.005), "Delete this tile")
+		check(await _until(func(): return not room.busy, 10.0), "he has stepped")
+	var first: Array = room.puzzle.stages[0].answer
+	await tap_tile.call(int(first[0][1]) * 5 + int(first[0][0]))
+	check(room.puzzle.history.size() == 1 and not room.get_node("Tile%d" % (int(first[0][1]) * 5 + int(first[0][0]))).visible, "the tile drops away")
+	await use(room.get_node("UndoFar" if here[0] in [2, 3, 4] else "Undo").global_position, "Undo")
+	await _frames(3)
+	check(room.puzzle.history.is_empty(), "undo")
+	for s in 3:
+		for spot in room.puzzle.stages[s].answer:
+			await tap_tile.call(int(spot[1]) * room.puzzle.size + int(spot[0]))
+		check(GameState.has_flag("trap_stage_%d" % (s + 1)), "board %d: he is trapped" % (s + 1))
+	var button: Node3D = room.get_node("UseMine")
+	check(await _until(func(): return room.get_node("Login").visible and not room.signing, 8.0), "the box asks for his password")
+	await _frames(5)
+	await use(button.global_position, "Use my password")
+	check(await _until(func(): return GameState.ui_open, 20.0), "the password is typed and the file opens")
+	check(room.get_node("Login/Typed").text == "MARA7" and "evidence_administrator" in Journal.found, "MARA7, and the file is kept")
+	check(not GameState.has_flag("admin_signed"), "the door waits for the file to be closed")
+	game.document_view.close()
+	check(await _until(func(): return GameState.has_flag("admin_signed"), 25.0), "both speak, then the door opens")
+	await _frames(100)
+	await _walk_local(60, [[10.85, -10.3], [12.7, -10.3]])
+	await _frames(10)
+	check(GameState.has_flag("world3_complete") and GameState.has_flag("door_061_open") and ended[0], "out through the door: World 3 is finished")
+	check(player.reach > 0.0 and SaveManager.load_game() and Worlds.card_pending() == 3, "saved: loading comes back to the card")
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	await _frames(3)
+	var said: Array = card.find_children("*", "Label", true, false).map(func(l): return l.text)
+	check("World 3 is complete." in said and "World 4 is coming." in said and "40 doors left." in said, "the card says World 4 is coming")
+	check(card.find_child("GoOn", true, false) == null and card.find_child("BackToMenu", true, false) is Button, "and the only way is the menu")
+	card.queue_free()
+	await _after_door(60, "admin_signed")

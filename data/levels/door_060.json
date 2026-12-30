@@ -1,0 +1,9 @@
+{"id": 60, "title": "The Administrator", "world": 3, "difficulty": "Hard", "complete": "flag:door_061_open",
+ "objectives": [
+  {"text": "Open Door 060", "done": "flag:door_060_entered", "hint": "The last cell door on the fourth ring, with its lamp lit. Tap it."},
+  {"text": "Stop the Administrator (1 of 3)", "done": "flag:trap_stage_1", "hint": "Walk round the board and tap a tile to delete it. Then he takes one step toward a way out: the arrow shows where. Leave him no path to any door."},
+  {"text": "Stop the Administrator (2 of 3)", "done": "flag:trap_stage_2", "hint": "Block the far end of his path, not the tile right in front of him. UNDO takes back one turn, and AGAIN starts the board over."},
+  {"text": "Stop the Administrator (3 of 3)", "done": "flag:trap_stage_3", "hint": "Close the ways out one at a time, starting with the nearest. A tile beside a door shuts that door's side. Any trap wins, however many tiles it takes."},
+  {"text": "Sign in", "done": "flag:admin_signed", "hint": "Tap USE MY PASSWORD on the box above the board."},
+  {"text": "Walk to the open door", "done": "flag:door_061_open", "hint": "The door in the far wall, to the left of the window, has opened. Walk into it."}
+ ]}

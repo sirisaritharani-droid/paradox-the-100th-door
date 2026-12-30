@@ -419,6 +419,14 @@ d=12.;t=T(d);bed=bp(nz(d),60,210)*.11+.012*tone(98,d)*(.6+.4*np.sin(2*np.pi*t/6)
 save('ambient/bed_block',loop(bed,1.5),.2,0)
 # Door 059: a very quiet hum in an emptied store
 d=12.;t=T(d);save('ambient/bed_file',loop(bp(nz(d),40,120)*.05+.014*tone(65.4,d)*(.7+.3*np.sin(2*np.pi*t/12)),1.5),.12,0)
+# Door 060: a tile falling away, his soft step, a lock letting go, one key, a long low power-down
+save('sfx/tile_drop',mixat(.9,(0,bp(nz(.03),600,4000)*env(.03,.001,130)*.7),(.01,np.sin(2*np.pi*np.cumsum(300-190*T(.5)/.5)/SR)*env(.5,.01,7)*.5),(.55,tone(72,.3,15)*.5)),.45)
+save('sfx/soft_step',mixat(.2,(0,tone(130,.12,40)*.7),(0,bp(nz(.05),200,900)*env(.05,.004,70)*.6)),.4)
+save('sfx/lock_release',mixat(.5,(0,bp(nz(.02),1200,6000)*env(.02,.001,180)),(.09,tone(180,.25,18)*.7),(.09,tone(540,.3,14)*.25)),.45)
+save('sfx/key_type',mixat(.09,(0,bp(nz(.018),1500,7000)*env(.018,.001,220)),(0,tone(420,.06,90)*.4)),.4)
+d=3.0;t=T(d);save('sfx/power_down',np.sin(2*np.pi*np.cumsum(150*np.exp(-t*.75)+28)/SR)*np.minimum(t*8,1)*np.exp(-t*.9)+bp(nz(d),60,300)*np.exp(-t*1.4)*.2,.4)
+d=12.;t=T(d);bed=bp(nz(d),300,900)*.11+.012*tone(220,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_admin',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
@@ -435,6 +443,8 @@ if todo:
             a=verb(e,.55)
         elif l['speaker']=='E.V.A.':
             a=bp(a,180,6500); dl=int(.011*SR); b=a.copy(); b[dl:]+=.45*a[:-dl]; a=verb(b,.14)
+        elif l['speaker']=='Administrator':      # Door 060: close, level and a little hollow
+            a=bp(a,110,4200); dl=int(.006*SR); b=a.copy(); b[dl:]+=.6*a[:-dl]; a=verb(b,.1)
         else:
             a=bp(a,260,3000); a=np.tanh(a*5)/3; n=len(a); w=np.arange(n)+26*np.sin(np.arange(n)/SR*4.4)+9*np.sin(np.arange(n)/SR*19); a=np.interp(w,np.arange(n),a); a+=bp(nz(n/SR+.01)[:n],900,6000)*.012
         save('voice/'+id,a,.8)
