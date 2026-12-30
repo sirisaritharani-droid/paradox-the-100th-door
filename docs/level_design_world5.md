@@ -12,7 +12,7 @@ The player has had every other truth. He is Voss (World 1), Mara went through th
 
 - **Planted.** Things that belong to somebody who is being forgotten: a place with no cup, a photograph going blank, a drawing with a space where a person was.
 - **Paid off.** Door 094 shows the price. Door 100 asks for it.
-- **Nobody says the price as a speech.** It is shown in Door 094, seen again at Door 100, and Mara needs one line.
+- **Nobody says the price aloud.** It is shown in Door 094 and seen again at Door 100, in a drawing.
 
 ## The shape of the world
 
@@ -41,10 +41,11 @@ Only the room the player is in is shown and lit: at most two real lights, no sun
 
 ## Rules for this batch
 
-- Puzzles are simple, 2 to 5 minutes. 096 to 099 may take 4 to 6.
+- Puzzles are simple, 2 to 5 minutes. 096, 098 and 099 may take 4 to 6.
+- **082, 084, 089 and 097 are gentle:** small boards, a few moves, 1 to 2 minutes.
 - No puzzle repeats one from Worlds 1 to 4. No reading, decoding or number codes.
 - Every note is three short lines at most and clear on the first read.
-- Every puzzle has **Undo** and **Start again**, cannot be lost, and has a journal hint.
+- Every puzzle has **Undo** and **Again**, cannot be lost, and has a journal hint.
 - Touch: taps only, big targets, no dragging, no timing, no walking to an exact spot.
 - Scary rooms never fail or hurt. `calm_scares` softens them. No strobing.
 - Yellow is Mara's and nothing else's.
@@ -56,14 +57,14 @@ Only the room the player is in is shown and lit: at most two real lights, no sun
 | Door | Title | Kind | Memory (Mara) | Puzzle | Time |
 |---|---|---|---|---|---|
 | 081 | Goodnight, Doors | Story | She said goodnight to every door | None: touch each handle | 2 min |
-| 082 | Cat's Cradle | Puzzle | String between her fingers, and his | Untangle: swap pins until no threads cross | 3 min |
+| 082 | Cat's Cradle | Puzzle | String between her fingers, and his | Untangle: swap pins until no threads cross (gentle) | 1-2 min |
 | 083 | One Thing Less | **Scary** | "Close your eyes. What did I take?" | None: the room loses things | 2-3 min |
-| 084 | Hopscotch | Puzzle | Chalk squares on the path | Each square says how far you must jump | 3 min |
+| 084 | Hopscotch | Puzzle | Chalk squares on the path | Each square says how far you must jump (gentle) | 1-2 min |
 | 085 | Marble Jars | Puzzle | One colour to a jar, or no tea | Sort marbles between jars | 3-4 min |
 | 086 | The Tin | Story | Her tin of important things | None: put four things in | 2 min |
 | 087 | Snowflakes | Puzzle | Folded paper and round scissors | Choose the snips that make the snowflake | 3-4 min |
 | 088 | Who Is That | **Scary** | The day he came home with a beard and she hid | None: walk past the photographs | 2 min |
-| 089 | Bath Islands | Puzzle | Flannels joined so the duck could walk | Join islands with the right number of bridges | 4 min |
+| 089 | Bath Islands | Puzzle | Flannels joined so the duck could walk | Join islands with the right number of bridges (gentle) | 1-2 min |
 | 090 | Tea for Three | Story | A cup for him, one for her, one for the rabbit | None: lay the table | 2 min |
 | 091 | The Kite | Puzzle | The windy day on the hill | Steer a kite while the wind pushes it | 3-4 min |
 | 092 | Eleven Chairs | **Scary** | She counted the chairs to check he had not gone | None: walk the row | 2-3 min |
@@ -71,12 +72,12 @@ Only the room the player is in is shown and lit: at most two real lights, no sun
 | 094 | Rubbed Out | Story | She rubbed him out, cried, and drew him back | None: move the paper figures | 2-3 min |
 | 095 | The Last Time | **Scary** | "Don't say no again" | None: walk past your own voice | 3 min |
 | 096 | Two Baskets | Puzzle, harder | The basket on a rope from the tree house | Raise and lower toys with two baskets | 4-5 min |
-| 097 | Windows at Night | Puzzle, harder | Counting lit windows on the drive home | Slide rows and columns round to match | 4-5 min |
+| 097 | Windows at Night | Puzzle, gentle | Counting lit windows on the drive home | Slide rows and columns round to match | 1-2 min |
 | 098 | Up and Down | Puzzle, harder | The pedal bin she made into a drawbridge | Pedals raise some walls and lower others | 4-6 min |
 | 099 | Do What I Did | Puzzle, hardest | "You go first. Then I'll be you." | Your earlier self walks your steps again | 5-6 min |
 | 100 | The 100th Door | The end | All of them | None: choose | 3-5 min |
 
-Eleven puzzles, five story rooms, four scary rooms. About an hour.
+Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 
 ## Door by door
 
@@ -92,7 +93,7 @@ Eleven puzzles, five story rooms, four scary rooms. About an hour.
 ### 082 Cat's Cradle (puzzle)
 
 **Room:** ruin stone and a kitchen chair; glowing threads stretched between pins on a big frame.
-**Puzzle:** tap two pins to swap their places. Solved when no two threads cross. Crossing threads show red-white, free ones pale teal. Three small frames: 5, 6, then 8 pins.
+**Puzzle (gentle):** tap two pins to swap their places. Solved when no two threads cross. Crossing threads show red-white, free ones pale teal. Two small frames: 5 pins (one swap) and 6 pins (two swaps). **Undo** and **Again**.
 **Note:** "Swap the pins. No threads may cross."
 **E.V.A.:** "You were better at this with her hands doing half."
 **Sounds:** thread hum, pin click, a soft chord when a frame is free.
@@ -109,7 +110,7 @@ Eleven puzzles, five story rooms, four scary rooms. About an hour.
 ### 084 Hopscotch (puzzle)
 
 **Room:** a chalk court on cracked concrete under a "then" sky.
-**Puzzle:** a 5 by 5 court. Each square has one to four big dots: from there you jump exactly that far, up, down or sideways. Tap a lit square to jump. Get from the start to the square marked with a house. Dead ends exist; Undo takes you back.
+**Puzzle (gentle):** a 4 by 4 court. Each square has one or two big dots: from there you jump exactly that far, up, down or sideways. Tap a lit square to jump. Get to the square marked with a house: four jumps. **Undo** and **Again**.
 **Note:** "Jump as far as the dots say."
 **Sounds:** chalk scuff, landing, a small cheer at home.
 
@@ -147,7 +148,7 @@ Eleven puzzles, five story rooms, four scary rooms. About an hour.
 ### 089 Bath Islands (puzzle)
 
 **Room:** a flooded ruin court with tiles like a bathroom.
-**Puzzle:** seven islands, each with one to four big dots. Tap two islands in a line to lay a bridge; tap again for a second; a third tap takes them up. Each island needs as many bridges as dots, none may cross, and all must join. An island turns calm teal when it is right.
+**Puzzle (gentle):** two small boards, 4 islands then 5, each with one or two big dots, five bridges at most. Tap two islands in a line to lay a bridge; tap again for a second; a third tap takes them up. Each island needs as many bridges as dots, none may cross, and all must join. An island turns calm teal when it is right. **Undo** and **Again**.
 **Note:** "Every dot needs a bridge."
 **Sounds:** a plank on water, a duck.
 
@@ -219,10 +220,10 @@ Eleven puzzles, five story rooms, four scary rooms. About an hour.
 **Note:** "Heavy goes down. Only by one."
 Weights are shown as that many big dots. The journal hint walks through the pulls.
 
-### 097 Windows at Night (puzzle, harder)
+### 097 Windows at Night (puzzle, gentle)
 
-**Room:** a dark car-window view of the facility, a 4 by 4 wall of windows.
-**Puzzle:** some windows are lit. Tap an arrow to slide a whole row or column round by one. Match the small picture of home. Three pictures, the last needing about six slides.
+**Room:** a dark car-window view of the facility, a 3 by 3 wall of windows.
+**Puzzle (gentle):** a 3 by 3 wall of windows, some lit. Tap an arrow to slide a whole row or column round by one. Match the small picture of home. Two pictures: two slides, then three. **Undo** and **Again**.
 **Note:** "Slide the lights until it looks like home."
 **Clue (evidence):** in the last window: "That one is us. We are still up."
 
@@ -256,7 +257,9 @@ Five small lamps sit by the frame, one for each world. A lamp is lit if all that
 
 The player taps the handle. The door opens a hand's width. Yellow light. Mara's voice, grown:
 
-> "If I come out, someone has to stay. They get forgotten. You know that. You've always stopped here."
+> "You always stop here."
+
+On the floor lies her drawing from Door 094, one figure in the doorway rubbed out. Nobody says what it means.
 
 E.V.A.: "I was built to stop you here. I will not. This one is yours."
 
@@ -287,9 +290,9 @@ This is a picture of a reset, not a real one. **The save is not reset** and no p
 
 ### C. Truth
 
-1. He opens the door all the way. Mara stands there, twenty-four, in the yellow coat. She holds the rabbit by one ear.
+1. He opens the door all the way. Far back in the dark behind it stands Door 001. In front of it is Mara, twenty-four, in the yellow coat. She holds the rabbit by one ear.
 2. She steps out past him. At the way out she looks back at him politely, as at someone she does not know, and goes. **Mara leaves.**
-3. He goes through. The door closes behind him. It is dark. There is one thing in the dark: **Door 001, seen from the other side** from the one he woke on.
+3. **He stays.** He goes through, and Door 100 closes behind him. There is one thing left in the dark: **Door 001, seen from the other side** from the one he woke on.
 4. Behind it, someone wakes up in the dark: a breath, the cot creaking, a small confused sound.
 5. One prompt: **Knock.** Each tap is one knock. They are the three knocks of the game's first minute, the same recording (`knock`), split into its three hits.
 6. After the third knock there is no word, no music, no line from E.V.A. Black. Four seconds of silence. Then the card.
@@ -298,7 +301,7 @@ The third knock is the last sound of the story. Nothing is added to explain it.
 
 ### D. Unknown
 
-Mara puts her hand on the handle inside. He puts his on the handle on the frame. "On three," she says, and counts. (She counts, she does not knock.) The door shuts from both sides, and a door closed from both sides has nobody inside it. The frame goes quiet and its light dies. When the room's own light comes up she is standing beside him. He looks at her and knows her. She says, "Hi, Dad." E.V.A.: "I do not have a next instruction." Fade.
+Mara refuses the trade: nobody takes anybody's place. She puts her hand on the handle inside. He puts his on the handle on the frame. "Together, Dad," she says, and the door shuts from both sides. The frame goes quiet and its light dies. He still knows her name. E.V.A.: "The machine is closed. I do not know the rest." Fade. What happens to the two of them is not shown.
 
 ## The final card
 
