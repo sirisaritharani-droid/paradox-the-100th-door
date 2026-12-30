@@ -5,6 +5,8 @@ extends Node
 var flags: Dictionary = {}
 var play_time := 0.0
 var world_starts: Dictionary = {}   ## world number (as text) -> play_time when the player went on to it
+var endings: Array = []      ## names of the endings this player has seen: kept through replays
+var last_ending := ""
 var ui_open := false          ## a menu, document or terminal has the keyboard
 var cutscene := false
 var player_transform: Array = []   ## [x, y, z, yaw] from a save, empty for a new game
@@ -17,6 +19,8 @@ func reset() -> void:
 	flags.clear()
 	play_time = 0.0
 	world_starts = {}
+	endings = []
+	last_ending = ""
 	ui_open = false
 	cutscene = false
 	player_transform = []

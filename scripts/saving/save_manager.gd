@@ -1,7 +1,7 @@
 extends Node
 ## Writes one JSON file per player (see profiles.gd). Bump VERSION and extend _upgrade() when the format changes.
 
-const VERSION := 2
+const VERSION := 3
 var root := "user://"     ## the folder saves live in: the tests and the picture tool use their own
 var player := 0           ## whose game this is (Profiles). 0: nobody, and the numbered slot is used
 var slot := 0
@@ -25,6 +25,8 @@ func save_game(player: Node3D = null) -> bool:
 		"clues": Journal.found,
 		"play_time": GameState.play_time,
 		"world_starts": GameState.world_starts,
+		"endings": GameState.endings,
+		"last_ending": GameState.last_ending,
 		"player": GameState.player_transform,
 	}
 	# Write to a second file first, so a crash part-way cannot destroy the old save.
@@ -47,6 +49,8 @@ func load_game() -> bool:
 	Journal.found = data["clues"].filter(func(c): return Journal.catalog.has(c))
 	GameState.play_time = data.play_time
 	GameState.world_starts = data.world_starts.duplicate()
+	GameState.endings = data.endings.duplicate()
+	GameState.last_ending = data.last_ending
 	GameState.player_transform = data.player
 	return true
 
@@ -73,5 +77,9 @@ func _upgrade(data: Dictionary) -> Dictionary:
 		return {}
 	if not data.get("world_starts") is Dictionary:      # version 1: nobody had noted when a world was begun
 		data["world_starts"] = {}
+	if not data.get("endings") is Array:      # versions 1 and 2: there were no endings to reach yet
+		data["endings"] = []
+	if not data.get("last_ending") is String:
+		data["last_ending"] = ""
 	data["version"] = VERSION
 	return data

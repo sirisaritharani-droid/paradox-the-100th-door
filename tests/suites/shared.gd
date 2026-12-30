@@ -36,6 +36,18 @@ func _test_save() -> void:
 	check(not SaveManager.load_game(), "a damaged save is refused, not a crash")
 	DirAccess.remove_absolute(SaveManager.path())
 	SaveManager.new_game()
+	# endings seen are saved, and an older save has none
+	GameState.endings = ["a", "b"]
+	GameState.last_ending = "b"
+	check(SaveManager.save_game(), "a save with endings is written")
+	SaveManager.new_game()
+	check(GameState.endings.is_empty() and SaveManager.load_game() and GameState.endings == ["a", "b"] and GameState.last_ending == "b", "and they come back")
+	var old := FileAccess.open(SaveManager.path(), FileAccess.WRITE)
+	old.store_string(JSON.stringify({"version": 2, "flags": ["intro"], "items": [], "clues": [], "play_time": 5.0, "world_starts": {}, "player": []}))
+	old.close()
+	check(SaveManager.load_game() and GameState.endings.is_empty() and GameState.last_ending == "" and GameState.has_flag("intro"), "a version 2 save still loads")
+	DirAccess.remove_absolute(SaveManager.path())
+	SaveManager.new_game()
 
 func _test_keys() -> void:
 	await _start()

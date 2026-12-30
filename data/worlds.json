@@ -54,6 +54,21 @@
     0.0
    ],
    "missing_hint": "Something is still hidden behind the doors. Look in both times."
+  },
+  "5": {
+   "title": "The Final Reality",
+   "scene": "res://scenes/worlds/world_05_final/final.tscn",
+   "entry_flag": "world5_started",
+   "done_flag": "world5_complete",
+   "first_door": 81,
+   "last_door": 100,
+   "arrival": [
+    0.0,
+    0.02,
+    3.0,
+    0.0
+   ],
+   "missing_hint": "Something is still hidden along the last corridor."
   }
  }
 }

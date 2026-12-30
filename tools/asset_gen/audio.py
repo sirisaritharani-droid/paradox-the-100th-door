@@ -510,6 +510,10 @@ save('sfx/keeper_back',mixat(1.0,*[(i*.07,(bp(nz(.02),1200,4000)*env(.02,.001,22
 save('sfx/keeper_hour',verb(mixat(4.0,(0,tone(262,3.5,1.1)*.4),(0,tone(523,3.0,1.6)*.2),(1.4,tone(262,2.6,1.3)*.35)),.5),.55)
 d=12.;t=T(d);bed=bp(nz(d),40,110)*.11+.012*tone(49.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*1.0,bp(nz(.015),900,3200)*env(.015,.001,260)*.3) for i in range(12)],*[(i*1.0+.5,bp(nz(.015),500,1800)*env(.015,.001,260)*.2) for i in range(12)])
 save('ambient/bed_keeper',loop(bed,1.5),.2,0)
+# World 5: the last corridor. The lab's hum again, with water somewhere and one slow clock
+d=12.;t=T(d);hum=sum(tone(55*h,d)/h**1.7 for h in(1,2,3))*.17*(.82+.18*np.sin(2*np.pi*t/6))+bp(nz(d),120,500)*.05
+hum+=mixat(d,*[(i*2.0,bp(nz(.015),1800,4500)*env(.015,.001,260)*.14) for i in range(6)],*[(x,tone(f,.5,11)*.05) for x,f in((1.3,1318),(5.7,988),(8.9,1175))])
+save('ambient/final_hum',loop(hum,.2),.26,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

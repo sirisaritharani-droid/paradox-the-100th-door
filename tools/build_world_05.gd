@@ -1,0 +1,114 @@
+extends FinalKit
+## Builds scenes/worlds/world_05_final/final.tscn.
+## Run:  timeout 120 godot --headless res://tools/build_world_05.tscn
+## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
+## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
+
+const BUILT := []          ## the doors that open: each has a room behind it
+const FIRST := 81
+const LAST := 99
+
+func _ready() -> void:
+	make_time_materials()
+	make_final_materials()
+	_world()
+	get_tree().quit()
+
+func _environment(at: Node) -> void:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.008, 0.012, 0.015)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.66, 0.76, 0.76)
+	e.ambient_light_energy = 1.2
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_exposure = 1.15
+	e.ssao_enabled = true
+	e.ssao_radius = 0.8
+	e.glow_enabled = true
+	e.glow_intensity = 0.45
+	e.glow_hdr_threshold = 1.1
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.05
+	var w := WorldEnvironment.new()
+	w.environment = e
+	put(at, w, "WorldEnvironment")
+
+func _world() -> void:
+	root = Node3D.new()
+	root.name = "Final"
+	root.set_script(load("res://scripts/worlds/world_05.gd"))
+	_environment(root)
+	_hall(group(root, "Hall"))
+	var arrival: Array = Worlds.info(5).arrival
+	var spawn := Marker3D.new()
+	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
+	DirAccess.make_dir_recursive_absolute("res://scenes/worlds/world_05_final")
+	finish("res://scenes/worlds/world_05_final/final.tscn")
+
+## The lab corridor again. The further along, the more of the other worlds has come through its walls.
+func _hall(h: Node3D) -> void:
+	var length := NEAR - FAR
+	var mid := (NEAR + FAR) * 0.5
+	block(h, "Floor", Vector3(HALL * 2 + 0.6, 0.2, length), Vector3(0, -0.1, mid), "final_floor")
+	box(h, "Line", Vector3(0.08, 0.012, length - 1.0), Vector3(0, 0.006, mid), "final_glow", 0.002)
+	box(h, "Roof", Vector3(HALL * 2 + 0.6, 0.2, length), Vector3(0, HALL_H + 0.1, mid), "time_dark", 0.01)
+	for end in [NEAR + 0.15, FAR - 0.15]:
+		block(h, "EndWall", Vector3(HALL * 2 + 0.6, HALL_H, WALL), Vector3(0, HALL_H * 0.5, end), "final_wall")
+	for s in [-1.0, 1.0]:
+		var x: float = s * (HALL + WALL * 0.5)
+		var from := NEAR
+		for n in range(FIRST, LAST + 1):
+			if side(n) != s:
+				continue
+			var near := z5(n) + DOOR_W * 0.5
+			_wall(h, x, from, near, _skin(n))
+			box(h, "Above", Vector3(WALL, HALL_H - DOOR_H, DOOR_W), Vector3(x, DOOR_H + (HALL_H - DOOR_H) * 0.5, z5(n)), "final_wall", 0.004)
+			solid(h, Vector3(WALL, HALL_H - DOOR_H, DOOR_W), Vector3(x, DOOR_H + (HALL_H - DOOR_H) * 0.5, z5(n)))
+			from = z5(n) - DOOR_W * 0.5
+		_wall(h, x, from, FAR, "time_wall_then")
+	for n in range(FIRST, LAST + 1):
+		var d := hall_door(h, n, n in BUILT)
+		d.position.z = z5(n)
+		_grown(h, n)
+	# Door 100, shut, on the far wall
+	var last := group(h, "Door100", Vector3(0, 0, FAR + 0.02))
+	for k in [-1.0, 1.0]:
+		box(last, "Post", Vector3(0.14, 2.7, 0.1), Vector3(k * 0.87, 1.35, 0), "time_steel", 0.02)
+	box(last, "Lintel", Vector3(1.88, 0.14, 0.1), Vector3(0, 2.67, 0), "time_steel", 0.02)
+	box(last, "Slab", Vector3(1.6, 2.6, 0.06), Vector3(0, 1.3, 0), "prison_dark", 0.02)
+	label(last, "100", Vector3(0, 1.9, 0.05), Vector3.ZERO, 0.42, Color(0.86, 0.92, 0.95, 0.8), "barlow-condensed-latin-600-normal", false)
+	var z := 2.0
+	while z > FAR + 2.0:
+		box(h, "Strip", Vector3(1.2, 0.03, 0.14), Vector3(0, HALL_H - 0.02, z), "time_moon", 0.01)
+		z -= 6.0
+	for k in 4:
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.74, 0.88, 0.90)
+		light.light_energy = 0.8
+		light.omni_range = 16.0
+		put(h, light, "Light", Vector3(0, 3.0, -12.0 - 30.0 * k))
+
+func _wall(h: Node3D, x: float, from: float, to: float, material: String) -> void:
+	if from - to > 0.05:
+		block(h, "Wall", Vector3(WALL, HALL_H, from - to), Vector3(x, HALL_H * 0.5, (from + to) * 0.5), material)
+		box(h, "Skirting", Vector3(WALL + 0.03, 0.14, from - to), Vector3(x, 0.07, (from + to) * 0.5), "prison_dark", 0.004)
+
+## What the wall before door n is made of: the clean lab at first, then ruin stone, cell steel and the old house.
+func _skin(n: int) -> String:
+	if n < 85:
+		return "final_wall"
+	return ["final_wall", "ruin_slate", "prison_wall", "time_wall_then"][(n * 3) % 4]
+
+## Small things that have come through: fallen ruin stone, a dark cell screen, a stopped clock.
+func _grown(h: Node3D, n: int) -> void:
+	var x := -side(n) * (HALL - 0.14)
+	var z := z5(n)
+	match n % 3:
+		0:
+			for i in 3:
+				box(h, "Stone", Vector3(0.24, 0.18 + 0.1 * i, 0.34), Vector3(x, (0.18 + 0.1 * i) * 0.5, z - 0.4 + 0.4 * i), "ruin_slate", 0.05, Vector3(0, i * 25, 0))
+		1:
+			box(h, "Screen", Vector3(0.06, 0.7, 1.1), Vector3(x + side(n) * 0.1, 2.1, z), "prison_screen", 0.02)
+		2:
+			stopped_clock(h, Vector3(x + side(n) * 0.11, 2.1, z), 90.0 * side(n), (n * 5) % 12 + 0.3, (n * 17) % 60)

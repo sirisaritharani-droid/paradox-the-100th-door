@@ -39,6 +39,8 @@ Only the room the player is in is shown and lit: at most two real lights, no sun
 - **Doors screen.** A fifth tab, 081-100. An entry in `data/replay.json` for every door.
 - **Replaying Door 100.** It starts in front of the door with `door_100_open` set and nothing chosen. It does not use the automatic "finished, going back" of other replays: the ending plays out, then the real progress is put back, then the final card shows.
 
+**As built:** the doors stand left and right in turn, 6 m apart, as in World 4, so that rooms never overlap.
+
 ## Rules for this batch
 
 - Puzzles are simple, 2 to 5 minutes. 096, 098 and 099 may take 4 to 6.

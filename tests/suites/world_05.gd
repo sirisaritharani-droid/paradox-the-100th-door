@@ -1,0 +1,181 @@
+extends TestBase
+## World 5: the last corridor, arriving in it and saving there. As doors are built, each gets a playthrough function here
+## and `only=N` runs that door from the flags that lead to it.
+
+func _init() -> void:
+	suite_name = "world_05"
+	run_limit = 900.0   # seconds; grows with each door
+
+func run(only: int) -> void:
+	begin()
+	var doors := {}
+	if only > 0:
+		if not doors.has(only):
+			printerr("Door %d is not built yet" % only)
+			_failed += 1
+			finish()
+			return
+		await doors[only].call()
+		finish()
+		return
+	await _test_scene()
+	await _test_arrival()
+	for n in doors:
+		await doors[n].call()
+	finish()
+
+## The real game as it stands on reaching door n of World 5: Worlds 1 to 4 done, gone on, and every World 5 door before n done.
+## Door 081 starts at the arrival spot, the others where a replay of them would.
+func _progress_w5(n := 81) -> void:
+	_progress_after_world4()
+	GameState.flags["world5_started"] = true
+	if n > 81:
+		GameState.flags["world5_arrived"] = true
+	for level in LevelManager.levels:
+		if level.id < 81 or level.id >= n:
+			continue
+		for o in level.objectives:
+			for part in o.done.split(","):
+				if part.begins_with("flag:"):
+					GameState.flags[part.trim_prefix("flag:")] = true
+		GameState.flags[level.complete.trim_prefix("flag:")] = true
+	var arrival: Array = Worlds.info(5).arrival
+	GameState.player_transform = arrival.duplicate() if n == 81 else Replay.start_transform(n)
+
+## A point in the room behind door n (x along the hall, -z into the room), as a world position.
+func _at(n: int, x: float, z: float, y := 0.0) -> Vector3:
+	return _room(n).to_global(Vector3(x, y, z))
+
+func _room(n: int) -> Node3D:
+	return game.world.get_node("Room%03d" % n)
+
+func _walk_local(n: int, points: Array) -> void:
+	await walk(points.map(func(p):
+		var w := _at(n, p[0], p[1])
+		return [w.x, w.z]))
+
+## Looks at something in the room, checks what it says, and uses it.
+func _tap(n: int, node: String, prompt: String, lift := 0.0) -> void:
+	await use((_room(n).find_child(node, true, false) as Node3D).global_position + Vector3.UP * lift, prompt)
+	await _frames(3)
+
+func _level_checks(n: int) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(int(level.id) == n and level.objectives.size() >= 3, "door %d has its objectives" % n)
+	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
+	check(Replay.info(n).get("world", 1) == 5 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
+	check(ResourceLoader.exists("res://assets/audio/voice/eva_%03d.ogg" % n), "door %d has its E.V.A. recording" % n)
+
+## Starts at door n, opens it and steps in.
+func _go_in(n: int) -> void:
+	_level_checks(n)
+	_progress_w5(n)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == n, "the current door is %d" % n)
+	await _walk_local(n, [[0.0, 1.5]])
+	await use(_at(n, 0.0, 0.2, 1.5), "Open Door %03d" % n)
+	await _frames(110)
+	check(GameState.has_flag("door_%03d_entered" % n), "the door slides down")
+	await _walk_local(n, [[0.0, 0.6], [0.0, -1.2]])
+	await _frames(5)
+	check(_room(n).visible, "and the room is there")
+
+## Back out to the hall, which is what finishes the door.
+func _go_out(n: int) -> void:
+	await _walk_local(n, [[0.0, -1.2], [0.0, 1.4]])
+	await _frames(5)
+	check(GameState.has_flag("door_%03d_open" % (n + 1)), "back in the hall, the next door opens")
+	var lamp: MeshInstance3D = game.world.find_child("Door%03d" % (n + 1), true, false).get_node("DoorLamp")
+	check(lamp.material_override.resource_path.ends_with("time_lamp_on.tres"), "and its lamp lights")
+
+## After door n is done: it was saved, and a replay of it starts fresh and can be left without harm.
+func _after_door(n: int, solved_flag: String) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(GameState.check(level.complete), "door %d is complete" % n)
+	Narrative.clear()
+	game.free()
+	var real := GameState.flags.duplicate()
+	SaveManager.new_game()
+	check(SaveManager.load_game() and GameState.has_flag(solved_flag) and GameState.check(level.complete), "door %d is saved" % n)
+	Replay.start(n, null, false)
+	check(Replay.active and not GameState.has_flag(solved_flag) and not GameState.check(level.complete) and Worlds.current() == 5, "a replay of door %d starts fresh in World 5" % n)
+	await _start()
+	await _frames(10)
+	check(game.world.name == "Final" and LevelManager.current_level().get("id") == n, "and loads the corridor at door %d" % n)
+	check(LevelManager.current_objective().text == level.objectives[0].text, "with the first objective")
+	Narrative.clear()
+	game.free()
+	Replay.leave(false)
+	check(GameState.flags.keys() == real.keys(), "leaving the replay puts everything back")
+	Replay.headless = false
+	Replay.finish_delay = 6.0
+
+func _test_scene() -> void:
+	_progress_w5()
+	GameState.flags["world5_arrived"] = true
+	await _start()
+	var world: Node3D = game.world
+	var arrival: Array = Worlds.info(5).arrival
+	check(Worlds.current() == 5 and world.name == "Final", "World 5 loads from its flags")
+	check(player.global_position.distance_to(Vector3(arrival[0], arrival[1], arrival[2])) < 0.3, "the player is at the arrival spot")
+	for n in range(81, 100):
+		var door: Node = world.find_child("Door%03d" % n, true, false)
+		check(door != null and door.has_node("DoorLamp") and int(door.get_node("DoorLamp").get_meta("number")) == n, "door %d has its lamp" % n)
+	check(world.find_child("Door100", true, false) != null, "Door 100 stands at the far end")
+	var lamp := func(n: int) -> String: return world.find_child("Door%03d" % n, true, false).get_node("DoorLamp").material_override.resource_path
+	check(lamp.call(81).ends_with("time_lamp_on.tres") and lamp.call(82).ends_with("time_lamp_off.tres"), "only the first door's lamp is lit")
+	var hall: Node = world.get_node("Hall")
+	check(hall.find_children("*", "OmniLight3D", true, false).size() <= 4, "the corridor has at most four real lights")
+	check(hall.find_children("*", "", true, false).size() < 1500, "the corridor stays under the node budget")
+	check(world.find_children("*", "DirectionalLight3D", true, false).is_empty(), "no sun or moon in here")
+	check(world.find_children("*", "", true, false).size() < 12000, "the world stays under the node budget")
+	_check_yellow(world)
+	await walk([[0.0, -10.0]])
+	check(absf(player.global_position.y) < 0.15, "on the floor of the corridor")
+	for point in [Vector3(-9, 0, -10), Vector3(9, 0, -10), Vector3(0, 0, 40)]:
+		player.rotation.y = atan2(-(point.x - player.global_position.x), -(point.z - player.global_position.z))
+		Input.action_press("move_forward")
+		await _frames(200)
+		Input.action_release("move_forward")
+		check(absf(player.global_position.x) < 2.0 and player.global_position.z < 7.0 and absf(player.global_position.y) < 0.15, "the walls stop the player (%v)" % player.global_position)
+	Narrative.clear()
+	game.free()
+
+## Yellow is Mara's. Nothing may be yellow unless it is in the group mara_yellow.
+func _check_yellow(world: Node3D) -> void:
+	var yellow := 0
+	for m in world.find_children("*", "MeshInstance3D", true, false):
+		if m.is_in_group("mara_yellow"):
+			continue
+		var mats: Array = [m.material_override]
+		for i in m.get_surface_override_material_count():
+			mats.append(m.get_surface_override_material(i))
+		for mat in mats:
+			if mat is BaseMaterial3D and (_is_yellow(mat.albedo_color) or (mat.emission_enabled and _is_yellow(mat.emission))):
+				yellow += 1
+				printerr("  yellow: ", m.get_path())
+	check(yellow == 0, "nothing in World 5 is yellow")
+	check(world.find_children("*", "Label3D", true, false).all(func(l): return not _is_yellow(l.modulate)), "no label is yellow")
+
+func _test_arrival() -> void:
+	_progress_w5()
+	var said := []
+	var hear := func(speaker: String, text: String, _seconds: float): said.append([speaker, text])
+	EventBus.subtitle.connect(hear)
+	await _start()
+	check(GameState.has_flag("world5_arrived"), "arriving is noted")
+	check(await _until(func(): return said.any(func(s): return s[1] == Narrative.lines.eva_arrival5.text), 8.0), "E.V.A. speaks on arrival")
+	EventBus.subtitle.disconnect(hear)
+	var spot := Vector3(0.5, 0.02, -7.0)
+	player.global_position = spot
+	await _frames(5)
+	check(SaveManager.save_game(player), "saved in World 5")
+	Narrative.clear()
+	game.free()
+	SaveManager.new_game()
+	check(SaveManager.load_game() and Worlds.current() == 5 and Worlds.card_pending() == 0, "loading is in World 5, with no card due")
+	await _start()
+	check(game.world.name == "Final" and player.global_position.distance_to(spot) < 0.3, "back where the player stood")
+	Narrative.clear()
+	game.free()

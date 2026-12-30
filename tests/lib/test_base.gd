@@ -154,6 +154,21 @@ func _progress_after_world3() -> void:
 		GameState.flags[level.complete.trim_prefix("flag:")] = true
 	GameState.flags["world3_complete"] = true
 
+## The real game as it stands on arriving in World 5: every door of Worlds 1 to 4 done, and gone on.
+func _progress_after_world4() -> void:
+	_progress_after_world3()
+	for f in ["world4_started", "world4_arrived"]:
+		GameState.flags[f] = true
+	for level in LevelManager.levels:
+		if Worlds.of_door(int(level.id)) != 4:
+			continue
+		for o in level.objectives:
+			for part in o.done.split(","):
+				if part.begins_with("flag:"):
+					GameState.flags[part.trim_prefix("flag:")] = true
+		GameState.flags[level.complete.trim_prefix("flag:")] = true
+	GameState.flags["world4_complete"] = true
+
 func _start() -> void:
 	game = load("res://scenes/main/game_root.tscn").instantiate()
 	add_child(game)

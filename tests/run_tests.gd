@@ -6,9 +6,10 @@ extends Node
 ##   godot --headless res://tests/run_tests.tscn -- world=2 [only=27]     World 2 only
 ##   godot --headless res://tests/run_tests.tscn -- world=3               World 3 only
 ##   godot --headless res://tests/run_tests.tscn -- world=4 [only=63]     World 4 only
+##   godot --headless res://tests/run_tests.tscn -- world=5 [only=83]     World 5 only
 ##   godot --headless res://tests/run_tests.tscn -- shared                data lint, save format, menus and keys
 ##   godot --headless res://tests/run_tests.tscn -- bridge                the worlds meeting: replay, the end card, the Doors tabs
-## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, 61 to 80 World 4, and 99 is the replay test.
+## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, 61 to 80 World 4, 81 to 100 World 5, and 99 is the replay test.
 
 const SUITES := {
 	"shared": "res://tests/suites/shared.gd",
@@ -16,9 +17,10 @@ const SUITES := {
 	"world_02": "res://tests/suites/world_02.gd",
 	"world_03": "res://tests/suites/world_03.gd",
 	"world_04": "res://tests/suites/world_04.gd",
+	"world_05": "res://tests/suites/world_05.gd",
 	"bridge": "res://tests/suites/bridge.gd",
 }
-const ORDER := ["shared", "world_01", "world_02", "world_03", "world_04", "bridge"]
+const ORDER := ["shared", "world_01", "world_02", "world_03", "world_04", "world_05", "bridge"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -35,7 +37,7 @@ func _ready() -> void:
 			wanted.append("world_%02d" % int(a.get_slice("=", 1)))
 		elif SUITES.has(a):
 			wanted.append(a)
-	if only == 99:
+	if only == 99 and not "world_05" in wanted:
 		wanted = ["bridge"]
 	elif only > 0 and wanted.is_empty():
 		wanted = ["world_%02d" % (1 + (only - 1) / 20)]

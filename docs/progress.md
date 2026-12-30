@@ -42,6 +42,9 @@ all worlds and give a short summary without spoiling anything.
 - 080 The Timekeeper: test 117/117, including the ending and its card. Committed and pushed.
 - Full test of all worlds: 5740 passed, 0 failed (about 45 min).
 
+## World 5
+- Setup: scene, "Go on" from the World 4 card, save (version 3, keeps endings seen), replay, players, Doors tab, `world=5` test.
+
 ## Left
 Nothing from either task. World 5 (Doors 081-100) is planned in `level_design_world5.md`; nothing of it is built.
 

@@ -14,7 +14,10 @@ const DOOR_20 := DOOR_19 + ",door_019_entered,evening_sat,evening_seen,door_020_
 const W2 := "intro,world1_complete,door_021_open,world2_started,world2_arrived"
 const W3 := W2 + ",world2_complete,door_041_open,world3_started,world3_arrived"
 const W4 := W3 + ",world3_complete,door_061_open,world4_started,world4_arrived"
+const W5 := W4 + ",world4_complete,door_081_open,world5_started,world5_arrived"
 const VIEWS := {
+	"w5_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W5, "", false],
+	"w5_far": [Vector3(0.00, 0.00, -112.00), Vector3(0.00, 1.60, -122.00), W5, "", false],
 	"w4_061_now": [Vector3(-3.10, 0.00, -4.60), Vector3(-6.80, 0.90, -3.80), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set", "", false],
 	"w4_061_then": [Vector3(-7.70, 0.00, -4.20), Vector3(-9.50, 0.60, -4.20), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set,drawing_taken", "", false],
 	"w4_062_now": [Vector3(2.70, 0.00, -10.00), Vector3(7.80, 0.00, -10.00), W4 + ",door_061_open,door_062_open,door_062_entered,eva_062_said", "", false],
