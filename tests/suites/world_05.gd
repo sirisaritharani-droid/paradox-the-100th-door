@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -230,3 +230,28 @@ func _door_082() -> void:
 		await _tap(82, "Pin%d" % int(move[1]), "Swap with this pin"))
 	await _go_out(82)
 	await _after_door(82, "threads_free")
+
+func _door_083() -> void:
+	await _go_in(83)
+	var room: LosingRoom = _room(83)
+	await _walk_local(83, [[0.0, -2.0]])
+	# looked at, a thing stays
+	player.look_toward(_at(83, 1.8, -3.0, 0.3))
+	await _frames(200)
+	check(room.gone == 0 and room.get_node("Rabbit").visible, "what is looked at stays")
+	for i in 4:
+		var thing: Node3D = room.get_node(LosingRoom.THINGS[room.gone])
+		# face the other way from it
+		var here := room.player_at()
+		var away := here * 2.0 - thing.position
+		player.look_toward(_at(83, away.x, away.z, 1.6))
+		var before := room.gone
+		check(await _until(func(): return room.gone > before, 5.0), "%s goes when it is not watched" % LosingRoom.THINGS[before])
+	check(GameState.has_flag("room_emptied") and not room.get_node("Window").visible, "the room is empty")
+	await _walk_local(83, [[1.0, -2.6]])
+	await _tap(83, "Mark", "Read the label")
+	check("evidence_less" in Journal.found, "the label is noted")
+	game.document_view.close()
+	await _walk_local(83, [[0.0, -2.0]])
+	await _go_out(83)
+	await _after_door(83, "room_emptied")

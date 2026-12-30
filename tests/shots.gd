@@ -18,6 +18,7 @@ const W5 := W4 + ",world4_complete,door_081_open,world5_started,world5_arrived"
 const VIEWS := {
 	"w5_081": [Vector3(-3.90, 0.00, -4.00), Vector3(-8.30, 1.10, -4.00), W5 + ",door_081_entered,eva_081_said", "", false],
 	"w5_082": [Vector3(5.20, 0.00, -10.00), Vector3(8.30, 1.45, -10.00), W5 + ",door_082_open,door_082_entered,eva_082_said", "", false],
+	"w5_083": [Vector3(-3.50, 0.00, -16.00), Vector3(-8.30, 0.90, -16.20), W5 + ",door_082_open,door_083_open,door_083_entered,eva_083_said", "", false],
 	"w5_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W5, "", false],
 	"w5_far": [Vector3(0.00, 0.00, -112.00), Vector3(0.00, 1.60, -122.00), W5, "", false],
 	"w4_061_now": [Vector3(-3.10, 0.00, -4.60), Vector3(-6.80, 0.90, -3.80), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set", "", false],

@@ -72,5 +72,6 @@
   "evidence_wet_coat": {"title": "A wet coat", "kind": "note", "evidence": true, "world": 4, "text": "The coat is still wet.\n\nSomebody has just taken it off."},
   "evidence_age": {"title": "A page from a file", "kind": "document", "evidence": true, "world": 4, "text": "Mara Voss.\n\nAge at entry: 7.\nAge today: 24."},
   "evidence_goodnight": {"title": "Chalk on the last door", "kind": "note", "evidence": true, "world": 5, "text": "A tally in chalk, hundreds of little strokes.\n\nUnder it:\nGoodnight number 100.\nNot yet."},
+  "evidence_less": {"title": "A label on the floor", "kind": "note", "evidence": true, "world": 5, "text": "A luggage label, tied to nothing.\n\nThis is what it is like."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

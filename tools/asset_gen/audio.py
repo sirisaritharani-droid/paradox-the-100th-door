@@ -523,6 +523,10 @@ save('sfx/pin_click',mixat(.25,(0,bp(nz(.012),1200,5000)*env(.012,.001,260)),(.0
 save('sfx/board_done',mixat(1.3,(0,tone(440,1.0,4)*.4),(.12,tone(554,1.0,4)*.32),(.24,tone(659,1.0,4)*.28)),.45)
 d=12.;t=T(d);bed=bp(nz(d),60,240)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_threads',loop(bed,1.5),.2,0)
+# Door 083: something not being there any more
+save('sfx/thing_gone',mixat(1.2,(0,bp(nz(.5),200,900)*np.sin(np.pi*T(.5)/.5)**2*.3),(.3,tone(98,.8,5)*.4)),.3)
+d=12.;t=T(d);bed=bp(nz(d),45,160)*.11+.012*tone(61.7,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_less',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

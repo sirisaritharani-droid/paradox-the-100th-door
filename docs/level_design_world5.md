@@ -113,6 +113,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** where the rabbit stood, a label: "This is what it is like."
 **Sounds:** the room's hum thinning, one layer at a time.
 
+**As built:** four things go in turn while unwatched; the label lies where the rabbit was. No sound but a soft one, so `calm_scares` changes nothing.
+
 ### 084 Hopscotch (puzzle)
 
 **Room:** a chalk court on cracked concrete under a "then" sky.

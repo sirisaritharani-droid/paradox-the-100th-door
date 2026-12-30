@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -42,6 +42,7 @@ func _world() -> void:
 	_hall(group(root, "Hall"))
 	_room_081()
 	_room_082()
+	_room_083()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -170,3 +171,37 @@ func _room_082() -> void:
 func posts(r: Node3D, z: float) -> void:
 	word_post(r, "Undo", "undo", "UNDO", Vector3(-1.6, 0, z))
 	word_post(r, "Again", "again", "AGAIN", Vector3(1.6, 0, z))
+
+## Door 083: the bedroom, complete, for as long as it is looked at.
+func _room_083() -> void:
+	var r: Node3D = final_room(root, 83, LosingRoom.new(), 7.0, 8.0, "bed_less", "time_wall_then", "time_floor_then")
+	var rabbit := group(r, "Rabbit", Vector3(1.8, 0, -3.0))
+	box(rabbit, "Body", Vector3(0.22, 0.22, 0.26), Vector3(0, 0.12, 0), "time_white", 0.09)
+	box(rabbit, "Skull", Vector3(0.16, 0.15, 0.15), Vector3(0, 0.3, 0.07), "time_white", 0.065)
+	for x in [-0.045, 0.045]:
+		box(rabbit, "Ear", Vector3(0.042, 0.22, 0.03), Vector3(x, 0.46, 0.06), "time_white", 0.014, Vector3(0, 0, -x * 180))
+	var lamp := group(r, "Lamp", Vector3(-2.6, 0, -4.2))
+	rod(lamp, "Stem", Vector3(0, 0, 0), Vector3(0, 1.1, 0), 0.025, "time_steel", 8)
+	lathe(lamp, "Shade", [Vector2(0.24, 0.0), Vector2(0.11, 0.26), Vector2(0.001, 0.27)], "time_rose", Vector3(0, 1.0, 0))
+	box(lamp, "Bulb", Vector3(0.1, 0.1, 0.1), Vector3(0, 1.03, 0), "time_moon", 0.045)
+	solid(lamp, Vector3(0.3, 1.3, 0.3), Vector3(0, 0.65, 0))
+	var bedstead := group(r, "Bed", Vector3(2.4, 0, -6.4))
+	box(bedstead, "Frame", Vector3(1.2, 0.3, 2.0), Vector3(0, 0.2, 0), "time_wood", 0.03)
+	box(bedstead, "Cover", Vector3(1.16, 0.16, 1.5), Vector3(0, 0.43, 0.22), "time_blue", 0.07)
+	box(bedstead, "Pillow", Vector3(0.7, 0.13, 0.36), Vector3(0, 0.42, -0.74), "time_white", 0.06)
+	box(bedstead, "Head", Vector3(1.24, 0.9, 0.07), Vector3(0, 0.55, -1.01), "time_wood", 0.02)
+	solid(bedstead, Vector3(1.25, 0.6, 2.05), Vector3(0, 0.3, 0))
+	var window := group(r, "Window", Vector3(-1.4, 0, -7.93))
+	box(window, "Glass", Vector3(1.4, 1.1, 0.02), Vector3(0, 1.9, 0), "time_moon", 0.004)
+	for x in [-0.72, 0.0, 0.72]:
+		box(window, "Frame", Vector3(0.07, 1.18, 0.05), Vector3(x, 1.9, 0.02), "time_wood", 0.006)
+	for y in [1.33, 1.9, 2.47]:
+		box(window, "Frame", Vector3(1.5, 0.06, 0.05), Vector3(0, y, 0.02), "time_wood", 0.006)
+	# what is left where each one stood
+	for m in [[Vector3(1.8, 0.004, -3.0), Vector2(0.34, 0.36)], [Vector3(-2.6, 0.004, -4.2), Vector2(0.3, 0.3)], [Vector3(2.4, 0.004, -6.4), Vector2(1.25, 2.05)]]:
+		box(r, "Outline", Vector3(m[1].x, 0.006, m[1].y), m[0], "time_dark", 0.001)
+	box(r, "Outline", Vector3(1.5, 1.2, 0.006), Vector3(-1.4, 1.9, -7.955), "time_dark", 0.001)
+	var mark: Node3D = interactive(r, RoomTap.new(), "Mark", {"what": "mark"}, Vector3(1.8, 0.012, -3.0))
+	box(mark, "Tag", Vector3(0.16, 0.006, 0.1), Vector3(0.05, 0, 0.05), "final_paper", 0.001, Vector3(0, 30, 0))
+	solid(mark, Vector3(0.3, 0.04, 0.3), Vector3.ZERO)
+	note_card(r, note(83), Vector3(1.0, 1.9, -7.94))
