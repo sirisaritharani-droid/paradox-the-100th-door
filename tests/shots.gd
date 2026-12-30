@@ -36,6 +36,7 @@ const VIEWS := {
 	"w4_070_then": [Vector3(4.10, 0.00, -58.40), Vector3(7.90, 1.00, -57.40), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_070_entered,eva_070_said,shot_past", "", false],
 	"w4_070_now": [Vector3(5.00, 0.00, -58.30), Vector3(6.20, 0.50, -58.30), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_070_entered,eva_070_said,photo_taken", "", false],
 	"w4_071_then": [Vector3(-3.30, 0.00, -64.00), Vector3(-6.10, 1.20, -64.00), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_071_entered,eva_071_said,shot_past", "", false],
+	"w4_072_then": [Vector3(3.60, 0.00, -70.00), Vector3(6.70, 1.40, -69.90), W4 + ",door_061_open,door_062_open,door_063_open,door_064_open,door_065_open,door_066_open,door_067_open,door_068_open,door_069_open,door_070_open,door_071_open,door_072_open,door_072_entered,eva_072_said,shot_past,shot_paint", "", false],
 	"w4_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W4, "", false],
 	"w3_041_dark": [Vector3(-20.50, 0.00, -12.97), Vector3(-18.76, 1.70, -17.66), W3 + ",door_041_near,door_041_entered", "", false],
 	"w3_041_on": [Vector3(-19.47, 0.00, -15.16), Vector3(-18.86, 1.60, -17.69), W3 + ",door_041_near,door_041_entered,switched_on", "", false],
@@ -426,6 +427,10 @@ func _ready() -> void:
 			var still: StillRoom = game.world.get_node("Room064")
 			still.returns = 1
 			still.show_time()
+		if GameState.flags.has("shot_paint"):
+			var paint: SkyRoom = game.world.get_node("Room072")
+			paint.mix.scoops = [2, 1, 1]
+			paint._dress()
 		if GameState.flags.has("shot_past"):      # a World 4 room always loads as "now"
 			for room in game.world.find_children("Room*", "Node3D", false, false):
 				if room is TimeRoom:

@@ -180,6 +180,11 @@ Toy plates of five sizes. Tap a plate and it and all above it flip over as one. 
 ### Door 072: Mixing Blue (puzzle, 3 min)
 Three jars (blue, white, green). Each tap pours one scoop. Match the sky painted then. Empty jar starts again. **E.V.A.** "Three blue, one white. You forgot once. She noticed."
 
+### Door 072 as built
+- A painting table. Her sky and your mixture hang side by side in "then", in flat colour so a match looks the same. The jar holds eight scoops; an Empty post starts over.
+- The answer is three blue to one white, no green. E.V.A.'s line comes after it is solved, since it tells the answer.
+- Rules `sky_mix.gd`, script `sky_room.gd`. Sounds `scoop_pour`, `jar_empty`, `bed_paint`.
+
 ### Door 073: The Night Before (scary, 2 min)
 A passage of clocks running backwards. Walking forward swaps the room on its own, slowly, with a warning chime; nothing can hurt. **Clue** `evidence_backwards`: "All the clocks say the same minute. It is the minute the machine was switched on."
 

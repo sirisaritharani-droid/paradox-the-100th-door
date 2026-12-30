@@ -1,0 +1,6 @@
+{"id": 72, "title": "Mixing Blue", "world": 4, "difficulty": "Puzzle", "complete": "flag:door_073_open",
+ "objectives": [
+  {"text": "Open Door 072", "done": "flag:door_072_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Mix the colour of her sky", "done": "flag:sky_mixed", "hint": "Go back. Pour scoops until your square matches hers. Her sky is mostly blue with a little white, and no green: about three scoops to one."},
+  {"text": "Come back out to the hall", "done": "flag:door_073_open", "hint": "Back to the doorway and out."}
+ ]}

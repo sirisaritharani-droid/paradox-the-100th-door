@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -52,6 +52,7 @@ func _world() -> void:
 	_room_069()
 	_room_070()
 	_room_071()
+	_room_072()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -639,3 +640,49 @@ func _post(at: Node, node_name: String, what: String, word: String, pos: Vector3
 	box(tap, "Cap", Vector3(0.36, 0.05, 0.18), Vector3(0, 0.82, 0), cap, 0.015)
 	label(tap, word, Vector3(0, 0.848, 0), Vector3(-90, 0, 0), 0.075, Color(0.95, 0.97, 1.0))
 	solid(tap, Vector3(0.38, 0.9, 0.2), Vector3(0, 0.45, 0))
+
+## Door 072: three jars of paint, an empty one, and a sky to match.
+func _room_072() -> void:
+	var r := time_room(root, 72, SkyRoom.new(), 6.0, 6.0, "bed_paint")
+	core_stand(r, Vector3(-2.4, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Bench", Vector3(3.0, 0.08, 0.6), Vector3(0, 0.66, -3.7), wood)
+		for x in [-1.4, 1.4]:
+			box(half, "Leg", Vector3(0.1, 0.62, 0.5), Vector3(x, 0.31, -3.7), wood, 0.012)
+	var colours := ["time_blue", "time_white", "time_green"]
+	for i in 3:
+		var jar: Node3D = interactive(then, RoomTap.new(), "Jar%d" % i, {"what": "jar%d" % i}, Vector3(-1.15 + 0.62 * i, 0.7, -3.7))
+		lathe(jar, "Paint", [Vector2(0.001, 0.0), Vector2(0.16, 0.0), Vector2(0.18, 0.28), Vector2(0.001, 0.28)], colours[i])
+		lathe(jar, "Rim", [Vector2(0.185, 0.27), Vector2(0.2, 0.33), Vector2(0.17, 0.33), Vector2(0.175, 0.28)], "time_steel")
+		rod(jar, "Spoon", Vector3(0.04, 0.26, 0), Vector3(0.19, 0.5, 0), 0.016, "time_wood", 8)
+		solid(jar, Vector3(0.42, 0.45, 0.42), Vector3(0, 0.22, 0))
+	# the empty jar: four thin walls of glass, so the paint in it shows
+	for x in [-0.19, 0.19]:
+		for z in [-0.19, 0.19]:
+			box(then, "Glass", Vector3(0.018, 0.56, 0.018), Vector3(1.0 + x, 0.98, -3.7 + z), "time_steel", 0.003)
+	var liquid := CylinderMesh.new()
+	liquid.top_radius = 0.17
+	liquid.bottom_radius = 0.17
+	liquid.height = 0.52
+	var fill := mesh(then, "Liquid", liquid, "time_blue", Vector3(1.0, 0.71 + 0.26, -3.7))
+	var stretched := ArrayMesh.new()       # it grows from its foot, so the origin goes to the bottom
+	var arrays := liquid.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		points[i].y += 0.26
+	arrays[Mesh.ARRAY_VERTEX] = points
+	stretched.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	fill.mesh = stretched
+	fill.position.y = 0.71
+	_post(then, "Empty", "empty", "EMPTY", Vector3(1.75, 0, -3.0), "time_dark")
+	# the sky she painted, and yours held up beside it
+	box(then, "Frame", Vector3(2.5, 1.2, 0.02), Vector3(0, 2.15, -5.96), "time_wood", 0.006)
+	for x in [["Sky", -0.6], ["Mine", 0.6]]:
+		var card := BoxMesh.new()
+		card.size = Vector3(1.1, 1.0, 0.012)
+		mesh(then, x[0], card, "time_white", Vector3(x[1], 2.15, -5.94))
+	box(now, "Frame", Vector3(2.5, 1.2, 0.02), Vector3(0, 2.15, -5.96), "time_wood_old", 0.006)
+	box(now, "FadedSky", Vector3(1.1, 1.0, 0.012), Vector3(-0.6, 2.15, -5.94), "time_wall_now", 0.002)

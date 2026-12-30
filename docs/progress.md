@@ -31,9 +31,10 @@ all worlds and give a short summary without spoiling anything.
 - 070 One Coat: test 34/34. Committed and pushed.
 - Final runs: `world=4` 552 passed, 0 failed (about 4.5 min); `bridge` 131 passed, 0 failed.
 - 071 Plate Stack: test 51/51. Committed and pushed.
+- 072 Mixing Blue: test 46/46. Committed and pushed.
 
 ## Left
-072, 073, 074, 075, 076, 077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
+073, 074, 075, 076, 077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
 
 ## Skipped
 None.

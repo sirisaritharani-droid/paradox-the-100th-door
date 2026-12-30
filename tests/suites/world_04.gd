@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -527,3 +527,36 @@ func _door_071() -> void:
 	await _walk_local(71, [[0.0, -1.2]])
 	await _go_out(71)
 	await _after_door(71, "plates_stacked")
+
+func _door_072() -> void:
+	await _go_in(72)
+	var room: SkyRoom = _room(72)
+	var ways := 0
+	for b in 9:
+		for w in 9 - b:
+			for g in 9 - b - w:
+				var m := SkyMix.new()
+				m.scoops = [b, w, g]
+				if m.matches():
+					ways += 1
+					check(m.colour().is_equal_approx(SkyMix.sky()), "a match looks the same")
+	check(ways == 2, "three and one, or six and two")
+	await _walk_local(72, [[-1.6, -1.2]])
+	await _tap(72, "Core", "Go back", 0.9)
+	var jar := func(i: int, prompt: String):
+		await _walk_local(72, [[-1.15 + 0.62 * i, -2.5]])
+		await _tap(72, "Jar%d" % i, prompt, 0.2)
+	await jar.call(2, "Pour a scoop of green")
+	await jar.call(0, "Pour a scoop of blue")
+	check(room.mix.scoops == [1, 0, 1] and room.get_node("Past/Liquid").visible, "it is in the jar")
+	await _walk_local(72, [[1.75, -2.2]])
+	await _tap(72, "Empty", "Empty the jar", 0.83)
+	check(room.mix.total() == 0, "emptied")
+	for i in [0, 0, 0]:
+		await jar.call(i, "Pour a scoop of blue")
+	check(not GameState.has_flag("sky_mixed"), "blue alone is not it")
+	await jar.call(1, "Pour a scoop of white")
+	check(GameState.has_flag("sky_mixed"), "the sky")
+	await _walk_local(72, [[-1.6, -1.2], [0.0, -1.2]])
+	await _go_out(72)
+	await _after_door(72, "sky_mixed")

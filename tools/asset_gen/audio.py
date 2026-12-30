@@ -481,6 +481,11 @@ save('ambient/bed_porch',loop(bed,1.5),.2,0)
 save('sfx/plate_clack',mixat(.45,(0,tone(1180,.18,22)*.4+bp(nz(.18),1500,4000)*env(.18,.001,60)*.4),(.09,tone(940,.2,20)*.3),(.16,tone(1420,.16,28)*.2)),.4)
 d=12.;t=T(d);bed=bp(nz(d),70,260)*.11+.012*tone(103.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,.6,7)*.07) for x,f in ((2.4,1760),(7.9,1568))])
 save('ambient/bed_plates',loop(bed,1.5),.2,0)
+# Door 072: a wet scoop into a jar, a jar tipped out, a quiet painting table
+d=.5;t=T(d);save('sfx/scoop_pour',mixat(d,(0,bp(nz(.3),300,1500)*np.sin(np.pi*T(.3)/.3)*.5),(.24,np.sin(2*np.pi*np.cumsum(380+900*T(.12)/.12)/SR)*env(.12,.004,30)*.5)),.4)
+d=.9;t=T(d);save('sfx/jar_empty',bp(nz(d),200,2400)*np.sin(np.pi*t/d)**2*(.7+.3*np.sin(2*np.pi*11*t)),.35)
+d=12.;t=T(d);bed=bp(nz(d),90,300)*.11+.012*tone(110.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,.5,9)*.05) for x,f in ((3.3,1319),(9.1,1480))])
+save('ambient/bed_paint',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
