@@ -1,0 +1,6 @@
+{"id": 47, "title": "Birthdays", "world": 3, "difficulty": "Story", "complete": "flag:door_048_open",
+ "objectives": [
+  {"text": "Open Door 047", "done": "flag:door_047_entered", "hint": "The next cell door with a lit lamp on the second ring. Tap it."},
+  {"text": "Look at the photographs", "done": "flag:frame_pressed", "hint": "Walk down the hall, then press the empty frame."},
+  {"text": "Come back out to the ring", "done": "flag:door_048_open", "hint": "Back down the hall, through the doorway and out of the cell door."}
+ ]}

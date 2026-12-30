@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -52,6 +52,7 @@ func _world() -> void:
 	_room_044()
 	_room_045()
 	_room_046()
+	_room_047()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -445,6 +446,39 @@ func _room_046() -> void:
 	box(count, "Board", Vector3(0.05, 0.28, 0.6), Vector3.ZERO, "prison_dark", 0.01)
 	rod(count, "Stem", Vector3(0, -1.25, 0), Vector3(0, -0.14, 0), 0.025, "prison_steel", 6)
 	label(count, "Pours: 0", Vector3(-0.03, 0, 0), Vector3(0, -90, 0), 0.13, Color(0.85, 0.92, 1.0), "barlow-condensed-latin-600-normal", false)
+
+## Door 047: a narrow hall of photographs, one for each birthday, turn and turn about on its two walls.
+func _room_047() -> void:
+	var r := _room(47, "Room047_Birthdays", 12.0, 3.4, "bed_frames")
+	var room: Node3D = put(r, FrameHall.new(), "FrameHall")
+	for n in range(1, 9):
+		var left := n % 2 == 1
+		var frame := group(room, "Frame%d" % n, Vector3(4.9 + 1.35 * (n - 1), 1.55, -9.0 if left else -6.0), 0.0 if left else 180.0)
+		box(frame, "Board", Vector3(0.82, 1.0, 0.04), Vector3.ZERO, "prison_dark", 0.005)
+		for x in [-0.43, 0.43]:
+			box(frame, "Side", Vector3(0.06, 1.06, 0.07), Vector3(x, 0, 0.01), "prison_steel", 0.01)
+		for y in [-0.53, 0.53]:
+			box(frame, "Rail", Vector3(0.92, 0.06, 0.07), Vector3(0, y, 0.01), "prison_steel", 0.01)
+		label(frame, str(n), Vector3(0, -0.68, 0.03), Vector3.ZERO, 0.14, Color(0.78, 0.86, 0.95, 0.9), "barlow-condensed-latin-600-normal", false)
+		if n == 8:
+			continue
+		# the same door frame behind her every year, and her a little taller against it
+		var photo := group(frame, "Photo", Vector3(0, 0, 0.028))
+		box(photo, "Paper", Vector3(0.76, 0.94, 0.006), Vector3.ZERO, "prison_screen", 0.002)
+		for x in [-0.2, 0.24]:
+			box(photo, "Jamb", Vector3(0.03, 0.8, 0.006), Vector3(x, -0.05, 0.006), "prison_steel", 0.002)
+		box(photo, "Head", Vector3(0.47, 0.03, 0.006), Vector3(0.02, 0.35, 0.006), "prison_steel", 0.002)
+		for k in n:
+			box(photo, "Mark", Vector3(0.06, 0.012, 0.006), Vector3(0.29, -0.2 + 0.065 * k, 0.008), "prison_white", 0.002)
+		var tall := 0.24 + 0.055 * n
+		var feet := -0.44
+		lathe(photo, "Girl", [Vector2(0.085, 0.0), Vector2(0.04, tall * 0.68), Vector2(0.001, tall * 0.7)], "white", Vector3(-0.03, feet, 0.02))
+		var head := SphereMesh.new()
+		head.radius = 0.055 + 0.002 * n
+		head.height = head.radius * 2.0
+		mesh(photo, "Head", head, "white", Vector3(-0.03, feet + tall * 0.7 + head.radius * 0.8, 0.02))
+	var eight: Node3D = interactive(room, RoomTap.new(), "Eight", {"what": "eight"}, Vector3(4.9 + 1.35 * 7, 1.55, -5.99))
+	solid(eight, Vector3(0.9, 1.05, 0.06), Vector3(0, 0, -0.01))
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

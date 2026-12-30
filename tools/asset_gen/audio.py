@@ -352,6 +352,10 @@ save('sfx/paint_ripple',verb(mixat(.9,*[(.07*i,drop(f)*(1-i*.09)) for i,f in enu
 save('sfx/paint_chime',verb(mixat(1.6,(0,tone(659.3,1.3,3)),(.1,tone(987.8,1.3,3)),(.2,tone(1318.5,1.2,3.5)*.6)),.3),.45)
 d=12.;t=T(d);bed=bp(nz(d),70,240)*.11+.012*tone(123.5,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,(1.7,drop(700)*.1),(5.9,drop(520)*.08),(9.6,drop(860)*.06))
 save('ambient/bed_paint',loop(bed,1.5),.2,0)
+# Door 047: a soft camera shutter, and a bed with a slow clockwork tick
+save('sfx/shutter',mixat(.25,(0,bp(nz(.025),1200,6000)*env(.025,.001,150)),(.07,bp(nz(.03),700,3500)*env(.03,.001,110)*.7),(.07,tone(180,.08,60)*.3)),.4)
+d=12.;t=T(d);bed=bp(nz(d),70,220)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(k*1.5+.4,bp(nz(.015),1500,4000)*env(.015,.001,250)*.05) for k in range(7)])
+save('ambient/bed_frames',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

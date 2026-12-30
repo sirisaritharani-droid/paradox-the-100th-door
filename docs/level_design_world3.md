@@ -223,6 +223,10 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** A soft camera shutter per frame, silence at the last.
 - **Clue.** `evidence_frame_eight`: "An empty frame. The label says: Age 8. Under it, in pen: not yet."
 
+### Door 047 as built
+- Eight frames down a narrow hall, turn and turn about on the two walls. Each of the first seven comes up with a shutter as you reach it: the same door frame each year, her a little taller, one more pencil mark.
+- Pressing the eighth opens its label. Scripts `frame_hall.gd`, `room_tap.gd` (anything to tap whose words change). Sounds `shutter`, `bed_frames`.
+
 ### Door 048: Keeping Watch (puzzle, 3-4 min)
 - **Memory.** She sat three dolls round her room so nothing could sneak up.
 - **Room.** A 7 by 7 floor with a few tall blocks on it, and three dolls with lamp eyes.

@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -461,3 +461,25 @@ func _door_046() -> void:
 	check(room.get_node("Press_undo").prompt_text() == "" and room.get_node("Pot0").prompt_text() == "", "the pots rest")
 	await _go_out(46)
 	await _after_door(46, "floor_one_colour")
+
+func _door_047() -> void:
+	_level_checks(47)
+	_progress_w3(47)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 47, "the current door is 47")
+	await _go_in(47)
+	var room: FrameHall = game.world.find_child("FrameHall", true, false)
+	await _frames(20)
+	check(GameState.has_flag("eva_047_said") and room.filled >= 1 and room.filled < 4, "the first photographs are up, not the far ones")
+	check(room.get_node("Eight").prompt_text() == "", "the empty frame waits")
+	await _walk_local(47, [[14.0, -7.5]])
+	check(room.filled == 7 and room.get_node("Frame7/Photo").visible and not room.get_node("Frame8").has_node("Photo"), "seven photographs, and an empty frame")
+	await use(_at(47, 14.35, -6.02, 1.55), "Press the empty frame")
+	check("evidence_frame_eight" in Journal.found and GameState.has_flag("frame_pressed"), "its label is evidence")
+	game.document_view.close()
+	await _frames(3)
+	check(room.get_node("Eight").prompt_text() == "Look at the empty frame", "and can be read again")
+	await _walk_local(47, [[6.0, -7.5]])
+	await _go_out(47)
+	await _after_door(47, "frame_pressed")
