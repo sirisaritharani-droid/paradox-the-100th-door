@@ -15,10 +15,10 @@ godot --headless res://tests/run_tests.tscn -- world=1   # World 1: rules and a 
 godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, from the flags that lead to it
 godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-040 so far)
 godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (about 12 min; `only=41` for one door)
-godot --headless res://tests/run_tests.tscn -- world=4   # World 4 only (about 5 min; `only=61` for one door)
+godot --headless res://tests/run_tests.tscn -- world=4   # World 4 only (about 9 min; `only=61` for one door)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
-godot --headless res://tests/run_tests.tscn              # everything, before a release (about 36 min)
+godot --headless res://tests/run_tests.tscn              # everything, before a release (about 45 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below

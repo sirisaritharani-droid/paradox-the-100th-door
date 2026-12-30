@@ -40,20 +40,22 @@ all worlds and give a short summary without spoiling anything.
 - 078 Tidy the Shed: test 50/50. Committed and pushed.
 - 079 The Raincoat Hook: test 37/37. Committed and pushed.
 - 080 The Timekeeper: test 117/117, including the ending and its card. Committed and pushed.
+- Full test of all worlds: 5740 passed, 0 failed (about 45 min).
 
 ## Left
-080 (the Timekeeper), then the full test of all worlds.
+Nothing from either task. World 5 (Doors 081-100) is not planned yet.
 
 ## Skipped
 None.
 
 ## For the user to check
-- World 4 Doors 061-070 have not been played by hand. The test walks them; pictures are still frames, so the clock turning (069) has not been watched.
-- The new World 4 sounds and E.V.A. lines have not been listened to.
-- The "now" rooms are deliberately dim. Check they are not too dark on your screen, and check touch and the Fast setting on the MacBook Air.
-- Scares (064, 068): check they feel right, with Calm scares on and off.
-- A puzzle left half done (063 pots, 065 hiding places, 067 train, 069 gears) starts fresh after quitting. Finished doors are saved.
-- After Door 070 the lamp of Door 071 lights, but it stays shut: it is not built yet, and there is no card saying so.
-- Plan changes made while building are under "Door 0NN as built" in `docs/level_design_world4.md` (for example, 063 has four pots, not three).
+- World 4 (Doors 061-080) has not been played by hand. The test walks it; pictures are still frames, so moving things (clocks, the gears, the reveal in 080) have not been watched.
+- **Door 080 most of all:** play it through once. Check it takes 6 to 10 minutes, the journal hints are enough, and the reveal plays at a good pace. The hints are written to give each answer in full.
+- The new World 4 sounds and voice lines have not been listened to (E.V.A., and the woman's voice in 077 and 080).
+- The people in 080 are simple shapes with blank faces. Say if you want them more detailed.
+- The "now" rooms are deliberately dim. Check they are not too dark on your screen, and check touch and the Fast setting on the MacBook Air. 078 and 080 let you tap from further away.
+- Scares (064, 068, 073, 077): check they feel right, with Calm scares on and off.
+- A puzzle left half done starts fresh after quitting. Finished doors, and the finished stages of 080, are saved.
+- Plan changes made while building are under "Door 0NN as built" in `docs/level_design_world4.md`.
 - World 3: Door 060 has not been played by hand; new sounds (047-060) have not been listened to.
 - The Door 060 test (`world=3 only=60`) hung once, for over 10 minutes, and then passed three times in a row in 73 s. Cause unknown.

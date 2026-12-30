@@ -4,7 +4,7 @@ extends TestBase
 
 func _init() -> void:
 	suite_name = "world_04"
-	run_limit = 900.0    # seconds; grows with each door
+	run_limit = 1800.0   # seconds; grows with each door
 
 func run(only: int) -> void:
 	begin()
