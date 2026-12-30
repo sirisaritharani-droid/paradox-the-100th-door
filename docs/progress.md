@@ -48,6 +48,7 @@ all worlds and give a short summary without spoiling anything.
 - 082 Cat's Cradle: built, its test passes. Committed and pushed.
 - 083 One Thing Less: built, its test passes. Committed and pushed.
 - 084 Hopscotch: built, its test passes. Committed and pushed.
+- 085 Marble Jars: built, its test passes. Committed and pushed.
 
 ## Left
 Nothing from either task. World 5 (Doors 081-100) is planned in `level_design_world5.md`; nothing of it is built.

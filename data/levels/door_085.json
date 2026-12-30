@@ -1,0 +1,6 @@
+{"id": 85, "title": "Marble Jars", "world": 5, "difficulty": "Easy", "complete": "flag:door_086_open", "note": "One kind\nto a jar.",
+ "objectives": [
+  {"text": "Look at the jars", "done": "flag:door_085_entered", "hint": "Go through Door 085."},
+  {"text": "Sort the marbles", "done": "flag:marbles_sorted", "hint": "Tap a jar to lift its top marble, then tap where it goes: an empty jar, or one with the same kind on top. Keep one empty jar free when you can."},
+  {"text": "Leave the room", "done": "flag:door_086_open", "hint": "Walk back out to the corridor."}
+ ]}

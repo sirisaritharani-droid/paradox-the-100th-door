@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -262,3 +262,11 @@ func _door_084() -> void:
 		await _tap(84, "Square%d" % int(move), "Jump here"))
 	await _go_out(84)
 	await _after_door(84, "court_crossed")
+
+func _door_085() -> void:
+	await _go_in(85)
+	await _solve_wall(85, func(move):
+		await _tap(85, "Jar%d" % int(move[0]), "Take the top marble", 0.45)
+		await _tap(85, "Jar%d" % int(move[1]), "Drop it in", 0.45))
+	await _go_out(85)
+	await _after_door(85, "marbles_sorted")

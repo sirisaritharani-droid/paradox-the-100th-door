@@ -131,6 +131,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Note:** "One kind to a jar."
 **Sounds:** glass on glass, a full jar ringing.
 
+**As built:** six jars on a sill, four kinds of four. Rules in `scripts/puzzles/marble_jars.gd`.
+
 ### 086 The Tin (story)
 
 **Room:** a small dark room, one biscuit tin on a table. Around it, one thing from each earlier world: the marble, the clay sun, the paper badge, the wooden rabbit.

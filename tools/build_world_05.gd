@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -44,6 +44,7 @@ func _world() -> void:
 	_room_082()
 	_room_083()
 	_room_084()
+	_room_085()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -232,3 +233,40 @@ func _room_084() -> void:
 	rod(marker, "Pebble", Vector3(0, 0, -0.02), Vector3(0, 0, 0.03), 0.075, "final_teal", 14)
 	posts(r, -4.4)
 	note_card(r, note(84), Vector3(2.45, 1.6, -5.94))
+
+## Door 085: a windowsill in a cell, with rain on the screen behind it.
+func _room_085() -> void:
+	var r: Node3D = final_room(root, 85, JarRoom.new(), 7.0, 6.0, "bed_jars", "prison_wall", "final_floor")
+	r.number = 85
+	r.far_reach = 3.0
+	box(r, "Screen", Vector3(3.2, 1.6, 0.02), Vector3(0, 1.85, -5.96), "prison_screen", 0.01)
+	for i in 40:
+		var x := -1.55 + 0.079 * i
+		box(r, "Rain", Vector3(0.006, 0.12, 0.004), Vector3(x, 1.15 + fmod(i * 0.37, 1.35), -5.944), "final_glow", 0.001, Vector3(0, 0, 8))
+	box(r, "Sill", Vector3(3.0, 0.08, 0.4), Vector3(0, JarRoom.SILL - 0.04, -5.72), "time_steel", 0.012)
+	for i in 6:
+		var jar: Node3D = interactive(r, RoomTap.new(), "Jar%d" % i, {"what": "jar%d" % i}, JarRoom.jar_at(i))
+		var glass := lathe(jar, "Glass", [Vector2(0.001, 0.004), Vector2(0.11, 0.006), Vector2(0.11, 0.6), Vector2(0.095, 0.63)], "glass")
+		glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for y in [0.008, 0.62]:
+			var rim := TorusMesh.new()
+			rim.inner_radius = 0.096
+			rim.outer_radius = 0.114
+			mesh(jar, "Rim", rim, "time_steel", Vector3(0, y, 0))
+		rod(jar, "Lid", Vector3(0, 0.63, 0), Vector3(0, 0.665, 0), 0.115, "final_glow", 20)
+		solid(jar, Vector3(0.3, 0.72, 0.3), Vector3(0, 0.36, 0))
+	for i in 16:
+		var ball := SphereMesh.new()
+		ball.radius = 0.07
+		ball.height = 0.14
+		var marble := mesh(r, "Marble%d" % i, ball, "final_teal", JarRoom.jar_at(i % 6) + Vector3(0, 0.08, 0))
+		var a := TorusMesh.new()
+		a.inner_radius = 0.064
+		a.outer_radius = 0.079
+		mesh(marble, "RingA", a, "final_ink")
+		var b := TorusMesh.new()
+		b.inner_radius = 0.064
+		b.outer_radius = 0.079
+		mesh(marble, "RingB", b, "final_ink", Vector3.ZERO, Vector3(90, 0, 0))
+	posts(r, -4.4)
+	note_card(r, note(85), Vector3(2.45, 1.6, -5.94))
