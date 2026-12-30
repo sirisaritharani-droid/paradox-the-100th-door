@@ -383,6 +383,11 @@ save('sfx/block_clack',mixat(.18,(0,bp(nz(.02),600,4000)*env(.02,.001,200)),(0,t
 save('sfx/bridge_settle',verb(mixat(1.6,(0,bp(nz(.9),80,400)*env(.9,.3,4)),(.85,tone(140,.4,14)),(.86,bp(nz(.05),500,3000)*env(.05,.001,90)*.5),(1.05,tone(320,.15,35)*.4)),.2),.6)
 d=12.;t=T(d);bed=bp(nz(d),80,240)*.11+.012*tone(110.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_paste',loop(bed,1.5),.2,0)
+# Door 053: a chair creak, a clock that skips, and a bed with an unsteady tick
+save('sfx/chair_creak',mixat(.6,(0,bp(np.sign(np.sin(2*np.pi*np.cumsum(38+22*T(.5)+6*np.sin(31*T(.5)))/SR)),200,1800)*np.sin(np.pi*T(.5)/.5)**2)),.3)
+save('sfx/clock_skip',mixat(.7,*[(a,bp(nz(.014),1500,5000)*env(.014,.001,260)) for a in (0,.09,.13,.42)]),.35)
+d=12.;t=T(d);bed=bp(nz(d),60,190)*.11+.012*tone(77.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(a,bp(nz(.012),1400,4200)*env(.012,.001,280)*.05) for a in (.3,1.3,2.3,2.55,4.4,5.4,5.62,8.1,9.1,10.1,10.3,11.4)])
+save('ambient/bed_wrong',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

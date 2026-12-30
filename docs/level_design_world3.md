@@ -309,6 +309,11 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** A flat, repeated goodnight (Administrator voice), a chair creak, a skipping clock.
 - **Clue.** `evidence_wrong_room`: "A note on the bed: This is a copy. I made it to see if you would notice. You did not, the first four times."
 
+### Door 053 as built
+- A copy of a bedroom: a clock running backwards, a bed far too long, a man in a chair with his back to the door. The doorway is framed in light, and stays that way.
+- After the first goodnight it changes three times, each when you have moved a good step and a few seconds have passed: a second pillow and a longer bed, a second bed on the ceiling, then clocks everywhere. Each goodnight comes out more wrong. Nothing blocks the way out.
+- E.V.A. speaks after the first goodnight. Script `wrong_room.gd`. Sounds `chair_creak`, `clock_skip`, `bed_wrong`, `wrong_goodnight_1` to `_4`.
+
 ### Door 054: Bead Tray (puzzle, 3-4 min)
 - **Memory.** Sorting beads: all the blue together, all the pink together.
 - **Room.** A table with a 4 by 4 tray of big beads in four colours, with nine knobs where the beads meet.

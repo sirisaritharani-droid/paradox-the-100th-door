@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -58,6 +58,7 @@ func _world() -> void:
 	_room_050()
 	_room_051()
 	_room_052()
+	_room_053()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -620,6 +621,68 @@ func _room_052() -> void:
 		box(train, "Car", Vector3(0.22, 0.18 if i < 2 else 0.3, 0.28), Vector3(0, 0.19 if i < 2 else 0.25, 0.34 * i), ["prison_paint_blue", "prison_paint_green", "prison_paint_pink"][i], 0.04)
 		for z in [-0.09, 0.09]:
 			rod(train, "Axle", Vector3(-0.14, 0.07, 0.34 * i + z), Vector3(0.14, 0.07, 0.34 * i + z), 0.065, "prison_steel", 10)
+
+## A wall clock facing -x, its two hands free to turn.
+func _clock(at: Node, pos: Vector3, yaw: float) -> void:
+	var c := group(at, "Clock", pos, yaw)
+	rod(c, "Face", Vector3(0.03, 0, 0), Vector3(-0.03, 0, 0), 0.34, "prison_white", 24)
+	for i in 12:
+		var a := TAU * i / 12.0
+		box(c, "Mark", Vector3(0.012, 0.05, 0.016), Vector3(-0.035, cos(a) * 0.28, sin(a) * 0.28), "prison_dark", 0.002).rotation.x = a
+	for hand in [["HandLong", 0.27], ["HandShort", 0.18]]:
+		var h := group(c, hand[0], Vector3(-0.042, 0, 0))
+		box(h, "Arm", Vector3(0.008, hand[1], 0.022), Vector3(0, hand[1] * 0.5, 0), "prison_dark", 0.002)
+		h.rotation.x = 2.1 if hand[0] == "HandShort" else 0.0
+
+## A bed lying along x from its head at the node.
+func _bed(b: Node3D, length: float) -> void:
+	box(b, "Base", Vector3(length, 0.34, 1.3), Vector3(length * 0.5, 0.25, 0), "prison_door", 0.04)
+	box(b, "Cover", Vector3(length - 0.5, 0.16, 1.34), Vector3(length * 0.5 + 0.2, 0.47, 0), "prison_paint_blue", 0.06)
+	box(b, "Pillow", Vector3(0.42, 0.14, 0.9), Vector3(0.3, 0.5, 0), "prison_white", 0.06)
+	box(b, "Head", Vector3(0.12, 1.1, 1.36), Vector3(0.02, 0.55, 0), "prison_steel", 0.03)
+
+## Door 053: the wrong bedroom. The bright doorway is the one thing that does not change.
+func _room_053() -> void:
+	var r := _room(53, "Room053_WrongGoodnight", 8.0, 8.0, "bed_wrong")
+	var room: Node3D = put(r, WrongRoom.new(), "WrongRoom")
+	for z in [-8.66, -6.34]:
+		box(room, "DoorPost", Vector3(0.08, 2.8, 0.1), Vector3(3.93, 1.4, z), "prison_lamp_on", 0.01)
+	box(room, "DoorTop", Vector3(0.08, 0.1, 2.42), Vector3(3.93, 2.82, -7.5), "prison_lamp_on", 0.01)
+	var bed := group(room, "Bed", Vector3(5.6, 0, -10.6))
+	_bed(bed, 3.7)
+	solid(bed, Vector3(3.7, 0.55, 1.3), Vector3(1.85, 0.27, 0))
+	var note: Node3D = interactive(room, Readable.new(), "Note", {"clue": "evidence_wrong_room", "prompt": "Read the note"}, Vector3(7.1, 0.57, -10.25))
+	box(note, "Paper", Vector3(0.24, 0.012, 0.32), Vector3.ZERO, "prison_white", 0.002).rotation.y = 0.25
+	solid(note, Vector3(0.36, 0.1, 0.44), Vector3.ZERO)
+	var clocks := group(room, "Clocks")
+	_clock(clocks, Vector3(11.55, 2.4, -8.6), 0.0)
+	# the man, in a chair, his back to the door
+	var man := group(room, "Man", Vector3(9.4, 0, -6.0))
+	solid(man, Vector3(0.7, 1.5, 0.7), Vector3(0, 0.75, 0))
+	box(man, "Seat", Vector3(0.6, 0.08, 0.6), Vector3(0, 0.48, 0), "prison_door", 0.02)
+	box(man, "Back", Vector3(0.08, 0.6, 0.6), Vector3(-0.3, 0.8, 0), "prison_door", 0.02)
+	for x in [-0.25, 0.25]:
+		for z in [-0.25, 0.25]:
+			rod(man, "Leg", Vector3(x, 0, z), Vector3(x, 0.46, z), 0.028, "prison_door", 6)
+	lathe(man, "Body", [Vector2(0.2, 0.0), Vector2(0.27, 0.45), Vector2(0.33, 0.68), Vector2(0.11, 0.8), Vector2(0.001, 0.82)], "prison_dark", Vector3(-0.06, 0.5, 0))
+	var head := SphereMesh.new()
+	head.radius = 0.17
+	head.height = 0.4
+	mesh(man, "Head", head, "prison_dark", Vector3(-0.02, 1.48, 0))
+	for z in [-0.14, 0.14]:
+		box(man, "Thigh", Vector3(0.55, 0.16, 0.18), Vector3(0.18, 0.58, z), "prison_dark", 0.05)
+		box(man, "Shin", Vector3(0.14, 0.52, 0.16), Vector3(0.44, 0.27, z), "prison_dark", 0.04)
+	# one: the bed grows (the script) and has a pillow at both ends. two: another bed, on the ceiling. three: clocks
+	var one := group(room, "Change1")
+	box(one, "Pillow", Vector3(0.42, 0.14, 0.9), Vector3(10.2, 0.55, -10.6), "prison_white", 0.06)
+	var two := group(room, "Change2", Vector3(6.0, 4.55, -5.2))
+	_bed(two, 3.4)
+	two.rotation.x = PI
+	var three := group(room, "Change3")
+	for spot in [[11.55, 1.5, -6.2], [11.55, 3.4, -5.0], [11.55, 3.2, -10.4], [11.55, 1.3, -9.7]]:
+		_clock(three, Vector3(spot[0], spot[1], spot[2]), 0.0)
+	_clock(three, Vector3(8.0, 2.6, -11.3), 90.0)
+	_clock(three, Vector3(7.0, 1.7, -3.7), -90.0)
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

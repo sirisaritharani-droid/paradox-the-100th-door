@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -696,3 +696,32 @@ func _door_052() -> void:
 	await _walk_local(52, [[5.0, -7.5]])
 	await _go_out(52)
 	await _after_door(52, "bridge_mended")
+
+func _door_053() -> void:
+	_level_checks(53)
+	_progress_w3(53)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 53, "the current door is 53")
+	await _go_in(53)
+	var room: WrongRoom = game.world.find_child("WrongRoom", true, false)
+	await _frames(10)
+	check(GameState.has_flag("wrong_goodnight_1_said") or GameState.has_flag("eva_053_said") or room._inside, "he says goodnight")
+	check(room.changes == 0 and not room.get_node("Change1").visible, "nothing has changed while standing still")
+	var hand: Node3D = room.find_children("HandLong*", "Node3D", true, false)[0]
+	var was := hand.rotation.x
+	await _frames(10)
+	check(hand.rotation.x > was, "the clock runs backwards")
+	for spot in [[7.0, -7.5], [8.0, -9.0], [6.0, -8.0], [8.0, -8.5]]:
+		await _frames(170)
+		await _walk_local(53, [spot])
+	check(room.changes == 3 and room.get_node("Change3").visible, "it changes three times, then stays")
+	await _walk_local(53, [[7.1, -9.3]])
+	await use(room.get_node("Note").global_position, "Read the note")
+	check("evidence_wrong_room" in Journal.found, "the note on the bed is evidence")
+	game.document_view.close()
+	await _frames(3)
+	await _walk_local(53, [[5.0, -7.5]])
+	await _go_out(53)
+	check(GameState.has_flag("wrong_room_left"), "he was walked out on")
+	await _after_door(53, "wrong_room_left")

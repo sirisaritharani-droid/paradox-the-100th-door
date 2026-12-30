@@ -56,5 +56,6 @@
   "evidence_recording": {"title": "The file on the recorder", "kind": "note", "evidence": true, "world": 3, "text": "A file on the recorder.\n\nMara singing.\n\nDeleted 11 times.\n\nBrought back 11 times."},
   "evidence_frame_eight": {"title": "The label on the empty frame", "kind": "note", "evidence": true, "world": 3, "text": "An empty frame.\n\nThe label says: Age 8.\n\nUnder it, in pen: not yet."},
   "evidence_original": {"title": "The drawing with the yellow", "kind": "note", "evidence": true, "world": 3, "text": "Her drawing of the two of you.\n\nOn the back, in his writing:\n\nThe copies lose the yellow."},
+  "evidence_wrong_room": {"title": "A note on the bed", "kind": "note", "evidence": true, "world": 3, "text": "This is a copy.\n\nI made it to see if you would notice.\n\nYou did not, the first four times."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }
