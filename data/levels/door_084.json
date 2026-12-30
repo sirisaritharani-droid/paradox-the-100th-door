@@ -1,0 +1,6 @@
+{"id": 84, "title": "Hopscotch", "world": 5, "difficulty": "Easy", "complete": "flag:door_085_open", "note": "Jump as far\nas the dots say.",
+ "objectives": [
+  {"text": "Look at the court", "done": "flag:door_084_entered", "hint": "Go through Door 084."},
+  {"text": "Jump to the house", "done": "flag:court_crossed", "hint": "The pebble jumps exactly as many squares as there are dots under it. Tap a lit square. If it leads nowhere, use Undo."},
+  {"text": "Leave the room", "done": "flag:door_085_open", "hint": "Walk back out to the corridor."}
+ ]}

@@ -122,6 +122,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Note:** "Jump as far as the dots say."
 **Sounds:** chalk scuff, landing, a small cheer at home.
 
+**As built:** one 4 by 4 court on the wall, four jumps to the house. Rules in `scripts/puzzles/hop_court.gd`.
+
 ### 085 Marble Jars (puzzle)
 
 **Room:** a windowsill in a prison cell, screens behind showing rain.

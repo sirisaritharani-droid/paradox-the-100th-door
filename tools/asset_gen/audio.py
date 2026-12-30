@@ -527,6 +527,10 @@ save('ambient/bed_threads',loop(bed,1.5),.2,0)
 save('sfx/thing_gone',mixat(1.2,(0,bp(nz(.5),200,900)*np.sin(np.pi*T(.5)/.5)**2*.3),(.3,tone(98,.8,5)*.4)),.3)
 d=12.;t=T(d);bed=bp(nz(d),45,160)*.11+.012*tone(61.7,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_less',loop(bed,1.5),.2,0)
+# Door 084: a shoe on chalk
+save('sfx/chalk_hop',mixat(.45,(0,bp(nz(.1),1500,5000)*env(.1,.01,45)*.5),(.09,bp(nz(.06),120,700)*env(.06,.002,60))),.45)
+d=12.;t=T(d);bed=bp(nz(d),70,300)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_court',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

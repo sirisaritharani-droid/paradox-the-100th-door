@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -43,6 +43,7 @@ func _world() -> void:
 	_room_081()
 	_room_082()
 	_room_083()
+	_room_084()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -205,3 +206,29 @@ func _room_083() -> void:
 	box(mark, "Tag", Vector3(0.16, 0.006, 0.1), Vector3(0.05, 0, 0.05), "final_paper", 0.001, Vector3(0, 30, 0))
 	solid(mark, Vector3(0.3, 0.04, 0.3), Vector3.ZERO)
 	note_card(r, note(83), Vector3(1.0, 1.9, -7.94))
+
+## Door 084: chalk squares on a cracked wall, under the pale sky of then.
+func _room_084() -> void:
+	var r: Node3D = final_room(root, 84, HopRoom.new(), 7.0, 6.0, "bed_court", "final_wall", "time_floor_then")
+	r.number = 84
+	r.far_reach = 3.0
+	var data: Dictionary = LevelManager.read_json("res://data/world5_puzzles.json")["084"][0]
+	box(r, "Court", Vector3(2.2, 2.2, 0.03), Vector3(0, 1.6, -5.96), "prison_dark", 0.01)
+	for i in 16:
+		var sq: Node3D = interactive(r, RoomTap.new(), "Square%d" % i, {"what": "square%d" % i}, HopRoom.spot(i))
+		box(sq, "Chalk", Vector3(0.46, 0.46, 0.015), Vector3.ZERO, "time_wall_now", 0.006)
+		var lit := group(sq, "Lit")
+		for k in [-1.0, 1.0]:
+			box(lit, "Edge", Vector3(0.46, 0.025, 0.012), Vector3(0, k * 0.22, 0.014), "final_glow", 0.002)
+			box(lit, "Edge", Vector3(0.025, 0.46, 0.012), Vector3(k * 0.22, 0, 0.014), "final_glow", 0.002)
+		if i == int(data.home):
+			box(sq, "House", Vector3(0.17, 0.13, 0.012), Vector3(0.09, -0.13, 0.016), "final_rose", 0.002)
+			box(sq, "Roof", Vector3(0.14, 0.14, 0.01), Vector3(0.09, -0.06, 0.014), "final_rose", 0.002, Vector3(0, 0, 45))
+		for k in int(data.dots[i]):
+			var x := -0.07 + 0.14 * k if int(data.dots[i]) == 2 else 0.0
+			rod(sq, "Dot", Vector3(x, 0.08, 0.0), Vector3(x, 0.08, 0.02), 0.042, "final_paper", 14)
+		solid(sq, Vector3(0.46, 0.46, 0.06), Vector3.ZERO)
+	var marker := group(r, "Marker", HopRoom.spot(int(data.start)))
+	rod(marker, "Pebble", Vector3(0, 0, -0.02), Vector3(0, 0, 0.03), 0.075, "final_teal", 14)
+	posts(r, -4.4)
+	note_card(r, note(84), Vector3(2.45, 1.6, -5.94))

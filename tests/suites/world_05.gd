@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -204,7 +204,7 @@ func _solve_wall(n: int, taps: Callable) -> void:
 	var room: PuzzleRoom = _room(n)
 	await _walk_local(n, [[0.0, -3.9]])
 	var start: Variant = room.puzzle.now.duplicate(true)
-	var wrong: Array = room.puzzle.board()["try"]
+	var wrong: Variant = room.puzzle.board()["try"]
 	await taps.call(wrong)
 	check(room.puzzle.stage == 0 and room.puzzle.now != start, "a move changes the board")
 	await _post(n, "Undo")
@@ -255,3 +255,10 @@ func _door_083() -> void:
 	await _walk_local(83, [[0.0, -2.0]])
 	await _go_out(83)
 	await _after_door(83, "room_emptied")
+
+func _door_084() -> void:
+	await _go_in(84)
+	await _solve_wall(84, func(move):
+		await _tap(84, "Square%d" % int(move), "Jump here"))
+	await _go_out(84)
+	await _after_door(84, "court_crossed")
