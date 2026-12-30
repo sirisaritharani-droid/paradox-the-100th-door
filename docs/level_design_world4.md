@@ -237,6 +237,11 @@ Crates on a small floor grid. Tap a crate, tap an arrow to push it one square. P
 ### Door 079: The Raincoat Hook (story, 1-2 min)
 Then: a hook set low, with his coat. Now: a hook set high, at a grown person's shoulder, the coat wet. **Clue** `evidence_wet_coat`: "The coat is still wet. Somebody has just taken it off."
 
+### Door 079 as built
+- A chair, a low hook and a high one. Then: her little coat is on the chair and his dark coat on the high hook; carry hers to the low hook. Now: a grown-size yellow coat on the high hook, dripping.
+- Touching it (after the little coat has been hung up) keeps the note.
+- Script `hook_room.gd`. Sounds `coat_rustle`, `coat_drip`.
+
 ### Door 080: The Timekeeper (final challenge, 8-10 min)
 - **Memory.** "I don't want to get big if you won't know me."
 - **Room.** A round room with a great clock face for a floor and one long hand. The **Timekeeper** is the machine that keeps her seven in his head. It does not speak; it ticks, and turns the hand back.

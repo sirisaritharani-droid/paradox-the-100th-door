@@ -1,0 +1,6 @@
+{"id": 79, "title": "The Raincoat Hook", "world": 4, "difficulty": "Story", "complete": "flag:door_080_open",
+ "objectives": [
+  {"text": "Open Door 079", "done": "flag:door_079_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Hang up the little coat then, and look at the hooks now", "done": "flag:wet_coat_touched", "hint": "Back then, take the coat from the chair and tap the low hook. Then come back to now and touch the coat that hangs there."},
+  {"text": "Come back out to the hall", "done": "flag:door_080_open", "hint": "Back to the doorway and out."}
+ ]}

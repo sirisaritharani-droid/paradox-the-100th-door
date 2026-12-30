@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -59,6 +59,7 @@ func _world() -> void:
 	_room_076()
 	_room_077()
 	_room_078()
+	_room_079()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -908,3 +909,53 @@ func _crate(at: Node, wood: String) -> void:
 	box(at, "Box", Vector3(0.44, 0.42, 0.44), Vector3(0, 0.21, 0), wood, 0.02)
 	for y in [0.08, 0.34]:
 		box(at, "Band", Vector3(0.455, 0.05, 0.455), Vector3(0, y, 0), "time_dark", 0.006)
+
+## Door 079: a chair and two hooks by the wall.
+func _room_079() -> void:
+	var r := time_room(root, 79, HookRoom.new(), 6.0, 6.0, "bed_night")
+	core_stand(r, Vector3(-2.4, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var past: bool = half == then
+		var wood := "time_wood" if past else "time_wood_old"
+		(half.get_node("Light") as OmniLight3D).light_energy = 1.2
+		box(half, "Board", Vector3(1.8, 0.14, 0.04), Vector3(0.3, 1.72, -5.96), wood, 0.01)
+		for hook in [Vector3(-0.25, 0.95, -5.9), Vector3(0.75, 1.72, -5.9)]:
+			box(half, "Peg", Vector3(0.05, 0.05, 0.12), hook, "time_steel", 0.012)
+		box(half, "LowBoard", Vector3(0.4, 0.12, 0.04), Vector3(-0.25, 0.95, -5.96), wood, 0.01)
+		# the chair
+		box(half, "Seat", Vector3(0.5, 0.06, 0.48), Vector3(-1.6, 0.48, -4.4), wood, 0.012)
+		box(half, "Back", Vector3(0.5, 0.55, 0.06), Vector3(-1.6, 0.78, -4.64), wood, 0.012)
+		for x in [-1.81, -1.39]:
+			for z in [-4.2, -4.6]:
+				box(half, "Leg", Vector3(0.06, 0.46, 0.06), Vector3(x, 0.23, z), wood, 0.008)
+	# then: the little coat on the chair, and his own, dark, on the high hook
+	var coat: Node3D = interactive(then, RoomTap.new(), "Coat", {"what": "coat"}, Vector3(-1.6, 0.56, -4.4))
+	box(coat, "Body", Vector3(0.36, 0.09, 0.34), Vector3.ZERO, "raincoat", 0.04).add_to_group("mara_yellow", true)
+	box(coat, "Sleeve", Vector3(0.14, 0.06, 0.3), Vector3(0.22, -0.01, 0.06), "raincoat", 0.028, Vector3(0, 30, 0)).add_to_group("mara_yellow", true)
+	solid(coat, Vector3(0.55, 0.24, 0.48), Vector3(0, 0.04, 0))
+	_hung(group(then, "HisCoat", Vector3(0.75, 1.72, -5.86)), 1.15, "time_dark", false)
+	var hook: Node3D = interactive(then, RoomTap.new(), "Hook", {"what": "hook"}, Vector3(-0.25, 0.95, -5.84))
+	solid(hook, Vector3(0.4, 0.3, 0.12), Vector3.ZERO)
+	_hung(group(then, "HungCoat", Vector3(-0.25, 0.95, -5.82)), 0.68, "raincoat", true)
+	# now: a grown person's coat on the high hook, and the water under it
+	var wet: Node3D = interactive(now, RoomTap.new(), "WetCoat", {"what": "wet"}, Vector3(0.75, 1.72, -5.82))
+	_hung(wet, 1.1, "raincoat", true)
+	solid(wet, Vector3(0.62, 1.0, 0.14), Vector3(0, -0.5, 0))
+	for drop in [[0.0, 0.0, 0.3], [0.2, 0.16, 0.14], [-0.22, 0.1, 0.11]]:
+		lathe(now, "Puddle", [Vector2(0.001, 0.0), Vector2(drop[2], 0.0), Vector2(drop[2] * 0.9, 0.006), Vector2(0.001, 0.007)], "time_blue", Vector3(0.75 + drop[0], 0.001, -5.6 + drop[1]))
+	for i in 5:
+		box(now, "Drop", Vector3(0.012, 0.04, 0.012), Vector3(0.56 + 0.1 * i, 0.5 - 0.09 * (i % 3), -5.78), "time_blue", 0.005)
+
+## A coat hanging from a peg at the group's origin.
+func _hung(g: Node3D, s: float, material: String, yellow: bool) -> void:
+	var parts := [
+		box(g, "Hood", Vector3(0.22, 0.2, 0.09) * s, Vector3(0, -0.08, 0) * s, material, 0.04 * s),
+		box(g, "Body", Vector3(0.4, 0.62, 0.08) * s, Vector3(0, -0.47, 0) * s, material, 0.035 * s),
+		box(g, "Hem", Vector3(0.48, 0.14, 0.085) * s, Vector3(0, -0.76, 0) * s, material, 0.03 * s)]
+	for x in [-1.0, 1.0]:
+		parts.append(box(g, "Sleeve", Vector3(0.12, 0.5, 0.07) * s, Vector3(x * 0.25, -0.44, 0) * s, material, 0.03 * s, Vector3(0, 0, x * 9)))
+	if yellow:
+		for p: Node in parts:
+			p.add_to_group("mara_yellow", true)

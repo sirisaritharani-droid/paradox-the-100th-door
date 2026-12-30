@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077, 78: _door_078}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076, 77: _door_077, 78: _door_078, 79: _door_079}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -713,3 +713,25 @@ func _door_078() -> void:
 	await _go_out(78)
 	check(is_equal_approx(player.reach, Player.REACH), "reach is normal again outside")
 	await _after_door(78, "shed_tidied")
+
+func _door_079() -> void:
+	await _go_in(79)
+	var room: HookRoom = _room(79)
+	check(room.prompt_for("wet") == "", "the coat is not to be touched yet")
+	await _walk_local(79, [[-1.6, -1.2]])
+	await _tap(79, "Core", "Go back", 0.9)
+	await _walk_local(79, [[-1.6, -3.1]])
+	await _tap(79, "Coat", "Take the coat", 0.05)
+	check(room.carrying and not room.get_node("Past/Coat").visible, "the coat is in your arms")
+	await _walk_local(79, [[-0.3, -4.4]])
+	await _tap(79, "Hook", "Hang it up")
+	check(GameState.has_flag("little_coat_hung") and room.get_node("Past/HungCoat").visible, "it hangs on the low hook")
+	await _walk_local(79, [[-0.3, -3.0], [-1.6, -1.2]])
+	await _tap(79, "Core", "Come back to now", 0.9)
+	await _walk_local(79, [[0.6, -4.4]])
+	await _tap(79, "WetCoat", "Touch the coat", -0.4)
+	check(GameState.has_flag("wet_coat_touched") and "evidence_wet_coat" in Journal.found, "it is wet, and it is noted")
+	game.document_view.close()
+	await _walk_local(79, [[0.0, -1.5]])
+	await _go_out(79)
+	await _after_door(79, "wet_coat_touched")
