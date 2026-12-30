@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -560,3 +560,27 @@ func _door_072() -> void:
 	await _walk_local(72, [[-1.6, -1.2], [0.0, -1.2]])
 	await _go_out(72)
 	await _after_door(72, "sky_mixed")
+
+func _door_073() -> void:
+	await _go_in(73)
+	var room: NightRoom = _room(73)
+	var hand: Node3D = room.get_node("Present/Clock0/Minute")
+	var before := hand.rotation.z
+	await _frames(20)
+	check(hand.rotation.z > before, "the hands run backwards")
+	await _walk_local(73, [[0.0, -4.5]])
+	check(room.passed == 1 and not room.past, "a chime, and not yet")
+	check(await _until(func(): return room.past, 4.0), "then it is then")
+	await _walk_local(73, [[0.0, -8.5]])
+	check(await _until(func(): return not room.past, 4.0), "and now again")
+	await _walk_local(73, [[0.0, -12.5]])
+	check(await _until(func(): return room.past, 4.0), "and then")
+	await _walk_local(73, [[0.0, -14.4]])
+	await _tap(73, "LastClock", "Look at the clock")
+	check(GameState.has_flag("clocks_stopped") and "evidence_backwards" in Journal.found, "all the clocks stop, and it is noted")
+	var minutes := [room.get_node("Past/Clock3/Minute").rotation.z, room.get_node("Present/Clock8/Minute").rotation.z, room.get_node("LastClock/Minute").rotation.z]
+	check(is_equal_approx(minutes[0], minutes[1]) and is_equal_approx(minutes[1], minutes[2]), "at the same minute")
+	game.document_view.close()
+	await _walk_local(73, [[0.0, -8.0], [0.0, -2.0]])
+	await _go_out(73)
+	await _after_door(73, "clocks_stopped")

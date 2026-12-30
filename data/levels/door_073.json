@@ -1,0 +1,6 @@
+{"id": 73, "title": "The Night Before", "world": 4, "difficulty": "Scary", "complete": "flag:door_074_open",
+ "objectives": [
+  {"text": "Open Door 073", "done": "flag:door_073_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Walk to the last clock", "done": "flag:clocks_stopped", "hint": "Walk to the big clock at the far end and tap it. The room will change as you go. Nothing here can hurt you."},
+  {"text": "Come back out to the hall", "done": "flag:door_074_open", "hint": "Back to the doorway and out."}
+ ]}

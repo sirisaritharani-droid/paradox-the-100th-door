@@ -188,6 +188,11 @@ Three jars (blue, white, green). Each tap pours one scoop. Match the sky painted
 ### Door 073: The Night Before (scary, 2 min)
 A passage of clocks running backwards. Walking forward swaps the room on its own, slowly, with a warning chime; nothing can hurt. **Clue** `evidence_backwards`: "All the clocks say the same minute. It is the minute the machine was switched on."
 
+### Door 073 as built
+- A passage 6 m by 16 m with twelve clocks and a big one at the end; no stand. A chime, then two seconds later the room swaps, at three marks.
+- Tapping the last clock stops them all at 11:47 and keeps the note. Calm scares makes the chime soft.
+- Script `night_room.gd`. Sounds `night_chime`, `clocks_stop`, `bed_night`.
+
 ### Door 074: Potato Prints (puzzle, 3-4 min)
 Four stamps, each covering part of a paper. Later stamps cover earlier ones. Tap stamps in the order that makes the picture shown. Start again. **E.V.A.** "The one on top is the one you remember."
 

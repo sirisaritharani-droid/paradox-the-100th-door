@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -53,6 +53,7 @@ func _world() -> void:
 	_room_070()
 	_room_071()
 	_room_072()
+	_room_073()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -686,3 +687,38 @@ func _room_072() -> void:
 		mesh(then, x[0], card, "time_white", Vector3(x[1], 2.15, -5.94))
 	box(now, "Frame", Vector3(2.5, 1.2, 0.02), Vector3(0, 2.15, -5.96), "time_wood_old", 0.006)
 	box(now, "FadedSky", Vector3(1.1, 1.0, 0.012), Vector3(-0.6, 2.15, -5.94), "time_wall_now", 0.002)
+
+## Door 073: a long passage of clocks. There is no stand: it swaps by itself.
+func _room_073() -> void:
+	var r := time_room(root, 73, NightRoom.new(), 6.0, 16.0, "bed_night")
+	for half in ["Present", "Past"]:
+		var g: Node3D = r.get_node(half)
+		(g.get_node("Light") as OmniLight3D).light_energy = 1.1
+		for i in 12:
+			var side_x := -2.93 if i % 2 == 0 else 2.93
+			var z := -2.0 - 1.15 * i
+			var clock := group(g, "Clock%d" % i, Vector3(side_x, 1.6 + 0.5 * ((i / 2) % 2), z), 90.0 if side_x < 0 else -90.0)
+			_dial(clock, 0.34, "time_white" if half == "Past" else "time_steel", i)
+	var last: Node3D = interactive(r, RoomTap.new(), "LastClock", {"what": "clock"}, Vector3(0, 1.55, -15.85))
+	_dial(last, 0.75, "time_white", 3)
+	solid(last, Vector3(1.5, 1.5, 0.12), Vector3.ZERO)
+
+## A clock face with two hands that can turn.
+func _dial(at: Node3D, radius: float, face_material: String, start: int) -> void:
+	var rim := CylinderMesh.new()
+	rim.top_radius = radius + 0.05
+	rim.bottom_radius = radius + 0.05
+	rim.height = 0.04
+	mesh(at, "Rim", rim, "time_wood_old", Vector3.ZERO, Vector3(90, 0, 0))
+	var face := CylinderMesh.new()
+	face.top_radius = radius
+	face.bottom_radius = radius
+	face.height = 0.02
+	mesh(at, "Face", face, face_material, Vector3(0, 0, 0.03), Vector3(90, 0, 0))
+	for k in 12:
+		var a := TAU * k / 12.0
+		box(at, "Tick", Vector3(radius * 0.04, radius * 0.12, 0.004), Vector3(sin(a), cos(a), 0) * radius * 0.84 + Vector3(0, 0, 0.042), "time_dark", 0.001, Vector3(0, 0, -30 * k))
+	for hand in [["Hour", 0.55, 0.09], ["Minute", 0.82, 0.055]]:
+		var h := group(at, hand[0], Vector3(0, 0, 0.05 if hand[0] == "Hour" else 0.058))
+		h.rotation.z = -start * (0.9 if hand[0] == "Hour" else 2.3)
+		box(h, "Blade", Vector3(radius * hand[2], radius * hand[1], 0.006), Vector3(0, radius * hand[1] * 0.45, 0), "time_dark", 0.002)

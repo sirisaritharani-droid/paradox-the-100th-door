@@ -486,6 +486,11 @@ d=.5;t=T(d);save('sfx/scoop_pour',mixat(d,(0,bp(nz(.3),300,1500)*np.sin(np.pi*T(
 d=.9;t=T(d);save('sfx/jar_empty',bp(nz(d),200,2400)*np.sin(np.pi*t/d)**2*(.7+.3*np.sin(2*np.pi*11*t)),.35)
 d=12.;t=T(d);bed=bp(nz(d),90,300)*.11+.012*tone(110.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,tone(f,.5,9)*.05) for x,f in ((3.3,1319),(9.1,1480))])
 save('ambient/bed_paint',loop(bed,1.5),.2,0)
+# Door 073: the warning chime, every clock stopping at once, and ticking the wrong way round
+save('sfx/night_chime',verb(mixat(2.4,(0,tone(622,1.6,2.4)*.35),(.5,tone(466,1.8,2.2)*.35)),.45),.4)
+save('sfx/clocks_stop',mixat(1.8,(0,bp(nz(.03),1200,4200)*env(.03,.001,160)),(.02,tone(110,1.6,2)*.4)),.45)
+d=12.;t=T(d);bed=bp(nz(d),45,130)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*.75,(bp(nz(.012),1500,4000)*env(.012,.001,300))[::-1]*.14) for i in range(16)])
+save('ambient/bed_night',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
