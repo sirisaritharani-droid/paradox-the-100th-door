@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -394,7 +394,7 @@ func _ride_up() -> void:
 	await use(lift.get_node("Button").global_position, "Go up")
 	check(await _until(func(): return not lift.riding and player.global_position.y > 7.9, 10.0), "the lift goes up to ring 2")
 	await _frames(30)
-	check(absf(player.global_position.y - 8.0) < 0.15 and lift.get_node("Button").prompt_text() == "Go down", "and stays there")
+	check(absf(player.global_position.y - 8.0) < 0.15 and lift.get_node("ButtonDown").prompt_text() == "Go down", "and stays there")
 	# the edge holds: beside the lift, and where the floor is gone
 	var push := func(at_deg: float, what: String):
 		var to := PrisonKit.around(at_deg, 9.0)
@@ -561,3 +561,63 @@ func _door_049() -> void:
 	await _frames(5)
 	check(GameState.has_flag("door_050_open"), "back out on the ring, the next door opens")
 	await _after_door(49, "walk_crossed")
+
+func _door_050() -> void:
+	# the rules
+	var p := FakeScene.new()
+	check(p.rounds.size() == 3 and p.rounds.all(func(r): return r.scenes.size() == 4 and r.fake in r.scenes), "three rounds of four, one false in each")
+	var was := p.order.duplicate()
+	check(not p.tap((p.fake_screen() + 1) % 4) and p.turn == 0 and p.order != was, "a wrong tap moves the screens and the round starts again")
+	for i in 3:
+		check(p.tap(p.fake_screen()), "the false one goes on")
+	check(p.solved(), "three finds it done")
+
+	_level_checks(50)
+	_progress_w3(50)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 50, "the current door is 50")
+	await _go_in(50)
+	var room: FakeRoom = game.world.find_child("FakeRoom", true, false)
+	var tap := func(i: int):
+		await _walk_local(50, [[10.2, -10.2 + 1.8 * i]])      # in front of it
+		await use(room.get_node("Tap%d" % i).global_position, "This one did not happen")
+		await _frames(10)
+	for i in 4:
+		check(room.get_node("Screen%d" % i).scene == room.puzzle.scene_on(i), "screen %d plays its scene" % i)
+	await tap.call((room.puzzle.fake_screen() + 1) % 4)
+	check(room.puzzle.turn == 0, "a wrong screen starts the round again")
+	await tap.call(room.puzzle.fake_screen())
+	check(room.puzzle.turn == 1 and room.get_node("Done0").material_override.resource_path.ends_with("prison_lamp_on.tres"), "the right one lights a lamp")
+	await _walk_local(50, [[10.2, -6.6]])
+	await use(room.get_node("Press_again").global_position + Vector3.UP * 0.05, "Start this round again")
+	check(room.puzzle.turn == 1, "Start again keeps the rounds done")
+	for i in 2:
+		await tap.call(room.puzzle.fake_screen())
+	check(GameState.has_flag("fake_found"), "all three found")
+	check(room.get_node("Tap0").prompt_text() == "" and room.get_node("Screen0").scene == "", "and the screens rest")
+	await _walk_local(50, [[5.0, -7.5]])
+	await _go_out(50)
+	await _ride_to_third()
+	await _after_door(50, "fake_found")
+
+## From cell 050 to the lift on ring 2, up to ring 3, and along to cell 051.
+func _ride_to_third() -> void:
+	var lift: Lift = game.world.get_node("Lift")
+	var round := func(points: Array): await walk(points.map(func(p):
+		var w := PrisonKit.around(p[0], p[1])
+		return [w.x, w.z]))
+	await round.call([[232.0, 14.0], [252.0, 13.4], [252.0, 11.2]])
+	check(lift.get_node("ButtonDown").prompt_text() == "Go down", "the lift can go down from ring 2")
+	await use(lift.get_node("Button").global_position, "Go up")
+	check(await _until(func(): return not lift.riding and player.global_position.y > 15.9, 10.0), "the lift goes up to ring 3")
+	await _frames(30)
+	check(absf(player.global_position.y - 16.0) < 0.15 and lift.get_node("Button").prompt_text() == "", "and stops there, the highest built")
+	await round.call([[252.0, 14.0], [266.0, 14.0]])
+	var middle := PrisonKit.around(266.0, 9.0)
+	player.rotation.y = atan2(-(middle.x - player.global_position.x), -(middle.z - player.global_position.z))
+	Input.action_press("move_forward")
+	await _frames(120)
+	Input.action_release("move_forward")
+	check(absf(player.global_position.y - 16.0) < 0.15, "no falling off ring 3")
+	await round.call([[270.0, 14.0], [288.0, 14.4]])

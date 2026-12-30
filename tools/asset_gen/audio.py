@@ -367,6 +367,11 @@ save('sfx/delete_click',mixat(.09,(0,bp(nz(.012),1500,7000)*env(.012,.001,350)),
 save('sfx/hollow_drop',verb(mixat(1.4,(0,np.sin(2*np.pi*np.cumsum(180*np.exp(-2.5*T(.9))+40)/SR)*env(.9,.01,4)),(.7,bp(nz(.2),60,250)*env(.2,.005,25)*.5)),.6),.4)
 d=12.;t=T(d);bed=bp(nz(d),40,110)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))+bp(nz(d),600,1400)*.008
 save('ambient/bed_delete',loop(bed,1.5),.2,0)
+# Door 050: a screen click, a soft wrong buzz, and a bed like an old projector left running
+save('sfx/screen_click',mixat(.15,(0,bp(nz(.02),900,5000)*env(.02,.001,180)),(.003,tone(720,.1,45)*.4)),.4)
+d=.4;t=T(d);save('sfx/soft_wrong',bp(np.sign(np.sin(2*np.pi*95*t)),60,900)*np.minimum(t/.03,1)*np.minimum((d-t)/.12,1),.22)
+d=12.;t=T(d);bed=bp(nz(d),90,320)*.11+.012*tone(103.8,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(k*.25,bp(nz(.01),1500,5000)*env(.01,.001,300)*.015) for k in range(46)])
+save('ambient/bed_fake',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

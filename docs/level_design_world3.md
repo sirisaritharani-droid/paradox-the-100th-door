@@ -265,6 +265,13 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Sounds.** A screen click, a wrong buzz (soft), a restore chime.
 - **Unlocks.** `door_051_open`.
 
+### Door 050 as built
+- Four screens side by side. Each plays a few flat seconds over and over. Tap the one that could not happen. Three rounds, with a lamp lit for each. A wrong tap buzzes softly, moves the screens and starts that round again; finished rounds stay. **Again** shuffles the current round.
+- The rounds are in `data/fake_scenes.json`, the drawings in `fake_screen.gd`. Scripts `fake_scene.gd`, `fake_room.gd`. Sounds `screen_click`, `soft_wrong`, `bed_fake`.
+
+### The lift to ring 3 as built
+- The lift now has two buttons, up and down, and goes to ring 3 once `door_051_open` is set. Ring 3 can be walked on, with the same unseen rail, and its chairs stand against the wall.
+
 ### Door 051: The Original (story, 1-2 min)
 - **Memory.** He copied all her drawings, in case the paper ever got lost.
 - **Room.** Hundreds of identical grey prints of one drawing. One has its yellow still in it.

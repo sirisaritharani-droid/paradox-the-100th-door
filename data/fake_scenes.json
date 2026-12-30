@@ -1,0 +1,8 @@
+{
+ "_note": "Door 050. Three rounds of four moving scenes; the one named in fake could not happen.",
+ "rounds": [
+  {"scenes": ["ball_drop", "balloon_rise", "leaf_fall", "cup_up"], "fake": "cup_up"},
+  {"scenes": ["ball_roll", "dog_walk", "seesaw", "swing_no_shadow"], "fake": "swing_no_shadow"},
+  {"scenes": ["both_wave", "both_jump", "both_bow", "only_reflection_waves"], "fake": "only_reflection_waves"}
+ ]
+}

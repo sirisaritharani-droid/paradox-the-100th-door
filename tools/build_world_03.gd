@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -55,6 +55,7 @@ func _world() -> void:
 	_room_047()
 	_room_048()
 	_room_049()
+	_room_050()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -79,21 +80,23 @@ func _lift() -> void:
 	for x in [-1.17, 1.17]:
 		for z in [-1.17, 1.17]:
 			box(lift, "Post", Vector3(0.08, 1.0, 0.08), Vector3(x, 0.5, z), "prison_steel", 0.01)
-	var button: Node3D = interactive(lift, LiftButton.new(), "Button", {}, Vector3(0.95, 1.05, 0.55))
-	box(button, "Case", Vector3(0.14, 0.22, 0.22), Vector3.ZERO, "prison_door", 0.02)
-	box(button, "Cap", Vector3(0.04, 0.12, 0.12), Vector3(-0.08, 0, 0), "prison_lamp_on", 0.01)
-	rod(button, "Stem", Vector3(0.1, -1.05, 0), Vector3(0.08, 0.0, 0), 0.025, "prison_steel", 6)
-	solid(button, Vector3(0.2, 0.26, 0.26), Vector3.ZERO)
+	for spot in [["Button", 1, 0.95], ["ButtonDown", -1, -0.95]]:
+		var x: float = spot[2]
+		var button: Node3D = interactive(lift, LiftButton.new(), spot[0], {"step": spot[1]}, Vector3(x, 1.05, 0.55))
+		box(button, "Case", Vector3(0.14, 0.22, 0.22), Vector3.ZERO, "prison_door", 0.02)
+		box(button, "Cap", Vector3(0.04, 0.12, 0.12), Vector3(-0.08 * signf(x), 0, 0), "prison_lamp_on" if spot[1] > 0 else "prison_white", 0.01)
+		rod(button, "Stem", Vector3(0.1 * signf(x), -1.05, 0), Vector3(0.08 * signf(x), 0.0, 0), 0.025, "prison_steel", 6)
+		solid(button, Vector3(0.2, 0.26, 0.26), Vector3.ZERO)
 
-## What holds the player on ring 2: an unseen rail along the inner edge, with a gap where the lift comes, and round
+## What holds the player on an upper ring: an unseen rail along the inner edge, with a gap where the lift comes, and round
 ## the places where the floor is gone.
-func _ring_edges(r: Node3D) -> void:
+func _ring_edges(r: Node3D, gaps: bool) -> void:
 	var inner := RADIUS - WALK
 	var half := rad_to_deg(asin(1.2 / inner))
 	for k in 40:
 		var from := k * 9.0
 		var to := from + 9.0
-		if k in GONE:
+		if gaps and k in GONE:
 			arc(r, "Edge", from, to, 1, RADIUS - 1.8, -0.15, 0.07, 0.05, "prison_teal")
 			var chord := 2.0 * (RADIUS - 1.8) * sin(deg_to_rad(4.5))
 			solid(r, Vector3(chord, 1.1, 0.1), around(from + 4.5, RADIUS - 1.8, 0.55), Vector3(0, -from - 4.5, 0))
@@ -118,7 +121,7 @@ func _ring_edges(r: Node3D) -> void:
 ## The rings above are only looked at, so they have no bodies.
 func _ring(r: Node3D, i: int) -> void:
 	var ground := i == 0
-	var walkable := i <= 1
+	var walkable := i <= 2
 	if ground:
 		floor_disc(r, RADIUS + 0.3, "prison_floor")
 		for radius in [6.0, 11.0]:
@@ -137,7 +140,7 @@ func _ring(r: Node3D, i: int) -> void:
 				continue
 			arc(r, "Walk", k * 9.0, (k + 1) * 9.0, 1, mid, -0.15, 0.3, WALK, "prison_floor", walkable)
 		if walkable:
-			_ring_edges(r)
+			_ring_edges(r, i == 1)
 		else:
 			arc(r, "Rail", 0.0, 360.0, 40, RADIUS - WALK, 1.0, 0.08, 0.08, "prison_steel")
 			arc(r, "Edge", 0.0, 360.0, 40, RADIUS - WALK - 0.02, -0.15, 0.07, 0.05, "prison_teal")
@@ -170,7 +173,8 @@ func _ring(r: Node3D, i: int) -> void:
 			put(r, light, "Light", around(deg, 9.0, 4.0))
 
 func _chair(at: Node, deg: float) -> void:
-	var c := group(at, "Chair", around(deg, RADIUS - 1.6), -deg)
+	var c := group(at, "Chair", around(deg, RADIUS - 0.6), -deg)
+	solid(c, Vector3(0.65, 1.2, 0.65), Vector3(0, 0.6, 0))
 	box(c, "Seat", Vector3(0.6, 0.08, 0.6), Vector3(0, 0.55, 0), "prison_ghost", 0.02)
 	box(c, "Back", Vector3(0.6, 0.7, 0.08), Vector3(0, 0.9, -0.26), "prison_ghost", 0.02)
 	for x in [-0.24, 0.24]:
@@ -549,6 +553,21 @@ func _room_049() -> void:
 		box(door, "Jamb", Vector3(0.12, 2.5, 0.08), Vector3(-0.02, 1.25, z), "prison_white", 0.01)
 	box(door, "Head", Vector3(0.12, 0.08, 1.28), Vector3(-0.02, 2.5, 0), "prison_white", 0.01)
 	solid(door, Vector3(0.2, 2.5, 1.3), Vector3(0, 1.25, 0))
+
+## Door 050: four screens side by side on the far wall, and three lamps for the rounds done.
+func _room_050() -> void:
+	var r := _room(50, "Room050_NeverHappened", 8.0, 8.0, "bed_fake")
+	var room: Node3D = put(r, FakeRoom.new(), "FakeRoom")
+	for i in 4:
+		var z := -10.2 + 1.8 * i
+		box(room, "Case", Vector3(0.08, 1.27, 1.62), Vector3(11.56, 1.55, z), "prison_steel", 0.02)
+		box(room, "Glass", Vector3(0.01, 1.15, 1.5), Vector3(11.515, 1.55, z), "prison_screen", 0.002)
+		put(room, FakeScreen.new(), "Screen%d" % i, Vector3(11.5, 1.55, z), Vector3(0, -90, 0))
+		var tap: Node3D = interactive(room, RoomTap.new(), "Tap%d" % i, {"what": str(i)}, Vector3(11.46, 1.55, z))
+		solid(tap, Vector3(0.05, 1.2, 1.55), Vector3.ZERO)
+	for i in 3:
+		box(room, "Done%d" % i, Vector3(0.05, 0.1, 0.24), Vector3(11.56, 2.5, -7.95 + 0.45 * i), "prison_lamp_off", 0.02).name = "Done%d" % i
+	_button(room, "Press_again", "again", "AGAIN", "Start this round again", FakeRoom.SOLVED, Vector3(9.2, 0.85, -6.2), "prison_steel")
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:
