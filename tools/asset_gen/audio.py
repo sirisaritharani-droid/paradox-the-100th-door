@@ -495,6 +495,8 @@ save('ambient/bed_night',loop(bed,1.5),.2,0)
 save('sfx/potato_stamp',mixat(.5,(0,bp(nz(.09),150,900)*env(.09,.004,40)),(.02,tone(92,.18,14)*.5),(.16,bp(nz(.05),900,3000)*env(.05,.002,90)*.25)),.5)
 # Door 075: one slow pencil line on paper
 save('sfx/pencil_line',mixat(.8,(0,bp(nz(.7),1800,5200)*env(.7,.12,4)),(.04,bp(nz(.6),300,900)*env(.6,.1,5)*.4)),.3)
+# Door 076: a button picked up off a wooden table
+save('sfx/button_take',mixat(.3,(0,bp(nz(.015),2200,6000)*env(.015,.001,240)),(.05,tone(880,.1,30)*.25),(.07,bp(nz(.02),700,1800)*env(.02,.001,160)*.6)),.4)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

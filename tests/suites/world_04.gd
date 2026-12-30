@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070, 71: _door_071, 72: _door_072, 73: _door_073, 74: _door_074, 75: _door_075, 76: _door_076}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -632,3 +632,31 @@ func _door_075() -> void:
 	await _walk_local(75, [[-1.0, -2.0], [0.0, -1.0]])
 	await _go_out(75)
 	await _after_door(75, "long_drawing_seen")
+
+func _door_076() -> void:
+	var rules := LastButton.new()
+	rules.game = 1
+	for n in [3, 3]:
+		rules.take(n)
+		rules.reply()
+	check(rules.left < 3 and not rules.won(), "she does not slip in later games")
+	await _go_in(76)
+	var room: ButtonRoom = _room(76)
+	await _walk_local(76, [[-1.6, -1.2]])
+	await _tap(76, "Core", "Go back", 0.9)
+	await _walk_local(76, [[-0.6, -1.5], [0.0, -1.5]])
+	var turn := func(): return await _until(func(): return room.buttons.your_turn, 4.0)
+	await _tap(76, "Take2", "Take 2", 0.83)
+	await turn.call()
+	check(room.buttons.left == 7, "she slips once in the first game")
+	await _walk_local(76, [[0.9, -1.6]])
+	await _tap(76, "Again", "Start again", 0.83)
+	check(room.buttons.left == 10 and room.buttons.game == 1, "start again")
+	await _walk_local(76, [[0.0, -1.5]])
+	for n in [1, 3, 3]:
+		await _tap(76, "Take%d" % n, "Take %d" % n, 0.83)
+		await turn.call()
+	check(GameState.has_flag("button_won") and room.buttons.left == 0, "she takes the last one")
+	await _walk_local(76, [[-1.6, -1.2]])
+	await _go_out(76)
+	await _after_door(76, "button_won")

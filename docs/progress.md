@@ -35,9 +35,10 @@ all worlds and give a short summary without spoiling anything.
 - 073 The Night Before: test 35/35. Committed and pushed.
 - 074 Potato Prints: test 43/43. Committed and pushed.
 - 075 The Long Drawing: test 34/34. Committed and pushed.
+- 076 Last Button: test 37/37. Committed and pushed.
 
 ## Left
-076, 077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
+077, 078, 079, 080 (the Timekeeper), then the full test of all worlds.
 
 ## Skipped
 None.

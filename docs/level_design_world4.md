@@ -212,6 +212,11 @@ A paper along the wall. Then: it ends at seven. Now: it goes on, the figures tal
 ### Door 076: Last Button (puzzle, 2-3 min)
 Ten buttons. Take one, two or three; she does the same. Whoever takes the last one loses. She plays well but not perfectly the first time. Again at any time. **E.V.A.** "You let her win. Later you could not stop her."
 
+### Door 076 as built
+- Ten buttons on a table, only then. Posts take one, two or three; she moves a moment later. A line on the wall says what happened.
+- You move first. In the first game she makes one mistake; after that she does not. The winning line is to leave her nine, five, then one (the journal hint says so).
+- Rules `last_button.gd`, room `button_room.gd`. Sound `button_take`.
+
 ### Door 077: Both Doors (scary, 2 min)
 A voice calls "Daddy?" from behind a door then, and a grown voice from the same door now. Follow both. **Clue** `evidence_same_call`: "A recording label: Two voices. The same word, the same way."
 

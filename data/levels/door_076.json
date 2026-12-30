@@ -1,0 +1,6 @@
+{"id": 76, "title": "Last Button", "world": 4, "difficulty": "Gentle", "complete": "flag:door_077_open",
+ "objectives": [
+  {"text": "Open Door 076", "done": "flag:door_076_entered", "hint": "The next door with a lit lamp. Tap it."},
+  {"text": "Win the button game, back then", "done": "flag:button_won", "hint": "Take one, two or three. Leave her nine buttons, then five, then one. Start again at any time."},
+  {"text": "Come back out to the hall", "done": "flag:door_077_open", "hint": "Back to the doorway and out."}
+ ]}

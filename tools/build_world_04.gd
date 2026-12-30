@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -56,6 +56,7 @@ func _world() -> void:
 	_room_073()
 	_room_074()
 	_room_075()
+	_room_076()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -808,3 +809,28 @@ func _person(g: Node3D, i: int, grown: bool) -> void:
 		box(g, "Ear", Vector3(0.022, 0.14, 0.006), Vector3(0.28, shoulder - 0.1, 0.002), "time_wood", 0.006)
 		box(g, "OtherEar", Vector3(0.022, 0.11, 0.006), Vector3(0.33, shoulder - 0.13, 0.002), "time_wood", 0.006, Vector3(0, 0, -30))
 		box(g, "Rabbit", Vector3(0.09, 0.14, 0.008), Vector3(0.28, shoulder - 0.23, 0.002), "time_wood", 0.035)
+
+## Door 076: ten buttons on a table, and three posts to take them with.
+func _room_076() -> void:
+	var r := time_room(root, 76, ButtonRoom.new(), 6.0, 6.0, "bed_plates")
+	core_stand(r, Vector3(-2.4, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Table", Vector3(2.3, 0.08, 0.6), Vector3(0, 0.66, -3.4), wood)
+		for x in [-1.05, 1.05]:
+			box(half, "Leg", Vector3(0.09, 0.62, 0.4), Vector3(x, 0.31, -3.4), wood, 0.012)
+	var colours := ["time_red", "time_blue", "time_green", "time_rose", "time_white"]
+	var disc := [Vector2(0.001, 0.0), Vector2(0.075, 0.0), Vector2(0.082, 0.02), Vector2(0.068, 0.04), Vector2(0.001, 0.028)]
+	for i in 10:
+		var b := group(then, "Button%d" % i, Vector3(-0.945 + 0.21 * i, 0.705, -3.4))
+		lathe(b, "Disc", disc, colours[i % 5])
+		for x in [-0.018, 0.018]:
+			box(b, "Hole", Vector3(0.014, 0.002, 0.014), Vector3(x, 0.033, 0), "time_dark", 0.0005)
+	lathe(now, "LeftOver", disc, "time_steel", Vector3(0.95, 0.705, -3.3))
+	for n in [1, 2, 3]:
+		_post(then, "Take%d" % n, "take%d" % n, "TAKE %d" % n, Vector3(-0.62 + 0.62 * (n - 1), 0, -2.45), "time_dark")
+	_post(then, "Again", "again", "AGAIN", Vector3(1.6, 0, -2.6), "time_dark")
+	label(then, "Take the last one and you lose.", Vector3(0, 1.85, -5.94), Vector3.ZERO, 0.16, Color(0.95, 0.96, 1.0))
+	then.get_child(then.get_child_count() - 1).name = "Said"
