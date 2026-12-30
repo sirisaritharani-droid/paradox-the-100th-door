@@ -20,9 +20,10 @@ Doors 001-046 were finished before this task.
 - 052 Copy and Paste: test 61/61. Committed and pushed.
 - 053 The Wrong Goodnight: test 37/37. Committed and pushed.
 - 054 Bead Tray: test 45/45. Committed and pushed.
+- 055 The Boss Chair: test 37/37. Committed and pushed.
 
 ## Left
-055, then the final tests and summary.
+then the final tests and summary.
 
 ## Skipped
 None.

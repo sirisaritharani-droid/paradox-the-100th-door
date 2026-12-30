@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -769,3 +769,30 @@ func _door_054() -> void:
 	await _walk_local(54, [[5.0, -7.5]])
 	await _go_out(54)
 	await _after_door(54, "beads_sorted")
+
+func _door_055() -> void:
+	_level_checks(55)
+	_progress_w3(55)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 55, "the current door is 55")
+	await _go_in(55)
+	var room: BossRoom = game.world.find_child("BossRoom", true, false)
+	check(not room.get_node("Please").visible and not room.get_node("Badge").visible and not room.get_node("Picture").visible, "a dark screen and an empty desk")
+	await _walk_local(55, [[7.0, -6.0]])
+	await use(_at(55, 7.5, -7.5, 1.0), "Sit in the big chair")
+	await _frames(40)
+	check(room.sitting and player.move_locked and absf(player.head.position.y - BossRoom.EYE) < 0.05, "sitting, low in the big chair")
+	check(player.global_position.distance_to(room.to_global(BossRoom.SEAT)) < 0.2, "in its seat")
+	check(room.get_node("Picture").visible and room.get_node("Please").visible, "the screen asks to be asked")
+	await use(room.get_node("Please").global_position + Vector3.UP * 0.03, "Please")
+	await _frames(10)
+	check(GameState.has_flag("asked_nicely") and room.get_node("Badge").visible, "asked nicely, the lock opens")
+	await use(room.get_node("Badge").global_position + Vector3.UP * 0.02, "Take the badge")
+	check("evidence_boss_badge" in Journal.found and GameState.has_flag("badge_taken"), "the badge is evidence")
+	game.document_view.close()
+	await _frames(20)
+	check(not room.sitting and not player.move_locked and player.eye_override < 0.0, "and up again")
+	await _walk_local(55, [[6.6, -9.3], [5.0, -7.5]])
+	await _go_out(55)
+	await _after_door(55, "badge_taken")

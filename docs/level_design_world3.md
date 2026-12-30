@@ -337,6 +337,10 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **Clue.** `evidence_boss_badge`: "A badge made of paper. In crayon: ADMINISTRATOR. Under it: Only Daddy knows my password."
 - **Unlocks.** `door_056_open`.
 
+### Door 055 as built
+- A chair far too big, with a small pink cushion, before his desk. Sitting holds you low in it; the screen shows her lock and **ASK NICELY**. **PLEASE** opens the lock, a small giggle, and the paper badge is on the desk. Taking it stands you up.
+- A game saved while sitting comes back sitting. Script `boss_room.gd`. Sounds `child_giggle`, `lock_click`, `bed_boss` (and `chair_creak`). The lift does not go to ring 4 until Door 056 is built.
+
 ### Door 056: Which Rabbit (puzzle, 2-3 min)
 - **Memory.** The shop had hundreds of rabbits like hers. She always knew which one was hers.
 - **Room.** A long table with boxes. Her rabbit, with a yellow ribbon, is shown going into one.

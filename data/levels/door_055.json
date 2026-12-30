@@ -1,0 +1,6 @@
+{"id": 55, "title": "The Boss Chair", "world": 3, "difficulty": "Story", "complete": "flag:door_056_open",
+ "objectives": [
+  {"text": "Open Door 055", "done": "flag:door_055_entered", "hint": "The next cell door with a lit lamp on the third ring. Tap it."},
+  {"text": "Sit in the big chair", "done": "flag:sat_in_chair", "hint": "Go round to the front of the big chair and tap it."},
+  {"text": "Take the badge, and come back out", "done": "flag:door_056_open", "hint": "Press Please, then take the badge. Go out through the doorway and the cell door."}
+ ]}

@@ -57,5 +57,6 @@
   "evidence_frame_eight": {"title": "The label on the empty frame", "kind": "note", "evidence": true, "world": 3, "text": "An empty frame.\n\nThe label says: Age 8.\n\nUnder it, in pen: not yet."},
   "evidence_original": {"title": "The drawing with the yellow", "kind": "note", "evidence": true, "world": 3, "text": "Her drawing of the two of you.\n\nOn the back, in his writing:\n\nThe copies lose the yellow."},
   "evidence_wrong_room": {"title": "A note on the bed", "kind": "note", "evidence": true, "world": 3, "text": "This is a copy.\n\nI made it to see if you would notice.\n\nYou did not, the first four times."},
+  "evidence_boss_badge": {"title": "A paper badge", "kind": "note", "evidence": true, "world": 3, "text": "A badge made of paper.\n\nIn crayon: ADMINISTRATOR.\n\nUnder it: Only Daddy knows my password."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

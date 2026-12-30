@@ -7,7 +7,7 @@ extends PrisonKit
 const FIRST_DOOR_AT := 288.0    ## degrees clockwise from north. Five cells, 72 apart, leaving the south clear to arrive in.
 const RINGS := ["Ring1_Saved", "Ring2_Deleted", "Ring3_Copies", "Ring4_Locked"]
 const TOWER_H := 30.0
-const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]     ## the doors that open: each has a room behind it
+const BUILT := [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]     ## the doors that open: each has a room behind it
 
 func _ready() -> void:
 	make_prison_materials()
@@ -60,6 +60,7 @@ func _world() -> void:
 	_room_052()
 	_room_053()
 	_room_054()
+	_room_055()
 	_lift()
 	var arrival: Array = Worlds.info(3).arrival
 	_landing(group(root, "Landing", Vector3(arrival[0], 0, arrival[2])))
@@ -717,6 +718,53 @@ func _room_054() -> void:
 	for y in 4:
 		for x in 4:
 			rod(picture, "Dot", Vector3(-0.02, (1.5 - y) * 0.22, (x - 1.5) * 0.22), Vector3(-0.035, (1.5 - y) * 0.22, (x - 1.5) * 0.22), 0.085, rules.rows[y], 16)
+
+## Door 055: the big chair facing his desk, the screen with her lock on it, one button and, after it, the badge.
+func _room_055() -> void:
+	var r := _room(55, "Room055_BossChair", 8.0, 8.0, "bed_boss")
+	var room: Node3D = put(r, BossRoom.new(), "BossRoom")
+	var chair: Node3D = interactive(room, RoomTap.new(), "Chair", {"what": "chair"}, Vector3(8.2, 0, -7.5))
+	box(chair, "Seat", Vector3(1.3, 0.2, 1.5), Vector3(0, 0.45, 0), "prison_steel", 0.06)
+	box(chair, "Back", Vector3(0.22, 2.7, 1.7), Vector3(-0.72, 1.7, 0), "prison_door", 0.1)
+	for y in [1.35, 2.35]:
+		box(chair, "Padding", Vector3(0.1, 0.8, 1.36), Vector3(-0.83, y, 0), "prison_steel", 0.06)
+	for z in [-0.86, 0.86]:
+		box(chair, "Arm", Vector3(1.3, 0.16, 0.22), Vector3(0, 0.92, z), "prison_door", 0.05)
+		box(chair, "ArmPost", Vector3(0.18, 0.4, 0.18), Vector3(0.45, 0.68, z), "prison_door", 0.03)
+	rod(chair, "Stem", Vector3(0, 0.1, 0), Vector3(0, 0.38, 0), 0.12, "prison_dark", 12)
+	box(chair, "Foot", Vector3(1.2, 0.1, 0.16), Vector3(0, 0.06, 0), "prison_dark", 0.02)
+	box(chair, "Foot", Vector3(0.16, 0.1, 1.2), Vector3(0, 0.06, 0), "prison_dark", 0.02)
+	box(chair, "Cushion", Vector3(0.4, 0.09, 0.4), Vector3(-0.2, 0.58, 0), "prison_paint_pink", 0.04)
+	solid(chair, Vector3(1.55, 1.3, 1.9), Vector3(-0.05, 0.65, 0))
+	# his desk
+	block(room, "DeskTop", Vector3(1.2, 0.1, 3.0), Vector3(10.3, 0.82, -7.5), "prison_door")
+	for z in [-8.9, -6.1]:
+		block(room, "DeskSide", Vector3(1.1, 0.78, 0.12), Vector3(10.3, 0.39, z), "prison_door")
+	box(room, "Neck", Vector3(0.12, 0.3, 0.3), Vector3(10.85, 1.02, -7.5), "prison_steel", 0.02)
+	box(room, "Screen", Vector3(0.1, 0.95, 1.5), Vector3(10.85, 1.6, -7.5), "prison_dark", 0.02)
+	var picture := group(room, "Picture", Vector3(10.78, 1.6, -7.5))
+	# her lock, in crayon: a fat body with a hole in it, and the loop that lifts
+	for edge in [[0.34, 0.03, -0.02, 0.0], [0.34, 0.03, -0.26, 0.0], [0.03, 0.27, -0.14, -0.16], [0.03, 0.27, -0.14, 0.16]]:
+		box(picture, "Body", Vector3(0.008, edge[1], edge[0]), Vector3(0, edge[2], edge[3]), "prison_paint_pink", 0.003)
+	rod(picture, "Hole", Vector3(0.004, -0.11, 0), Vector3(-0.004, -0.11, 0), 0.035, "prison_white", 10)
+	box(picture, "Slot", Vector3(0.008, 0.08, 0.022), Vector3(0, -0.16, 0), "prison_white", 0.002)
+	var shackle := group(picture, "Shackle")
+	for z in [-0.1, 0.1]:
+		rod(shackle, "Side", Vector3(0, -0.02, z), Vector3(0, 0.1, z), 0.016, "prison_white", 8)
+	for i in 6:
+		var a := PI * i / 6.0
+		var b := PI * (i + 1) / 6.0
+		rod(shackle, "Top", Vector3(0, 0.1 + sin(a) * 0.08, cos(a) * 0.1), Vector3(0, 0.1 + sin(b) * 0.08, cos(b) * 0.1), 0.016, "prison_white", 8)
+	label(picture, "ASK NICELY", Vector3(-0.005, 0.34, 0), Vector3(0, -90, 0), 0.13, Color(0.9, 0.95, 1.0), "barlow-condensed-latin-600-normal", false)
+	var please: Node3D = interactive(room, RoomTap.new(), "Please", {"what": "please"}, Vector3(9.9, 0.9, -7.25))
+	box(please, "Cap", Vector3(0.24, 0.06, 0.38), Vector3.ZERO, "prison_teal", 0.02)
+	label(please, "PLEASE", Vector3(0, 0.032, 0), Vector3(-90, -90, 0), 0.085, Color(0.04, 0.06, 0.1), "barlow-condensed-latin-600-normal", false)
+	solid(please, Vector3(0.26, 0.1, 0.4), Vector3(0, 0.02, 0))
+	var badge: Node3D = interactive(room, RoomTap.new(), "Badge", {"what": "badge"}, Vector3(9.9, 0.89, -7.8))
+	rod(badge, "Paper", Vector3(0, 0, 0), Vector3(0, 0.012, 0), 0.13, "prison_white", 20)
+	rod(badge, "Ring", Vector3(0, 0.012, 0), Vector3(0, 0.016, 0), 0.09, "prison_paint_blue", 20)
+	rod(badge, "Middle", Vector3(0, 0.016, 0), Vector3(0, 0.02, 0), 0.065, "prison_white", 20)
+	solid(badge, Vector3(0.28, 0.08, 0.28), Vector3(0, 0.02, 0))
 
 ## The tall tower in the middle, with the one lens at the top. The world script turns the lens to the player.
 func _tower(t: Node3D) -> void:

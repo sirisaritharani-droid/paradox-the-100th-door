@@ -393,6 +393,12 @@ save('sfx/bead_rattle',mixat(.3,*[(a,bp(nz(.012),1800,6500)*env(.012,.001,280)*r
 save('sfx/settled_chime',verb(mixat(1.4,(0,tone(587,1.0,4)*np.minimum(T(1.0)/.01,1)),(.12,tone(740,1.0,4)*.8),(.24,tone(880,1.0,4)*.7)),.2),.4)
 d=12.;t=T(d);bed=bp(nz(d),80,230)*.11+.012*tone(123.5,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_beads',loop(bed,1.5),.2,0)
+# Door 055: a small giggle, a lock coming open, and a bed like a quiet study
+def _hee(f,d=.11): t=T(d); return (np.sin(2*np.pi*np.cumsum(f*(1+.25*t/d))/SR)+.35*np.sin(4*np.pi*np.cumsum(f*(1+.25*t/d))/SR)+.25*bp(nz(d),2500,6000))*np.sin(np.pi*t/d)**2
+save('sfx/child_giggle',verb(mixat(.9,(0,_hee(780)),(.14,_hee(860)*.9),(.27,_hee(820)*.8),(.41,_hee(940,.16)*.7)),.3),.3)
+save('sfx/lock_click',mixat(.3,(0,bp(nz(.02),900,5000)*env(.02,.001,170)),(.08,clang([620,1470,2300],.18,40)*.6)),.45)
+d=12.;t=T(d);bed=bp(nz(d),60,200)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_boss',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
