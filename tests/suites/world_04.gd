@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {}
+	var doors := {61: _door_061}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -41,6 +41,75 @@ func _progress_w4(n := 61) -> void:
 		GameState.flags[level.complete.trim_prefix("flag:")] = true
 	var arrival: Array = Worlds.info(4).arrival
 	GameState.player_transform = arrival.duplicate() if n == 61 else Replay.start_transform(n)
+
+## A point in the room behind door n (x along the hall, -z into the room), as a world position.
+func _at(n: int, x: float, z: float, y := 0.0) -> Vector3:
+	return _room(n).to_global(Vector3(x, y, z))
+
+func _room(n: int) -> Node3D:
+	return game.world.get_node("Room%03d" % n)
+
+func _walk_local(n: int, points: Array) -> void:
+	await walk(points.map(func(p):
+		var w := _at(n, p[0], p[1])
+		return [w.x, w.z]))
+
+## Looks at something in the room, checks what it says, and uses it.
+func _tap(n: int, node: String, prompt: String, lift := 0.0) -> void:
+	await use((_room(n).find_child(node, true, false) as Node3D).global_position + Vector3.UP * lift, prompt)
+	await _frames(3)
+
+func _level_checks(n: int) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(int(level.id) == n and level.objectives.size() == 3, "door %d has three objectives" % n)
+	check(level.objectives.all(func(o): return String(o.get("hint", "")) != ""), "each with a hint")
+	check(Replay.info(n).get("world", 1) == 4 and Replay.info(n).has("at"), "door %d has a replay entry with a landing spot" % n)
+	check(ResourceLoader.exists("res://assets/audio/voice/eva_%03d.ogg" % n), "door %d has its E.V.A. recording" % n)
+
+## Starts at door n, opens it and steps in.
+func _go_in(n: int) -> void:
+	_level_checks(n)
+	_progress_w4(n)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == n, "the current door is %d" % n)
+	await _walk_local(n, [[0.0, 1.5]])
+	await use(_at(n, 0.0, 0.2, 1.5), "Open Door %03d" % n)
+	await _frames(110)
+	check(GameState.has_flag("door_%03d_entered" % n), "the door slides down")
+	await _walk_local(n, [[0.0, 0.6], [0.0, -1.2]])
+	await _frames(5)
+	check(_room(n).visible, "and the room is there")
+
+## Back out to the hall, which is what finishes the door.
+func _go_out(n: int) -> void:
+	await _walk_local(n, [[0.0, -1.2], [0.0, 1.4]])
+	await _frames(5)
+	check(GameState.has_flag("door_%03d_open" % (n + 1)), "back in the hall, the next door opens")
+	var lamp: MeshInstance3D = game.world.find_child("Door%03d" % (n + 1), true, false).get_node("DoorLamp")
+	check(lamp.material_override.resource_path.ends_with("time_lamp_on.tres"), "and its lamp lights")
+
+## After door n is done: it was saved, and a replay of it starts fresh and can be left without harm.
+func _after_door(n: int, solved_flag: String) -> void:
+	var level: Dictionary = LevelManager.levels[n - 1]
+	check(GameState.check(level.complete), "door %d is complete" % n)
+	Narrative.clear()
+	game.free()
+	var real := GameState.flags.duplicate()
+	SaveManager.new_game()
+	check(SaveManager.load_game() and GameState.has_flag(solved_flag) and GameState.check(level.complete), "door %d is saved" % n)
+	Replay.start(n, null, false)
+	check(Replay.active and not GameState.has_flag(solved_flag) and not GameState.check(level.complete) and Worlds.current() == 4, "a replay of door %d starts fresh in World 4" % n)
+	await _start()
+	await _frames(10)
+	check(game.world.name == "Timeline" and LevelManager.current_level().get("id") == n, "and loads the hall at door %d" % n)
+	check(LevelManager.current_objective().text == level.objectives[0].text, "with the first objective")
+	Narrative.clear()
+	game.free()
+	Replay.leave(false)
+	check(GameState.flags.keys() == real.keys(), "leaving the replay puts everything back")
+	Replay.headless = false
+	Replay.finish_delay = 6.0
 
 func _test_scene() -> void:
 	_progress_w4()
@@ -108,3 +177,21 @@ func _test_arrival() -> void:
 	check(game.world.name == "Timeline" and player.global_position.distance_to(spot) < 0.3, "back where the player stood")
 	Narrative.clear()
 	game.free()
+
+func _door_061() -> void:
+	await _go_in(61)
+	var room: StudyRoom = _room(61)
+	check(room.prompt_for("core") == "" and not room.past, "an empty stand, and it is now")
+	await _walk_local(61, [[1.6, -1.2]])
+	await _tap(61, "Shelf", "Take the core", 0.1)
+	await _walk_local(61, [[-0.4, -1.9]])
+	await _tap(61, "Core", "Set the core in the stand", 0.9)
+	await _tap(61, "Core", "Go back", 0.9)
+	check(room.past and room.get_node("Past").visible and not room.get_node("Present").visible, "it is then")
+	await _walk_local(61, [[0.3, -3.0], [0.3, -5.6]])
+	await _tap(61, "Drawing", "Take her drawing")
+	check(GameState.has_flag("drawing_taken") and "evidence_two_of_us" in Journal.found, "her drawing, kept")
+	game.document_view.close()
+	await _walk_local(61, [[0.3, -3.0]])
+	await _go_out(61)
+	await _after_door(61, "drawing_taken")

@@ -431,6 +431,11 @@ save('ambient/bed_admin',loop(bed,1.5),.2,0)
 d=12.;t=T(d);hum=sum(tone(65.4*h,d)/h**1.8 for h in(1,2,3))*.16*(.85+.15*np.sin(2*np.pi*t/6))+bp(nz(d),150,600)*.05
 hum+=mixat(d,*[(i*1.0,bp(nz(.015),2000,5000)*env(.015,.001,260)*.16) for i in range(12)],*[(.4+i*1.5,bp(nz(.02),900,2500)*env(.02,.001,200)*.11) for i in range(8)])
 save('ambient/timeline_hum',loop(hum,.2),.26,0)
+# World 4: going back and coming forward, a core set in its cradle. Door 061: a study clock
+d=1.1;t=T(d);save('sfx/time_shift',mixat(1.5,(0,bp(nz(d),500,3500)*np.sin(np.pi*t/d)**2*.35),(.45,tone(587,.9,4)*.3),(.55,tone(880,.9,4)*.22)),.4)
+save('sfx/core_set',mixat(.7,(0,bp(nz(.02),900,5000)*env(.02,.001,180)),(.02,tone(196,.3,14)*.6),(.1,tone(784,.6,6)*.3)),.45)
+d=12.;t=T(d);bed=bp(nz(d),60,200)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(i*1.0+.2,bp(nz(.015),1800,4500)*env(.015,.001,260)*.2) for i in range(11)])
+save('ambient/bed_study',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -72,6 +72,11 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Clue** `evidence_two_of_us`: "A drawing of a man and a girl. She has written: Do it again from the start."
 - **Sounds.** A core set in its cradle, the swap (a soft rush and a chime), a clock.
 
+### Door 061 as built
+- A study 7 m by 8 m. The core is on a ledge by the door. The stand then swaps the room; the beam is only in "now".
+- Once the drawing is taken the room loads as "then", so nobody can be left behind the beam. A player found behind it unsolved is put back by the door.
+- Scripts `time_room.gd` (all World 4 rooms), `time_group.gd`, `study_room.gd`. Sounds `time_shift`, `core_set`, `bed_study`.
+
 ### Door 062: Floor Is Water (puzzle, 3 min)
 - **Room.** A long kitchen. The floor is broken into gaps, and the gaps are different in the two times. Three stands stand on islands that are safe in both.
 - **Puzzle: cross by swapping times.** You cannot step into a gap (an unseen edge stops you). Swap at a stand, walk to the next stand by whichever floor is there, and reach the far side.

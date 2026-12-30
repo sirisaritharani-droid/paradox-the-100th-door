@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := []          ## the doors that open: each has a room behind it
+const BUILT := [61]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -41,6 +41,7 @@ func _world() -> void:
 	root.set_script(load("res://scripts/worlds/world_04.gd"))
 	_environment(root)
 	_hall(group(root, "Hall"))
+	_room_061()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -89,3 +90,36 @@ func _wall(h: Node3D, x: float, from: float, to: float) -> void:
 	if from - to > 0.05:
 		block(h, "Wall", Vector3(WALL, HALL_H, from - to), Vector3(x, HALL_H * 0.5, (from + to) * 0.5), "time_wall_now")
 		box(h, "Skirting", Vector3(WALL + 0.03, 0.14, from - to), Vector3(x, 0.07, (from + to) * 0.5), "time_wood_old", 0.004)
+
+## Door 061: a small study. Now: a fallen beam across it. Then: whole, with his chair and her drawing on the desk.
+func _room_061() -> void:
+	var r := time_room(root, 61, StudyRoom.new(), 7.0, 8.0, "bed_study")
+	var shelf: Node3D = interactive(r, RoomTap.new(), "Shelf", {"what": "shelf"}, Vector3(1.9, 1.05, -0.45))
+	box(shelf, "Gem", Vector3(0.1, 0.18, 0.1), Vector3(0, 0.1, 0), "time_glow", 0.04)
+	solid(shelf, Vector3(0.3, 0.3, 0.3), Vector3(0, 0.1, 0))
+	box(r, "Ledge", Vector3(0.6, 0.05, 0.3), Vector3(1.9, 1.02, -0.2), "time_steel", 0.006)
+	core_stand(r, Vector3(-1.5, 0, -1.9))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	# the desk, his chair, a clock, books: whole then
+	block(then, "Desk", Vector3(1.8, 0.75, 0.8), Vector3(0, 0.375, -6.8), "time_wood")
+	box(then, "Seat", Vector3(0.6, 0.1, 0.6), Vector3(-1.4, 0.48, -6.3), "time_blue", 0.04)
+	box(then, "Back", Vector3(0.6, 0.8, 0.12), Vector3(-1.4, 0.92, -6.6), "time_blue", 0.04)
+	box(then, "Stem", Vector3(0.1, 0.48, 0.1), Vector3(-1.4, 0.22, -6.3), "time_wood", 0.02)
+	stopped_clock(then, Vector3(0, 2.3, -7.93), 0.0, 7.2, 10, 0.34)
+	for i in 9:
+		box(then, "Book", Vector3(0.09, 0.36 + 0.05 * (i % 3), 0.22), Vector3(2.2 + 0.11 * i, 1.4, -7.82), ["time_red", "time_green", "time_blue"][i % 3], 0.008)
+	box(then, "BookShelf", Vector3(1.2, 0.05, 0.26), Vector3(2.65, 1.2, -7.82), "time_wood", 0.006)
+	var drawing: Node3D = interactive(then, RoomTap.new(), "Drawing", {"what": "drawing"}, Vector3(0.25, 0.76, -6.7))
+	box(drawing, "Page", Vector3(0.42, 0.006, 0.3), Vector3.ZERO, "time_white", 0.001)
+	for x in [-0.08, 0.08]:
+		rod(drawing, "Body", Vector3(x, 0.006, -0.02), Vector3(x, 0.006, 0.08 - x * 0.4), 0.006, "time_blue", 6)
+		rod(drawing, "Head", Vector3(x, 0.002, -0.06), Vector3(x, 0.01, -0.06), 0.025, "time_blue", 10)
+	solid(drawing, Vector3(0.46, 0.06, 0.34), Vector3(0, 0.02, 0))
+	# now: the beam down across the room, rubble under it, the desk on its side far back
+	box(now, "Beam", Vector3(7.2, 0.3, 0.34), Vector3(0, 1.0, -4.0), "time_wood_old", 0.03, Vector3(0, 4, 9))
+	for i in 11:
+		var x := -3.2 + 0.64 * i
+		box(now, "Rubble", Vector3(0.66, 0.3 + 0.18 * (i % 3), 0.5), Vector3(x, 0.15 + 0.09 * (i % 3), -4.0 + 0.12 * (i % 2)), "time_wall_now", 0.06, Vector3(0, i * 23, (i % 3) * 6))
+	solid(now, Vector3(7.0, 2.0, 0.55), Vector3(0, 1.0, -4.0))
+	box(now, "FallenDesk", Vector3(0.8, 0.5, 1.6), Vector3(0.6, 0.25, -6.9), "time_wood_old", 0.03, Vector3(0, 25, 8))

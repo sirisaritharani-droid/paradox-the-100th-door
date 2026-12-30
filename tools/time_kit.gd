@@ -97,6 +97,7 @@ func time_shell(r: Node3D, width: float, depth: float, then_and_now := true, wal
 		times.append(["Past", "time_wall_then", "time_floor_then"])
 	for t in times:
 		var g := group(r, t[0])
+		g.set_script(load("res://scripts/interaction/time_group.gd"))
 		box(g, "Floor", Vector3(width, 0.04, depth), Vector3(0, -0.02, -depth * 0.5), t[2], 0.002)
 		box(g, "Wall", Vector3(width, wall_h, 0.04), Vector3(0, wall_h * 0.5, -depth + 0.02), t[1], 0.004)
 		for k in [-1.0, 1.0]:
@@ -105,6 +106,28 @@ func time_shell(r: Node3D, width: float, depth: float, then_and_now := true, wal
 		box(g, "Over", Vector3(DOOR_W, wall_h - DOOR_H, 0.04), Vector3(0, DOOR_H + (wall_h - DOOR_H) * 0.5, -0.04), t[1], 0.004)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.82, 0.84) if t[0] == "Past" else Color(0.70, 0.82, 1.0)
-		light.light_energy = 1.5 if t[0] == "Past" else 0.9
+		light.light_energy = 1.5 if t[0] == "Past" else 1.8
 		light.omni_range = maxf(width, depth)
 		put(g, light, "Light", Vector3(0, wall_h - 0.5, -depth * 0.5))
+
+## The room behind door n: the shell, its own quiet bed of sound, and `node` (its script) at the doorway.
+func time_room(at: Node, n: int, node: Node3D, width: float, depth: float, ambience: String, then_and_now := true) -> Node3D:
+	var pos := Vector3(side(n) * (HALL + WALL), 0, door_z(n))
+	put(at, node, "Room%03d" % n, pos, Vector3(0, -90.0 * side(n), 0))
+	time_shell(node, width, depth, then_and_now)
+	var bed: RoomAmbience = put(node, RoomAmbience.new(), "Ambience")
+	bed.sound = ambience
+	bed.inside = Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0 * side(n))), pos) * AABB(Vector3(-width * 0.5, -0.5, -depth), Vector3(width, 4.0, depth))
+	bed.loudness = -16.0
+	return node
+
+## The Chrono Core on its stand. `lit` is false for a stand that has no core in it yet.
+func core_stand(at: Node, pos: Vector3, node_name := "Core", what := "core") -> Node3D:
+	var tap: Node3D = interactive(at, RoomTap.new(), node_name, {"what": what}, pos)
+	lathe(tap, "Foot", [Vector2(0.17, 0.0), Vector2(0.15, 0.04), Vector2(0.04, 0.08), Vector2(0.035, 0.9), Vector2(0.13, 0.96), Vector2(0.001, 0.97)], "time_steel")
+	var core := group(tap, "Crystal", Vector3(0, 1.09, 0))
+	lathe(core, "Gem", [Vector2(0.001, -0.1), Vector2(0.075, -0.03), Vector2(0.075, 0.03), Vector2(0.001, 0.1)], "time_glow")
+	for y in [-0.105, 0.105]:
+		rod(core, "Cap", Vector3(0, y - 0.008, 0), Vector3(0, y + 0.008, 0), 0.05, "time_steel", 12)
+	solid(tap, Vector3(0.28, 1.25, 0.28), Vector3(0, 0.62, 0))
+	return tap

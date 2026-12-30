@@ -14,9 +14,10 @@ then give a short summary without spoiling the ending. Make every choice yoursel
 ## Done
 - Step 1: the plan.
 - Step 2: the World 4 setup (hallway, "Go on", saving, replay, profiles, Doors tab, tests). `shared` 790, `world=4` 39, `bridge` 131, all passed.
+- 061 The Core: test 33/33. Committed and pushed.
 
 ## Left
-061, 062, 063, 064, 065, 066, 067, 068, 069, 070.
+062, 063, 064, 065, 066, 067, 068, 069, 070.
 
 ## Skipped
 None.

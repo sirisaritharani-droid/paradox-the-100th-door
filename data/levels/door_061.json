@@ -1,0 +1,6 @@
+{"id": 61, "title": "The Core", "world": 4, "difficulty": "Story", "complete": "flag:door_062_open",
+ "objectives": [
+  {"text": "Open Door 061", "done": "flag:door_061_entered", "hint": "The first door in the hall, with its lamp lit. Tap it."},
+  {"text": "Get her drawing from the desk", "done": "flag:drawing_taken", "hint": "Take the core from the ledge by the door and set it in the stand. Tap the stand to go back, then walk to the desk."},
+  {"text": "Come back out to the hall", "done": "flag:door_062_open", "hint": "Back to the doorway and out."}
+ ]}
