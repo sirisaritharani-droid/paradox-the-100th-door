@@ -78,5 +78,6 @@
   "evidence_tea": {"title": "Under the saucer", "kind": "note", "evidence": true, "world": 5, "text": "On the underside of the saucer, in a grown-up hand:\n\nI still take it\nthe way you made it.\n\nM."},
   "evidence_chairs": {"title": "A card on a chair", "kind": "note", "evidence": true, "world": 5, "text": "Do not sit down and think about it.\nThat is when you decide to forget."},
   "evidence_rubbed": {"title": "The corner of the drawing", "kind": "note", "evidence": true, "world": 5, "text": "One in, one out.\nThe one in gets forgotten."},
+  "evidence_runs": {"title": "A label on a tape", "kind": "note", "evidence": true, "world": 5, "text": "Run 11.\nHe said he would be braver next time."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

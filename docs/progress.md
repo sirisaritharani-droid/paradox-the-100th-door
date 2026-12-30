@@ -58,9 +58,10 @@ all worlds and give a short summary without spoiling anything.
 - 092 Eleven Chairs: built, its test passes. Committed and pushed.
 - 093 Picture Dominoes: built, its test passes. Committed and pushed.
 - 094 Rubbed Out: built, its test passes. Committed and pushed.
+- 095 The Last Time: built, its test passes. Committed and pushed.
 
 ## Left
-Doors 095-100 (095 and 096 are in the current task).
+Doors 096-100 (096 is in the current task).
 
 ## Skipped
 None.

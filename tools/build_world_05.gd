@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -54,6 +54,7 @@ func _world() -> void:
 	_room_092()
 	_room_093()
 	_room_094()
+	_room_095()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -704,3 +705,49 @@ func _room_094() -> void:
 		box(corner, "Line", Vector3(0.26, 0.014, 0.002), Vector3(0, 0.025 - 0.05 * k, 0.006), "final_ink", 0.001, Vector3(0, 0, -7))
 	solid(corner, Vector3(0.42, 0.24, 0.04), Vector3.ZERO)
 	note_card(r, note(94), Vector3(0, 3.18, -5.93))
+
+## Door 095: the corridor once more, in red-grey emergency light, with Door 100 drawn on the far wall.
+func _room_095() -> void:
+	var r: Node3D = final_room(root, 95, LastTime.new(), 4.0, 16.0, "bed_last", "final_wall", "final_floor")
+	var light := r.get_node("Light") as OmniLight3D
+	light.light_color = Color(0.95, 0.60, 0.62)
+	light.light_energy = 1.3
+	var far := OmniLight3D.new()
+	far.light_color = Color(0.90, 0.64, 0.68)
+	far.light_energy = 0.9
+	far.omni_range = 7.0
+	put(r, far, "Light2", Vector3(0, 2.8, -13.0))
+	for z in [-1.5, -4.5, -7.5, -10.5, -13.5]:
+		box(r, "Alarm", Vector3(0.9, 0.04, 0.12), Vector3(0, 3.57, z), "final_warn", 0.01)
+	for i in 5:
+		var k := -1.0 if i % 2 == 0 else 1.0
+		var speaker := group(r, "Speaker%d" % i, Vector3(k * 1.94, 1.9, LastTime.SPEAKERS[i]), -90.0 * k)     # +z comes out of the wall
+		box(speaker, "Case", Vector3(0.34, 0.46, 0.08), Vector3.ZERO, "prison_dark", 0.02)
+		for n in 5:
+			box(speaker, "Slot", Vector3(0.24, 0.018, 0.01), Vector3(0, 0.1 - 0.055 * n, 0.043), "time_steel", 0.002)
+		if i == 4:
+			continue
+		var screen := group(r, "Screen%d" % i, Vector3(k * 1.94, 1.45, LastTime.SPEAKERS[i] - 0.85), -90.0 * k)
+		box(screen, "Case", Vector3(0.92, 0.74, 0.05), Vector3.ZERO, "prison_dark", 0.015)
+		box(screen, "Glass", Vector3(0.82, 0.64, 0.012), Vector3(0, 0, 0.028), "prison_screen", 0.002)
+		var back := group(screen, "Back")
+		box(back, "Coat", Vector3(0.24, 0.32, 0.006), Vector3(0, -0.04, 0.04), "final_paper", 0.002)
+		rod(back, "Head", Vector3(0, 0.19, 0.037), Vector3(0, 0.19, 0.043), 0.065, "final_ink", 18)
+		for x in [-0.06, 0.06]:
+			box(back, "Leg", Vector3(0.07, 0.13, 0.006), Vector3(x, -0.25, 0.04), "final_ink", 0.002)
+		box(back, "Seam", Vector3(0.01, 0.26, 0.002), Vector3(0, -0.06, 0.045), "final_slate", 0.001)
+	var waiting := group(r, "Waiting", Vector3(-1.87, 2.22, LastTime.SPEAKERS[4]))
+	box(waiting, "Lamp", Vector3(0.06, 0.07, 0.07), Vector3.ZERO, "final_warn", 0.025)
+	var label_tap: Node3D = interactive(r, RoomTap.new(), "Label", {"what": "label"}, Vector3(-1.93, 1.3, LastTime.SPEAKERS[4]), 90.0)
+	box(label_tap, "Slip", Vector3(0.34, 0.14, 0.008), Vector3.ZERO, "final_paper", 0.002)
+	for n in 2:
+		box(label_tap, "Line", Vector3(0.26, 0.012, 0.002), Vector3(0, 0.025 - 0.05 * n, 0.006), "final_ink", 0.001)
+	solid(label_tap, Vector3(0.4, 0.22, 0.08), Vector3.ZERO)
+	# Door 100 as a drawing: its frame and its number, chalked on the wall
+	var drawn := group(r, "Drawn", Vector3(0, 0, -15.94))
+	for x in [-0.72, 0.72]:
+		box(drawn, "Post", Vector3(0.05, 2.2, 0.01), Vector3(x, 1.1, 0), "final_paper", 0.002)
+	box(drawn, "Top", Vector3(1.49, 0.05, 0.01), Vector3(0, 2.2, 0), "final_paper", 0.002)
+	box(drawn, "Handle", Vector3(0.14, 0.05, 0.01), Vector3(0.5, 1.1, 0), "final_paper", 0.002)
+	label(drawn, "100", Vector3(0, 1.62, 0.012), Vector3.ZERO, 0.42, Color(0.90, 0.92, 0.95))
+	note_card(r, note(95), Vector3(0, 2.85, -15.94), 0.0, 2.4)

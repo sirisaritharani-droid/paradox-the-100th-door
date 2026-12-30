@@ -581,6 +581,10 @@ save('ambient/bed_rug',loop(bed,1.5),.2,0)
 q=T(.15);save('sfx/rub_out',bp(nz(.15),900,4200)*np.sin(np.pi*q/.15)*.3,.25)
 d=12.;t=T(d);bed=bp(nz(d),100,380)*.11+.012*tone(69.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_drawing',loop(bed,1.5),.2,0)
+# Door 095: a tape starting, hiss and a soft clunk
+save('sfx/tape_hiss',mixat(1.1,(0,bp(nz(.05),150,900)*env(.05,.002,60)),(.03,bp(nz(1.0),2500,9000)*.12*np.sin(np.pi*T(1.0))**.5)),.3)
+d=12.;t=T(d);bed=bp(nz(d),60,260)*.11+.012*tone(49.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_last',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

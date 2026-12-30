@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -404,3 +404,27 @@ func _door_094() -> void:
 	await _walk_local(94, [[0.0, -3.9]])
 	await _go_out(94)
 	await _after_door(94, "rubbed_both")
+
+func _door_095() -> void:
+	var said := []
+	var hear := func(speaker: String, text: String, _seconds: float): said.append([speaker, text])
+	EventBus.subtitle.connect(hear)
+	await _go_in(95)
+	var room: LastTime = _room(95)
+	await _walk_local(95, [[0.0, -3.0]])
+	check(room.passed == 1, "the first speaker starts")
+	check(await _until(func(): return said.any(func(s): return s[1] == "No."), 6.0), "in the player's own voice")
+	await _walk_local(95, [[0.0, -11.0]])
+	check(room.passed == 4 and not GameState.has_flag("last_passed"), "four have spoken")
+	check(await _until(func(): return said.any(func(s): return s[1] == "Let me forget."), 20.0), "to the last of the four")
+	await _walk_local(95, [[-0.8, -12.6]])
+	await _tap(95, "Label", "Read the tape label")
+	check("evidence_runs" in Journal.found, "the label is noted")
+	game.document_view.close()
+	await _walk_local(95, [[0.0, -14.4]])
+	await _frames(5)
+	check(room.passed == 5 and GameState.has_flag("last_passed"), "walking past the silent one is enough")
+	EventBus.subtitle.disconnect(hear)
+	await _walk_local(95, [[0.0, -1.5]])
+	await _go_out(95)
+	await _after_door(95, "last_passed")

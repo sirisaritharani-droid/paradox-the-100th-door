@@ -232,6 +232,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Clue (evidence):** tape label: "Run 11. He said he would be braver next time."
 **Sounds:** tape hiss, his voice (`bm_george`, as Tape 11).
 
+**As built:** four speakers each with a screen beside it, then a fifth with no screen and a slow red lamp. The tape label is under it. With `calm_scares` the light is dimmer, the lamp holds still and the hiss is quieter.
+
 ### 096 Two Baskets (puzzle, harder)
 
 **Room:** a two-floor ruin with a pulley, a basket at the top and one at the bottom.
