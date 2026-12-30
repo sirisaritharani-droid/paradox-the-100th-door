@@ -1,0 +1,6 @@
+{"id": 58, "title": "End Over End", "world": 3, "difficulty": "Medium", "complete": "flag:door_059_open",
+ "objectives": [
+  {"text": "Open Door 058", "done": "flag:door_058_entered", "hint": "The next cell door round the ring, with its lamp lit. Tap it."},
+  {"text": "Stand the block in the hole", "done": "flag:block_in_hole", "hint": "The arrows tip the block over. It only goes in standing up, so watch which way it is lying before you tip it. Off the edge, it goes back to the start."},
+  {"text": "Come back out to the ring", "done": "flag:door_059_open", "hint": "Back through the doorway behind you, and out of the cell door."}
+ ]}

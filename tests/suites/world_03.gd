@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057}
+	var doors := {41: _door_041, 42: _door_042, 43: _door_043, 44: _door_044, 45: _door_045, 46: _door_046, 47: _door_047, 48: _door_048, 49: _door_049, 50: _door_050, 51: _door_051, 52: _door_052, 53: _door_053, 54: _door_054, 55: _door_055, 56: _door_056, 57: _door_057, 58: _door_058}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -862,3 +862,40 @@ func _door_057() -> void:
 	await _walk_local(57, [[5.0, -7.5]])
 	await _go_out(57)
 	await _after_door(57, "lockdown_walked")
+
+func _door_058() -> void:
+	# the rules
+	var p := RollingBlock.new()
+	var way := p.solution()
+	check(way.size() == 10, "ten tips at the least (%d)" % way.size())
+	check(not p.tip("up") and p.state == p.start, "off the edge goes back to the start")
+	check(p.tip("down") and p.state.z == RollingBlock.ALONG and not p.solved(), "it tips over to lie down")
+	p.reset()
+	for dir in way:
+		p.tip(dir)
+	check(p.solved(), "the fewest tips stand it in the hole")
+
+	_level_checks(58)
+	_progress_w3(58)
+	await _start()
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 58, "the current door is 58")
+	await _go_in(58)
+	var room: BlockRoom = game.world.find_child("BlockRoom", true, false)
+	await _walk_local(58, [[8.15, -7.2]])
+	var tap := func(what: String):
+		var key: Node3D = room.get_node(what.capitalize())
+		await use(key.global_position + Vector3.UP * 0.02, BlockRoom.PROMPTS[what])
+		check(await _until(func(): return not room.busy, 8.0), "the block comes to rest")
+	await tap.call("up")
+	check(room.puzzle.state == room.puzzle.start and room.get_node("Block").visible, "tipped off, and put back")
+	await tap.call("down")
+	check(room.puzzle.state != room.puzzle.start, "one tip")
+	await tap.call("again")
+	check(room.puzzle.state == room.puzzle.start, "start again")
+	for dir in way:
+		await tap.call(dir)
+	check(GameState.has_flag("block_in_hole") and room.get_node("Up").prompt_text() == "", "it is in the hole")
+	await _walk_local(58, [[5.0, -7.2]])
+	await _go_out(58)
+	await _after_door(58, "block_in_hole")

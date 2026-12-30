@@ -381,6 +381,10 @@ In each entry, E.V.A.'s line is followed by what she leaves out.
 - **E.V.A.** "It will fit if it stands up." *Leaves out:* that she has watched you do this before.
 - **Sounds.** Wood thump, a long drop, a lid.
 
+### Door 058 as built
+- A 7 by 5 floor with six squares missing, floating over a dark tray; a wooden block with two white bands. Four arrow keys and AGAIN on stands to the right. Ten tips at the least. Off the floor, it drops and is put back at the start.
+- Rules `rolling_block.gd`, `data/rolling_block.json`; script `block_room.gd`. Sounds `wood_thump`, `long_drop`, `box_lid`, `bed_block`.
+
 ### Door 059: The Last File (story, 2 min)
 - **Memory.** At bedtime she asked, "If I am gone a long time, will you remember me?"
 - **Room.** A huge empty store, row after row of grey blocks. One small block is still solid.

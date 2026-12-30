@@ -1,0 +1,10 @@
+{
+ "_note": "Door 058. '#' is a square of floor, '.' is a gap, 'S' is where the block starts standing, 'O' is the hole. The first row is the far one.",
+ "rows": [
+  "S...###",
+  "#.####.",
+  "#.##O##",
+  "#######",
+  "#######"
+ ]
+}
