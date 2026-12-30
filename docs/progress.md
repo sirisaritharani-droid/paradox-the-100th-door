@@ -38,7 +38,8 @@ None.
 - Door 053: listen to the four goodnights; each should sound more wrong than the last.
 - Door 054: play it by hand once; it is five turns from done.
 - No new sound has been listened to, and no new door has been played by hand: only the tests and pictures.
-- Door 020: watch for the one-off test failure above coming back.
+- Door 020 (fixed): stepping back out of the camera hall left the player stuck outside it. The one-off test failure
+  was the hall freeing the player one frame after it was crossed. Both are fixed in `security_hall.gd`.
 
 ## How a door is added (what has worked)
 `data/levels/door_XXX.json` (3 objectives), a line in `voice_lines.json`, an entry in `replay.json`, sound code in

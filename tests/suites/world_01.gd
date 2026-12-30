@@ -703,6 +703,15 @@ func _door_020(ended: Array) -> void:
 	check(await _until(func(): return hall.in_grid, 3.0), "walking into the hall puts the player on the first plate")
 	Input.action_release("move_forward")
 	check(player.move_locked and player.global_position.distance_to(hall.plate_pos(Vector2i(0, 2))) < 0.05, "and holds the feet still")
+	# the plate behind leads back out: the feet are free again, and walking in again holds them again
+	await use(hall.plate_pos(Vector2i(-1, 2)), "Step back out")
+	await _frames(60)
+	check(not hall.in_grid and not player.move_locked and player.global_position.x < SecurityHall.HALL.position.x, "stepping back out sets the player free outside the hall")
+	player.look_toward(Vector3(9.0, 1.3, -69.8))
+	Input.action_press("move_forward")
+	check(await _until(func(): return hall.in_grid, 3.0), "and walking in again puts them back on the first plate")
+	Input.action_release("move_forward")
+	await _frames(10)
 	# a wrong step: the first plate to the north is watched, so the player is sent back
 	var step_to := func(c: Vector2i, expected: String) -> void:
 		var p := hall.plate_pos(c)

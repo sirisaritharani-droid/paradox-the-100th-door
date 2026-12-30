@@ -118,6 +118,7 @@ func plate_used(cell: Vector2i) -> void:
 	elif result == "goal":
 		_set_lamps(Color(0.2, 1.0, 0.3))
 		GameState.set_flag(CROSSED)
+		_let_go()      # now, not on the next frame: nothing may find the hall crossed and the player still held
 	busy = false
 	_refresh()
 
@@ -142,11 +143,21 @@ func _caught(at: int, cell: Vector2i) -> void:
 func _sees_after(camera: int, at: int, cell: Vector2i) -> bool:
 	return route.sees(camera, at, cell)
 
+## The hall stays busy until the player is outside it: they start inside, and it would take them straight back.
 func _back_out() -> void:
+	busy = true
+	in_grid = false
+	_refresh()
+	var out := create_tween().set_trans(Tween.TRANS_SINE)
+	out.tween_property(_player, "global_position", Vector3(3.0, 0.02, CZ), 0.4)
+	await out.finished
+	busy = false
+	_let_go()
+	_refresh()
+
+func _let_go() -> void:
 	in_grid = false
 	_player.move_locked = false
-	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_player, "global_position", Vector3(3.0, 0.02, CZ), 0.4)
-	_refresh()
 
 func preview(by: int) -> void:
 	_preview = 0 if by == 0 else (_preview + 1) % 4
@@ -217,8 +228,7 @@ func _process(delta: float) -> void:
 		_player.look_toward(plate_pos(Vector2i(route.goal.x, route.goal.y)) + Vector3(0, 1.3, 0))
 		_refresh()
 	if crossed() and _player.move_locked:
-		_player.move_locked = false
-		in_grid = false
+		_let_go()
 		_refresh()
 	_ambient(delta)
 
