@@ -54,9 +54,10 @@ all worlds and give a short summary without spoiling anything.
 - 088 Who Is That: built, its test passes. Committed and pushed.
 - 089 Bath Islands: built, its test passes. Committed and pushed.
 - 090 Tea for Three: built, its test passes. Committed and pushed.
+- 091 The Kite: built, its test passes. Committed and pushed.
 
 ## Left
-Nothing from either task. World 5 (Doors 081-100) is planned in `level_design_world5.md`; nothing of it is built.
+Doors 092-100 (092 and 093 are in the current task).
 
 ## Skipped
 None.

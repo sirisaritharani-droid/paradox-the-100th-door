@@ -190,6 +190,8 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 **Note:** "You move, then the wind moves you."
 **Sounds:** kite cloth, gusts.
 
+**As built:** one sky on the far wall, an arrow on each side of it, and this wind with the next two beside it. Ribbons count when the kite passes them, pushed or flown. The shortest way is eleven moves. Rules in `scripts/puzzles/kite_sky.gd`.
+
 ### 092 Eleven Chairs (scary)
 
 **Room:** a white corridor with eleven chairs in a row. On each, a lab coat sitting upright with no one in it.

@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -50,6 +50,7 @@ func _world() -> void:
 	_room_088()
 	_room_089()
 	_room_090()
+	_room_091()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -178,6 +179,12 @@ func _room_082() -> void:
 func posts(r: Node3D, z: float) -> void:
 	word_post(r, "Undo", "undo", "UNDO", Vector3(-1.6, 0, z))
 	word_post(r, "Again", "again", "AGAIN", Vector3(1.6, 0, z))
+
+## A flat triangle facing out of a wall, pointing up unless turned.
+func _point(at: Node, node_name: String, pos: Vector3, size: Vector2, turn: float, material: String) -> void:
+	var tri := PrismMesh.new()
+	tri.size = Vector3(size.x, size.y, 0.015)
+	mesh(at, node_name, tri, material, pos, Vector3(0, 0, turn))
 
 ## Door 083: the bedroom, complete, for as long as it is looked at.
 func _room_083() -> void:
@@ -496,3 +503,53 @@ func _chair(r: Node3D, pos: Vector3, yaw: float, high: float, material: String) 
 	for x in [-0.19, 0.19]:
 		for z in [-0.19, 0.19]:
 			box(c, "Leg", Vector3(0.05, high, 0.05), Vector3(x, high * 0.5, z), material, 0.008)
+
+## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
+func _room_091() -> void:
+	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
+	r.number = 91
+	r.far_reach = 3.2
+	for hill in [Vector3(-2.7, 0, -5.2), Vector3(2.9, 0, -5.0), Vector3(-3.0, 0, -1.4)]:
+		lathe(r, "Hill", [Vector2(0.9, 0.0), Vector2(0.55, 0.3), Vector2(0.001, 0.45)], "time_green", hill)
+	for i in 10:      # the wind, drawn in the air
+		var k := -1.0 if i % 2 == 0 else 1.0
+		box(r, "Gust", Vector3(0.008, 0.012, 0.5 + 0.1 * (i % 3)), Vector3(k * 3.44, 1.1 + 0.23 * i, -1.2 - 0.45 * i), "final_cream", 0.002)
+	var data: Dictionary = LevelManager.read_json("res://data/world5_puzzles.json")["091"][0]
+	box(r, "Sky", Vector3(2.34, 2.34, 0.02), KiteRoom.CENTRE + Vector3(0, 0, -0.05), "final_slate", 0.01)
+	for c in 36:
+		box(r, "Cell", Vector3(0.35, 0.35, 0.008), KiteRoom.spot(c) + Vector3(0, 0, -0.035), "prison_dark", 0.003)
+	for c in data.trees:
+		var tree := group(r, "Tree", KiteRoom.spot(int(c)))
+		rod(tree, "Trunk", Vector3(0, -0.15, 0), Vector3(0, 0.02, 0), 0.028, "time_wood", 8)
+		for p in [Vector3(-0.06, 0.03, 0), Vector3(0.06, 0.03, 0), Vector3(0, 0.1, 0)]:
+			rod(tree, "Leaves", p + Vector3(0, 0, -0.02), p + Vector3(0, 0, 0.01), 0.075, "time_green", 14)
+	var post := group(r, "Post", KiteRoom.spot(int(data.post)))
+	rod(post, "Pole", Vector3(-0.07, -0.15, 0), Vector3(-0.07, 0.15, 0), 0.016, "final_paper", 8)
+	_point(post, "Flag", Vector3(0.0, 0.09, 0), Vector2(0.14, 0.13), -90.0, "final_glow")
+	for i in data.ribbons.size():
+		var bow := group(r, "Ribbon%d" % i, KiteRoom.spot(int(data.ribbons[i])))
+		_point(bow, "Left", Vector3(-0.065, 0, 0), Vector2(0.14, 0.13), -90.0, "final_teal")
+		_point(bow, "Right", Vector3(0.065, 0, 0), Vector2(0.14, 0.13), 90.0, "final_teal")
+		box(bow, "Knot", Vector3(0.04, 0.04, 0.02), Vector3.ZERO, "final_cream", 0.006)
+	var kite := group(r, "Kite", KiteRoom.spot(int(data.start)))
+	box(kite, "Cloth", Vector3(0.17, 0.17, 0.015), Vector3(0, 0.02, 0), "final_rose", 0.004, Vector3(0, 0, 45))
+	box(kite, "Spar", Vector3(0.012, 0.23, 0.008), Vector3(0, 0.02, 0.012), "final_paper", 0.001)
+	box(kite, "Spar", Vector3(0.23, 0.012, 0.008), Vector3(0, 0.02, 0.012), "final_paper", 0.001)
+	box(kite, "Tail", Vector3(0.012, 0.09, 0.008), Vector3(0.02, -0.14, 0), "final_paper", 0.001, Vector3(0, 0, 25))
+	var places := [Vector3(0, 3.18, -5.9), Vector3(1.45, 1.75, -5.9), Vector3(0, 0.34, -5.9), Vector3(-1.45, 1.75, -5.9)]
+	for i in 4:
+		var arrow: Node3D = interactive(r, RoomTap.new(), "Arrow%d" % i, {"what": "arrow%d" % i}, places[i])
+		box(arrow, "Plate", Vector3(0.4, 0.4, 0.03), Vector3(0, 0, -0.02), "time_steel", 0.015)
+		_point(arrow, "Point", Vector3.ZERO, Vector2(0.26, 0.24), -90.0 * i, "final_paper")
+		solid(arrow, Vector3(0.44, 0.44, 0.08), Vector3.ZERO)
+	# the winds to come: this move's, then the next two
+	label(r, "WIND", Vector3(2.55, 2.92, -5.94), Vector3.ZERO, 0.14, Color(0.95, 0.97, 1.0))
+	for i in 3:
+		var size := 0.42 if i == 0 else 0.24
+		var at := Vector3(2.55, [2.45, 1.9, 1.45][i], -5.93)
+		box(r, "Plate", Vector3(size + 0.1, size + 0.1, 0.02), at + Vector3(0, 0, -0.03), "time_dark" if i > 0 else "time_steel", 0.015)
+		var wind := group(r, "Wind%d" % i, at)
+		box(wind, "Shaft", Vector3(size * 0.2, size * 0.5, 0.012), Vector3(0, -size * 0.2, 0), "final_glow", 0.002)
+		_point(wind, "Head", Vector3(0, size * 0.22, 0), Vector2(size * 0.65, size * 0.42), 0.0, "final_glow")
+	posts(r, -4.4)
+	note_card(r, note(91), Vector3(-2.55, 1.9, -5.94))
