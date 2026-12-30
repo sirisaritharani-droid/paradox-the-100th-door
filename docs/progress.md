@@ -43,7 +43,7 @@ all worlds and give a short summary without spoiling anything.
 - Full test of all worlds: 5740 passed, 0 failed (about 45 min).
 
 ## Left
-Nothing from either task. World 5 (Doors 081-100) is not planned yet.
+Nothing from either task. World 5 (Doors 081-100) is planned in `level_design_world5.md`; nothing of it is built.
 
 ## Skipped
 None.
