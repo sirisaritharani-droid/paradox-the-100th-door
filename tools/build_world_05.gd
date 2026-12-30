@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -48,6 +48,7 @@ func _world() -> void:
 	_room_086()
 	_room_087()
 	_room_088()
+	_room_089()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -425,3 +426,31 @@ func _room_088() -> void:
 		box(me, "Leg", Vector3(0.16, 0.4, 0.01), Vector3(x, 0.33, 0), "time_dark", 0.004)
 	me.visible = false
 	note_card(r, note(88), Vector3(0, 2.75, -13.94))
+
+## Door 089: a flooded ruin court with bathroom tiles, and the pond drawn on the far wall.
+func _room_089() -> void:
+	var r: Node3D = final_room(root, 89, BridgeRoom.new(), 7.0, 6.0, "bed_bath", "time_wall_then", "ruin_water")
+	r.number = 89
+	r.far_reach = 3.0
+	for x in range(-6, 7):
+		for y in range(0, 3):
+			box(r, "Tile", Vector3(0.48, 0.28, 0.01), Vector3(x * 0.52, 0.16 + y * 0.3, -5.955), "final_cream", 0.004)
+	box(r, "Pond", Vector3(2.2, 2.2, 0.02), BridgeRoom.CENTRE + Vector3(0, 0, -0.06), "final_slate", 0.01)
+	for i in 16:
+		box(r, "Bar%d" % i, Vector3(1.0, 0.055, 0.02), BridgeRoom.CENTRE, "time_wood", 0.004)
+	for i in 9:
+		var isle: Node3D = interactive(r, RoomTap.new(), "Isle%d" % i, {"what": "isle%d" % i}, BridgeRoom.spot(i))
+		rod(isle, "Land", Vector3(0, 0, -0.04), Vector3(0, 0, 0.02), 0.19, "time_green", 24)
+		var calm := TorusMesh.new()
+		calm.inner_radius = 0.185
+		calm.outer_radius = 0.21
+		mesh(isle, "Calm", calm, "final_glow", Vector3(0, 0, 0.02), Vector3(90, 0, 0))
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.23
+		ring.outer_radius = 0.26
+		mesh(isle, "Ring", ring, "final_paper", Vector3(0, 0, 0.02), Vector3(90, 0, 0))
+		for k in 3:
+			rod(isle, "Dot%d" % k, Vector3(0, 0, 0.02), Vector3(0, 0, 0.04), 0.045, "final_paper", 14)
+		solid(isle, Vector3(0.44, 0.44, 0.08), Vector3.ZERO)
+	posts(r, -4.4)
+	note_card(r, note(89), Vector3(2.45, 1.6, -5.94))

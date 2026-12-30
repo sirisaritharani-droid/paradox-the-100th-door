@@ -552,6 +552,11 @@ save('sfx/frame_creak',mixat(.9,(0,bp(nz(.4),300,1400)*np.sin(np.pi*T(.4)/.4)*(.
 save('sfx/mirror_late',mixat(1.6,(0,tone(196,1.4,2.5)*.35),(.05,tone(294,1.3,3)*.2)),.35)
 d=12.;t=T(d);bed=bp(nz(d),55,150)*.11+.012*tone(65.4,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_photos',loop(bed,1.5),.2,0)
+# Door 089: a plank laid on water, and a bath duck
+save('sfx/plank_set',mixat(.6,(0,bp(nz(.05),200,1200)*env(.05,.002,70)),(.03,bp(nz(.25),600,3000)*env(.25,.02,14)*.3)),.4)
+q=T(.22);save('sfx/duck',mixat(.5,(0,np.sin(2*np.pi*(620*q-500*q*q))*np.sign(np.sin(2*np.pi*31*q))*.2*np.sin(np.pi*q/.22))),.35)
+d=12.;t=T(d);bed=bp(nz(d),150,520)*.11+.012*tone(92.5,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_bath',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

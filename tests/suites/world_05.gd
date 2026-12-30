@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -317,3 +317,11 @@ func _door_088() -> void:
 	await _walk_local(88, [[0.0, -1.5]])
 	await _go_out(88)
 	await _after_door(88, "mirror_reached")
+
+func _door_089() -> void:
+	await _go_in(89)
+	await _solve_wall(89, func(move):
+		await _tap(89, "Isle%d" % int(move[0]), "Start a bridge here")
+		await _tap(89, "Isle%d" % int(move[1]), "Bridge to here"))
+	await _go_out(89)
+	await _after_door(89, "duck_walked")

@@ -166,9 +166,11 @@ Eleven puzzles, five story rooms, four scary rooms. About 50 minutes.
 ### 089 Bath Islands (puzzle)
 
 **Room:** a flooded ruin court with tiles like a bathroom.
-**Puzzle (gentle):** two small boards, 4 islands then 5, each with one or two big dots, five bridges at most. Tap two islands in a line to lay a bridge; tap again for a second; a third tap takes them up. Each island needs as many bridges as dots, none may cross, and all must join. An island turns calm teal when it is right. **Undo** and **Again**.
+**Puzzle (gentle):** two small boards, 4 islands then 5, each with one or two big dots (one island on the second board has three), five bridges at most. Tap two islands in a line to lay a bridge; tap again for a second; a third tap takes them up. Each island needs as many bridges as dots, none may cross, and all must join. An island turns calm teal when it is right. **Undo** and **Again**.
 **Note:** "Every dot needs a bridge."
 **Sounds:** a plank on water, a duck.
+
+**As built:** two ponds (4 islands, then 5), each with one answer. A ring round an island means it has its number. Rules in `scripts/puzzles/duck_bridges.gd`.
 
 ### 090 Tea for Three (story)
 
