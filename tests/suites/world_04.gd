@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069}
+	var doors := {61: _door_061, 62: _door_062, 63: _door_063, 64: _door_064, 65: _door_065, 66: _door_066, 67: _door_067, 68: _door_068, 69: _door_069, 70: _door_070}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -476,3 +476,23 @@ func _door_069() -> void:
 	await _walk_local(69, [[0.0, -1.4]])
 	await _go_out(69)
 	await _after_door(69, "clock_running")
+
+func _door_070() -> void:
+	await _go_in(70)
+	var room: PorchRoom = _room(70)
+	check(room.prompt_for("photo") == "", "no photograph yet")
+	await _walk_local(70, [[-1.7, -1.3]])
+	await _tap(70, "Core", "Go back", 0.9)
+	await _walk_local(70, [[-0.3, -2.8]])
+	await _tap(70, "Camera", "Take a photograph", 0.09)
+	check(GameState.has_flag("photo_taken") and room.prompt_for("camera") == "", "one photograph")
+	await _walk_local(70, [[-1.7, -1.3]])
+	await _tap(70, "Core", "Come back to now", 0.9)
+	await _walk_local(70, [[-0.3, -2.8]])
+	check(room.get_node("Present/Photo").visible, "it is on the stool")
+	await _tap(70, "Photo", "Look at the photograph")
+	check(GameState.has_flag("photo_found") and "evidence_one_coat" in Journal.found, "and noted")
+	game.document_view.close()
+	await _walk_local(70, [[0.0, -1.3]])
+	await _go_out(70)
+	await _after_door(70, "photo_found")

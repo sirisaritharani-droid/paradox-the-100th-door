@@ -473,6 +473,10 @@ save('sfx/gear_click',mixat(.3,(0,bp(nz(.015),1500,5000)*env(.015,.001,220)),(.0
 save('sfx/clock_start',mixat(2.6,*[(i*.5,bp(nz(.02),1200,4200)*env(.02,.001,180)*(.5+.1*i)) for i in range(4)],(1.9,tone(659,.7,5)*.3),(1.9,tone(988,.5,7)*.15)),.45)
 d=12.;t=T(d);bed=bp(nz(d),55,190)*.11+.012*tone(69.3,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[(x,bp(nz(.05),300,1000)*env(.05,.002,80)*.1) for x in (3.1,8.8)])
 save('ambient/bed_clock',loop(bed,1.5),.2,0)
+# Door 070: an old camera, and rain on a porch
+save('sfx/camera_shutter',mixat(.9,(0,bp(nz(.012),1500,6000)*env(.012,.001,300)),(.07,bp(nz(.02),700,3000)*env(.02,.001,180)*.8),(.2,bp(nz(.45),2000,5000)*(np.sin(2*np.pi*34*T(.45))>0)*.12)),.5)
+d=12.;t=T(d);bed=bp(nz(d),200,2600)*.11+.012*tone(58.3,d)*(.6+.4*np.sin(2*np.pi*t/6))+mixat(d,*[((i*0.83)%11.5,bp(nz(.012),1800,5200)*env(.012,.001,300)*.14) for i in range(14)])
+save('ambient/bed_porch',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

@@ -4,7 +4,7 @@ extends TimeKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 3: it only writes the time materials, the prison ones it shares, and timeline.tscn.
 
-const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69]          ## the doors that open: each has a room behind it
+const BUILT := [61, 62, 63, 64, 65, 66, 67, 68, 69, 70]          ## the doors that open: each has a room behind it
 const FIRST := 61
 const LAST := 80
 const NEAR_END := 7.0      ## the hall runs from here, behind the arrival spot
@@ -50,6 +50,7 @@ func _world() -> void:
 	_room_067()
 	_room_068()
 	_room_069()
+	_room_070()
 	var arrival: Array = Worlds.info(4).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -545,3 +546,56 @@ func _cog(at: Node, radius: float, material: String) -> void:
 		box(at, "Tooth", Vector3(0.05, 0.036, 0.05), Vector3(cos(a), sin(a), 0) * (radius - 0.025), material, 0.006, Vector3(0, 0, rad_to_deg(a)))
 	for k in [0.0, 90.0]:
 		box(at, "Spoke", Vector3(radius * 1.3, 0.03, 0.012), Vector3(0, 0, 0.028), "time_dark", 0.003, Vector3(0, 0, k))
+
+## Door 070: a porch in the rain. His raincoat on its hook, and a camera.
+func _room_070() -> void:
+	var r := time_room(root, 70, PorchRoom.new(), 7.0, 6.0, "bed_porch")
+	core_stand(r, Vector3(-2.7, 0, -1.2))
+	var then: Node3D = r.get_node("Past")
+	var now: Node3D = r.get_node("Present")
+	for half in [then, now]:
+		var wood := "time_wood" if half == then else "time_wood_old"
+		block(half, "Stool", Vector3(0.55, 0.08, 0.55), Vector3(-0.3, 0.6, -3.8), wood)
+		for x in [-0.52, -0.08]:
+			for z in [-3.58, -4.02]:
+				box(half, "Leg", Vector3(0.06, 0.56, 0.06), Vector3(x, 0.28, z), wood, 0.01)
+		box(half, "Rail", Vector3(1.0, 0.1, 0.08), Vector3(1.6, 1.78, -5.9), wood, 0.012)
+		rod(half, "Hook", Vector3(1.6, 1.76, -5.86), Vector3(1.6, 1.72, -5.72), 0.018, "time_steel", 8)
+		box(half, "Window", Vector3(2.0, 1.3, 0.02), Vector3(-1.5, 1.9, -5.95), "time_moon" if half == then else "time_dark", 0.004)
+		for x in [-2.5, -1.5, -0.5]:
+			box(half, "Frame", Vector3(0.07, 1.4, 0.05), Vector3(x, 1.9, -5.93), wood, 0.008)
+	for i in 34:      # the rain, run down the glass
+		var x := -2.42 + fmod(i * 0.377, 1.84)
+		var y := 1.35 + fmod(i * 0.531, 1.05)
+		box(then, "Rain", Vector3(0.008, 0.07 + 0.015 * (i % 4), 0.004), Vector3(x, y, -5.925), "time_white", 0.002, Vector3(0, 0, -7))
+	var coat := group(then, "Coat", Vector3(1.6, 0, -5.72))
+	lathe(coat, "Body", [Vector2(0.34, 0.6), Vector2(0.27, 1.1), Vector2(0.24, 1.5), Vector2(0.12, 1.64), Vector2(0.02, 1.7)], "raincoat")
+	for x in [-1.0, 1.0]:
+		lathe(coat, "Sleeve", [Vector2(0.075, -0.68), Vector2(0.07, -0.3), Vector2(0.085, 0.0), Vector2(0.01, 0.06)], "raincoat", Vector3(x * 0.27, 1.48, 0), Vector3(0, 0, x * 6))
+	var hood := SphereMesh.new()
+	hood.radius = 0.15
+	hood.height = 0.26
+	mesh(coat, "Hood", hood, "raincoat", Vector3(0, 1.55, 0.1))
+	for m in coat.find_children("*", "MeshInstance3D", true, false):
+		m.add_to_group("mara_yellow", true)
+	var opening := SphereMesh.new()
+	opening.radius = 0.095
+	opening.height = 0.17
+	mesh(coat, "Shade", opening, "time_dark", Vector3(0, 1.54, 0.18))
+	coat.scale.z = 0.6
+	coat.position.z = -5.66
+	var camera: Node3D = interactive(then, RoomTap.new(), "Camera", {"what": "camera"}, Vector3(-0.3, 0.64, -3.8))
+	box(camera, "Case", Vector3(0.28, 0.17, 0.12), Vector3(0, 0.09, 0), "time_dark", 0.02)
+	rod(camera, "Lens", Vector3(0, 0.09, 0.05), Vector3(0, 0.09, 0.13), 0.055, "time_steel", 16)
+	box(camera, "Button", Vector3(0.04, 0.03, 0.04), Vector3(0.09, 0.19, 0), "time_red", 0.008)
+	solid(camera, Vector3(0.34, 0.26, 0.24), Vector3(0, 0.12, 0))
+	var photo: Node3D = interactive(now, RoomTap.new(), "Photo", {"what": "photo"}, Vector3(-0.3, 0.645, -3.8))
+	box(photo, "Paper", Vector3(0.3, 0.006, 0.36), Vector3.ZERO, "time_white", 0.001, Vector3(0, 12, 0))
+	box(photo, "Picture", Vector3(0.24, 0.004, 0.25), Vector3(0, 0.004, -0.03), "time_dark", 0.001, Vector3(0, 12, 0))
+	# in the picture: one coat, two faces
+	var copy := group(photo, "Print", Vector3(0, 0.007, -0.03), 12.0)
+	box(copy, "Coat", Vector3(0.12, 0.002, 0.13), Vector3(0, 0, 0.035), "raincoat", 0.0008).add_to_group("mara_yellow", true)
+	box(copy, "Hood", Vector3(0.12, 0.002, 0.08), Vector3(0, 0, -0.06), "raincoat", 0.0008).add_to_group("mara_yellow", true)
+	for x in [-0.027, 0.027]:
+		box(copy, "Face", Vector3(0.038, 0.002, 0.045), Vector3(x, 0.002, -0.058), "time_white", 0.0008)
+	solid(photo, Vector3(0.36, 0.08, 0.4), Vector3(0, 0.02, 0))

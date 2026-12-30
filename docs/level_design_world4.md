@@ -166,6 +166,10 @@ Each door has three objectives: **Open Door 0XX**, the thing to do, and **Come b
 - **Journal.** "Take the picture, then find it." **E.V.A.** "There is one coat. I have only ever seen one."
 - **Clue** `evidence_one_coat`: "A photograph. One yellow raincoat, two faces in the hood. On the back: Us, the last wet Sunday."
 
+### Door 070 as built
+- A porch 7 m by 6 m. The camera and the photograph share one stool. There is no photograph in "now" until the picture is taken.
+- Script `porch_room.gd`. Sounds `camera_shutter`, `bed_porch`.
+
 ### Door 071: Plate Stack (puzzle, 3 min)
 Toy plates of five sizes. Tap a plate and it and all above it flip over as one. Biggest at the bottom. Undo. Then/now: the picture of the finished stack is only on the wall then. **E.V.A.** "She never let you help with the last one."
 
