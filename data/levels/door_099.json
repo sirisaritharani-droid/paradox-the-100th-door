@@ -1,0 +1,8 @@
+{"id": 99, "title": "Do What I Did", "world": 5, "difficulty": "Hard", "complete": "flag:door_100_open", "note": "First you.\nThen you again, helping.",
+ "objectives": [
+  {"text": "Look at the floor", "done": "flag:door_099_entered", "hint": "Go through Door 099."},
+  {"text": "Get through the first room", "done": "flag:echo_one", "hint": "A gate is open while your earlier self stands on its plate. That self steps first, then you.\nPress Again first. Walk up, left, left. Press Remember. Walk up, left, right, up, up."},
+  {"text": "Get through the second room", "done": "flag:echo_two", "hint": "Here you must be remembered twice.\nPress Again first. Walk left, left, down. Press Remember.\nWalk left, left, down, up, up, up. Press Remember.\nWalk right, right, left, right, left, right, up, up."},
+  {"text": "Get through the third room", "done": "flag:waited_for", "hint": "Your earlier self opens one gate on the way to holding the other.\nPress Again first. Walk left three times, then right six times. Press Remember.\nWalk left, right, up, up, left, right, left, right, up, up."},
+  {"text": "Leave the room", "done": "flag:door_100_open", "hint": "Walk back out to the corridor."}
+ ]}

@@ -600,6 +600,11 @@ q=T(.5);save('sfx/pedal_clunk',mixat(.6,(0,np.sin(2*np.pi*95*T(.12))*np.exp(-25*
 save('sfx/hop',mixat(.18,(0,bp(nz(.08),150,900)*env(.08,.003,45))),.3)
 d=12.;t=T(d);bed=bp(nz(d),80,320)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_blocks',loop(bed,1.5),.2,0)
+# Door 099: being remembered, and a gate drawing back
+q=T(.9);save('sfx/remember',(np.sin(2*np.pi*(660*q-240*q*q))*.2+np.sin(2*np.pi*(990*q-360*q*q))*.12)*np.sin(np.pi*q/.9)**.6,.35)
+q=T(.35);save('sfx/gate_slide',bp(nz(.35),300,1500)*np.sin(np.pi*q/.35)*.35+np.sin(2*np.pi*180*q)*np.exp(-14*q)*.2,.35)
+d=12.;t=T(d);bed=bp(nz(d),100,360)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_core',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

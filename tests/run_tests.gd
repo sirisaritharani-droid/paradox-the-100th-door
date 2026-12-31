@@ -9,7 +9,7 @@ extends Node
 ##   godot --headless res://tests/run_tests.tscn -- world=5 [only=83]     World 5 only
 ##   godot --headless res://tests/run_tests.tscn -- shared                data lint, save format, menus and keys
 ##   godot --headless res://tests/run_tests.tscn -- bridge                the worlds meeting: replay, the end card, the Doors tabs
-## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, 61 to 80 World 4, 81 to 100 World 5, and 99 is the replay test.
+## `only=N` alone works too: 1 to 20 means World 1, 21 to 40 World 2, 41 to 60 World 3, 61 to 80 World 4, 81 to 100 World 5. Bare `only=99` is the replay test; Door 099 is `world=5 only=99`.
 
 const SUITES := {
 	"shared": "res://tests/suites/shared.gd",
@@ -55,7 +55,7 @@ func _ready() -> void:
 		var suite: TestBase = load(SUITES[name]).new()
 		add_child(suite)
 		var t := Time.get_ticks_msec()
-		await suite.run(only if only != 99 else 0)
+		await suite.run(only if only != 99 or name == "world_05" else 0)      # 99 is also a door of World 5
 		print("suite %-9s %5d passed, %d failed, %d s" % [name, suite._passed, suite._failed, (Time.get_ticks_msec() - t) / 1000])
 		passed += suite._passed
 		failed += suite._failed

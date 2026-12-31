@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096, 97: _door_097, 98: _door_098}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096, 97: _door_097, 98: _door_098, 99: _door_099}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -86,8 +86,9 @@ func _go_out(n: int) -> void:
 	await _walk_local(n, [[0.0, -1.2], [0.0, 1.4]])
 	await _frames(5)
 	check(GameState.has_flag("door_%03d_open" % (n + 1)), "back in the hall, the next door opens")
-	var lamp: MeshInstance3D = game.world.find_child("Door%03d" % (n + 1), true, false).get_node("DoorLamp")
-	check(lamp.material_override.resource_path.ends_with("time_lamp_on.tres"), "and its lamp lights")
+	if n < 99:      # Door 100 has no lamp
+		var lamp: MeshInstance3D = game.world.find_child("Door%03d" % (n + 1), true, false).get_node("DoorLamp")
+		check(lamp.material_override.resource_path.ends_with("time_lamp_on.tres"), "and its lamp lights")
 
 ## After door n is done: it was saved, and a replay of it starts fresh and can be left without harm.
 func _after_door(n: int, solved_flag: String) -> void:
@@ -469,3 +470,26 @@ func _door_098() -> void:
 	check(room.puzzle.now.changes == 3, "three changes of shape on the way")
 	await _go_out(98)
 	await _after_door(98, "basket_reached")
+
+func _door_099() -> void:
+	await _go_in(99)
+	var room: EchoRoom = _room(99)
+	# rooms already finished are not asked for again after a quit
+	GameState.flags["echo_one"] = true
+	room.puzzle.stage = 0
+	room.puzzle.load_board()
+	room._ready()
+	check(room.puzzle.stage == 1, "a finished room stays finished")
+	GameState.flags.erase("echo_one")
+	room.puzzle.stage = 0
+	room.puzzle.load_board()
+	room.dress()
+	await _solve_wall(99, func(move):
+		if int(move) == EchoGrid.REMEMBER:
+			await _tap(99, "Remember", "Remember")
+		else:
+			await _tap(99, "Arrow%d" % int(move), "Step"))
+	check(GameState.has_flag("echo_one") and GameState.has_flag("echo_two"), "the rooms on the way are noted")
+	check(room.puzzle.boards.size() == 3, "there are three rooms")
+	await _go_out(99)
+	await _after_door(99, "waited_for")

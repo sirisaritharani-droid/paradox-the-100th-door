@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -58,6 +58,7 @@ func _world() -> void:
 	_room_096()
 	_room_097()
 	_room_098()
+	_room_099()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -906,3 +907,48 @@ func _room_098() -> void:
 		_arrow_button(r, i, places[i], -90.0 * i)
 	posts(r, -4.4)
 	note_card(r, note(98), Vector3(-2.55, 1.9, -5.94))
+
+## Door 099: the floor grid with its gates and plates, drawn on the far wall, under the teal light of the Chrono Core.
+func _room_099() -> void:
+	var r: Node3D = final_room(root, 99, EchoRoom.new(), 7.0, 6.0, "bed_core", "prison_wall", "final_floor")
+	r.number = 99
+	r.far_reach = 3.4
+	var core := SphereMesh.new()
+	core.radius = 0.16
+	core.height = 0.32
+	mesh(r, "Core", core, "final_glow", Vector3(2.45, 3.05, -5.6))
+	for i in 35:
+		var tile := group(r, "Tile%d" % i)
+		box(tile, "Floor", Vector3(0.34, 0.34, 0.012), Vector3(0, 0, -0.04), "prison_dark", 0.004)
+		for k in 2:
+			var colour := "final_rose" if k == 0 else "final_teal"
+			var plate := group(tile, "Plate" + "AB"[k])
+			_shape(plate, k, 0.13, -0.028, colour)
+			_shape(plate, k, 0.085, -0.022, "prison_dark")
+			var gate := group(tile, "Gate" + "AB"[k])
+			for x in [-0.16, 0.16]:
+				box(gate, "Post", Vector3(0.028, 0.34, 0.03), Vector3(x, 0, 0), colour, 0.004)
+			var bars := group(gate, "Bars")
+			for x in [-0.08, 0.0, 0.08]:
+				box(bars, "Bar", Vector3(0.028, 0.32, 0.025), Vector3(x, 0, 0), colour, 0.004)
+			_shape(bars, k, 0.06, 0.03, colour)
+		var out := group(tile, "Exit")
+		box(out, "Door", Vector3(0.22, 0.3, 0.012), Vector3(0, 0, -0.028), "final_paper", 0.003)
+		box(out, "Handle", Vector3(0.04, 0.02, 0.01), Vector3(0.06, -0.01, -0.018), "final_ink", 0.001)
+	for who in [["Ghost", "final_glow"], ["Me", "final_cream"]]:
+		var f := group(r, who[0])
+		box(f, "Body", Vector3(0.13, 0.14, 0.02), Vector3(0, -0.045, 0), who[1], 0.008)
+		rod(f, "Head", Vector3(0, 0.085, -0.008), Vector3(0, 0.085, 0.008), 0.055, who[1], 18)
+		for x in [-0.02, 0.02]:
+			box(f, "Eye", Vector3(0.014, 0.018, 0.004), Vector3(x, 0.092, 0.012), "final_ink", 0.001)
+	var places := [Vector3(0, 2.95, -5.9), Vector3(1.55, 1.75, -5.9), Vector3(0, 0.55, -5.9), Vector3(-1.55, 1.75, -5.9)]
+	for i in 4:
+		_arrow_button(r, i, places[i], -90.0 * i)
+	var again: Node3D = interactive(r, RoomTap.new(), "Remember", {"what": "remember"}, Vector3(2.4, 1.35, -5.9))
+	box(again, "Plate", Vector3(0.9, 0.34, 0.03), Vector3(0, 0, -0.02), "time_steel", 0.012)
+	label(again, "REMEMBER", Vector3(0, 0, 0.0), Vector3.ZERO, 0.14, Color(0.95, 0.97, 1.0))
+	solid(again, Vector3(0.94, 0.4, 0.08), Vector3.ZERO)
+	var count := label(r, "ROOM 1 OF 3", Vector3(2.4, 2.25, -5.94), Vector3.ZERO, 0.15, Color(0.95, 0.97, 1.0))
+	count.name = "Count"
+	posts(r, -4.4)
+	note_card(r, note(99), Vector3(-2.65, 1.9, -5.94))

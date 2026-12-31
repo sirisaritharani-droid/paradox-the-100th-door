@@ -279,6 +279,8 @@ Weights are shown as that many big dots. The journal hint walks through the pull
 **E.V.A.:** "Twelve of you. I never saw one of you wait for another."
 **After:** `door_100_open`.
 
+**As built:** the three rooms are drawn in turn on the far wall, with arrows, a Remember button and a count of the room. Plates and gates share a shape and colour (circle rose, square teal). Room two needs you to be remembered twice. Finished rooms stay finished if you quit. Door 100 has no lamp and is still shut. Rules in `scripts/puzzles/echo_grid.gd`.
+
 ### 100 The 100th Door
 
 See below.
