@@ -42,6 +42,7 @@ t=T(1.7); cr=bp(np.sign(np.sin(2*np.pi*np.cumsum(62+26*np.sin(t*3.1)+14*np.sin(t
 save('sfx/door_open',verb(mixat(2.2,(0,bp(nz(.06),600,5000)*env(.06,.001,70)*.8),(.12,cr*.5),(.1,bp(nz(1.8),40,180)*np.sin(np.pi*T(1.8)/1.8)*1.1),(1.75,clang([88,143,231],.4,10)*.8)),.35))
 save('sfx/door_locked',verb(mixat(.5,(0,clang([190,420,900],.16,30)),(.13,clang([180,400,860],.2,26))),.2))
 kn=bp(nz(.16),60,420)*env(.16,.002,30)+clang([96,170],.16,24)*.5
+KNOCK=kn
 save('sfx/knock',verb(mixat(2.1,(0,kn),(.55,kn*.95),(1.1,kn*1.1)),.5))
 save('sfx/pickup',mixat(.3,(0,bp(nz(.06),1200,6000)*env(.06,.003,60)*.5),(.05,tone(620,.2,20)*.25),(.1,tone(930,.2,18)*.25)),.45)
 save('sfx/paper',bp(nz(.45),1800,9000)*(.3+.7*rng.random(int(.45*SR)))*np.sin(np.pi*T(.45)/.45)**.5*np.abs(np.sin(T(.45)*22)),.35)
@@ -605,6 +606,40 @@ q=T(.9);save('sfx/remember',(np.sin(2*np.pi*(660*q-240*q*q))*.2+np.sin(2*np.pi*(
 q=T(.35);save('sfx/gate_slide',bp(nz(.35),300,1500)*np.sin(np.pi*q/.35)*.35+np.sin(2*np.pi*180*q)*np.exp(-14*q)*.2,.35)
 d=12.;t=T(d);bed=bp(nz(d),100,360)*.11+.012*tone(98.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_core',loop(bed,1.5),.2,0)
+# Door 100: the last door, and what comes after it. One knock is the first of the three in sfx/knock, with nothing changed
+KN=KNOCK
+save('sfx/knock_one',verb(mixat(.5,(0,KN)),.5))
+d=2.6;q=T(d);save('sfx/hundred_open',verb(mixat(d,(0,clang([64,121,198],.5,9)*.7),(.15,bp(np.sign(np.sin(2*np.pi*np.cumsum(38+16*np.sin(q*2.1))/SR))*(.5+.5*rng.random(len(q))),90,700)*np.sin(np.pi*q/d)**.8*.5),(.1,bp(nz(2.4),30,150)*np.sin(np.pi*T(2.4)/2.4)*.8)),.5),.6)
+d=1.4;save('sfx/hundred_shut',verb(mixat(d,(0,bp(nz(.7),40,260)*np.sin(np.pi*T(.7)/.7)*.5),(.68,clang([52,96,171,260],.7,7)*1.5),(.68,bp(nz(.12),50,500)*env(.12,.002,30)),(1.0,clang([310,730,1180],.3,24)*.5)),.55),.75)
+d=3.2;q=T(d);save('sfx/machine_quiet',verb(sum(np.sin(2*np.pi*np.cumsum(f*(1-.45*q/d))/SR)*a for f,a in((98,.6),(147,.4),(196,.25)))*np.minimum(q/.05,1)*(1-q/d)**1.4,.4),.45)
+# somebody waking on the far side of a steel door: a breath, the cot, a small confused sound
+d=5.2;q=T(1.1);wake=mixat(d,(.2,bp(nz(1.1),300,1500)*np.sin(np.pi*q/1.1)**2*.9),(1.7,bp(np.sign(np.sin(2*np.pi*np.cumsum(70+30*np.sin(T(.8)*9))/SR)),200,1200)*np.sin(np.pi*T(.8)/.8)*.35),(2.5,bp(nz(.5),150,700)*np.sin(np.pi*T(.5)/.5)*.4),
+    (3.4,bp(sum(np.sin(2*np.pi*np.cumsum((118+22*T(.7)/.7)*h)/SR)/h for h in(1,2,3,4,5)),150,900)*np.sin(np.pi*T(.7)/.7)**1.5*.5),(4.2,bp(nz(.9),250,1100)*np.sin(np.pi*T(.9)/.9)**2*.5))
+save('sfx/wake_behind',verb(bp(wake,None,620),.35),.5)
+d=14.;t=T(d);bed=bp(nz(d),40,180)*.10+.014*tone(36.7,d)*(.6+.4*np.sin(2*np.pi*t/7))+.006*tone(293.7,d)*(.5+.5*np.sin(2*np.pi*t/14))
+save('ambient/bed_threshold',loop(bed,1.5),.22,0)
+# the morning outside: a light wind and a few birds a long way off
+d=24.;t=T(d);air=bp(nz(d),200,900)*(.6+.4*np.sin(2*np.pi*t/8))*.10
+for at in (1.4,4.9,5.6,9.8,13.2,13.9,17.5,20.4):
+    f0=rng.uniform(2300,3300)
+    for k in range(3):
+        q=T(.12); air+=mixat(d,(at+k*.17,np.sin(2*np.pi*np.cumsum(f0+500*np.sin(np.pi*q/.12+k))/SR)*np.sin(np.pi*q/.12)**2*rng.uniform(.03,.06)))
+save('ambient/morning',loop(verb(air,.4)[:len(t)],1.5),.25,0)
+# the music at the end: her music box, slower, over soft held chords
+def held(fs,d): q=T(d); return sum((np.sin(2*np.pi*f*q)+.3*np.sin(2*np.pi*f*1.003*q)+.12*np.sin(4*np.pi*f*q))/(1+.3*i) for i,f in enumerate(fs))*np.minimum(q/1.4,1)*np.minimum((d-q)/1.6,1)
+chimes=lambda f:sum(tone(f*m,2.2,2.4*m)*a for m,a in((1,1),(2.76,.2),(5.4,.05)))
+C=[(130.8,196,329.6),(110,220,329.6),(87.3,174.6,261.6),(98,196,293.7)]
+C2=[(110,164.8,261.6),(87.3,174.6,261.6),(130.8,196,329.6),(98,196,246.9)]
+B=.8
+def song(bars,tune,L):
+    o=np.zeros(int((L+3)*SR))
+    for i,c in enumerate(bars): o+=mixat(L+3,(i*4*B,held(c,4*B+1.4)*.16))
+    for b,f in tune: o+=mixat(L+3,(b*B,chimes(f)*.34))
+    o=verb(o,.45); n=int(L*SR); y=o[:n].copy(); tail=o[n:n+int(3*SR)]; y[:len(tail)]+=tail; return y
+tuneA=[(0,659.3),(2,784),(3,659.3),(4,523.3),(6,587.3),(8,523.3),(10,440),(11,523.3),(12,587.3),(16,659.3),(18,784),(19,880),(20,784),(22,659.3),(24,523.3),(26,587.3),(27,523.3),(28,493.9)]
+tuneB=[(32,440),(34,523.3),(35,587.3),(36,659.3),(38,523.3),(40,784),(42,659.3),(43,587.3),(44,587.3),(48,440),(50,523.3),(52,698.5),(54,659.3),(56,523.3),(58,587.3),(60,493.9)]
+save('ambient/credits',song(C+C+C2+C2,tuneA+tuneB,64*B),.45,0)
+save('ambient/end_soft',song(C2+C,[(0,440),(6,523.3),(12,493.9),(16,659.3),(22,523.3),(28,587.3)],32*B),.32,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]
@@ -623,6 +658,8 @@ if todo:
             a=bp(a,180,6500); dl=int(.011*SR); b=a.copy(); b[dl:]+=.45*a[:-dl]; a=verb(b,.14)
         elif l['speaker']=='Administrator':      # Door 060: close, level and a little hollow
             a=bp(a,110,4200); dl=int(.006*SR); b=a.copy(); b[dl:]+=.6*a[:-dl]; a=verb(b,.1)
+        elif l.get('near'):      # Door 100: in the room, with no tape between
+            a=verb(bp(a,120,9000),.16)
         else:
             a=bp(a,260,3000); a=np.tanh(a*5)/3; n=len(a); w=np.arange(n)+26*np.sin(np.arange(n)/SR*4.4)+9*np.sin(np.arange(n)/SR*19); a=np.interp(w,np.arange(n),a); a+=bp(nz(n/SR+.01)[:n],900,6000)*.012
         save('voice/'+id,a,.8)

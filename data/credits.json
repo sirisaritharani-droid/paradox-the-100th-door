@@ -1,0 +1,11 @@
+{
+ "_note": "The credits at the end of the game. Each entry is a heading and its lines. Add names here.",
+ "credits": [
+  ["PARADOX", ["THE 100TH DOOR"]],
+  ["Made with", ["Godot Engine", "Claude Code"]],
+  ["Pictures, models, sounds and music", ["Made for this game by the scripts in its tools folder"]],
+  ["Voices", ["Kokoro-82M text to speech", "Apache License 2.0"]],
+  ["Lettering", ["Barlow Condensed", "IBM Plex Mono", "Caveat", "SIL Open Font License"]],
+  ["Thank you for playing.", []]
+ ]
+}

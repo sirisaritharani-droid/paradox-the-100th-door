@@ -48,6 +48,10 @@ const VIEWS := {
 	"w5_098_done": [Vector3(4.70, 0.00, -106.00), Vector3(8.30, 1.70, -106.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_098_entered,eva_098_said,pedal_one,pedal_two,basket_reached", "", false],
 	"w5_099": [Vector3(-4.70, 0.00, -112.00), Vector3(-8.30, 1.70, -112.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_099_open,door_099_entered,eva_099_said", "", false],
 	"w5_099_three": [Vector3(-4.70, 0.00, -112.00), Vector3(-8.30, 1.70, -112.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_099_open,door_099_entered,eva_099_said,echo_one,echo_two", "", false],
+	"w5_100": [Vector3(0.0, 0.0, -124.0), Vector3(0.0, 1.55, -130.0), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_099_open,door_100_open", "", false],
+	"w5_100_ajar": [Vector3(0.3, 0.0, -127.2), Vector3(-0.1, 1.4, -130.0), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_099_open,door_100_open,door_100_entered", "", false],
+	"w5_100_paper": [Vector3(1.6, 0.0, -126.7), Vector3(1.9, 0.0, -127.9), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_099_open,door_100_open,door_100_entered", "", false],
+	"w5_100_front": [Vector3(0.0, 0.0, 2.5), Vector3(0.0, 1.4, 7.0), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_097_open,door_098_open,door_099_open,door_100_open,door_100_entered", "", false],
 	"w5_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W5, "", false],
 	"w5_far": [Vector3(0.00, 0.00, -112.00), Vector3(0.00, 1.60, -122.00), W5, "", false],
 	"w4_061_now": [Vector3(-3.10, 0.00, -4.60), Vector3(-6.80, 0.90, -3.80), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set", "", false],
@@ -466,6 +470,12 @@ func _ready() -> void:
 		if id == "notes":
 			await _notes(folder)
 			continue
+		if id.begins_with("play_"):
+			await _play(folder, id.trim_prefix("play_"))
+			continue
+		if id in ["final", "final_first", "credits"]:
+			await _final(folder, id)
+			continue
 		if id in ["menu", "players", "ending", "ending2"]:
 			await _screen(folder, id)
 			continue
@@ -567,3 +577,62 @@ func _pretend_players(chosen: bool) -> void:
 	GameState.play_time = 4300.0
 	SaveManager.save_game()
 	SaveManager.player = ids[0] if chosen else 0
+
+## An ending of Door 100 as it plays, a picture every second and a half: play_Truth, play_Freedom, play_Repetition, play_Unknown.
+func _play(folder: String, ending: String) -> void:
+	SaveManager.new_game()
+	for f in VIEWS["w5_100_ajar"][2].split(",", false):
+		GameState.flags[f] = true
+	GameState.flags["flash_hint"] = true
+	if ending == "Unknown":
+		for id in Journal.catalog:
+			if Journal.catalog[id].get("evidence", false):
+				Journal.found.append(id)
+	var game: Node = load("res://scenes/main/game_root.tscn").instantiate()
+	add_child(game)
+	game.world.finished.disconnect(game._ending)
+	var room: ThresholdRoom = game.world.get_node("Room100")
+	game.player.global_position = Vector3(0, 0.02, 5.2) if ending == "Freedom" else Vector3(0.3, 0.02, -127.9)
+	await get_tree().create_timer(4.0 if ending == "Unknown" else 0.5).timeout
+	game.pause_view.close()
+	room._begin(ending)
+	var n := 0
+	while not room.card_due:
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		image.resize(800, 450)
+		image.save_jpg("%s/play_%s_%02d.jpg" % [folder, ending, n], 0.85)
+		n += 1
+		if room.knocks >= 0 and room.knocks < 3:
+			room.press("knock")
+		await get_tree().create_timer(1.5).timeout
+	print("shot play_", ending, "  ", n)
+	Narrative.clear()
+	Audio.stop_all()
+	game.free()
+	SceneManager._rect.modulate.a = 0.0
+
+## The last card (with some evidence missing), the card straight after an ending, and the credits half way up.
+func _final(folder: String, id: String) -> void:
+	SaveManager.new_game()
+	GameState.flags["world5_complete"] = true
+	GameState.play_time = 34210.0
+	GameState.endings = ["Truth"] if id == "final_first" else ["Truth", "Freedom", "Repetition", "Unknown"]
+	GameState.last_ending = GameState.endings.back()
+	for clue in Journal.catalog:
+		if Journal.catalog[clue].get("evidence", false) and (id != "final_first" or hash(clue) % 3 > 0):
+			Journal.found.append(clue)
+	SaveManager.save_game()
+	Endings.fresh = id == "final_first"
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	if id == "credits":
+		card.find_child("Credits", true, false).pressed.emit()
+		await get_tree().create_timer(9.0).timeout
+	for i in 14:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
+	print("shot ", id)
+	Audio.stop_all()
+	card.free()

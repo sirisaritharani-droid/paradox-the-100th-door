@@ -80,5 +80,6 @@
   "evidence_rubbed": {"title": "The corner of the drawing", "kind": "note", "evidence": true, "world": 5, "text": "One in, one out.\nThe one in gets forgotten."},
   "evidence_runs": {"title": "A label on a tape", "kind": "note", "evidence": true, "world": 5, "text": "Run 11.\nHe said he would be braver next time."},
   "evidence_window": {"title": "In the last window", "kind": "note", "evidence": true, "world": 5, "text": "That one is us.\nWe are still up."},
+  "drawing_last": {"title": "Her drawing of the door", "kind": "note", "world": 5, "text": "Her drawing of a big steel door.\n\nSomebody stood in the doorway, and has been rubbed out.\n\nSomebody else is outside, in the daylight."},
   "evidence_mitten": {"title": "A small yellow mitten", "kind": "note", "evidence": true, "world": 2, "text": "One small yellow mitten, on the figure's left hand.\n\nThere is no mitten on the other.\n\nA loop of wool runs up into the sleeve, so it cannot be lost."}
 }

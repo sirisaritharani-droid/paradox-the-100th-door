@@ -12,6 +12,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.cutscene = false
 	var world := maxi(Worlds.card_pending(), 1)
+	if world == Worlds.ids().back():      # the end of the game has a card of its own
+		add_child(FinalCard.new())
+		return
 	var info := Worlds.info(world)
 	var dim := Color(0.35, 0.36, 0.34)
 	var back := ColorRect.new()

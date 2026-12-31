@@ -131,3 +131,29 @@ func core_stand(at: Node, pos: Vector3, node_name := "Core", what := "core") -> 
 		rod(core, "Cap", Vector3(0, y - 0.008, 0), Vector3(0, y + 0.008, 0), 0.05, "time_steel", 12)
 	solid(tap, Vector3(0.28, 1.25, 0.28), Vector3(0, 0.62, 0))
 	return tap
+
+## A person in a yellow raincoat, hood up, holding a wooden rabbit by one ear. `s` is her size against a grown woman's.
+func _her(g: Node3D, s: float) -> void:
+	var yellow := []
+	for x in [-0.09, 0.09]:
+		box(g, "Leg", Vector3(0.11, 0.6, 0.12) * s, Vector3(x, 0.3, 0) * s, "time_dark", 0.03 * s)
+	yellow.append(lathe(g, "Coat", [Vector2(0.001, 0.52 * s), Vector2(0.28 * s, 0.52 * s), Vector2(0.17 * s, 1.34 * s), Vector2(0.09 * s, 1.42 * s), Vector2(0.001, 1.42 * s)], "raincoat"))
+	lathe(g, "Head", [Vector2(0.001, -0.13 * s), Vector2(0.09 * s, -0.09 * s), Vector2(0.115 * s, 0.01 * s), Vector2(0.085 * s, 0.1 * s), Vector2(0.001, 0.13 * s)], "time_rose", Vector3(0, 1.55, 0) * s)
+	box(g, "Hair", Vector3(0.25, 0.2, 0.17) * s, Vector3(0, 1.6, -0.05) * s, "time_dark", 0.08 * s)
+	var hood := group(g, "Hood", Vector3(0, 1.58, -0.02) * s)
+	yellow.append(box(hood, "Back", Vector3(0.34, 0.36, 0.14) * s, Vector3(0, 0.02, -0.11) * s, "raincoat", 0.06 * s))
+	yellow.append(box(hood, "Top", Vector3(0.34, 0.09, 0.3) * s, Vector3(0, 0.18, -0.02) * s, "raincoat", 0.04 * s))
+	for x in [-0.15, 0.15]:
+		yellow.append(box(hood, "Side", Vector3(0.06, 0.34, 0.24) * s, Vector3(x, 0.02, -0.03) * s, "raincoat", 0.025 * s))
+	# the arm that knocks
+	var knock := group(g, "Knock", Vector3(-0.2, 1.3, 0.02) * s)
+	yellow.append(rod(knock, "Arm", Vector3.ZERO, Vector3(-0.09, -0.3, 0.14) * s, 0.055 * s, "raincoat", 10))
+	box(knock, "Hand", Vector3(0.08, 0.08, 0.08) * s, Vector3(-0.1, -0.33, 0.16) * s, "time_rose", 0.03 * s)
+	# and the one that holds the rabbit
+	yellow.append(rod(g, "Holding", Vector3(0.2, 1.3, 0.02) * s, Vector3(0.36, 1.0, 0.2) * s, 0.055 * s, "raincoat", 10))
+	box(g, "Ear", Vector3(0.035, 0.2, 0.025) * s, Vector3(0.36, 0.9, 0.22) * s, "time_wood", 0.01 * s)
+	box(g, "OtherEar", Vector3(0.035, 0.17, 0.025) * s, Vector3(0.43, 0.86, 0.22) * s, "time_wood", 0.01 * s, Vector3(0, 0, -35))
+	box(g, "RabbitHead", Vector3(0.12, 0.12, 0.1) * s, Vector3(0.37, 0.76, 0.22) * s, "time_wood", 0.05 * s)
+	box(g, "RabbitBody", Vector3(0.15, 0.22, 0.12) * s, Vector3(0.38, 0.6, 0.22) * s, "time_wood", 0.06 * s)
+	for m: Node in yellow:
+		m.add_to_group("mara_yellow", true)

@@ -4,6 +4,8 @@ extends Node3D
 
 signal finished
 
+var fade := Color(1, 0.98, 0.94)     ## what the last scene fades to before the final card (Door 100 sets it)
+
 ## The rooms behind the doors. "solved" is the flag that says it is done: coming back out to the hall then finishes the door.
 ## "size" is [width, depth] of the room; "eva" is said a few steps in.
 const ROOMS := {

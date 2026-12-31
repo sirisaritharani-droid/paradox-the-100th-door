@@ -64,14 +64,18 @@ all worlds and give a short summary without spoiling anything.
 - 098 Up and Down: built, its test passes. Committed and pushed.
 - 099 Do What I Did: built, its test passes. Committed and pushed.
 
+- 100 The 100th Door: built with its four endings, the final card and the credits; its test plays every ending with real key presses. Committed and pushed.
+
 ## Left
-Door 100.
+Nothing. All 100 doors are built.
 
 ## Skipped
 None.
 
 ## For the user to check
-- World 5 (Doors 081-099) has not been played by hand, its new sounds and voice lines have not been listened to, and it has not been tried with touch or on the MacBook Air. The notes in 083, 088, 092 and 095 are enlarged for reading from across the room. Calm scares on and off in 095.
+- **Door 100:** play it yourself; the pace, the new sounds, music and voices have only been checked by test and in still pictures.
+- **Credits:** there is no name in them. Add yours in `data/credits.json`.
+- World 5 (Doors 081-100) has not been played by hand, its new sounds and voice lines have not been listened to, and it has not been tried with touch or on the MacBook Air. The notes in 083, 088, 092 and 095 are enlarged for reading from across the room. Calm scares on and off in 095.
 - World 4 (Doors 061-080) has not been played by hand. The test walks it; pictures are still frames, so moving things (clocks, the gears, the reveal in 080) have not been watched.
 - **Door 080 most of all:** play it through once. Check it takes 6 to 10 minutes, the journal hints are enough, and the reveal plays at a good pace. The hints are written to give each answer in full.
 - The new World 4 sounds and voice lines have not been listened to (E.V.A., and the woman's voice in 077 and 080).
@@ -82,3 +86,7 @@ None.
 - Plan changes made while building are under "Door 0NN as built" in `docs/level_design_world4.md`.
 - World 3: Door 060 has not been played by hand; new sounds (047-060) have not been listened to.
 - The Door 060 test (`world=3 only=60`) hung once, for over 10 minutes, and then passed three times in a row in 73 s. Cause unknown.
+
+## Door 100: what differs from the plan (SPOILERS, do not read before playing)
+The story bible and the plan agree on all four endings. One line of the plan that the bible does not have was left out: in
+ending D, "He still knows her name". Smaller building choices are under "Door 100 as built" in `docs/level_design_world5.md`.

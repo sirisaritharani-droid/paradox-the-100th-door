@@ -343,6 +343,18 @@ The third knock is the last sound of the story. Nothing is added to explain it.
 
 Mara refuses the trade: nobody takes anybody's place. She puts her hand on the handle inside. He puts his on the handle on the frame. "Together, Dad," she says, and the door shuts from both sides. The frame goes quiet and its light dies. He still knows her name. E.V.A.: "The machine is closed. I do not know the rest." Fade. What happens to the two of them is not shown.
 
+### Door 100 as built
+
+- The door stands in the far wall of a bare room at the end of the corridor, not free-standing, so that there can be a real dark behind it. The room, the front door and all four endings are in `scripts/interaction/threshold_room.gd`.
+- The front door is locked until Door 100 has been opened a little, so nobody leaves without having been asked.
+- The lamps along the corridor go out as he walks back towards the front door, and light again if he turns round.
+- Her drawing is lying in the room from the start. It can be read, and is not evidence.
+- The first room in B is World 1's own, loaded from `laboratory.tscn` with the power off. "TAPE 12" is on the bedside table.
+- C: the door closes behind him, and the only thing he can use is Door 001. Quitting there comes back to the choice.
+- D: "He still knows her name" is left out. The bible does not say it.
+- A replay of Door 100 never sets `world5_complete`; the ending is noted in the save (`Endings.see`), then the real progress is put back, then the card shows.
+- The card is `scripts/ui/final_card.gd`: straight after an ending it has only "Go on", to the credits (`data/credits.json`); after them "See another ending", "Credits" and "Back to the menu".
+
 ## The final card
 
 Shown after any ending, and on Continue from a finished game.

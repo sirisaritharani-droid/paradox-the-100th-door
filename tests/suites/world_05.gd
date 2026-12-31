@@ -4,11 +4,11 @@ extends TestBase
 
 func _init() -> void:
 	suite_name = "world_05"
-	run_limit = 900.0   # seconds; grows with each door
+	run_limit = 1500.0   # seconds; grows with each door
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096, 97: _door_097, 98: _door_098, 99: _door_099}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096, 97: _door_097, 98: _door_098, 99: _door_099, 100: _door_100}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -493,3 +493,255 @@ func _door_099() -> void:
 	check(room.puzzle.boards.size() == 3, "there are three rooms")
 	await _go_out(99)
 	await _after_door(99, "waited_for")
+
+# --- Door 100. Everything here is done with real key events: W, Shift and E, and the arrows and Enter on the question. SPOILERS.
+
+var _first_time := 0
+
+func _hold(code: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = down
+	Input.parse_input_event(e)
+
+## Runs to a place with the W and Shift keys held.
+func _run_keys(x: float, z: float) -> void:
+	_step = "running to (%.1f, %.1f)" % [x, z]
+	var goal := Vector3(x, 0, z)
+	var arrived := false
+	_hold(KEY_SHIFT, true)
+	_hold(KEY_W, true)
+	for i in 700:
+		var flat := Vector3(player.global_position.x, 0, player.global_position.z)
+		if flat.distance_to(goal) < 0.25:
+			arrived = true
+			break
+		player.rotation.y = atan2(-(goal.x - flat.x), -(goal.z - flat.z))
+		await get_tree().physics_frame
+	_hold(KEY_W, false)
+	_hold(KEY_SHIFT, false)
+	await _frames(12)
+	check(arrived, "the keys walk to (%.1f, %.1f), stopped at %v" % [x, z, player.global_position])
+
+## Looks at a thing in Door 100's room, checks what it says, and presses E.
+func _e_on(node: String, expected: String, lift := Vector3.ZERO) -> void:
+	player.look_toward((_room(100).get_node(node) as Node3D).to_global(lift))
+	await _frames(3)
+	var seen: String = player.focus.prompt_text() if player.focus else "(nothing)"
+	check(seen == expected, "%s says '%s' (got '%s')" % [node, expected, seen])
+	await _key(KEY_E)
+	await _frames(2)
+
+func _answer(question: String, yes: bool) -> void:
+	check(game.choice_view.visible and game.choice_view._question.text == question, "it asks '%s'" % question)
+	if yes:
+		await _key(KEY_RIGHT)
+	await _key(KEY_ENTER)
+	await _frames(3)
+	check(not game.choice_view.visible and _room(100).playing == "" != yes, "answered %s" % ("Yes" if yes else "Not yet"))
+
+func _start_100() -> ThresholdRoom:
+	await _start()
+	game.world.finished.disconnect(game._ending)      # the real one would leave the test for the card
+	await _frames(5)
+	check(LevelManager.current_level().get("id") == 100, "the current door is 100")
+	return _room(100)
+
+## Opens the door a little, from where a replay starts.
+func _open_100() -> void:
+	await _run_keys(0.4, -128.2)
+	await _e_on("Pivot/Handle", "Open Door 100")
+	check(GameState.has_flag("door_100_entered"), "the door opens a little")
+	await _until(func(): return absf(_room(100).get_node("Pivot").rotation_degrees.y - ThresholdRoom.AJAR) < 0.1, 6.0)
+
+func _until_over(room: ThresholdRoom) -> void:
+	for i in 6:
+		if await _until(func(): return room.card_due, 15.0):
+			break
+	check(room.card_due, "the ending plays to its end")
+
+## What the player's save says after an ending, then the card made from it. Leaves the game closed.
+func _check_ending(ending: String, seen: Array, time: float) -> void:
+	Narrative.clear()
+	Audio.stop_all()
+	game.free()
+	SceneManager._rect.modulate.a = 0.0
+	check(not Replay.active, "no replay is left running")
+	SaveManager.new_game()
+	check(SaveManager.load_game() and GameState.last_ending == ending and Endings.seen() == seen, "%s is in the player's save (%s)" % [ending, GameState.endings])
+	check(GameState.has_flag("world5_complete") and Worlds.card_pending() == 5, "the game is marked as finished")
+	if seen.size() == 1:
+		check(absf(GameState.play_time - time) < 150.0, "and the time is the real game's (%d)" % GameState.play_time)
+		_first_time = int(GameState.play_time)
+	check(int(GameState.play_time) == _first_time, "a replay adds no time (%d, %d)" % [GameState.play_time, _first_time])
+	var saved := int(GameState.play_time)
+	Endings.fresh = true
+	var card: Control = load("res://scenes/main/ending.tscn").instantiate()
+	add_child(card)
+	await _frames(3)
+	var text := func(n: String) -> String: return (card.find_child(n, true, false) as Label).text
+	check(text.call("Ending") == ending, "the card names the ending")
+	check(text.call("Time") == "Time played  " + FinalCard.clock(saved), "and the time played")
+	check(text.call("Evidence") == "Evidence  %d of %d" % [Journal.evidence_count(), Journal.evidence_total()], "and the evidence")
+	check(text.call("Endings") == "Endings seen  %d of 4" % seen.size() and text.call("Names") == ",  ".join(seen), "and the endings seen, and no others")
+	check(card.find_child("Another", true, false) == null, "first there is only the way on")
+	await _key(KEY_ENTER)
+	await _frames(3)
+	var roll: Control = card.find_child("Roll", true, false)
+	check(roll != null, "Enter goes on to the credits")
+	await _key(KEY_ENTER)
+	await _frames(3)
+	for n in ["Another", "Credits", "BackToMenu"]:
+		var b: Button = card.find_child(n, true, false)
+		check(b != null and b.size.y >= 72.0 and b.get_global_rect().end.y <= 900.0 and b.get_global_rect().end.x <= 1600.0, "%s is on the card, on screen and big enough for a finger" % n)
+	card.free()
+	Audio.stop_all()
+
+func _door_100() -> void:
+	_level_checks(100)
+	# every piece of evidence is placed somewhere in its own world, so none can be out of reach of a replay
+	for id in Journal.catalog:
+		var c: Dictionary = Journal.catalog[id]
+		if c.get("evidence", false):
+			check(_placed(id, int(c.get("world", 1))), "%s can be found in World %d" % [id, int(c.get("world", 1))])
+	await _ending_truth()
+	await _ending_freedom()
+	await _ending_repetition()
+	await _ending_unknown()
+	# all four seen: the players' screen says the game is finished
+	SaveManager.new_game()
+	SaveManager.load_game()
+	check(Replay.tile_state(100) == "done", "Door 100 can be replayed from the Doors screen")
+
+func _placed(id: String, world: int) -> bool:
+	var scene := FileAccess.get_file_as_string(Worlds.info(world).scene)
+	if scene.contains("\"%s\"" % id):
+		return true
+	for file in DirAccess.get_files_at("res://scripts/interaction"):      # opened by a script that is used in that world's scene
+		if file.ends_with(".gd") and scene.contains("scripts/interaction/" + file) and FileAccess.get_file_as_string("res://scripts/interaction/" + file).contains("\"%s\"" % id):
+			return true
+	for folder in ["res://scripts/ui/", "res://scripts/puzzles/", "res://scripts/worlds/", "res://scripts/inventory/"]:
+		for file in DirAccess.get_files_at(folder):
+			if file.ends_with(".gd") and FileAccess.get_file_as_string(folder + file).contains("\"%s\"" % id):
+				return true
+	return false
+
+## The main ending, on the first way through, with hardly any evidence.
+func _ending_truth() -> void:
+	_progress_w5(100)
+	var said := []
+	var hear := func(speaker: String, text: String, _seconds: float): said.append(text)
+	EventBus.subtitle.connect(hear)
+	var room := await _start_100()
+	check(room.prompt_for("face") == "" and room.prompt_for("exit") == "Locked", "nothing to choose before the door is opened")
+	await _open_100()
+	check(await _until(func(): return said.has(Narrative.lines.mara_stop.text), 8.0), "she speaks")
+	check(await _until(func(): return said.any(func(t): return Narrative.lines.eva_100.text.contains(t)), 12.0), "and E.V.A.")
+	check(LevelManager.current_objective().text == "Choose", "the journal says to choose")
+	check(not room.get_node("Second").visible and room.prompt_for("second") == "", "without all the evidence there is no second handle")
+	# nothing happens on Not yet
+	await _run_keys(0.4, -128.2)
+	await _e_on("Pivot/Handle", "Open it all the way")
+	await _answer("Open it, and stay?", false)
+	await _e_on("Pivot/Face", "Push it shut", Vector3(-0.2, 0.2, 0))
+	await _answer("Close it?", false)
+	await _e_on("Lamp1/Lens", "Look at the dark lamp")
+	check(said.back() == Worlds.info(1).missing_hint, "a dark lamp says where to look")
+	await _run_keys(1.2, -127.2)
+	await _e_on("Drawing", "Look at the drawing")
+	check(game.document_view.visible, "her drawing opens")
+	await _key(KEY_E)
+	# saved, and left half way: it comes back to the choice, never to a place with no way out
+	EventBus.subtitle.disconnect(hear)
+	Narrative.clear()
+	game.free()
+	SaveManager.new_game()
+	check(SaveManager.load_game() and GameState.has_flag("door_100_entered"), "the open door is saved")
+	GameState.flags["door_100_chosen"] = true
+	GameState.player_transform = [0.0, 0.02, -136.6, 0.0]
+	room = await _start_100()
+	check(player.global_position.z > -124.0 and LevelManager.current_objective().text == "Choose", "a game left behind the door starts in front of it")
+	await _run_keys(0.4, -128.2)
+	await _e_on("Pivot/Handle", "Open it all the way")
+	await _answer("Open it, and stay?", true)
+	check(GameState.cutscene and room.get_node("Mara").visible and room.get_node("Door001").visible, "the door opens on her, and on Door 001")
+	for i in 4:
+		if await _until(func(): return room.knocks == 0, 15.0):
+			break
+	check(room.knocks == 0 and not GameState.cutscene and not room.get_node("Mara").visible, "she has gone, and he is asked to knock")
+	check(not GameState.has_flag("world5_complete"), "it is not over until he does")
+	for i in 3:
+		check(room.knocks == i, "knock %d" % (i + 1))
+		await _e_on("Knock", "Knock")
+	check(room.knocks == 3, "three knocks and no more")
+	await _until_over(room)
+	check(GameState.has_flag("world5_complete"), "World 5 is finished")
+	await _check_ending("Truth", ["Truth"], 4321.0)
+
+## A replay of Door 100, from the finished game in the save.
+func _replay_100() -> ThresholdRoom:
+	SaveManager.new_game()
+	Replay.start(100, null, false)
+	check(Replay.active and not GameState.has_flag("door_100_entered") and not GameState.has_flag("world5_complete") and GameState.has_flag("door_100_open"), "a replay of Door 100 starts with nothing chosen")
+	return await _start_100()
+
+func _ending_freedom() -> void:
+	var room := await _replay_100()
+	await _open_100()
+	var lamp: Node3D = game.world.find_child("Door099", true, false).get_node("DoorLamp")
+	check(lamp.visible, "the corridor's lamps are lit")
+	for z in [-120.0, -95.0, -70.0, -45.0, -20.0, 5.2]:
+		await _run_keys(0.0, z)
+	check(not lamp.visible, "and go out as he walks away")
+	await _e_on("FrontDoor/Exit", "Leave by the front door")
+	await _answer("Leave?", true)
+	check(room.get_node("Outside").visible, "it is morning outside")
+	await _until_over(room)
+	await _check_ending("Freedom", ["Freedom", "Truth"], 4321.0)
+
+func _ending_repetition() -> void:
+	var said := []
+	var hear := func(speaker: String, _text: String, _seconds: float): said.append(speaker)
+	EventBus.subtitle.connect(hear)
+	var room := await _replay_100()
+	await _open_100()
+	await _e_on("Pivot/Face", "Push it shut", Vector3(-0.2, 0.2, 0))
+	await _answer("Close it?", true)
+	for i in 3:
+		if await _until(func(): return room.get_node("Tape12").visible, 15.0):
+			break
+	check(game.world.has_node("Room001_WakeLab") and player.global_position.distance_to(ThresholdRoom.FIRST_ROOM_AT) < 8.0, "it is the first room again")
+	await _until_over(room)
+	EventBus.subtitle.disconnect(hear)
+	check("DR. ELIAS VOSS, TAPE 12" in said, "and the tape is Tape 12")
+	check(GameState.has_flag("world5_complete") and Inventory.items.has("flashlight"), "nothing real was undone")
+	await _check_ending("Repetition", ["Freedom", "Repetition", "Truth"], 4321.0)
+
+func _ending_unknown() -> void:
+	# one piece short: not offered
+	SaveManager.new_game()
+	SaveManager.load_game()
+	for id in Journal.catalog:
+		if Journal.catalog[id].get("evidence", false) and not id in Journal.found and id != "evidence_window":
+			Journal.found.append(id)
+	SaveManager.save_game()
+	var room := await _replay_100()
+	await _open_100()
+	await _frames(30)
+	check(Journal.evidence_count() == Journal.evidence_total() - 1 and not room.get_node("Second").visible, "one piece short, there is no second handle")
+	Narrative.clear()
+	game.free()
+	Replay.leave(false)
+	Journal.found.append("evidence_window")
+	SaveManager.save_game()
+	room = await _replay_100()
+	check(range(1, 6).all(func(w): return room.prompt_for("lamp%d" % w) == ""), "all five lamps are lit")
+	await _open_100()
+	check(await _until(func(): return room.get_node("Ring13").visible, 8.0) and room.get_node("Second").visible, "with everything found, the light runs round the frame and there is a second handle")
+	check(room.prompt_for("handle") != "" and room.prompt_for("face") != "" and room.prompt_for("exit") != "", "and the other choices are still there")
+	await _run_keys(0.9, -128.2)
+	await _e_on("Second", "Take the second handle")
+	await _answer("Close it together?", true)
+	await _until_over(room)
+	await _check_ending("Unknown", ["Freedom", "Repetition", "Truth", "Unknown"], 4321.0)

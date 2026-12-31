@@ -59,6 +59,7 @@ func _world() -> void:
 	_room_097()
 	_room_098()
 	_room_099()
+	_room_100()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -72,8 +73,10 @@ func _hall(h: Node3D) -> void:
 	block(h, "Floor", Vector3(HALL * 2 + 0.6, 0.2, length), Vector3(0, -0.1, mid), "final_floor")
 	box(h, "Line", Vector3(0.08, 0.012, length - 1.0), Vector3(0, 0.006, mid), "final_glow", 0.002)
 	box(h, "Roof", Vector3(HALL * 2 + 0.6, 0.2, length), Vector3(0, HALL_H + 0.1, mid), "time_dark", 0.01)
-	for end in [NEAR + 0.15, FAR - 0.15]:
-		block(h, "EndWall", Vector3(HALL * 2 + 0.6, HALL_H, WALL), Vector3(0, HALL_H * 0.5, end), "final_wall")
+	# the near end, with the front door in it; the far end opens into the room of Door 100
+	for s in [-1.0, 1.0]:
+		block(h, "EndWall", Vector3(HALL + 0.3 - 0.95, HALL_H, WALL), Vector3(s * (HALL + 1.25) * 0.5, HALL_H * 0.5, NEAR + 0.15), "final_wall")
+	block(h, "EndWall", Vector3(1.9, HALL_H - 2.5, WALL), Vector3(0, 2.5 + (HALL_H - 2.5) * 0.5, NEAR + 0.15), "final_wall")
 	for s in [-1.0, 1.0]:
 		var x: float = s * (HALL + WALL * 0.5)
 		var from := NEAR
@@ -90,13 +93,6 @@ func _hall(h: Node3D) -> void:
 		var d := hall_door(h, n, n in BUILT)
 		d.position.z = z5(n)
 		_grown(h, n)
-	# Door 100, shut, on the far wall
-	var last := group(h, "Door100", Vector3(0, 0, FAR + 0.02))
-	for k in [-1.0, 1.0]:
-		box(last, "Post", Vector3(0.14, 2.7, 0.1), Vector3(k * 0.87, 1.35, 0), "time_steel", 0.02)
-	box(last, "Lintel", Vector3(1.88, 0.14, 0.1), Vector3(0, 2.67, 0), "time_steel", 0.02)
-	box(last, "Slab", Vector3(1.6, 2.6, 0.06), Vector3(0, 1.3, 0), "prison_dark", 0.02)
-	label(last, "100", Vector3(0, 1.9, 0.05), Vector3.ZERO, 0.42, Color(0.86, 0.92, 0.95, 0.8), "barlow-condensed-latin-600-normal", false)
 	var z := 2.0
 	while z > FAR + 2.0:
 		box(h, "Strip", Vector3(1.2, 0.03, 0.14), Vector3(0, HALL_H - 0.02, z), "time_moon", 0.01)
@@ -952,3 +948,149 @@ func _room_099() -> void:
 	count.name = "Count"
 	posts(r, -4.4)
 	note_card(r, note(99), Vector3(-2.65, 1.9, -5.94))
+
+## Door 100: a bare room at the end of the corridor, the dark behind the door, and what the endings need, all hidden until
+## then: Door 001 from its other side, the front door with the morning behind it, the tape, and Mara.
+func _room_100() -> void:
+	var r: Node3D = put(root, ThresholdRoom.new(), "Room100", Vector3(0, 0, FAR))
+	r.far_reach = 3.0
+	var far := -ThresholdRoom.DEPTH
+	block(r, "Floor", Vector3(7.4, 0.2, 8.0), Vector3(0, -0.1, far * 0.5), "final_floor")
+	box(r, "Roof", Vector3(7.4, 0.2, 8.3), Vector3(0, HALL_H + 0.1, far * 0.5), "time_dark", 0.01)
+	for s in [-1.0, 1.0]:
+		block(r, "Side", Vector3(0.3, HALL_H, 8.3), Vector3(s * 3.65, HALL_H * 0.5, far * 0.5), "final_wall")
+		block(r, "Front", Vector3(1.6, HALL_H, 0.3), Vector3(s * 2.8, HALL_H * 0.5, -0.15), "final_wall")
+		block(r, "Back", Vector3(2.7, HALL_H, 0.3), Vector3(s * 2.15, HALL_H * 0.5, far - 0.15), "final_wall")
+	block(r, "BackOver", Vector3(1.6, HALL_H - 2.6, 0.3), Vector3(0, 2.6 + (HALL_H - 2.6) * 0.5, far - 0.15), "final_wall")
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.78, 0.90, 0.92)
+	light.light_energy = 1.3
+	light.omni_range = 8.0
+	put(r, light, "Light", Vector3(0, 3.0, -3.6))
+	var bed: RoomAmbience = put(r, RoomAmbience.new(), "Ambience")
+	bed.sound = "bed_threshold"
+	bed.inside = AABB(Vector3(-3.5, -0.5, FAR - 8.0), Vector3(7.0, 4.0, 9.0))
+	bed.loudness = -12.0
+	# the door
+	var frame := group(r, "Door100", Vector3(0, 0, far))
+	for k in [-1.0, 1.0]:
+		box(frame, "Post", Vector3(0.14, 2.7, 0.2), Vector3(k * 0.87, 1.35, 0.04), "time_steel", 0.02)
+	box(frame, "Lintel", Vector3(1.88, 0.14, 0.2), Vector3(0, 2.67, 0.04), "time_steel", 0.02)
+	var pivot: Node3D = put(r, RoomPart.new(), "Pivot", Vector3(-0.8, 0, far + 0.02))
+	box(pivot, "Slab", Vector3(1.59, 2.59, 0.07), Vector3(0.8, 1.3, 0), "prison_dark", 0.02)
+	for y in [0.62, 2.0]:
+		box(pivot, "Panel", Vector3(1.2, 0.95, 0.02), Vector3(0.75, y, 0.04), "prison_dark", 0.02)
+	label(pivot, "100", Vector3(0.75, 2.0, 0.056), Vector3.ZERO, 0.42, Color(0.86, 0.92, 0.95, 0.85), "barlow-condensed-latin-600-normal", false)
+	var face: Node3D = interactive(pivot, RoomTap.new(), "Face", {"what": "face"}, Vector3(0.8, 1.3, 0))
+	solid(face, Vector3(1.59, 2.59, 0.08), Vector3.ZERO)
+	_handle(pivot, "Handle", "handle", Vector3(1.4, 1.15, 0.05))
+	var second := _handle(r, "Second", "second", Vector3(1.2, 1.15, far + 0.02))
+	box(second, "Lit", Vector3(0.24, 0.5, 0.008), Vector3(0, 0, 0.0), "final_glow", 0.003)
+	# the light that runs round the frame: up the right side, along the top, down the left
+	for i in ThresholdRoom.RING:
+		var at := Vector3(0.99, 0.25 + 0.5 * i, 0) if i < 5 else (Vector3(0.75 - 0.5 * (i - 5), 2.79, 0) if i < 9 else Vector3(-0.99, 2.25 - 0.5 * (i - 9), 0))
+		box(r, "Ring%d" % i, Vector3(0.46, 0.035, 0.03) if i >= 5 and i < 9 else Vector3(0.035, 0.46, 0.03), at + Vector3(0, 0, far + 0.08), "final_glow", 0.006)
+	# one lamp for each world
+	for w in range(1, 6):
+		var lamp: Node3D = interactive(r, RoomTap.new(), "Lamp%d" % w, {"what": "lamp%d" % w}, Vector3(-1.75, 2.35 - 0.3 * (w - 1), far + 0.03))
+		box(lamp, "Case", Vector3(0.52, 0.24, 0.05), Vector3.ZERO, "time_steel", 0.012)
+		rod(lamp, "Lens", Vector3(-0.13, 0, 0.02), Vector3(-0.13, 0, 0.05), 0.07, "time_lamp_off", 20)
+		label(lamp, str(w), Vector3(0.12, 0, 0.03), Vector3.ZERO, 0.13, Color(0.95, 0.97, 1.0))
+		solid(lamp, Vector3(0.54, 0.27, 0.1), Vector3.ZERO)
+	# her drawing on the floor: the door, one figure gone from it, one out in the daylight
+	var drawing: Node3D = interactive(r, RoomTap.new(), "Drawing", {"what": "drawing"}, Vector3(1.9, 0.012, -5.9), -12.0)
+	var paper := group(drawing, "Paper")
+	paper.rotation_degrees.x = -90
+	box(paper, "Sheet", Vector3(1.0, 0.7, 0.006), Vector3.ZERO, "final_paper", 0.002)
+	box(paper, "Day", Vector3(0.36, 0.64, 0.004), Vector3(0.28, 0, 0.004), "time_moon", 0.001)
+	box(paper, "Doorway", Vector3(0.24, 0.5, 0.004), Vector3(-0.12, -0.03, 0.006), "time_white", 0.001)
+	for x in [-0.25, 0.01]:
+		box(paper, "Post", Vector3(0.025, 0.53, 0.004), Vector3(x, -0.02, 0.008), "final_ink", 0.001)
+	box(paper, "Lintel", Vector3(0.285, 0.025, 0.004), Vector3(-0.12, 0.24, 0.008), "final_ink", 0.001)
+	for i in 5:      # where the lines were
+		box(paper, "Rubbed", Vector3(0.14 - 0.02 * (i % 3), 0.012, 0.003), Vector3(-0.12 + 0.012 * (i % 2), 0.12 - 0.07 * i, 0.0095), "time_steel", 0.001, Vector3(0, 0, 14 - 9 * i))
+	_figure(group(paper, "Girl", Vector3(0.28, -0.24, 0.01)), 0.4, "mara_crayon")
+	solid(drawing, Vector3(1.0, 0.06, 0.7), Vector3(0, 0.02, 0))
+	# her light behind the door
+	var veil := box(r, "Veil", Vector3(1.6, 2.6, 0.02), Vector3(0, 1.3, far - 0.2), "mara_light", 0.002)
+	veil.add_to_group("mara_yellow", true)
+	var gold := OmniLight3D.new()
+	gold.light_color = Color(1.0, 0.82, 0.36)
+	gold.light_energy = 2.4
+	gold.omni_range = 5.0
+	gold.shadow_enabled = true
+	put(r, gold, "Gold", Vector3(-0.35, 2.1, far - 0.7))
+	var spill := OmniLight3D.new()      # what comes round the edge of the door, on the floor and the wall
+	spill.light_color = gold.light_color
+	spill.omni_range = 2.2
+	put(r, spill, "Spill", Vector3(1.15, 0.7, far + 0.45))
+	_her(group(r, "Mara", Vector3(0, 0, -9.8)), 1.0)
+	var hood: Node3D = r.get_node("Mara/Hood")
+	hood.position = Vector3(0, 1.36, -0.16)
+	hood.rotation_degrees.x = -28.6
+	# the dark, and Door 001 standing in it, from the side he never saw
+	solid(r, Vector3(4.4, 0.2, 12.0), Vector3(0, -0.1, far - 6.0))
+	var dark := group(r, "Dark")
+	box(dark, "Floor", Vector3(4.4, 0.04, 12.0), Vector3(0, -0.02, far - 6.3), "final_ink", 0.002)
+	box(dark, "Roof", Vector3(4.4, 0.1, 12.0), Vector3(0, HALL_H + 0.05, far - 6.3), "time_dark", 0.002)
+	for k in [-1.0, 1.0]:
+		box(dark, "Side", Vector3(0.1, HALL_H, 12.0), Vector3(k * 2.2, HALL_H * 0.5, far - 6.3), "time_dark", 0.002)
+	box(dark, "End", Vector3(4.4, HALL_H, 0.1), Vector3(0, HALL_H * 0.5, far - 12.3), "time_dark", 0.002)
+	var one := group(r, "Door001", Vector3(0, 0, -16.0))
+	door_frame(one)
+	door_leaf(group(one, "Leaf", Vector3(0, 1.06, 0)), "001")
+	var knock: Node3D = interactive(r, RoomTap.new(), "Knock", {"what": "knock"}, Vector3(0, 1.1, -16.0))
+	solid(knock, Vector3(1.4, 2.2, 0.2), Vector3.ZERO)
+	var glim := OmniLight3D.new()
+	glim.light_color = Color(0.70, 0.82, 0.95)
+	glim.omni_range = 4.5
+	put(r, glim, "Far", Vector3(0.5, 2.7, -14.2))
+	# the tape for the first room
+	var tape := group(r, "Tape12", Vector3(0, 0, -20))
+	box(tape, "Case", Vector3(0.30, 0.09, 0.20), Vector3(0, 0.045, 0), "prison_dark", 0.012)
+	for x in [-0.075, 0.075]:
+		rod(tape, "Reel", Vector3(x, 0.09, -0.03), Vector3(x, 0.097, -0.03), 0.055, "time_steel", 20)
+		rod(tape, "Hub", Vector3(x, 0.097, -0.03), Vector3(x, 0.102, -0.03), 0.016, "final_ink", 12)
+	box(tape, "Slip", Vector3(0.24, 0.004, 0.06), Vector3(0, 0.092, 0.062), "final_paper", 0.001)
+	label(tape, "TAPE 12", Vector3(0, 0.0955, 0.062), Vector3(-90, 0, 0), 0.05, Color(0.05, 0.07, 0.12), "caveat-latin-500-normal", false)
+	tape.rotation_degrees.y = 90
+	_front_door(r)
+
+func _handle(at: Node, node_name: String, what: String, pos: Vector3) -> Node3D:
+	var h: Node3D = interactive(at, RoomTap.new(), node_name, {"what": what}, pos)
+	box(h, "Plate", Vector3(0.16, 0.42, 0.03), Vector3(0, 0, 0.01), "time_steel", 0.012)
+	rod(h, "Spindle", Vector3(0, 0, 0.02), Vector3(0, 0, 0.1), 0.02, "chrome")
+	rod(h, "Lever", Vector3(0.02, 0, 0.1), Vector3(-0.2, 0, 0.1), 0.018, "chrome")
+	solid(h, Vector3(0.36, 0.5, 0.18), Vector3(-0.04, 0, 0.06))
+	return h
+
+## The front door of the facility, behind where World 5 begins, and the morning on the other side of it.
+func _front_door(r: Node3D) -> void:
+	var d: Node3D = put(r, RoomPart.new(), "FrontDoor", Vector3(0, 0, NEAR - FAR))
+	for k in [-1.0, 1.0]:
+		box(d, "Post", Vector3(0.1, 2.5, 0.36), Vector3(k * 0.98, 1.25, 0.14), "time_steel", 0.015)
+		var leaf := group(d, "LeafL" if k < 0 else "LeafR", Vector3(k * 0.93, 0, 0.12))
+		box(leaf, "Slab", Vector3(0.925, 2.42, 0.06), Vector3(-k * 0.465, 1.24, 0), "time_steel", 0.012)
+		box(leaf, "Bar", Vector3(0.7, 0.06, 0.05), Vector3(-k * 0.465, 1.05, -0.06), "chrome", 0.02)
+	box(d, "Lintel", Vector3(2.06, 0.1, 0.36), Vector3(0, 2.5, 0.14), "time_steel", 0.015)
+	box(d, "Strip", Vector3(1.84, 0.03, 0.1), Vector3(0, 0.015, 0.06), "final_morning", 0.004)
+	var exit: Node3D = interactive(d, RoomTap.new(), "Exit", {"what": "exit"}, Vector3(0, 1.25, 0.1))
+	solid(exit, Vector3(1.9, 2.5, 0.16), Vector3.ZERO)
+	var o := group(r, "Outside", Vector3(0, 0, NEAR - FAR + 0.3))
+	solid(o, Vector3(30, 0.2, 40), Vector3(0, -0.1, 20))
+	box(o, "Grass", Vector3(90, 0.1, 80), Vector3(0, -0.06, 40), "time_green", 0.004)
+	box(o, "Path", Vector3(2.4, 0.04, 60), Vector3(0, -0.01, 30), "ruin_pale", 0.004)
+	box(o, "Wall", Vector3(30, 6.0, 0.1), Vector3(0, 5.6, 0.0), "final_wall", 0.004)
+	for k in [-1.0, 1.0]:
+		box(o, "Wall", Vector3(14.0, 2.6, 0.1), Vector3(k * 8.0, 1.3, 0.0), "final_wall", 0.004)
+	for i in 14:
+		var side_x := -1.0 if i % 2 == 0 else 1.0
+		var tree := group(o, "Tree", Vector3(side_x * (5.0 + (i * 7) % 9), 0, 9.0 + i * 3.1))
+		rod(tree, "Trunk", Vector3.ZERO, Vector3(0, 1.6, 0), 0.14, "time_wood_old", 8)
+		for n in 3:
+			lathe(tree, "Leaves", [Vector2(1.5 - 0.35 * n, 0), Vector2(0.01, 1.9)], "time_green", Vector3(0, 1.2 + 1.0 * n, 0), Vector3.ZERO, 12)
+	for i in 3:
+		var hill := SphereMesh.new()
+		hill.radius = 26.0
+		hill.height = 14.0 + 4.0 * i
+		mesh(o, "Hill", hill, "time_green", Vector3(-34.0 + 33.0 * i, -1.0, 78.0 + 5.0 * (i % 2)))

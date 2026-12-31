@@ -49,7 +49,7 @@ func show_cards() -> void:
 
 func _card(id: int, player_name: String) -> Control:
 	var s := Profiles.summary(id)
-	var line := "All doors done" if s.done else "Door %03d" % s.door
+	var line := "Finished   %d of %d endings" % [s.endings, Endings.ALL.size()] if s.done else "Door %03d" % s.door
 	var minutes := int(s.time) / 60
 	var played := "%d min" % minutes if minutes < 60 else "%d h %02d min" % [minutes / 60, minutes % 60]
 	var v := UiKit.column(8)

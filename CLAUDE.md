@@ -3,8 +3,8 @@
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md` and is complete: its scene, the way into it, Doors 021-040 and its end card are built.
 World 3 (doors 041-060) is planned in `docs/level_design_world3.md` and is complete: its scene, the way into it, Doors 041-060, the lift to rings 2, 3 and 4, and its end card (World 4 is coming) are built.
 World 4 (doors 061-080) is planned in `docs/level_design_world4.md` and is complete: its scene, the way into it, saving, replay, the Doors tab, Doors 061-080 and its end card (World 5 is coming) are built.
-World 5 (doors 081-100) is planned in `docs/level_design_world5.md`. Its scene, the way into it, saving, replay and the Doors tab are built, and Doors 081-099.
-Doors 001-099 are playable.
+World 5 (doors 081-100) is planned in `docs/level_design_world5.md` and is complete: its scene, the way into it, saving, replay, the Doors tab, Doors 081-100, the four endings, the final card and the credits are built.
+All 100 doors are playable.
 
 Read `docs/story_bible.md` before writing any story, level or dialogue. It holds the ending. Do not contradict it.
 
@@ -17,7 +17,7 @@ godot --headless res://tests/run_tests.tscn -- world=1 only=14   # one door, fro
 godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 021-040 so far)
 godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (about 12 min; `only=41` for one door)
 godot --headless res://tests/run_tests.tscn -- world=4   # World 4 only (about 9 min; `only=61` for one door)
-godot --headless res://tests/run_tests.tscn -- world=5   # World 5 only (`only=81` for one door)
+godot --headless res://tests/run_tests.tscn -- world=5   # World 5 only (about 9 min; `only=81` for one door)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 45 min)
@@ -36,6 +36,7 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 - `GameState.flags` is the single source of truth. World objects rebuild themselves from flags in `_ready()`, so saving is only flags + items + clues + position.
 - Conditions are strings: `"flag:power_on"`, `"item:archive_card"`, joined with commas for "and".
 - "Doors" (pause and main menu) replays a finished door. `Replay` (scripts/saving/replay.gd, data/replay.json) starts from the flags set before the door was first opened, keeps the real progress aside, writes no save while it runs, and puts everything back after (evidence found is kept). A new door needs an entry in data/replay.json.
+- The endings are played by `ThresholdRoom` (Door 100). Which have been seen is `GameState.endings` (`Endings`, scripts/core/endings.gd), saved per player and kept through replays, never in flags. `world5_complete` marks the game as finished. The final card and credits are `FinalCard`; the credits' text is `data/credits.json`.
 - Systems talk through `EventBus` signals, not to each other.
 - Anything usable extends `Interactable` and overrides `use()`. It needs a StaticBody3D with a shape below it.
 - Text lives in `data/`, not in scripts: `levels/`, `terminals/`, `clues.json`, `items.json`, `voice_lines.json`.

@@ -123,14 +123,15 @@ static func choose(id: int) -> bool:
 		return false
 	return true
 
-## For a player's card, read without loading: {"door": the door they are on, "done": all doors finished, "time": seconds, "damaged": bool}
+## For a player's card, read without loading: {"door": the door they are on, "done": all doors finished, "time": seconds, "damaged": bool, "endings": how many seen}
 static func summary(id: int) -> Dictionary:
-	var out := {"door": 1, "done": false, "time": 0.0, "damaged": false}
+	var out := {"door": 1, "done": false, "time": 0.0, "damaged": false, "endings": 0}
 	var data := SaveManager.read(save_file(id))
 	if data.is_empty():
 		out.damaged = FileAccess.file_exists(save_file(id))
 		return out
 	out.time = float(data.play_time)
+	out.endings = data.endings.size()
 	var flags := {}
 	for f in data.flags:
 		flags[f] = true

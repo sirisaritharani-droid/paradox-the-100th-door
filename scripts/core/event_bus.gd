@@ -15,4 +15,5 @@ signal open_pool(pool: Node)
 signal open_shadow(room: Node)
 signal open_knock(room: Node)
 signal open_hiding(room: Node)
+signal ask_choice(question: String, action: Callable)
 signal settings_changed
