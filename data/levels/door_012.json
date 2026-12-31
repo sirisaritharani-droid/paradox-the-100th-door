@@ -2,4 +2,4 @@
  "objectives": [
   {"text": "Open Door 012", "done": "flag:door_012_entered", "hint": "On the right side of the corridor, opposite Door 011."},
   {"text": "Find all six pairs", "done": "flag:pairs_solved", "hint": "Turn a card over, then another. A pair stays up. Two that do not match turn back after a moment. There is no limit, so take your time."},
-  {"text": "Let her win", "done": "flag:door_013_open", "hint": "Wait a moment. The pale wall at the far end gives way."}]}
+  {"text": "Wait for the way out to open", "done": "flag:door_013_open", "hint": "Wait a moment. The pale wall at the far end gives way."}]}

@@ -74,7 +74,12 @@ Nothing. All 100 doors are built.
 ## Skipped
 None.
 
+## After Door 100
+- Help for new players: a four-screen intro (once per player, with Skip), tips in Doors 1 to 3, a "Goal:" line that stays in the corner, a reminder of J when stuck (90 s without progress in Doors 1 to 3, 3 min later), How to play in both menus, and a Tips switch in Settings. The words are in `data/guide.json`.
+- Vague goals were reworded in plain words in 11-19, 25, 28, 48, 50, 69, 70 and 81-100. Pages in the main menu now use the whole height, so nothing runs off the bottom.
+
 ## For the user to check
+- **The start of the game, as a new player:** make a new player and see whether the intro and tips come at a good pace.
 - **Door 100:** play it yourself; the pace, the new sounds, music and voices have only been checked by test and in still pictures.
 - **Credits:** there is no name in them. Add yours in `data/credits.json`.
 - World 5 (Doors 081-100) has not been played by hand, its new sounds and voice lines have not been listened to, and it has not been tried with touch or on the MacBook Air. The notes in 083, 088, 092 and 095 are enlarged for reading from across the room. Calm scares on and off in 095.

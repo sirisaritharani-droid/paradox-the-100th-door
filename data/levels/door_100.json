@@ -1,6 +1,6 @@
 {"id": 100, "title": "The 100th Door", "world": 5, "difficulty": "Story", "complete": "flag:world5_complete",
  "objectives": [
   {"text": "Open the 100th door", "done": "flag:door_100_entered", "hint": "Walk to the very end of the corridor and use the handle of the big door marked 100."},
-  {"text": "Choose", "done": "flag:door_100_chosen", "hint": "Nothing here is timed, nothing is wrong, and nothing happens until you answer Yes.\nThe handle opens the door the rest of the way.\nThe flat of the door pushes it shut.\nThe front door, all the way back at the start of the corridor, lets you leave.\nA dark lamp beside the door means that world still has evidence to find.\nWhichever you choose, you can come back afterwards and choose again."},
-  {"text": "See it through", "done": "flag:world5_complete", "hint": "If you are standing in the dark with a door in front of you, use it. Three times."}
+  {"text": "Decide what to do", "done": "flag:door_100_chosen", "hint": "Nothing here is timed, nothing is wrong, and nothing happens until you answer Yes.\nThe handle opens the door the rest of the way.\nThe flat of the door pushes it shut.\nThe front door, all the way back at the start of the corridor, lets you leave.\nA dark lamp beside the door means that world still has evidence to find.\nWhichever you choose, you can come back afterwards and choose again."},
+  {"text": "Keep going to the end", "done": "flag:world5_complete", "hint": "If you are standing in the dark with a door in front of you, use it. Three times."}
  ]}

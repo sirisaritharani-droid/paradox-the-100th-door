@@ -1,6 +1,6 @@
 {"id": 28, "title": "The Ferryman", "world": 2, "difficulty": "Story", "complete": "flag:door_029_open",
  "objectives": [
   {"text": "Open Door 028", "done": "flag:door_028_entered", "hint": "On the river terrace, the next arch with the lit eye. Tap the stone."},
-  {"text": "Get all three across", "done": "flag:ferry_done", "hint": "Never leave the fox with the rabbit, or the rabbit with the lettuce. You may bring one back. Tap one to board, then tap the other bank."},
+  {"text": "Get all three across the water", "done": "flag:ferry_done", "hint": "Never leave the fox with the rabbit, or the rabbit with the lettuce. You may bring one back. Tap one to board, then tap the other bank."},
   {"text": "Go back up to the court", "done": "flag:door_029_open", "hint": "The way you came: through the doorway and up the stair."}
  ]}

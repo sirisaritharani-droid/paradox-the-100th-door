@@ -1,6 +1,6 @@
 {"id": 70, "title": "One Coat", "world": 4, "difficulty": "Story", "complete": "flag:door_071_open",
  "objectives": [
   {"text": "Open Door 070", "done": "flag:door_070_entered", "hint": "The next door with a lit lamp. Tap it."},
-  {"text": "Take the picture, then find it", "done": "flag:photo_found", "hint": "Go back and use the camera on the stool. Then come to now and look on the stool."},
+  {"text": "Take a picture back then, and find it now", "done": "flag:photo_found", "hint": "Go back and use the camera on the stool. Then come to now and look on the stool."},
   {"text": "Come back out to the hall", "done": "flag:door_071_open", "hint": "Back to the doorway and out."}
  ]}

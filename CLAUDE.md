@@ -37,6 +37,8 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 - Conditions are strings: `"flag:power_on"`, `"item:archive_card"`, joined with commas for "and".
 - "Doors" (pause and main menu) replays a finished door. `Replay` (scripts/saving/replay.gd, data/replay.json) starts from the flags set before the door was first opened, keeps the real progress aside, writes no save while it runs, and puts everything back after (evidence found is kept). A new door needs an entry in data/replay.json.
 - The endings are played by `ThresholdRoom` (Door 100). Which have been seen is `GameState.endings` (`Endings`, scripts/core/endings.gd), saved per player and kept through replays, never in flags. `world5_complete` marks the game as finished. The final card and credits are `FinalCard`; the credits' text is `data/credits.json`.
+- What a new player is told (the intro, the tips in Doors 1 to 3, the stuck reminder, How to play) is in `data/guide.json`, shown by `IntroView`, `Tips` and `Guide` in scripts/ui. What a player has been shown is kept in `profiles.json` (`Profiles.has_seen`), not in the save, so New game does not repeat it. With `SaveManager.player` 0 (tests, tools) nothing is shown.
+- The Goal line on screen is the current objective's `text` in `data/levels/`. Write it as a plain instruction (at least two words, no question, no answer given away); the `hint` must say more than the goal.
 - Systems talk through `EventBus` signals, not to each other.
 - Anything usable extends `Interactable` and overrides `use()`. It needs a StaticBody3D with a shape below it.
 - Text lives in `data/`, not in scripts: `levels/`, `terminals/`, `clues.json`, `items.json`, `voice_lines.json`.

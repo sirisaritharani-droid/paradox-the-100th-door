@@ -1,6 +1,6 @@
 {"id": 83, "title": "One Thing Less", "world": 5, "difficulty": "Easy", "complete": "flag:door_084_open", "note": "Close your eyes.\nWhat did I take?",
  "objectives": [
-  {"text": "Play her game", "done": "flag:door_083_entered", "hint": "Go through Door 083."},
-  {"text": "Look around. Then look again", "done": "flag:room_emptied", "hint": "Something goes each time you look away from it. Walk to the far side, turn about, and keep doing so until the room is empty."},
+  {"text": "Go through Door 083", "done": "flag:door_083_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
+  {"text": "Look around the room, then look again", "done": "flag:room_emptied", "hint": "Something goes each time you look away from it. Walk to the far side, turn about, and keep doing so until the room is empty."},
   {"text": "Leave the room", "done": "flag:door_084_open", "hint": "Walk back out to the corridor."}
  ]}

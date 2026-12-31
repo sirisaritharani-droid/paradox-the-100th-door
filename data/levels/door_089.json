@@ -1,6 +1,6 @@
 {"id": 89, "title": "Bath Islands", "world": 5, "difficulty": "Easy", "complete": "flag:door_090_open", "note": "Every dot\nneeds a bridge.",
  "objectives": [
-  {"text": "Look at the islands", "done": "flag:door_089_entered", "hint": "Go through Door 089."},
+  {"text": "Go through Door 089", "done": "flag:door_089_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
   {"text": "Join the islands", "done": "flag:duck_walked", "hint": "Tap one island, then another in a straight line. Each needs as many bridges as it has dots. Tap the same pair again for two bridges, a third time to take them away."},
   {"text": "Leave the room", "done": "flag:door_090_open", "hint": "Walk back out to the corridor."}
  ]}

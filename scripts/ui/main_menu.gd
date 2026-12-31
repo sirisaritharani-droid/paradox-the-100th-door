@@ -3,6 +3,7 @@ extends Node
 
 var _main := UiKit.column(4)
 var _extra := UiKit.column(18)
+var _shade := ColorRect.new()     ## behind a page, so it reads clearly over the door
 var _time := 0.0
 var _title: Control
 var _players: PlayersPanel
@@ -30,7 +31,10 @@ func _ready() -> void:
 	_main.position = Vector2(82, 336)
 	_main.custom_minimum_size.x = 340
 	ui.add_child(_main)
-	_extra.position = Vector2(100, 380)
+	_shade.color = Color(0.0, 0.004, 0.005, 0.86)
+	_shade.visible = false
+	ui.add_child(UiKit.fill(_shade))
+	_extra.position = Vector2(100, 50)
 	_extra.visible = false
 	ui.add_child(_extra)
 	Profiles.migrate()
@@ -72,6 +76,7 @@ func _play(id: int) -> void:
 
 func _show_main() -> void:
 	_close_players()
+	_shade.visible = false
 	_main.visible = true
 	_extra.visible = false
 	UiKit.clear(_main)
@@ -81,7 +86,7 @@ func _show_main() -> void:
 	_main.add_child(UiKit.button("New game", _new_game, 38))
 	_main.add_child(UiKit.button("Doors", func(): _show_extra(DoorsPanel.make(func(n): Replay.start(n), _continue, 5)), 38))
 	_main.add_child(UiKit.button("Settings", func(): _show_extra(UiKit.settings_panel()), 38))
-	_main.add_child(UiKit.button("Controls", func(): _show_extra(_controls()), 38))
+	_main.add_child(UiKit.button("How to play", func(): _show_extra(Guide.how_to_play()), 38))
 	var switch := UiKit.button("Switch player", _show_players, 38)
 	switch.name = "SwitchPlayer"
 	_main.add_child(switch)
@@ -94,16 +99,9 @@ func _show_extra(content: Control) -> void:
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_extra.add_child(back)
 	_main.visible = false
+	_title.visible = false      # a page needs the whole height
+	_shade.visible = true
 	_extra.visible = true
-
-func _controls() -> Control:
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 44)
-	for pair in [["W A S D", "Move"], ["Mouse", "Look"], ["Shift", "Run"], ["Ctrl or C", "Crouch"], ["E", "Interact"], ["F", "Flashlight"], ["I", "Inventory"], ["J", "Journal and hints"], ["Esc", "Pause"]]:
-		g.add_child(UiKit.label(pair[0], 28, UiKit.TEXT, "bold"))
-		g.add_child(UiKit.label(pair[1], 28, UiKit.DIM))
-	return g
 
 func _continue() -> void:
 	if SaveManager.load_game():
@@ -112,7 +110,7 @@ func _continue() -> void:
 func _new_game() -> void:
 	if SaveManager.exists():
 		var v := UiKit.column(12)
-		v.add_child(UiKit.label("Starting again replaces %s's saved game." % Profiles.name_of(SaveManager.player), 30))
+		v.add_child(UiKit.label("This erases all of %s's progress and starts again from Door 001. It can't be undone.\nTo play a door again, choose Doors instead." % Profiles.name_of(SaveManager.player), 30))
 		v.add_child(UiKit.button("Start a new game", _begin, 32))
 		_show_extra(v)
 	else:

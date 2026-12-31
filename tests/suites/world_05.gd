@@ -638,7 +638,7 @@ func _ending_truth() -> void:
 	await _open_100()
 	check(await _until(func(): return said.has(Narrative.lines.mara_stop.text), 8.0), "she speaks")
 	check(await _until(func(): return said.any(func(t): return Narrative.lines.eva_100.text.contains(t)), 12.0), "and E.V.A.")
-	check(LevelManager.current_objective().text == "Choose", "the journal says to choose")
+	check(LevelManager.current_objective().text == "Decide what to do", "the journal says to choose")
 	check(not room.get_node("Second").visible and room.prompt_for("second") == "", "without all the evidence there is no second handle")
 	# nothing happens on Not yet
 	await _run_keys(0.4, -128.2)
@@ -661,7 +661,7 @@ func _ending_truth() -> void:
 	GameState.flags["door_100_chosen"] = true
 	GameState.player_transform = [0.0, 0.02, -136.6, 0.0]
 	room = await _start_100()
-	check(player.global_position.z > -124.0 and LevelManager.current_objective().text == "Choose", "a game left behind the door starts in front of it")
+	check(player.global_position.z > -124.0 and LevelManager.current_objective().text == "Decide what to do", "a game left behind the door starts in front of it")
 	await _run_keys(0.4, -128.2)
 	await _e_on("Pivot/Handle", "Open it all the way")
 	await _answer("Open it, and stay?", true)

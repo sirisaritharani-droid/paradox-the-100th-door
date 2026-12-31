@@ -1,6 +1,6 @@
 {"id": 50, "title": "That Never Happened", "world": 3, "difficulty": "Medium", "complete": "flag:door_051_open",
  "objectives": [
   {"text": "Open Door 050", "done": "flag:door_050_entered", "hint": "The next cell door with a lit lamp on the second ring. Tap it."},
-  {"text": "Find the one that did not happen", "done": "flag:fake_found", "hint": "Watch each screen to the end. Look for something that cannot happen at all, then tap that screen."},
+  {"text": "Find the screen that shows something impossible", "done": "flag:fake_found", "hint": "Watch each screen to the end. Look for something that cannot happen at all, then tap that screen."},
   {"text": "Come back out to the ring", "done": "flag:door_051_open", "hint": "Back through the doorway behind you, and out of the cell door."}
  ]}

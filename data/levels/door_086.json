@@ -1,6 +1,6 @@
 {"id": 86, "title": "The Tin", "world": 5, "difficulty": "Easy", "complete": "flag:door_087_open", "note": "Keep the\nimportant things.",
  "objectives": [
-  {"text": "Find the tin", "done": "flag:door_086_entered", "hint": "Go through Door 086."},
-  {"text": "Keep the important things", "done": "flag:tin_closed", "hint": "Tap each of the four things to put it in the tin, then tap the tin to close it."},
+  {"text": "Go through Door 086", "done": "flag:door_086_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
+  {"text": "Put the important things in the tin", "done": "flag:tin_closed", "hint": "Tap each of the four things to put it in the tin, then tap the tin to close it."},
   {"text": "Leave the room", "done": "flag:door_087_open", "hint": "Walk back out to the corridor."}
  ]}

@@ -15,6 +15,9 @@ func run(only: int) -> void:
 	await _test_keys()
 	await _test_notes()
 	await _test_hints()
+	_test_goals()
+	await _test_how_to_play()
+	await _test_new_player()
 	finish()
 
 func _test_save() -> void:
@@ -317,3 +320,201 @@ func _test_profiles() -> void:
 	SaveManager.player = 0
 	SaveManager.root = usual
 	SaveManager.new_game()
+
+## Every door has a goal at every step of it, in plain words, and asking for a hint says more than the goal does.
+func _test_goals() -> void:
+	for level in LevelManager.levels:
+		SaveManager.new_game()
+		for o in level.objectives:
+			check(o.text.split(" ").size() >= 2 and not o.text.ends_with("?") and o.text.length() <= 60, "door %d: \"%s\" is a plain goal" % [int(level.id), o.text])
+			check(o.hint.trim_suffix(".") != o.text, "door %d: the hint for \"%s\" adds something" % [int(level.id), o.text])
+	SaveManager.new_game()
+	var told := JSON.stringify(Guide.data()).to_lower()
+	for word in ["mara", "voss", "e.v.a", "stranger", "daughter", "father", "child", "ending", "99", "administrator", "seventeen"]:
+		check(not told.contains(word), "nothing a new player is told mentions \"%s\"" % word)
+	check(Guide.data().intro.size() in [3, 4], "the intro is 3 or 4 screens")
+
+## The How to play page is in both menus, whole, and so is Settings, now that it has a switch for the tips.
+func _test_how_to_play() -> void:
+	SaveManager.player = 1
+	var menu: Node = load("res://scenes/main/main_menu.tscn").instantiate()
+	add_child(menu)
+	await _frames(3)
+	for name in ["How to play", "Settings", "Doors"]:
+		var b: Button = menu._main.get_children().filter(func(c): return c is Button and c.text == name)[0]
+		await _click(b)
+		await _frames(3)
+		check(menu._extra.visible and menu._extra.position.y + menu._extra.size.y <= 900.0 and menu._extra.position.x + menu._extra.size.x <= 1600.0, "%s fits the main menu (%s)" % [name, menu._extra.size])
+		if name == "How to play":
+			_check_page(menu._extra)
+		await _click(menu._extra.get_child(-1))
+		check(menu._main.visible and menu._title.visible, "Back goes back from %s" % name)
+	menu.free()
+	SaveManager.player = 0
+	Audio.stop_all()
+	await _start()
+	await _key(KEY_ESCAPE)
+	await _click(game.pause_view._tabs.get_node("Howtoplay"))
+	await _frames(3)
+	_check_page(game.pause_view._page)
+	var page: Control = game.pause_view._page
+	check(page.size.y <= 680.0 and page.size.x <= 1050.0, "How to play fits the pause menu (%s)" % page.size)
+	var tabs: Control = game.pause_view._tabs
+	game.pause_view._back.visible = true      # as in a replay, the tallest the list gets
+	await _frames(2)
+	check(tabs.position.y + tabs.size.y <= 900.0, "and the list of tabs fits (%s)" % tabs.size)
+	await _click(tabs.get_node("Settings"))
+	var tips: Array = page.find_children("*", "Label", true, false).filter(func(l): return l.text == "Tips")
+	check(tips.size() == 1 and tips[0].get_parent().get_child(1).text == "On", "Settings has a Tips switch, on at first")
+	game.pause_view.close()
+	Narrative.clear()
+	game.free()
+	SaveManager.new_game()
+
+func _check_page(where: Node) -> void:
+	var words: Array = where.find_children("*", "Label", true, false).map(func(l): return l.text)
+	for key in ["W A S D", "Mouse", "E", "J", "I", "F", "Shift", "Ctrl or C", "Esc", "Journal", "Inventory", "Doors", "New game"]:
+		check(key in words, "How to play explains %s" % key)
+	check(words.any(func(w): return w.contains("erases")), "and says that New game erases progress")
+
+## A new player: the intro, then each tip until it is done, once only; the stuck reminder; and the switch in Settings.
+func _test_new_player() -> void:
+	var usual := SaveManager.root
+	var tips_were: bool = Settings.values.tips
+	Settings.values.tips = true
+	SaveManager.root = usual + "guide/"
+	DirAccess.make_dir_recursive_absolute(SaveManager.root)
+	for f in DirAccess.get_files_at(SaveManager.root):
+		DirAccess.remove_absolute(SaveManager.root + f)
+	Profiles.migrate()
+	var ann := Profiles.add("Ann")
+	var ben := Profiles.add("Ben")
+	Profiles.choose(ann)
+	await _start()
+	var intro: IntroView = game.intro_view
+	check(intro.visible and get_tree().paused and GameState.ui_open and intro.page == 0, "a new player gets the intro, and the game waits")
+	check(intro._skip.visible, "with a Skip button")
+	var time := GameState.play_time
+	await _key(KEY_ENTER)
+	check(intro.page == 1, "Enter goes on")
+	await _key(KEY_E)
+	check(intro.page == 2, "so does E")
+	await _click(intro._next)
+	check(intro.page == 3 and intro._next.text == "Start", "and Next, to the last screen")
+	check(not Profiles.has_seen("intro") and GameState.play_time == time, "no time has passed, and it is not over yet")
+	await _click(intro._next)
+	check(not intro.visible and not get_tree().paused and not GameState.ui_open and Profiles.has_seen("intro"), "Start begins the game")
+
+	var tips: Tips = game.hud.tips
+	check(await _until(func(): return tips.showing == "move", 4.0) and tips._box.visible, "first, how to walk")
+	check(tips._box.get_global_rect().position.y > get_viewport().get_visible_rect().size.y - 80.0, "at the bottom of the screen")
+	check(game.hud._objective.text == "Goal: Find a light" and game.hud._door.text == "DOOR 001", "and the goal in the corner")
+	await walk([[-1.6, 3.0], [-2.4, 4.4]])
+	check("move" not in tips._todo and Profiles.has_seen("tip_move"), "walking finishes that tip")
+	check(await _until(func(): return tips.showing == "look" or tips.showing == "interact", 4.0), "then the next one")
+	await _mouse(400)
+	check("look" not in tips._todo, "moving the mouse finishes looking")
+	player.look_toward(Vector3(-3.52, 0.67, 4.32))
+	check(await _until(func(): return tips.showing == "interact", 4.0), "something in reach: how to use it")
+	player.look_toward(Vector3(0, 3.0, 4.0))
+	check(await _until(func(): return tips.showing == "", 4.0), "looking away puts it off")
+	player.look_toward(Vector3(-3.52, 0.67, 4.32))
+	await _frames(4)
+	await _key(KEY_E)
+	check(Inventory.has("flashlight") and "interact" not in tips._todo, "E picks it up and finishes that tip")
+	check(game.hud._objective.text == "Goal: Find a power cell for the generator", "and the goal moves on")
+	check(await _until(func(): return tips.showing == "inventory", 4.0), "carrying something: the inventory")
+	await _key(KEY_I)
+	check(game.pause_view.visible and Profiles.has_seen("tip_inventory"), "I opens it and finishes that tip")
+	await _key(KEY_I)
+	await _frames(70)
+	check(tips.showing == "", "nothing more until it is useful")
+	Journal.add("note_password")
+	check(await _until(func(): return tips.showing == "journal", 4.0), "a note found: the journal")
+	await _key(KEY_J)
+	check(Profiles.has_seen("tip_journal"), "J finishes that tip")
+	await _key(KEY_J)
+
+	# stuck
+	tips.idle = Tips.STUCK_EARLY - 0.5
+	check(tips.showing == "", "not stuck yet")
+	check(await _until(func(): return tips.showing == "stuck", 4.0) and tips._box.find_child("Key", true, false).text == "J", "no progress for a while: a reminder of J")
+	await _key(KEY_J)
+	await _click(game.pause_view.find_child("ShowHint", true, false))
+	check(game.pause_view.hint_shown(), "the journal gives the hint")
+	await _key(KEY_J)
+	tips.idle = Tips.STUCK_EARLY + 1.0
+	await _frames(10)
+	check(tips.showing == "", "someone who has the hint is not reminded of it")
+	Inventory.add("power_cell")
+	check(tips.idle < 1.0, "progress starts the wait again")
+	tips.idle = Tips.STUCK_EARLY + 1.0
+	await _frames(4)
+	check(tips.showing == "stuck", "and the next step can be reminded of")
+	GameState.set_flag("power_on")
+	check(tips.showing == "", "until something is done")
+
+	# the pause tip, with tips off and on
+	Settings.values.tips = false
+	GameState.set_flag("door_001_open")
+	tips.idle = Tips.STUCK_EARLY + 1.0
+	await _frames(70)
+	check(tips.showing == "" and not tips._box.visible, "with Tips off, neither a tip nor the reminder")
+	Settings.values.tips = true
+	tips.idle = 0.0
+	check(await _until(func(): return tips.showing == "pause", 4.0), "with Tips on, how to pause")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+	check(tips._todo.is_empty(), "and that was the last of them")
+	SaveManager.save_game(player)
+	Narrative.clear()
+	game.free()
+
+	# once per player, whatever they start again
+	SaveManager.new_game()
+	await _start()
+	await _frames(70)
+	check(not game.intro_view.visible and game.hud.tips.showing == "", "a New game does not show Ann any of it again")
+	Narrative.clear()
+	game.free()
+	check(Profiles.rename(ann, "Annie") and Profiles.has_seen("tip_pause"), "nor does a new name")
+
+	# another player has their own, and may skip
+	Profiles.choose(ben)
+	await _start()
+	check(game.intro_view.visible, "Ben gets the intro too")
+	await _click(game.intro_view._skip)
+	check(not game.intro_view.visible and not get_tree().paused and Profiles.has_seen("intro"), "and can skip it")
+	check(await _until(func(): return game.hud.tips.showing == "move", 4.0), "and has tips of his own")
+	Narrative.clear()
+	game.free()
+	SaveManager.new_game()
+	await _start()
+	check(not game.intro_view.visible, "a skipped intro stays skipped")
+	Narrative.clear()
+	game.free()
+	var cat := Profiles.add("Cat")
+	Profiles.choose(cat)
+	Replay.headless = true
+	GameState.flags = {"intro": true, "power_on": true, "door_001_open": true, "door_002_open": true}
+	SaveManager.save_game()
+	Replay.start(1, null, false)
+	await _start()
+	check(not game.intro_view.visible and game.hud.tips._todo.is_empty(), "a replay of Door 001 has neither intro nor tips")
+	Narrative.clear()
+	game.free()
+	Replay.restore()
+
+	for f in DirAccess.get_files_at(SaveManager.root):
+		DirAccess.remove_absolute(SaveManager.root + f)
+	SaveManager.player = 0
+	SaveManager.root = usual
+	SaveManager.new_game()
+	Settings.values.tips = tips_were
+
+func _mouse(distance: float) -> void:
+	for i in 10:
+		var e := InputEventMouseMotion.new()
+		e.relative = Vector2(distance / 10.0, 0)
+		Input.parse_input_event(e)
+		await get_tree().process_frame

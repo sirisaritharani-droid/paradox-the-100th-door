@@ -1,6 +1,6 @@
 {"id": 88, "title": "Who Is That", "world": 5, "difficulty": "Easy", "complete": "flag:door_089_open", "note": "Walk to\nthe mirror.",
  "objectives": [
-  {"text": "Look at the photographs", "done": "flag:door_088_entered", "hint": "Go through Door 088."},
+  {"text": "Go through Door 088", "done": "flag:door_088_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
   {"text": "Walk to the mirror", "done": "flag:mirror_reached", "hint": "Walk to the far end of the hallway and stand in front of the mirror."},
   {"text": "Leave the room", "done": "flag:door_089_open", "hint": "Walk back out to the corridor."}
  ]}

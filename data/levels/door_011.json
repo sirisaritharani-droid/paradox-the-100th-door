@@ -4,4 +4,4 @@
   {"text": "Take a visitor badge", "done": "item:visitor_badge", "hint": "There is a box of badges on the reception desk, against the wall under WELCOME."},
   {"text": "Sign the visitor book", "done": "flag:visitor_signed", "hint": "Use the visitor book on the desk, beside the badges. You do not have to type anything: the pen writes the name by itself."},
   {"text": "Go through the turnstile", "done": "flag:turnstile_passed", "hint": "The turnstile is in the glass barrier across the room. Show it the badge."},
-  {"text": "Let the day end", "done": "flag:door_012_open", "hint": "Wait a moment. The day is ending."}]}
+  {"text": "Wait for the day to end", "done": "flag:door_012_open", "hint": "Wait a moment. The day is ending."}]}

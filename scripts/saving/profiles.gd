@@ -13,7 +13,7 @@ static func _file() -> String:
 static func save_file(id: int) -> String:
 	return SaveManager.root + "player_%d.json" % id
 
-## {"next": the id the next new player gets, "players": [{"id", "name"}]}
+## {"next": the id the next new player gets, "players": [{"id", "name", "seen": what they have been shown (Guide), if anything}]}
 static func _read() -> Dictionary:
 	if FileAccess.file_exists(_file()):
 		var json := JSON.new()
@@ -85,6 +85,25 @@ static func add(text: String) -> int:
 	data.players.append({"id": id, "name": text.strip_edges()})
 	data.next = id + 1
 	return id if _write(data) else 0
+
+## Whether the one playing has been shown this once-only thing: "intro" or "tip_<id>". It is kept here and not in the save,
+## so a New game does not show it again. With nobody playing (a test, a tool) there is nothing to show.
+static func has_seen(what: String) -> bool:
+	if SaveManager.player == 0:
+		return true
+	for p in _read().players:
+		if int(p.id) == SaveManager.player:
+			return what in p.get("seen", [])
+	return true
+
+static func mark_seen(what: String) -> void:
+	if has_seen(what):
+		return
+	var data := _read()
+	for p in data.players:
+		if int(p.id) == SaveManager.player:
+			p["seen"] = p.get("seen", []) + [what]
+	_write(data)
 
 static func rename(id: int, text: String) -> bool:
 	if name_problem(text, id) != "":

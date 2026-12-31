@@ -1,8 +1,8 @@
 {"id": 98, "title": "Up and Down", "world": 5, "difficulty": "Medium", "complete": "flag:door_099_open", "note": "A pedal lifts one shape\nand drops the other.",
  "objectives": [
-  {"text": "Look at the floor", "done": "flag:door_098_entered", "hint": "Go through Door 098."},
-  {"text": "Change which blocks stand", "done": "flag:pedal_one", "hint": "Press Again first. Then: left, up. That is a square pedal: the squares stand and the circles lie down."},
-  {"text": "Change them back", "done": "flag:pedal_two", "hint": "Press Again first. Then: left, up, left, down, left, left, left. That last hop is onto a circle pedal."},
+  {"text": "Go through Door 098", "done": "flag:door_098_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
+  {"text": "Swap which blocks are standing up", "done": "flag:pedal_one", "hint": "Press Again first. Then: left, up. That is a square pedal: the squares stand and the circles lie down."},
+  {"text": "Swap them back again", "done": "flag:pedal_two", "hint": "Press Again first. Then: left, up, left, down, left, left, left. That last hop is onto a circle pedal."},
   {"text": "Reach the basket", "done": "flag:basket_reached", "hint": "Press Again first. Then, one hop at a time: left, up, left, down, left, left, left, up, right, right, up, up, up, up, right, right, right."},
   {"text": "Leave the room", "done": "flag:door_099_open", "hint": "Walk back out to the corridor."}
  ]}

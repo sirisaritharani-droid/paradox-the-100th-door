@@ -473,6 +473,9 @@ func _ready() -> void:
 		if id.begins_with("play_"):
 			await _play(folder, id.trim_prefix("play_"))
 			continue
+		if id.begins_with("new_"):
+			await _new_player(folder, id.trim_prefix("new_"))
+			continue
 		if id in ["final", "final_first", "credits"]:
 			await _final(folder, id)
 			continue
@@ -545,6 +548,56 @@ func _screen(folder: String, id: String) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
 	print("shot ", id)
 	menu.free()
+
+## What a new player sees: new_intro0 to new_intro3, new_move ... new_pause, new_stuck (with a subtitle), new_howto, new_settings,
+## new_menu_howto, new_menu_settings, new_menu_doors, new_menu_erase.
+func _new_player(folder: String, what: String) -> void:
+	_pretend_players(what.begins_with("menu_"))
+	var stage: Node
+	if what.begins_with("menu_"):
+		stage = load("res://scenes/main/main_menu.tscn").instantiate()
+		add_child(stage)
+		await get_tree().process_frame
+		var named: String = {"menu_howto": "How to play", "menu_settings": "Settings", "menu_doors": "Doors", "menu_erase": "New game"}[what]
+		for b in stage._main.get_children():
+			if b is Button and b.text == named:
+				b.pressed.emit()
+				break
+	else:
+		SaveManager.player = Profiles.list()[0].id
+		SaveManager.new_game()
+		stage = load("res://scenes/main/game_root.tscn").instantiate()
+		add_child(stage)
+		if what.begins_with("intro"):
+			stage.intro_view._show(int(what.trim_prefix("intro")))
+		else:
+			stage.intro_view.close()
+			stage.pause_view.close()
+			stage.player.set_physics_process(false)
+			stage.player.global_position = Vector3(-2.4, 0, 4.4)
+			stage.player.look_toward(Vector3(-3.52, 0.67, 4.32))
+			if what == "howto":
+				stage.pause_view.show_page("how_to_play")
+			elif what == "settings":
+				stage.pause_view.show_page("settings")
+			elif what == "journal_open":
+				stage.pause_view.show_page("journal")
+			else:
+				stage.hud.tips.set_process(false)
+				stage.hud.tips._show(what)
+				stage.hud.tips._box.visible = true
+				if what == "stuck":
+					EventBus.subtitle.emit("", "Someone knocked. From the other side.", 30.0)
+	await get_tree().create_timer(1.6).timeout
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	image.resize(1280, 1280 * image.get_height() / image.get_width())
+	image.save_jpg("%s/new_%s.jpg" % [folder, what], 0.9)
+	print("shot new_", what)
+	Narrative.clear()
+	Audio.stop_all()
+	get_tree().paused = false
+	stage.free()
 
 ## One picture of every note, printout and picture, and of the journal with its longest pages.
 func _notes(folder: String) -> void:

@@ -1,6 +1,6 @@
 {"id": 91, "title": "The Kite", "world": 5, "difficulty": "Easy", "complete": "flag:door_092_open", "note": "You move, then\nthe wind moves you.",
  "objectives": [
-  {"text": "Look at the sky", "done": "flag:door_091_entered", "hint": "Go through Door 091."},
+  {"text": "Go through Door 091", "done": "flag:door_091_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
   {"text": "Bring the kite to the post", "done": "flag:kite_home", "hint": "Tap an arrow to move; then the wind pushes. Get all three ribbons first. One way: up, up, left, up, up, up, up, right, right, right, left."},
   {"text": "Leave the room", "done": "flag:door_092_open", "hint": "Walk back out to the corridor."}
  ]}

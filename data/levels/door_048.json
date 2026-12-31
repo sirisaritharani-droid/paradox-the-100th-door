@@ -1,6 +1,6 @@
 {"id": 48, "title": "Keeping Watch", "world": 3, "difficulty": "Medium", "complete": "flag:door_049_open",
  "objectives": [
   {"text": "Open Door 048", "done": "flag:door_048_entered", "hint": "The next cell door with a lit lamp on the second ring. Tap it."},
-  {"text": "Leave nowhere dark", "done": "flag:all_watched", "hint": "Tap a doll, then a square. A doll sees straight lines until something is in the way. Start with the most hidden corner."},
+  {"text": "Help the dolls see every part of the room", "done": "flag:all_watched", "hint": "Tap a doll, then a square. A doll sees straight lines until something is in the way. Start with the most hidden corner."},
   {"text": "Come back out to the ring", "done": "flag:door_049_open", "hint": "Back through the doorway behind you, and out of the cell door."}
  ]}

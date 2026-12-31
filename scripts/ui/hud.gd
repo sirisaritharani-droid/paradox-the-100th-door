@@ -1,7 +1,9 @@
 extends Control
-## Crosshair, prompt, objective, subtitles and small notices. Everything fades when it is not needed.
+## Crosshair, prompt, goal, subtitles, tips and small notices. The goal stays in the corner; the rest goes when it is not needed.
 
 var player: Player
+var pause_view: PauseView
+var tips := Tips.new()
 var _dot := ColorRect.new()
 var _prompt := UiKit.shadowed(UiKit.label("", 28, UiKit.TEXT, "bold"))
 var _objective := UiKit.shadowed(UiKit.label("", 28))
@@ -38,6 +40,9 @@ func _ready() -> void:
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toasts)
 	_place(_replay, 0.5, 0.0, Vector2(-400, 14), Vector2(800, 40))
+	tips.player = player
+	tips.pause_view = pause_view
+	add_child(tips)
 	EventBus.subtitle.connect(_on_subtitle)
 	EventBus.toast.connect(_on_toast)
 	EventBus.objective_changed.connect(_on_objective)
@@ -60,7 +65,7 @@ func _process(_delta: float) -> void:
 	if player and player.focus:
 		text = player.focus.prompt_text()
 	_prompt.text = "" if text == "" else "E   " + text
-	_objective.get_parent().visible = not GameState.ui_open
+	_objective.get_parent().visible = not GameState.ui_open and not GameState.cutscene
 	_dot.visible = not GameState.ui_open and not GameState.cutscene
 	_dot.color = UiKit.YELLOW if text != "" else Color(1, 1, 1, 0.55)
 	if Time.get_ticks_msec() > _sub_until:
@@ -89,10 +94,10 @@ func _on_objective(text: String) -> void:
 		_objective_tween.kill()
 	var level := LevelManager.current_level()
 	_door.text = "" if level.is_empty() else "DOOR %03d" % int(level.id)
-	_objective.text = text
+	_objective.text = "" if text == "" else "Goal: " + text
 	var corner: Control = _objective.get_parent()
 	corner.modulate.a = 0.0
 	_objective_tween = create_tween()
 	_objective_tween.tween_property(corner, "modulate:a", 1.0, 0.8)
 	_objective_tween.tween_interval(9.0)
-	_objective_tween.tween_property(corner, "modulate:a", 0.4, 1.5)
+	_objective_tween.tween_property(corner, "modulate:a", 0.8, 1.5)

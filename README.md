@@ -20,6 +20,8 @@ Use headphones.
 | I / J | Inventory / journal and hints |
 | Esc | Pause |
 
+The same list is in the game, under **How to play**. New players get a short intro, and tips in the first three doors (Settings > Tips turns the tips off).
+
 If it runs slowly: Settings > Graphics > Fast.
 
 ## Build the next part with Claude Code

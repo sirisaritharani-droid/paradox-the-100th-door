@@ -1,0 +1,30 @@
+{
+ "_note": "What a new player is told: the intro screens, the small tips in Doors 1 to 3, the stuck reminder and the How to play page. Nothing here may give away more than Door 1 does.",
+ "intro": [
+  {"title": "You wake up in the dark", "text": "You are in a small room you don't know.\nYou can't remember your name, or how you got here."},
+  {"title": "An old laboratory", "text": "This place is a laboratory. The power is off, and it is very quiet.\nHere, you are only called Subject 001. Nobody has told you why."},
+  {"title": "100 doors", "text": "There are 100 doors to get through, one after another.\nBehind each one there is something to find or a small puzzle to solve. Bit by bit, you will learn what happened here."},
+  {"title": "Start with Door 001", "text": "Look around the room and find a way to open the first door.\nYour goal is always in the top left corner. If you get stuck, press J for a hint."}
+ ],
+ "tips": [
+  {"id": "move", "key": "W A S D", "text": "Walk around"},
+  {"id": "look", "key": "Mouse", "text": "Look around"},
+  {"id": "interact", "key": "E", "text": "Use the thing you are looking at"},
+  {"id": "inventory", "key": "I", "text": "See what you are carrying"},
+  {"id": "journal", "key": "J", "text": "Read your notes and get hints"},
+  {"id": "pause", "key": "Esc", "text": "Pause the game or change settings"}
+ ],
+ "stuck": {"key": "J", "text": "Stuck? Open your journal for a hint"},
+ "controls": [
+  ["W A S D", "Walk"], ["Mouse", "Look around"], ["E", "Use or pick up"], ["J", "Journal and hints"], ["I", "Inventory"],
+  ["F", "Flashlight"], ["Shift", "Run"], ["Ctrl or C", "Crouch"], ["Esc", "Pause, or close a screen"]
+ ],
+ "how_to_play": [
+  {"title": "What to do", "text": "Get through the doors, one at a time. The Goal in the top left corner says what to do next."},
+  {"title": "Journal", "text": "Keeps the notes you find. If you are stuck, open it and choose Show a hint. When a hint says \"tap\", look at the thing and press E."},
+  {"title": "Inventory", "text": "Shows what you are carrying. To use something, press E in the place where it is needed."},
+  {"title": "Doors", "text": "The map of all the doors. Choose a finished door to play it again. Your own game stays where it is."},
+  {"title": "Saving", "text": "The game saves by itself as you go. You can also choose Save game in the pause menu."},
+  {"title": "New game", "text": "Careful: this erases all of this player's progress. To play a door again, use Doors. If someone else wants to play, use Switch player."}
+ ]
+}

@@ -11,12 +11,12 @@
    "hint": "On the left side of the corridor, opposite Door 018."
   },
   {
-   "text": "Sit down",
+   "text": "Sit down at the table",
    "done": "flag:evening_sat",
    "hint": "Two chairs at the table. One has a yellow coat on it. Sit in the other."
   },
   {
-   "text": "Wait",
+   "text": "Stay in the chair and watch the room",
    "done": "flag:evening_seen",
    "hint": "Nothing to solve. Stay in the chair and watch the room."
   },

@@ -1,6 +1,6 @@
 {"id": 87, "title": "Snowflakes", "world": 5, "difficulty": "Easy", "complete": "flag:door_088_open", "note": "Make yours\nlook like hers.",
  "objectives": [
-  {"text": "Unfold the paper", "done": "flag:door_087_entered", "hint": "Go through Door 087."},
-  {"text": "Make yours look like hers", "done": "flag:snow_matched", "hint": "Each notch you snip repeats all round your snowflake. Compare one point of hers with yours. A diamond hole comes from the left edge, a round one from the right."},
+  {"text": "Go through Door 087", "done": "flag:door_087_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
+  {"text": "Make your snowflake look like hers", "done": "flag:snow_matched", "hint": "Each notch you snip repeats all round your snowflake. Compare one point of hers with yours. A diamond hole comes from the left edge, a round one from the right."},
   {"text": "Leave the room", "done": "flag:door_088_open", "hint": "Walk back out to the corridor."}
  ]}

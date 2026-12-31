@@ -1,6 +1,6 @@
 {"id": 95, "title": "The Last Time", "world": 5, "difficulty": "Easy", "complete": "flag:door_096_open", "note": "Keep going.",
  "objectives": [
-  {"text": "Look down the corridor", "done": "flag:door_095_entered", "hint": "Go through Door 095."},
-  {"text": "Keep going", "done": "flag:last_passed", "hint": "Walk the whole length of the corridor, past the last speaker."},
+  {"text": "Go through Door 095", "done": "flag:door_095_entered", "hint": "It is the next door along the corridor. The lamp over it is lit."},
+  {"text": "Keep walking to the end of the corridor", "done": "flag:last_passed", "hint": "Walk the whole length of the corridor, past the last speaker."},
   {"text": "Leave the room", "done": "flag:door_096_open", "hint": "Walk back out to the corridor."}
  ]}

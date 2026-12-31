@@ -14,6 +14,7 @@ var shadow_view := ShadowView.new()
 var knock_view := KnockView.new()
 var hiding_view := HidingView.new()
 var choice_view := ChoiceView.new()
+var intro_view := IntroView.new()
 
 func _ready() -> void:
 	GameState.cutscene = false
@@ -26,6 +27,7 @@ func _ready() -> void:
 	world = load(Worlds.scene(Worlds.current())).instantiate()
 	var spawn: Node3D = world.get_node("Spawn")
 	player.transform = spawn.transform
+	var first_time := not GameState.has_flag("intro") and not Replay.active and not Profiles.has_seen("intro")
 	add_child(player)      # first, so the world can find the player
 	add_child(world)
 	world.finished.connect(_ending)
@@ -42,17 +44,16 @@ func _ready() -> void:
 	add_child(ui)
 	hud = load("res://scripts/ui/hud.gd").new()
 	hud.player = player
+	hud.pause_view = pause_view
 	ui.add_child(hud)
-	for view in [terminal_view, keypad_view, breaker_view, jugs_view, shadow_view, knock_view, hiding_view, choice_view, pause_view, document_view]:
+	for view in [terminal_view, keypad_view, breaker_view, jugs_view, shadow_view, knock_view, hiding_view, choice_view, pause_view, document_view, intro_view]:
 		ui.add_child(view)
 	pause_view.player = player
 	pause_view.quit_to_menu.connect(_leave)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	LevelManager.refresh(true)
-	if not GameState.has_flag("flash_hint"):
-		GameState.set_flag("flash_hint")
-		EventBus.toast.emit("W A S D to move, mouse to look, E to interact")
-		EventBus.toast.emit("J opens your journal and hints")
+	if first_time:
+		intro_view.open()      # the world waits behind it
 
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.ui_open or GameState.cutscene:

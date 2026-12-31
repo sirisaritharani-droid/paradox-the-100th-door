@@ -2,4 +2,4 @@
  "objectives": [
   {"text": "Open Door 018", "done": "flag:door_018_entered", "hint": "On the right side of the corridor, opposite Door 017."},
   {"text": "Find the three stations", "done": "flag:stations_found", "hint": "The four buttons turn the dial: two big steps and two small. The needle climbs as you get closer to a station, and the hiss thins out, so it works with the sound off. A crayon star on the glass marks the first one. Warmer is up, colder is down."},
-  {"text": "Listen", "done": "flag:door_019_open", "hint": "Wait. Listen to the room, and when it is quiet, turn round."}]}
+  {"text": "Stay still and listen", "done": "flag:door_019_open", "hint": "Wait. Listen to the room, and when it is quiet, turn round."}]}

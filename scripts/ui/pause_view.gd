@@ -17,7 +17,7 @@ func build() -> void:
 	_tabs.custom_minimum_size.x = 260
 	add_child(_tabs)
 	_back.visible = false
-	for item in [["Resume", close], ["Journal", func(): show_page("journal")], ["Inventory", func(): show_page("inventory")], ["Doors", func(): show_page("doors")], ["Settings", func(): show_page("settings")], ["Save game", _save], ["Switch player", _switch], ["Quit to menu", _quit]]:
+	for item in [["Resume", close], ["Journal", func(): show_page("journal")], ["Inventory", func(): show_page("inventory")], ["Doors", func(): show_page("doors")], ["How to play", func(): show_page("how_to_play")], ["Settings", func(): show_page("settings")], ["Save game", _save], ["Switch player", _switch], ["Quit to menu", _quit]]:
 		var b := UiKit.button(item[0], item[1], 32)
 		b.name = item[0].replace(" ", "")
 		_tabs.add_child(b)
@@ -75,10 +75,15 @@ func show_page(id: String) -> void:
 	match id:
 		"journal": _journal()
 		"inventory": _inventory()
+		"how_to_play": _page.add_child(Guide.how_to_play())
 		"settings": _page.add_child(UiKit.settings_panel())
 		"doors": _page.add_child(DoorsPanel.make(func(n): Replay.start(n, player, not Replay.headless), close, 4))
 		"saved": _page.add_child(UiKit.label("Game saved.", 32))
 		"save_failed": _page.add_child(UiKit.label("The game could not be saved. Check that your disk has free space.", 32, UiKit.RED))
+
+## Whether the player has already asked for the hint to what they are doing now.
+func hint_shown() -> bool:
+	return _hint_for != "" and _hint_for == LevelManager.current_objective().get("text", "")
 
 func _journal() -> void:
 	var level := LevelManager.current_level()
@@ -92,7 +97,11 @@ func _journal() -> void:
 			_page.add_child(h)
 		else:
 			var b := UiKit.button("Show a hint", func(): _hint_for = objective.text; show_page("journal"), 26)
+			b.name = "ShowHint"
 			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			b.custom_minimum_size = Vector2(220, 60)
+			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_stylebox_override("normal", UiKit.style(Color(1, 1, 1, 0.07), UiKit.LINE, 2))
 			_page.add_child(b)
 	_page.add_child(HSeparator.new())
 	if Journal.found.is_empty():

@@ -2,4 +2,4 @@
  "objectives": [
   {"text": "Open Door 016", "done": "flag:door_016_entered", "hint": "On the right side of the corridor, opposite Door 015."},
   {"text": "Kneel at the handprints", "done": "flag:hand_matched", "hint": "Two handprints in the middle of the floor. Use the large one."},
-  {"text": "Go on", "done": "flag:door_017_open", "hint": "Wait a moment. Something at the far end of the wing gives way."}]}
+  {"text": "Wait for the way out to open", "done": "flag:door_017_open", "hint": "Wait a moment. Something at the far end of the wing gives way."}]}
