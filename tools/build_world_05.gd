@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -57,6 +57,7 @@ func _world() -> void:
 	_room_095()
 	_room_096()
 	_room_097()
+	_room_098()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -604,6 +605,13 @@ func _arrow_button(r: Node3D, i: int, pos: Vector3, turn: float) -> void:
 	_point(arrow, "Point", Vector3.ZERO, Vector2(0.2, 0.18), turn, "final_paper")
 	solid(arrow, Vector3(0.35, 0.35, 0.08), Vector3.ZERO)
 
+## A circle (0) or a square (1) of half-width `half`, flat on a wall, `out` in front of the node.
+func _shape(at: Node, kind: int, half: float, out: float, material: String) -> void:
+	if kind == 0:
+		rod(at, "Round", Vector3(0, 0, out - 0.004), Vector3(0, 0, out + 0.004), half, material, 24)
+	else:
+		box(at, "Square", Vector3(half * 1.8, half * 1.8, 0.008), Vector3(0, 0, out), material, 0.001)
+
 ## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
 func _room_091() -> void:
 	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
@@ -855,3 +863,46 @@ func _room_097() -> void:
 	solid(last, Vector3(0.4, 0.4, 0.04), Vector3.ZERO)
 	posts(r, -4.4)
 	note_card(r, note(97), Vector3(0, 3.28, -5.94))
+
+## Door 098: the floor of blocks, drawn on the far wall, between old stone and dead screens.
+func _room_098() -> void:
+	var r: Node3D = final_room(root, 98, PedalRoom.new(), 7.0, 6.0, "bed_blocks", "ruin_slate", "prison_wall")
+	r.number = 98
+	r.far_reach = 3.2
+	for x in [-3.0, -2.2, 2.2, 3.0]:
+		box(r, "Screen", Vector3(0.66, 0.44, 0.03), Vector3(x, 0.75, -5.93), "prison_screen", 0.012)
+	var data: Dictionary = LevelManager.read_json("res://data/world5_puzzles.json")["098"][0]
+	box(r, "Floor98", Vector3(2.34, 2.34, 0.02), PedalRoom.CENTRE + Vector3(0, 0, -0.06), "final_slate", 0.01)
+	for c in 36:
+		box(r, "Cell", Vector3(0.355, 0.355, 0.008), PedalRoom.spot(c) + Vector3(0, 0, -0.045), "prison_dark", 0.003)
+	for shape in 2:
+		var colour := "final_rose" if shape == 0 else "final_teal"
+		for c in data.blocks[shape]:
+			var block := group(r, "Block%d" % int(c), PedalRoom.spot(int(c)))
+			var up := group(block, "Up")
+			box(up, "Body", Vector3(0.34, 0.34, 0.07), Vector3.ZERO, colour, 0.025)
+			_shape(up, shape, 0.085, 0.045, "final_paper")
+			var down := group(block, "Down")
+			_shape(down, shape, 0.13, -0.036, colour)
+			_shape(down, shape, 0.1, -0.032, "prison_dark")
+		for c in data.pedals[shape]:
+			var pedal := group(r, "Pedal", PedalRoom.spot(int(c)))
+			_shape(pedal, shape, 0.12, -0.02, "time_steel")
+			_shape(pedal, shape, 0.075, -0.008, colour)
+			_shape(pedal, shape, 0.028, 0.004, "final_paper")
+	var basket := group(r, "Basket", PedalRoom.spot(int(data.goal)))
+	box(basket, "Tub", Vector3(0.24, 0.13, 0.05), Vector3(0, -0.05, 0), "time_wood", 0.02)
+	for x in [-0.09, 0.09]:
+		box(basket, "Side", Vector3(0.022, 0.13, 0.02), Vector3(x, 0.06, 0), "time_wood", 0.006)
+	box(basket, "Handle", Vector3(0.2, 0.022, 0.02), Vector3(0, 0.125, 0), "time_wood", 0.006)
+	var rabbit := group(r, "Rabbit", PedalRoom.spot(int(data.start)))
+	box(rabbit, "Body", Vector3(0.17, 0.13, 0.04), Vector3(0, -0.06, 0), "time_white", 0.018)
+	box(rabbit, "Head", Vector3(0.12, 0.1, 0.045), Vector3(0, 0.04, 0.003), "time_white", 0.02)
+	for x in [-0.033, 0.033]:
+		box(rabbit, "Ear", Vector3(0.028, 0.11, 0.02), Vector3(x, 0.13, 0), "time_white", 0.008, Vector3(0, 0, -x * 250))
+		box(rabbit, "Eye", Vector3(0.016, 0.018, 0.006), Vector3(x * 0.8, 0.05, 0.028), "final_ink", 0.002)
+	var places := [Vector3(0, 3.14, -5.9), Vector3(1.42, 1.75, -5.9), Vector3(0, 0.36, -5.9), Vector3(-1.42, 1.75, -5.9)]
+	for i in 4:
+		_arrow_button(r, i, places[i], -90.0 * i)
+	posts(r, -4.4)
+	note_card(r, note(98), Vector3(-2.55, 1.9, -5.94))

@@ -61,9 +61,10 @@ all worlds and give a short summary without spoiling anything.
 - 095 The Last Time: built, its test passes. Committed and pushed.
 - 096 Two Baskets: built, its test passes. Committed and pushed.
 - 097 Windows at Night: built, its test passes. Committed and pushed.
+- 098 Up and Down: built, its test passes. Committed and pushed.
 
 ## Left
-Doors 098-100 (098 and 099 are in the current task).
+Doors 099 and 100 (099 is in the current task).
 
 ## Skipped
 None.

@@ -269,6 +269,8 @@ Weights are shown as that many big dots. The journal hint walks through the pull
 **Puzzle:** walk the rabbit on a 6 by 6 board with arrow buttons. Some squares hold a pedal with a shape (circle or square). Stepping on one raises all blocks of that shape and lowers the other. Reach the basket.
 **Note:** "A pedal lifts one shape and drops the other."
 
+**As built:** the floor is drawn on the far wall with an arrow on each side. Circles are rose and squares teal; a standing block fills its square, a flat one is an outline, and a pedal is a small button of its shape. The shortest way is 17 hops with three changes, and there is no state from which the basket cannot be reached. Rules in `scripts/puzzles/pedal_floor.gd`.
+
 ### 099 Do What I Did (puzzle, hardest)
 
 **Room:** a floor grid with two doors held shut by two pressure plates, and the teal light of the Chrono Core.

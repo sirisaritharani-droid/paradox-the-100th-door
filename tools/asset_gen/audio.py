@@ -595,6 +595,11 @@ save('ambient/bed_treehouse',loop(bed,1.5),.2,0)
 q=T(.22);save('sfx/window_slide',bp(nz(.22),500,2400)*np.sin(np.pi*q/.22)*.25+np.sin(2*np.pi*(420+500*q)*q)*np.sin(np.pi*q/.22)*.12,.3)
 d=12.;t=T(d);bed=bp(nz(d),50,220)*.11+.012*tone(41.2,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_car',loop(bed,1.5),.2,0)
+# Door 098: a pedal going down and blocks moving
+q=T(.5);save('sfx/pedal_clunk',mixat(.6,(0,np.sin(2*np.pi*95*T(.12))*np.exp(-25*T(.12))),(.08,bp(nz(.5),120,800)*np.sin(np.pi*q/.5)*.4),(.45,np.sin(2*np.pi*70*T(.14))*np.exp(-28*T(.14))*.7)),.45)
+save('sfx/hop',mixat(.18,(0,bp(nz(.08),150,900)*env(.08,.003,45))),.3)
+d=12.;t=T(d);bed=bp(nz(d),80,320)*.11+.012*tone(55.0,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_blocks',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

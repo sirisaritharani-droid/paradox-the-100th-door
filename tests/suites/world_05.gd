@@ -8,7 +8,7 @@ func _init() -> void:
 
 func run(only: int) -> void:
 	begin()
-	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096, 97: _door_097}
+	var doors := {81: _door_081, 82: _door_082, 83: _door_083, 84: _door_084, 85: _door_085, 86: _door_086, 87: _door_087, 88: _door_088, 89: _door_089, 90: _door_090, 91: _door_091, 92: _door_092, 93: _door_093, 94: _door_094, 95: _door_095, 96: _door_096, 97: _door_097, 98: _door_098}
 	if only > 0:
 		if not doors.has(only):
 			printerr("Door %d is not built yet" % only)
@@ -459,3 +459,13 @@ func _door_097() -> void:
 	game.document_view.close()
 	await _go_out(97)
 	await _after_door(97, "home_lit")
+
+func _door_098() -> void:
+	await _go_in(98)
+	var room: PedalRoom = _room(98)
+	await _solve_wall(98, func(move):
+		await _tap(98, "Arrow%d" % int(move), "Hop"))
+	check(GameState.has_flag("pedal_one") and GameState.has_flag("pedal_two"), "the steps on the way are noted")
+	check(room.puzzle.now.changes == 3, "three changes of shape on the way")
+	await _go_out(98)
+	await _after_door(98, "basket_reached")
