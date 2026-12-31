@@ -846,7 +846,7 @@ func _door_080() -> void:
 	add_child(card)
 	await _frames(3)
 	var said: Array = card.find_children("*", "Label", true, false).map(func(l): return l.text)
-	check("World 4 is complete." in said and "World 5 is coming." in said, "the card says World 5 is coming")
+	check("World 4 is complete." in said and "World 5   The Final Reality" in said and card.find_child("GoOn", true, false) is Button, "the card names World 5, with a way on to it")
 	check(card.find_child("BackToMenu", true, false) is Button, "with a way to the menu")
 	card.queue_free()
 	await _after_door(80, "seen_her")

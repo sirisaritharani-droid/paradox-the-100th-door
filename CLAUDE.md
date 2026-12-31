@@ -1,8 +1,8 @@
 # PARADOX: The 100th Door
 
 First-person psychological mystery in **Godot 4.8, GDScript, Forward+**. Mac first. 100 doors in 5 worlds are planned. World 2 (doors 021-040) is planned in `docs/level_design_world2.md` and is complete: its scene, the way into it, Doors 021-040 and its end card are built.
-World 3 (doors 041-060) is planned in `docs/level_design_world3.md` and is complete: its scene, the way into it, Doors 041-060, the lift to rings 2, 3 and 4, and its end card (World 4 is coming) are built.
-World 4 (doors 061-080) is planned in `docs/level_design_world4.md` and is complete: its scene, the way into it, saving, replay, the Doors tab, Doors 061-080 and its end card (World 5 is coming) are built.
+World 3 (doors 041-060) is planned in `docs/level_design_world3.md` and is complete: its scene, the way into it, Doors 041-060, the lift to rings 2, 3 and 4, and its end card are built.
+World 4 (doors 061-080) is planned in `docs/level_design_world4.md` and is complete: its scene, the way into it, saving, replay, the Doors tab, Doors 061-080 and its end card are built.
 World 5 (doors 081-100) is planned in `docs/level_design_world5.md` and is complete: its scene, the way into it, saving, replay, the Doors tab, Doors 081-100, the four endings, the final card and the credits are built.
 All 100 doors are playable.
 
@@ -20,7 +20,7 @@ godot --headless res://tests/run_tests.tscn -- world=4   # World 4 only (about 9
 godot --headless res://tests/run_tests.tscn -- world=5   # World 5 only (about 9 min; `only=81` for one door)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
-godot --headless res://tests/run_tests.tscn              # everything, before a release (about 45 min)
+godot --headless res://tests/run_tests.tscn              # everything, before a release (about 55 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below

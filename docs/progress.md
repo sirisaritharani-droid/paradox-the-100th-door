@@ -66,6 +66,8 @@ all worlds and give a short summary without spoiling anything.
 
 - 100 The 100th Door: built with its four endings, the final card and the credits; its test plays every ending with real key presses. Committed and pushed.
 
+- Full test of all worlds: 7459 passed, 1 failed (about 54 min). The one that failed was an old check in World 4 that expected its end card to say World 5 was still to come; the game was right, the check was corrected, and World 4 was run again: all passed. The full test was not run a second time.
+
 ## Left
 Nothing. All 100 doors are built.
 
