@@ -41,6 +41,7 @@ const VIEWS := {
 	"w5_095_end": [Vector3(-13.70, 0.00, -88.60), Vector3(-16.30, 1.50, -87.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_095_entered,eva_095_said", "", false],
 	"w5_096": [Vector3(4.60, 0.00, -94.00), Vector3(8.30, 1.70, -94.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_096_entered,eva_096_said", "", false],
 	"w5_096_done": [Vector3(4.60, 0.00, -94.00), Vector3(8.30, 1.70, -94.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_096_entered,eva_096_said,rabbit_down", "", false],
+	"ui_hint": [Vector3(4.60, 0.00, -94.00), Vector3(8.30, 1.70, -94.00), W5 + ",door_082_open,door_083_open,door_084_open,door_085_open,door_086_open,door_087_open,door_088_open,door_089_open,door_090_open,door_091_open,door_092_open,door_093_open,door_094_open,door_095_open,door_096_open,door_096_entered,eva_096_said,duck_down,block_down", "", false],
 	"w5_hall": [Vector3(0.00, 0.00, 1.00), Vector3(-0.60, 1.60, -10.00), W5, "", false],
 	"w5_far": [Vector3(0.00, 0.00, -112.00), Vector3(0.00, 1.60, -122.00), W5, "", false],
 	"w4_061_now": [Vector3(-3.10, 0.00, -4.60), Vector3(-6.80, 0.90, -3.80), W4 + ",door_061_open,door_061_entered,eva_061_said,core_taken,core_set", "", false],
@@ -437,6 +438,13 @@ func _stage(id: String, game: Node) -> void:
 			for i in Inventory.catalog:
 				Inventory.items.append(i)
 			game.pause_view.show_page("inventory")
+		"ui_hint":     # the longest journal entry: the last step of Door 096
+			Journal.found = ["note_password", "drawing_family", "evidence_wristband"]
+			for level in LevelManager.levels.filter(func(l): return l.id < 96):
+				GameState.flags[String(level.complete).trim_prefix("flag:")] = true
+			game.pause_view.show_page("journal")
+			game.pause_view._hint_for = LevelManager.current_objective().text
+			game.pause_view.show_page("journal")
 		"ui_journal":
 			Journal.found = ["note_password", "drawing_family", "evidence_wristband"]
 			game.pause_view.show_page("journal")
@@ -494,7 +502,7 @@ func _ready() -> void:
 		for i in 14:
 			await get_tree().process_frame
 			game.player.look_toward(v[1])
-		if not id in ["ui_journal", "ui_pockets"] and game.pause_view.visible:
+		if not id in ["ui_journal", "ui_pockets", "ui_hint"] and game.pause_view.visible:
 			game.pause_view.close()      # losing window focus opens the pause menu, which is not what the picture is of
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw

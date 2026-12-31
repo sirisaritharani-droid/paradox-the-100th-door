@@ -14,6 +14,7 @@ func run(only: int) -> void:
 	await _test_profiles()
 	await _test_keys()
 	await _test_notes()
+	await _test_hints()
 	finish()
 
 func _test_save() -> void:
@@ -107,6 +108,39 @@ func _test_notes() -> void:
 		view.close()
 	Journal.catalog["evidence_sheet"].text = printed
 	view.free()
+	SaveManager.new_game()
+
+## Every door's title, objective and hint fit on the journal page without scrolling, at the game's smallest layout
+## (1600 by 900, which leaves the page 1050 by 680; a headless window is taller, so the height is given here).
+func _test_hints() -> void:
+	SaveManager.new_game()
+	var view := PauseView.new()
+	add_child(view)
+	view.show_page("journal")
+	view._hint_for = LevelManager.current_objective().text
+	view.show_page("journal")
+	await _frames(3)
+	var scroll: ScrollContainer = view._page.get_parent()
+	const HEIGHT := 680.0
+	check(is_equal_approx(scroll.size.x, 1050.0), "the journal page is measured at its real width (%s)" % scroll.size)
+	var title: Label = view._page.get_child(0)
+	var objective: Label = view._page.get_child(1)
+	var hint: Label = view._page.get_child(2)
+	var tallest := 0.0
+	for level in LevelManager.levels:
+		for o in level.objectives:
+			title.text = "DOOR %03d   %s" % [int(level.id), level.title]
+			objective.text = o.text
+			hint.text = o.get("hint", "")
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var bottom := hint.position.y + hint.size.y
+			tallest = maxf(tallest, bottom)
+			check(bottom <= HEIGHT and view._page.size.x <= scroll.size.x, "door %d: \"%s\" and its hint fit the journal (%d of %d high)" % [int(level.id), o.text, bottom, HEIGHT])
+	print("tallest journal entry: %d of %d" % [tallest, HEIGHT])
+	view.close()
+	view.free()
+	get_tree().paused = false
 	SaveManager.new_game()
 
 ## Every built door has a replay entry, in the order the doors are played, across all the worlds.

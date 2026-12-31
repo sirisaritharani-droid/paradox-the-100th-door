@@ -68,7 +68,7 @@ Doors 097-100.
 None.
 
 ## For the user to check
-- World 5 (Doors 081-096) has not been played by hand, its new sounds and voice lines have not been listened to, and it has not been tried with touch or on the MacBook Air. The notes in 083, 088, 092 and 095 are enlarged for reading from across the room. Door 096's long journal hints have not been looked at on screen; open the journal there once. Calm scares on and off in 095.
+- World 5 (Doors 081-096) has not been played by hand, its new sounds and voice lines have not been listened to, and it has not been tried with touch or on the MacBook Air. The notes in 083, 088, 092 and 095 are enlarged for reading from across the room. Calm scares on and off in 095.
 - World 4 (Doors 061-080) has not been played by hand. The test walks it; pictures are still frames, so moving things (clocks, the gears, the reveal in 080) have not been watched.
 - **Door 080 most of all:** play it through once. Check it takes 6 to 10 minutes, the journal hints are enough, and the reveal plays at a good pace. The hints are written to give each answer in full.
 - The new World 4 sounds and voice lines have not been listened to (E.V.A., and the woman's voice in 077 and 080).
