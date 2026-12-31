@@ -60,9 +60,10 @@ all worlds and give a short summary without spoiling anything.
 - 094 Rubbed Out: built, its test passes. Committed and pushed.
 - 095 The Last Time: built, its test passes. Committed and pushed.
 - 096 Two Baskets: built, its test passes. Committed and pushed.
+- 097 Windows at Night: built, its test passes. Committed and pushed.
 
 ## Left
-Doors 097-100.
+Doors 098-100 (098 and 099 are in the current task).
 
 ## Skipped
 None.

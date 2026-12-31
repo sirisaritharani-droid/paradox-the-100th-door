@@ -261,6 +261,8 @@ Weights are shown as that many big dots. The journal hint walks through the pull
 **Note:** "Slide the lights until it looks like home."
 **Clue (evidence):** in the last window: "That one is us. We are still up."
 
+**As built:** the nine windows fill the middle of the far wall with an arrow at each end of every row and column, and the picture of home hangs beside them. The first picture stays done if you quit. The last window can be looked into once both are matched. Rules in `scripts/puzzles/window_slide.gd`.
+
 ### 098 Up and Down (puzzle, harder)
 
 **Room:** a floor of blocks that stand up or lie flat, half ruin stone, half screen.

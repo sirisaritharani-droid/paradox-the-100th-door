@@ -591,6 +591,10 @@ q=T(1.1);save('sfx/pulley',(np.sin(2*np.pi*(310*q+25*np.sin(2*np.pi*3*q)))*.12*(
 q=T(.2);save('sfx/lever_stuck',mixat(.35,(0,np.sin(2*np.pi*150*q)*np.exp(-30*q)+bp(nz(.2),600,2500)*np.exp(-60*q)*.5),(.14,np.sin(2*np.pi*120*q)*np.exp(-35*q)*.6)),.4)
 d=12.;t=T(d);bed=bp(nz(d),160,700)*.11+.012*tone(87.3,d)*(.6+.4*np.sin(2*np.pi*t/6))
 save('ambient/bed_treehouse',loop(bed,1.5),.2,0)
+# Door 097: a window light sliding along
+q=T(.22);save('sfx/window_slide',bp(nz(.22),500,2400)*np.sin(np.pi*q/.22)*.25+np.sin(2*np.pi*(420+500*q)*q)*np.sin(np.pi*q/.22)*.12,.3)
+d=12.;t=T(d);bed=bp(nz(d),50,220)*.11+.012*tone(41.2,d)*(.6+.4*np.sin(2*np.pi*t/6))
+save('ambient/bed_car',loop(bed,1.5),.2,0)
 # voices
 V=json.load(open(os.path.join(HERE,'../../data/voice_lines.json')))
 todo=[i for i,l in V.items() if l.get('voice') and (not WANT or i in WANT or 'voice/'+i in WANT)]

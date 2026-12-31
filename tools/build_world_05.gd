@@ -4,7 +4,7 @@ extends FinalKit
 ## It OVERWRITES that scene. Once you start moving things by hand in the editor, stop running it.
 ## It does not touch Worlds 1 to 4: it only writes its own materials, the time ones it shares, and final.tscn.
 
-const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96]          ## the doors that open: each has a room behind it
+const BUILT := [81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97]          ## the doors that open: each has a room behind it
 const FIRST := 81
 const LAST := 99
 
@@ -56,6 +56,7 @@ func _world() -> void:
 	_room_094()
 	_room_095()
 	_room_096()
+	_room_097()
 	var arrival: Array = Worlds.info(5).arrival
 	var spawn := Marker3D.new()
 	put(root, spawn, "Spawn", Vector3(arrival[0], arrival[1], arrival[2]), Vector3(0, rad_to_deg(arrival[3]), 0))
@@ -596,6 +597,13 @@ func _toy(t: Node3D, kind: int) -> void:
 			for x in [-0.033, 0.033]:
 				box(t, "Ear", Vector3(0.032, 0.14, 0.022), Vector3(x, base + 0.45, 0.04), "time_white", 0.01, Vector3(0, 0, -x * 180))
 
+## A square button on a wall with a triangle on it, turned that many degrees from pointing up. RoomTap "Arrow<i>".
+func _arrow_button(r: Node3D, i: int, pos: Vector3, turn: float) -> void:
+	var arrow: Node3D = interactive(r, RoomTap.new(), "Arrow%d" % i, {"what": "arrow%d" % i}, pos)
+	box(arrow, "Plate", Vector3(0.32, 0.32, 0.03), Vector3(0, 0, -0.02), "time_steel", 0.012)
+	_point(arrow, "Point", Vector3.ZERO, Vector2(0.2, 0.18), turn, "final_paper")
+	solid(arrow, Vector3(0.35, 0.35, 0.08), Vector3.ZERO)
+
 ## Door 091: a hill inside a concrete hall, and the sky drawn on the far wall.
 func _room_091() -> void:
 	var r: Node3D = final_room(root, 91, KiteRoom.new(), 7.0, 6.0, "bed_hill", "final_wall", "time_green")
@@ -814,3 +822,36 @@ func _room_096() -> void:
 	count.name = "Count"
 	posts(r, -4.4)
 	note_card(r, note(96), Vector3(-2.35, 3.15, -5.94))
+
+## Door 097: a night seen through a car window: a wall of nine windows, and the picture of home beside it.
+func _room_097() -> void:
+	var r: Node3D = final_room(root, 97, WindowRoom.new(), 7.0, 6.0, "bed_car", "prison_dark", "time_dark")
+	r.number = 97
+	r.far_reach = 3.6
+	var data: Array = LevelManager.read_json("res://data/world5_puzzles.json")["097"]
+	box(r, "Block", Vector3(1.72, 1.72, 0.03), WindowRoom.CENTRE + Vector3(0, 0, -0.06), "final_slate", 0.02)
+	for i in 9:
+		var win := group(r, "Win%d" % i, WindowRoom.spot(i))
+		box(win, "Dark", Vector3(0.42, 0.42, 0.012), Vector3(0, 0, -0.035), "final_ink", 0.004)
+		var lit := group(win, "Lit")
+		box(lit, "Light", Vector3(0.4, 0.4, 0.012), Vector3(0, 0, -0.022), "time_moon", 0.004)
+		for k in [Vector2(0.016, 0.4), Vector2(0.4, 0.016)]:
+			box(win, "Bar", Vector3(k.x, k.y, 0.008), Vector3(0, 0, -0.012), "time_dark", 0.001)
+	for m in 12:
+		var cells := WindowSlide.line_of(m)
+		# the arrow sits at the end of the line that the lights slide toward
+		var end: int = cells[0] if m / 3 == 0 or m / 3 == 2 else cells[2]
+		var out: Vector3 = [Vector3(-1, 0, 0), Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, -1, 0)][m / 3]
+		_arrow_button(r, m, WindowRoom.spot(end) + out * 0.55, [90.0, -90.0, 0.0, 180.0][m / 3])
+	label(r, "HOME", Vector3(-2.35, 2.55, -5.94), Vector3.ZERO, 0.17, Color(0.95, 0.97, 1.0))
+	box(r, "Frame", Vector3(0.82, 0.82, 0.02), Vector3(-2.35, 1.95, -5.95), "final_cream", 0.01)
+	for i in 9:
+		var small := group(r, "Home%d" % i, Vector3(-2.35 + (i % 3 - 1) * 0.24, 1.95 + (1 - i / 3) * 0.24, -5.93))
+		box(small, "Dark", Vector3(0.2, 0.2, 0.006), Vector3.ZERO, "final_ink", 0.002)
+		box(group(small, "Lit"), "Light", Vector3(0.18, 0.18, 0.006), Vector3(0, 0, 0.006), "time_moon", 0.002)
+	var count := label(r, "PICTURE 1 OF 2", Vector3(2.35, 2.2, -5.94), Vector3.ZERO, 0.15, Color(0.95, 0.97, 1.0))
+	count.name = "Count"
+	var last: Node3D = interactive(r, RoomTap.new(), "Last", {"what": "last"}, WindowRoom.spot(8))
+	solid(last, Vector3(0.4, 0.4, 0.04), Vector3.ZERO)
+	posts(r, -4.4)
+	note_card(r, note(97), Vector3(0, 3.28, -5.94))

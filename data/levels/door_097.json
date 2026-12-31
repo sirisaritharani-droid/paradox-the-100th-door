@@ -1,0 +1,7 @@
+{"id": 97, "title": "Windows at Night", "world": 5, "difficulty": "Easy", "complete": "flag:door_098_open", "note": "Slide the lights until\nit looks like home.",
+ "objectives": [
+  {"text": "Look at the windows", "done": "flag:door_097_entered", "hint": "Go through Door 097."},
+  {"text": "Make the first picture", "done": "flag:home_first", "hint": "Press Again first. Then tap the arrow above the middle column, and the arrow below the left column."},
+  {"text": "Make the second picture", "done": "flag:home_lit", "hint": "Press Again first. Then tap the arrow left of the top row, the arrow left of the bottom row, and the arrow above the left column."},
+  {"text": "Leave the room", "done": "flag:door_098_open", "hint": "Walk back out to the corridor."}
+ ]}
