@@ -47,3 +47,13 @@ func press(what: String) -> void:
 		_dress()
 	else:
 		super(what)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if not GameState.has_flag(TAKEN):
+		return _tap("shelf", "Take the core.")
+	if not GameState.has_flag(SET):
+		return _tap("core", "Set the core in the stand.")
+	return _tap("drawing", "Take her drawing.")

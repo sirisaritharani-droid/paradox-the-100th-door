@@ -51,3 +51,12 @@ func press(what: String) -> void:
 		t.tween_interval(1.0)
 		t.tween_callback(Audio.sfx.bind("cup_slide", -6.0))
 		t.tween_property(cup, "position", HERS, 1.6).set_trans(Tween.TRANS_SINE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	for i in 3:
+		if not i in set_down:
+			return {"say": "Put out %s." % CUPS[i], "at": StepHelp.tap_of(self, "cup%d" % i)}
+	return {}

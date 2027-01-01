@@ -93,3 +93,11 @@ func _on_flag(f: String) -> void:
 	t.tween_interval(0.8)
 	t.tween_property(screen, "position:y", screen.position.y - 2.4, 3.2)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + SOLVED:
+		return {"say": "Use the lamp.", "at": StepHelp.find(self, func(n): return n is ShadowLamp)}
+	if goal == "flag:" + OPEN:
+		return {"say": "Wait a moment. The wall is opening."}
+	return {}

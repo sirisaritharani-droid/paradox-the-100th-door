@@ -116,3 +116,14 @@ func play() -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if busy:
+		return {"say": "Watch the boxes.", "frames": 40}
+	var key := "box%d%s%s" % [puzzle.turn, watched, puzzle.swaps]
+	if not watched:
+		return {"say": "Ask to be shown.", "at": StepHelp.tap_of(self, "show"), "key": key}
+	return {"say": "Tap this box.", "at": StepHelp.tap_of(self, str(puzzle.where())), "key": key}

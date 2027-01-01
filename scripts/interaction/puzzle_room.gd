@@ -49,6 +49,7 @@ func press(what: String) -> void:
 		Audio.sfx("key", -6.0)
 	elif what == "again":
 		picked = -1
+		EventBus.puzzle_failed.emit()
 		puzzle.again()
 		Audio.sfx("key", -6.0)
 	else:
@@ -64,3 +65,48 @@ func _after() -> void:
 			GameState.set_flag(solved_flag())
 			return
 	dress()
+
+# --- Show me the next step (StepHelp) ---
+## Flags set on the way through this puzzle, besides the last one.
+func milestones() -> Array:
+	return []
+
+func help_step(goal: String) -> Dictionary:
+	var flag := goal.trim_prefix("flag:")
+	if done() or not (flag == solved_flag() or flag in milestones()):
+		return {}
+	var step := help_move()
+	if step.is_empty():
+		step = {"say": "Undo.", "what": "undo"} if puzzle.can_undo() else {}
+	if step.is_empty():
+		return {}
+	return {"say": step.say, "at": StepHelp.tap_of(self, step.what), "key": "%d%s%d%s" % [puzzle.stage, puzzle.now, picked, step.what]}
+
+## The next tap as {"say", "what"}, or nothing if the board has to be taken back first. A room whose moves can be made in
+## any order overrides this.
+func help_move() -> Dictionary:
+	var trial := make(puzzle.boards)
+	trial.stage = puzzle.stage
+	trial.load_board()
+	var states := [trial.now]
+	for move in trial.board().solution:
+		trial.apply(move)
+		states.append(trial.now)
+	for k in range(states.size() - 2, -1, -1):
+		if states[k] == puzzle.now:
+			return tap_for(trial.board().solution[k])
+	return {}
+
+## A move of the solution as the tap that makes it (or that gets it ready).
+func tap_for(_move: Variant) -> Dictionary:
+	return {}
+
+## For moves made of two taps: the first thing, then the second.
+func two_taps(move: Array, thing: String, first: String, second: String) -> Dictionary:
+	var a := int(move[0])
+	var b := int(move[1])
+	if picked < 0:
+		return {"say": first, "what": thing + str(a)}
+	if picked == a:
+		return {"say": second, "what": thing + str(b)}
+	return {"say": "Put that one back.", "what": thing + str(picked)}

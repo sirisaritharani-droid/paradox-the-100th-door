@@ -50,6 +50,7 @@ func press(what: String) -> void:
 		return
 	var block: Node3D = get_node("Block")
 	if what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		Audio.at("wood_thump", block.global_position, -6.0)
 		_lay()
@@ -101,3 +102,25 @@ func _roll(block: Node3D, from: Vector3i, what: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if busy or puzzle.solved():
+		return {"say": "Wait a moment."}
+	var goal_state := Vector3i(puzzle.hole.x, puzzle.hole.y, RollingBlock.STANDING)
+	var first := {puzzle.state: ""}
+	var queue: Array = [puzzle.state]
+	while not queue.is_empty():
+		var s: Vector3i = queue.pop_front()
+		for dir in RollingBlock.DIRS:
+			var next := RollingBlock.tipped(s, dir)
+			if not puzzle.holds(next) or first.has(next):
+				continue
+			first[next] = dir if first[s] == "" else first[s]
+			if next == goal_state:
+				var way: String = first[next]
+				return {"say": PROMPTS[way] + ".", "at": StepHelp.tap_of(self, way), "key": "block%s" % puzzle.state}
+			queue.append(next)
+	return {"say": "Start again.", "at": StepHelp.tap_of(self, "again")}

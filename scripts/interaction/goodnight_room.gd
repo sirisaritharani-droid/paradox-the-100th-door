@@ -38,3 +38,12 @@ func press(what: String) -> void:
 	_dress()
 	if off.size() == DOORS - 1:
 		GameState.set_flag(SOLVED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	for i in DOORS - 1:
+		if not i in off:
+			return {"say": "Say goodnight here.", "at": StepHelp.tap_of(self, "little%d" % i)}
+	return {}

@@ -36,3 +36,7 @@ func use(_player: Player) -> void:
 		Narrative.say("eva_021"))
 	t.tween_property(stone, "position:y", -3.6, 2.4).set_trans(Tween.TRANS_SINE)
 	t.tween_callback(func(): stone.visible = false)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Set the sun in the gate.", "at": self} if goal == "flag:" + OPEN and Inventory.has("clay_sun") else {}

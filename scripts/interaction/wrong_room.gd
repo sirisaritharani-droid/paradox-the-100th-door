@@ -54,3 +54,11 @@ func _physics_process(delta: float) -> void:
 		Audio.at("clock_skip", to_global(Vector3(11.5, 2.4, -8.6)), 0.0)
 		Audio.at("chair_creak", to_global(Vector3(9.4, 0.6, -6.0)), -6.0)
 		Narrative.say("wrong_goodnight_%d" % (changes + 1))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if not _deep:
+		return {"say": "Walk further into the room.", "at": to_global(Vector3(6.6, 0.05, -7.5)), "frames": 30}
+	return {"say": "This is not her room. Walk back out of it.", "at": to_global(Vector3(2.6, 0.05, -7.5)), "frames": 30}

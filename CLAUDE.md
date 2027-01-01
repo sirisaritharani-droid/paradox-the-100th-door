@@ -18,9 +18,10 @@ godot --headless res://tests/run_tests.tscn -- world=2   # World 2 only (Doors 0
 godot --headless res://tests/run_tests.tscn -- world=3   # World 3 only (about 12 min; `only=41` for one door)
 godot --headless res://tests/run_tests.tscn -- world=4   # World 4 only (about 9 min; `only=61` for one door)
 godot --headless res://tests/run_tests.tscn -- world=5   # World 5 only (about 9 min; `only=81` for one door)
+godot --headless res://tests/run_tests.tscn -- help     # every door finished by following "Show me the next step" (about 25 min; `only=41`, `from=41`, `talk`, `mess`)
 godot --headless res://tests/run_tests.tscn -- shared    # data, save format, menus, keys (seconds)
 godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds meeting (about 1 min)
-godot --headless res://tests/run_tests.tscn              # everything, before a release (about 55 min)
+godot --headless res://tests/run_tests.tscn              # everything, before a release (about 80 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
@@ -38,6 +39,7 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 - "Doors" (pause and main menu) replays a finished door. `Replay` (scripts/saving/replay.gd, data/replay.json) starts from the flags set before the door was first opened, keeps the real progress aside, writes no save while it runs, and puts everything back after (evidence found is kept). A new door needs an entry in data/replay.json.
 - The endings are played by `ThresholdRoom` (Door 100). Which have been seen is `GameState.endings` (`Endings`, scripts/core/endings.gd), saved per player and kept through replays, never in flags. `world5_complete` marks the game as finished. The final card and credits are `FinalCard`; the credits' text is `data/credits.json`.
 - What a new player is told (the intro, the tips in Doors 1 to 3, the stuck reminder, How to play) is in `data/guide.json`, shown by `IntroView`, `Tips` and `Guide` in scripts/ui. What a player has been shown is kept in `profiles.json` (`Profiles.has_seen`), not in the save, so New game does not repeat it. With `SaveManager.player` 0 (tests, tools) nothing is shown.
+- "Show me the next step" (H) is `StepHelp` (scripts/ui/step_help.gd). Every room or close-up screen with something to do has a `help_step()` that names only the next single move, worked out from how things stand now, so it still works after mistakes, Undo and Again. A puzzle calls `EventBus.puzzle_failed` when the player fails. The setting is `step_help`. It never chooses an ending in Door 100.
 - The Goal line on screen is the current objective's `text` in `data/levels/`. Write it as a plain instruction (at least two words, no question, no answer given away); the `hint` must say more than the goal.
 - Systems talk through `EventBus` signals, not to each other.
 - Anything usable extends `Interactable` and overrides `use()`. It needs a StaticBody3D with a shape below it.
@@ -55,7 +57,8 @@ On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
 6. Each room must run smoothly on a MacBook Air M4 on the Fast setting (keep lights, shadows and materials light).
 7. No two doors in the same world may use the same puzzle.
 8. Include the door's own sounds and E.V.A. recordings, made with `tools/asset_gen/audio.py` in the same voice and settings as her other lines (`bf_emma`, `en-gb`, speed 0.82). Add each line to `data/voice_lines.json`, then make just that one: `python3 tools/asset_gen/audio.py eva_xxx`. Setup: `brew install ffmpeg vorbis-tools`, `pip3 install numpy scipy kokoro-onnx`, and the model files in `~/kokoro-models` (outside the project, or set `KOKORO_DIR`). (A line marked `"child": true` in voice_lines.json is made with the child recipe instead.)
-9. Run the tests and look at pictures of the room before calling it done.
+9. Give the room its `help_step()` and check it with `-- help only=XXX` (and `mess` to play badly first). `help` walks the door using nothing but the helper.
+10. Run the tests and look at pictures of the room before calling it done.
 
 ## Rules
 

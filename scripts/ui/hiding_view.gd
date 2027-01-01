@@ -78,3 +78,19 @@ func _pick(id: String) -> void:
 	else:
 		_message = "Not there. Read the notes again."
 		_refresh()
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	if room.found():
+		return {"say": "Wait a moment."}
+	if room.notes_read().size() < DeductionPuzzle.statements().size():
+		return {"say": "Close this (Esc). There are more notes to read.", "act": close}
+	var answer := DeductionPuzzle.answer()
+	var row := 0
+	for id in DeductionPuzzle.places():
+		if room.puzzle.crossed.get(id, false):
+			continue
+		if id != answer:
+			return {"say": "The notes rule out %s. Cross it off." % DeductionPuzzle.place_name(id), "at": StepHelp.button(_holder, "Cross off", row)}
+		row += 1
+	return {"say": "Only one place is left. Choose it.", "at": StepHelp.button(_holder, "She's here", DeductionPuzzle.places().find(answer))}

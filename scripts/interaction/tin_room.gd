@@ -66,3 +66,12 @@ func press(what: String) -> void:
 		held.append(i)
 		Audio.sfx(SOUNDS[i], -6.0)
 	_dress()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	for i in THINGS.size():
+		if not i in held:
+			return {"say": "Put %s in the tin." % THINGS[i], "at": StepHelp.tap_of(self, "thing%d" % i)}
+	return {"say": "Close the lid.", "at": StepHelp.tap_of(self, "tin")}

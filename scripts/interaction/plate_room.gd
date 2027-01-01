@@ -42,6 +42,7 @@ func press(what: String) -> void:
 	if what == "undo":
 		plates.undo()
 	elif what == "again":
+		EventBus.puzzle_failed.emit()
 		plates.again()
 	else:
 		plates.flip(plates.stack.find(int(what.right(1))))
@@ -49,3 +50,12 @@ func press(what: String) -> void:
 	_dress()
 	if plates.solved():
 		GameState.set_flag(SOLVED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var way := plates.shortest()
+	if way.is_empty():
+		return {}
+	return _tap("plate%d" % plates.stack[way[0]], "Flip from this plate up.", "plates%s" % [plates.stack])

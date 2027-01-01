@@ -73,3 +73,15 @@ func sit(p: Player) -> void:
 	await _wait(1.5)
 	p.eye_override = -1.0
 	GameState.cutscene = false
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + SAT:
+		return {"say": "Sit down in the empty chair.", "at": StepHelp.find(owner, func(n): return n is EveningChair)}
+	if goal == "flag:" + SEEN:
+		return {"say": "Stay in your chair and watch."}
+	if goal == "flag:" + OPEN and GameState.has_flag(SEEN):
+		if DRAWING in Journal.found:
+			return {"say": "Wait a moment."}
+		return {"say": "Look at the drawing on the table.", "at": StepHelp.find(owner, func(n): return n is Readable and n.clue == DRAWING)}
+	return {}

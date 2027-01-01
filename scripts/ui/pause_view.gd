@@ -4,6 +4,8 @@ extends Overlay
 
 signal quit_to_menu
 var player: Player
+var step_help: StepHelp
+var _help_button: Button
 var _tabs := UiKit.column(4)
 var _page := UiKit.column(14)
 var _hint_for := ""
@@ -23,6 +25,10 @@ func build() -> void:
 		_tabs.add_child(b)
 		if item[0] == "Resume":
 			_tabs.add_child(_back)
+		if item[0] == "Journal":
+			_help_button = UiKit.button("Next step (H)", func(): step_help.show_next(), 32)
+			_help_button.name = "NextStep"
+			_tabs.add_child(_help_button)
 		if item[0] == "Save game":
 			_save_button = b
 	var scroll := ScrollContainer.new()
@@ -59,6 +65,8 @@ func _switch() -> void:
 
 func open() -> void:
 	super()
+	if _help_button:
+		_help_button.visible = step_help != null and step_help.enabled()
 	_back.name = "BackToMyGame"
 	_back.visible = Replay.active
 	if _save_button:
@@ -91,6 +99,11 @@ func _journal() -> void:
 		_page.add_child(UiKit.label("DOOR %03d   %s" % [int(level.id), level.title], 24, UiKit.DIM, "bold"))
 		var objective := LevelManager.current_objective()
 		_page.add_child(UiKit.label(objective.text, 36, UiKit.TEXT, "bold"))
+		if step_help and step_help.enabled():
+			var help := UiKit.button("Show me the next step", func(): step_help.show_next(), 26)
+			help.name = "JournalNextStep"
+			help.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			_page.add_child(help)
 		if _hint_for == objective.text:
 			var h := UiKit.label(objective.hint, 26)
 			h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

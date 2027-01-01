@@ -28,3 +28,7 @@ func tap_prompt(what: String) -> String:
 func tap(what: String) -> void:
 	Audio.sfx("chalk_hop", -6.0)
 	puzzle.apply(int(what.trim_prefix("square")))
+
+# --- Show me the next step (StepHelp) ---
+func tap_for(move: Variant) -> Dictionary:
+	return {"say": "Jump here.", "what": "square%d" % int(move)}

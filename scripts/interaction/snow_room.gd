@@ -26,3 +26,14 @@ func tap(what: String) -> void:
 	var i := int(what.right(1))
 	Audio.sfx("paper" if i in puzzle.now else "snip", -6.0)
 	puzzle.apply(i)
+
+# --- Show me the next step (StepHelp) ---
+func help_move() -> Dictionary:
+	var want: Array = puzzle.board().solution.map(func(c): return int(c))
+	for place in puzzle.now:
+		if not int(place) in want:
+			return {"say": "Mend this cut.", "what": "notch%d" % int(place)}
+	for place in want:
+		if not place in puzzle.now:
+			return {"say": "Snip here.", "what": "notch%d" % place}
+	return {}

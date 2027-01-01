@@ -90,3 +90,50 @@ func roll() -> void:
 		t.tween_callback(func():
 			ball.position = start_spot()
 			rolling = false)
+
+# --- Show me the next step (StepHelp) ---
+var _answer := {}
+
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if rolling:
+		return {"say": "Wait a moment."}
+	if _answer.is_empty():
+		_answer = _search(RollingStone.new(), Vector2i.ZERO, 0, puzzle.tray.duplicate(), {})
+	var key := "roll%s%d" % [at_cell, held]
+	var part := func(kind, what: Callable): return StepHelp.find(self, func(n): return is_instance_of(n, kind) and what.call(n))
+	for i in at_cell.size():
+		if at_cell[i] != null and _answer.get(at_cell[i], "") != puzzle.tray[i]:
+			return {"say": "Take this piece back.", "at": part.call(RollingPiece, func(n): return n.index == i), "key": key}
+	for cell in _answer:
+		if puzzle.grid.has(cell):
+			continue
+		if held >= 0 and puzzle.tray[held] == _answer[cell]:
+			return {"say": "Place it here.", "at": part.call(RollingSlot, func(n): return n.cell == cell), "key": key}
+		for i in at_cell.size():
+			if at_cell[i] == null and puzzle.tray[i] == _answer[cell]:
+				return {"say": "Pick up this piece.", "at": part.call(RollingPiece, func(n): return n.index == i), "key": key}
+	return {"say": "Roll the stone.", "at": part.call(RollingKnob, func(_n): return true), "key": key}
+
+## Follows the stone down, trying a loose piece in each empty place it passes, until it lands in the bowl.
+func _search(trial: RollingStone, _at: Vector2i, _way: int, left: Array, placed: Dictionary) -> Dictionary:
+	var result := trial.run()
+	if result.home:
+		return placed
+	for cell in result.path:
+		if not trial.inside(cell) or trial.grid.has(cell) or left.is_empty():
+			continue
+		for piece in ["R", "L", "B"]:
+			if not piece in left:
+				continue
+			trial.grid[cell] = piece
+			left.erase(piece)
+			var deeper := placed.duplicate()
+			deeper[cell] = piece
+			var found := _search(trial, _at, _way, left, deeper)
+			left.append(piece)
+			trial.grid.erase(cell)
+			if not found.is_empty():
+				return found
+	return {}

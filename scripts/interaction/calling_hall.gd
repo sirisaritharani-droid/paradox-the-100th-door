@@ -87,3 +87,14 @@ func _show_figure() -> void:
 	t.tween_callback(func(): Audio.at("wet_steps", $Figure.global_position, -6.0))
 	t.tween_property($Figure, "position:z", MID + 2.6, 0.9)
 	t.tween_callback(func(): $Figure.visible = false)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	var player: Player = get_tree().get_first_node_in_group("player")
+	var along := to_local(player.global_position).x
+	for w in 2:
+		if along < WALLS[w] + 0.6:
+			return {"say": "Follow the voice through this arch.", "at": to_global(Vector3(WALLS[w] + 1.2, -2.95, ARCH_Z[WAY[w]])), "frames": 60}
+	return {"say": "Walk on to the lit door.", "at": to_global(Vector3(FAR_END + 0.5, -2.95, MID))}

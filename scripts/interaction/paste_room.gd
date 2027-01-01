@@ -47,6 +47,7 @@ func press(what: String) -> void:
 		puzzle.turn()
 		Audio.at("turn_click", board.global_position, -4.0)
 	elif what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		Audio.at("restore_shimmer", board.global_position, -8.0)
 	elif puzzle.delete(_cell(what)):
@@ -104,3 +105,35 @@ func _show() -> void:
 				(sample.get_node("Dot") as Node3D).position = Vector3(at.x, 0.052, at.y)
 		(sample.get_node("Mark") as Node3D).visible = puzzle.picked == kind and not puzzle.solved()
 		(sample.get_node("Left") as Label3D).text = str(puzzle.left(kind))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var answer := puzzle.solution()     # each: kind, quarter turns, the square tapped
+	var covers := {}
+	var trial := PasteFill.new()
+	for tap in answer:
+		trial.turns[tap[0]] = tap[1]
+		var cells: Array = trial.shape(tap[0]).map(func(p): return tap[2] + p)
+		cells.sort()
+		covers[[tap[0], cells]] = tap
+	var key := "paste%d%s%s" % [puzzle.pasted.size(), puzzle.picked, puzzle.turns]
+	var button := func(what: String): return StepHelp.tap_of(self, what)
+	for piece in puzzle.pasted:
+		var cells: Array = piece.cells.duplicate()
+		cells.sort()
+		if not covers.has([piece.kind, cells]):
+			return {"say": "Delete this piece.", "at": button.call("%d_%d" % [cells[0].x, cells[0].y]), "key": key}
+		covers.erase([piece.kind, cells])
+	for left in covers:
+		var tap: Array = covers[left]
+		var kind: String = tap[0]
+		if puzzle.picked != kind:
+			return {"say": "Copy this piece.", "at": button.call("sample_" + kind), "key": key}
+		var now := puzzle.shape(kind).map(func(p): return tap[2] + p)
+		now.sort()
+		if now != left[1]:
+			return {"say": "Turn it.", "at": button.call("turn"), "key": key}
+		return {"say": "Paste it here.", "at": button.call("%d_%d" % [tap[2].x, tap[2].y]), "key": key}
+	return {}

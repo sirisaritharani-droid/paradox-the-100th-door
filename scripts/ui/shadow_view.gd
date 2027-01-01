@@ -113,3 +113,19 @@ func _big(text: String, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(110, 60)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return b
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	if room.solved() or room.puzzle.solved():
+		return {"say": "Wait a moment."}
+	var lamp := room.puzzle.lamp
+	var want := ShadowPuzzle.solution_lamp()
+	if lamp != want:
+		var way: String = "Left" if lamp.x > want.x else ("Right" if lamp.x < want.x else ("Closer" if lamp.y > want.y else "Further"))
+		return {"say": "Move the lamp: press %s." % way, "at": StepHelp.button(_holder, way), "key": "lamp%s" % lamp}
+	for i in ShadowPuzzle.piece_count():
+		var r: int = int(room.puzzle.rolls[i]) % ShadowPuzzle.steps()
+		if r != 0:
+			var text := "Turn back" if r <= ShadowPuzzle.steps() / 2 else "Turn"
+			return {"say": "Press %s for the %s." % [text, ShadowPuzzle.piece_name(i)], "at": StepHelp.button(_holder, text, i), "key": "roll%d_%d" % [i, r]}
+	return {}

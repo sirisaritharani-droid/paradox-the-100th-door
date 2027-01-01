@@ -90,3 +90,23 @@ func _bucket(i: int) -> Control:
 		b.disabled = _done or not JugsPuzzle.useful(puzzle.level, m[1])
 		col.add_child(b)
 	return box
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	if _done:
+		return {"say": "Wait a moment."}
+	var came := {puzzle.level: []}
+	var queue: Array = [puzzle.level]
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		if JugsPuzzle.TARGET in s:
+			var m: String = came[s][0]
+			var i := int(m.get_slice("_", 1))
+			var text: String = {"fill": "Fill from the tap", "empty": "Empty down the drain", "pour": "Pour into the other"}[m.get_slice("_", 0)]
+			return {"say": "%s, on the %s bucket." % [text, ["left", "right"][i]], "at": StepHelp.button(_holder, text, i), "key": "jug%s%s" % [puzzle.level, m]}
+		for m in JugsPuzzle.MOVES:
+			var n := JugsPuzzle.step(s, m)
+			if not came.has(n):
+				came[n] = came[s] + [m]
+				queue.append(n)
+	return {}

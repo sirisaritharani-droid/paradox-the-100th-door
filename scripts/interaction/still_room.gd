@@ -60,3 +60,9 @@ func press(what: String) -> void:
 			else:
 				Audio.sfx("still_note", -8.0)
 		swap()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + GONE:
+		return {}
+	return _cross("core1" if last == 0 else "core0")

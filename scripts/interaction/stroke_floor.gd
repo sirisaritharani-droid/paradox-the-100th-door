@@ -42,3 +42,26 @@ func tap(point: int) -> void:
 		GameState.set_flag(DONE)
 		Audio.sfx("long_note", -6.0)
 	_show()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	var point := func(i: int): return StepHelp.find(self, func(n): return n is StrokePoint and n.index == i)
+	var key := "stroke%s" % [puzzle.path]
+	var way := _finish_from(puzzle.path.duplicate())
+	if way >= 0:
+		return {"say": "Draw a line to this point.", "at": point.call(way), "key": key}
+	return {"say": "Take the last line back: tap this point.", "at": point.call(puzzle.path[-2]), "key": key}
+
+## The next point from here that can still finish the whole house, or -1.
+func _finish_from(path: Array) -> int:
+	var trial := OneStroke.new()
+	trial.path = path
+	for to in trial.points.size():
+		if not trial.can_go(to):
+			continue
+		var next := path + [to]
+		if next.size() == trial.lines.size() + 1 or _finish_from(next) >= 0:
+			return to
+	return -1

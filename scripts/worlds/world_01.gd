@@ -110,6 +110,13 @@ func _say_later(id: String, seconds: float) -> void:
 	await _wait(seconds)
 	Narrative.say(id)
 
+## Show me the next step: the walks that belong to no one object.
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:stranger_seen":
+		return {"say": "Wait, and look down the corridor." if stranger.visible and player.global_position.z < -1.0 and absf(player.global_position.x) < 1.45 else "Go back out into the corridor.",
+			"at": Vector3(0.0, 0.02, -8.0)}
+	return {}
+
 func autosave() -> void:
 	SaveManager.save_game(player)
 

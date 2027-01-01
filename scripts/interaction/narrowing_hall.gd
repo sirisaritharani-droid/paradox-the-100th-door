@@ -69,3 +69,9 @@ func _place() -> void:
 func _cross() -> void:
 	GameState.set_flag(DONE)
 	Audio.sfx("long_breath", -4.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	return {"say": "Walk on to the lit door.", "at": to_global(Vector3(END + 0.5, -2.95, MID))}

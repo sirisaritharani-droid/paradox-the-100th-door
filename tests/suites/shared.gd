@@ -15,6 +15,7 @@ func run(only: int) -> void:
 	await _test_keys()
 	await _test_notes()
 	await _test_hints()
+	await _test_step_help()
 	_test_goals()
 	await _test_how_to_play()
 	await _test_new_player()
@@ -119,6 +120,9 @@ func _test_hints() -> void:
 	SaveManager.new_game()
 	var view := PauseView.new()
 	add_child(view)
+	var help := StepHelp.new()      # its button is on the page too
+	add_child(help)
+	view.step_help = help
 	view.show_page("journal")
 	view._hint_for = LevelManager.current_objective().text
 	view.show_page("journal")
@@ -128,7 +132,7 @@ func _test_hints() -> void:
 	check(is_equal_approx(scroll.size.x, 1050.0), "the journal page is measured at its real width (%s)" % scroll.size)
 	var title: Label = view._page.get_child(0)
 	var objective: Label = view._page.get_child(1)
-	var hint: Label = view._page.get_child(2)
+	var hint: Label = view._page.get_child(3)
 	var tallest := 0.0
 	for level in LevelManager.levels:
 		for o in level.objectives:
@@ -143,7 +147,61 @@ func _test_hints() -> void:
 	print("tallest journal entry: %d of %d" % [tallest, HEIGHT])
 	view.close()
 	view.free()
+	help.free()
 	get_tree().paused = false
+	SaveManager.new_game()
+
+## "Show me the next step": when it is offered, where it is, and the switch that takes it away.
+func _test_step_help() -> void:
+	Settings.values.step_help = true
+	await _start()
+	var help: StepHelp = game.step_help
+	var offer: Button = help.get_node("Offer")
+	await _frames(3)
+	check(not offer.visible, "nothing is offered at first")
+	await _key(KEY_H)
+	check(not help.step.is_empty() and help.step.say != "", "H shows a step at any time (%s)" % help.step.get("say", ""))
+	help.clear()
+	for i in StepHelp.FAILS - 1:
+		EventBus.puzzle_failed.emit()
+	await _frames(3)
+	check(not offer.visible, "two fails are not enough")
+	EventBus.puzzle_failed.emit()
+	await _frames(3)
+	check(offer.visible and offer.text.contains("Press H"), "after three fails it is offered")
+	GameState.set_flag("power_on")
+	await _frames(3)
+	check(not offer.visible, "and progress puts it away")
+	help.idle = StepHelp.STUCK
+	await _frames(3)
+	check(offer.visible, "after two minutes with no progress it is offered")
+	await _click(offer)
+	await _frames(3)
+	check(not help.step.is_empty() and not offer.visible, "clicking it shows a step")
+	await _key(KEY_ESCAPE)
+	check(game.pause_view._tabs.has_node("NextStep"), "the pause menu has it")
+	await _click(game.pause_view._tabs.get_node("NextStep"))
+	await _frames(3)
+	check(not game.pause_view.visible and not help.step.is_empty(), "and it goes back to the game with the step")
+	help.clear()
+	await _key(KEY_J)
+	var button: Node = game.pause_view._page.get_node_or_null("JournalNextStep")
+	check(button != null, "the journal page for the door has it")
+	await _key(KEY_ESCAPE)
+	Settings.values.step_help = false
+	help.fails = StepHelp.FAILS
+	await _frames(3)
+	await _key(KEY_H)
+	check(help.step.is_empty() and not offer.visible, "switched off, there is no offer and no step")
+	await _key(KEY_ESCAPE)
+	check(not game.pause_view._tabs.has_node("NextStep") or not game.pause_view._tabs.get_node("NextStep").visible, "and none in the pause menu")
+	await _click(game.pause_view._tabs.get_node("Settings"))
+	var rows: Array = game.pause_view._page.find_children("*", "Label", true, false).filter(func(l): return l.text == "Show next step help")
+	check(rows.size() == 1, "Settings has the switch")
+	game.pause_view.close()
+	Settings.values.step_help = true
+	Narrative.clear()
+	game.free()
 	SaveManager.new_game()
 
 ## Every built door has a replay entry, in the order the doors are played, across all the worlds.
@@ -373,7 +431,7 @@ func _test_how_to_play() -> void:
 
 func _check_page(where: Node) -> void:
 	var words: Array = where.find_children("*", "Label", true, false).map(func(l): return l.text)
-	for key in ["W A S D", "Mouse", "E", "J", "I", "F", "Shift", "Ctrl or C", "Esc", "Journal", "Inventory", "Doors", "New game"]:
+	for key in ["W A S D", "Mouse", "E", "J", "H", "I", "F", "Shift", "Ctrl or C", "Esc", "Journal", "Inventory", "Doors", "New game"]:
 		check(key in words, "How to play explains %s" % key)
 	check(words.any(func(w): return w.contains("erases")), "and says that New game erases progress")
 

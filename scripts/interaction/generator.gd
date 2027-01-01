@@ -17,3 +17,9 @@ func use(_player: Player) -> void:
 	await get_tree().create_timer(1.9, false).timeout
 	GameState.cutscene = false
 	GameState.set_flag("power_on")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:power_on":
+		return {}
+	return {"say": "Put the power cell in the generator.", "at": self}

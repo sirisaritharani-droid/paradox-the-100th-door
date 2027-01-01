@@ -128,6 +128,7 @@ func _caught(at: int, cell: Vector2i) -> void:
 	for i in cameras.get_child_count():
 		if _sees_after(i, at, cell):
 			cameras.get_child(i).get_node("Lamp").material_override = _lamp_material(Color(1.0, 0.1, 0.05))
+			EventBus.puzzle_failed.emit()
 			Audio.at("camera_alarm", cameras.get_child(i).global_position, 0.0)
 	if not _alarm_told:
 		_alarm_told = true
@@ -246,3 +247,31 @@ func _ambient(delta: float) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + CROSSED:
+		return {}
+	if busy:
+		return {"say": "Wait a moment."}
+	if not in_grid:
+		return {"say": "Walk onto the first plate of the hall.", "at": plate_pos(route.pos)}
+	var here := [route.pos, route.clicks % 4]
+	var came := {here: null}
+	var queue: Array = [[route.pos, route.clicks]]
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		for d in [Vector2i.ZERO] + CameraRoute.DIRS:
+			var to: Vector2i = s[0] + d
+			var k: int = s[1] + 1
+			if d != Vector2i.ZERO and not route.can_step(to, s[0]):
+				continue
+			if route.seen_at(k, to) or came.has([to, k % 4]):
+				continue
+			var first: Vector2i = came[[s[0], s[1] % 4]] if came[[s[0], s[1] % 4]] != null else to
+			came[[to, k % 4]] = first
+			if to == route.goal:
+				var plate := StepHelp.find(plates, func(n): return n is HallPlate and n.cell == first)
+				return {"say": "Wait one click: tap your own plate." if first == route.pos else "Step onto this plate.", "at": plate, "key": "hall%d%s" % [route.clicks, route.pos]}
+			queue.append([to, k])
+	return {"say": "Wait one click: tap your own plate.", "at": StepHelp.find(plates, func(n): return n is HallPlate and n.cell == route.pos), "key": "hall%d%s" % [route.clicks, route.pos]}

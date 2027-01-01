@@ -36,6 +36,7 @@ func press(what: String) -> void:
 		return
 	var board: Node3D = get_node("Board")
 	if what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		Audio.at("bead_rattle", board.global_position, -2.0)
 		_show()
@@ -63,3 +64,18 @@ func press(what: String) -> void:
 	if puzzle.solved():
 		GameState.set_flag(SOLVED)
 		Audio.at("settled_chime", board.global_position, 0.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var want := puzzle.back.duplicate()
+	want.reverse()
+	var key := "beads%s" % [puzzle.beads]
+	for i in puzzle.taken.size():
+		if i >= want.size() or puzzle.taken[i] != want[i]:
+			return {"say": "Take the last turn back.", "at": StepHelp.tap_of(self, "undo"), "key": key}
+	if puzzle.taken.size() >= want.size():
+		return {}
+	var knob: Vector2i = want[puzzle.taken.size()]
+	return {"say": "Turn these four.", "at": StepHelp.tap_of(self, "%d_%d" % [knob.x, knob.y]), "key": key}

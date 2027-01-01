@@ -62,3 +62,9 @@ func _process(_delta: float) -> void:
 		_mend()
 	elif cell != TwoFloors.START:
 		Audio.sfx("plank_creak", -14.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	return _floor_step(TwoFloors, cell_at(player_at()), cell_centre)

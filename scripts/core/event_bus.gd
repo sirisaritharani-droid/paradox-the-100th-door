@@ -16,4 +16,5 @@ signal open_shadow(room: Node)
 signal open_knock(room: Node)
 signal open_hiding(room: Node)
 signal ask_choice(question: String, action: Callable)
+signal puzzle_failed         ## a wrong try, or a start again: three of these offer the next step
 signal settings_changed

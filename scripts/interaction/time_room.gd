@@ -48,3 +48,60 @@ func _physics_process(_delta: float) -> void:
 ## Whether the player is in this room, and where, in its own frame.
 func player_at() -> Vector3:
 	return to_local((get_tree().get_first_node_in_group("player") as Node3D).global_position)
+
+# --- Show me the next step (StepHelp) ---
+## Whether a thing can be touched in the time the room is showing.
+func _here(node: Node) -> bool:
+	var at := node
+	while at != self and at != null:
+		if (at.name == &"Past" and not past) or (at.name == &"Present" and past):
+			return false
+		at = at.get_parent()
+	return true
+
+## The step that goes to the other time.
+func _cross(core := "core") -> Dictionary:
+	var taps := find_children("*", "Node3D", true, false).filter(func(n): return "what" in n and n.what == core and _here(n))
+	if taps.is_empty():
+		return {}
+	return {"say": "Come back to now." if past else "Go back in time.", "at": taps[0], "key": "cross%s%s" % [past, core]}
+
+## A step that taps `what`, crossing to the time it is in first.
+func _tap(what: String, say: String, key := "") -> Dictionary:
+	var taps := find_children("*", "Node3D", true, false).filter(func(n): return "what" in n and n.what == what)
+	for tap in taps:
+		if _here(tap):
+			return {"say": say, "at": tap, "key": key if key != "" else what + say}
+	return _cross() if not taps.is_empty() else {}
+
+## The next move across a floor that is different then and now: a tile to step on, or the core to use from a standing tile.
+## `rules` is the puzzle script (it has floor_at, _next, STANDS and GOAL).
+func _floor_step(rules: Script, cell: Vector2i, centre: Callable) -> Dictionary:
+	var here := [cell, past]
+	var first := {here: []}
+	var queue := [here]
+	var later := []
+	while not queue.is_empty() or not later.is_empty():
+		if queue.is_empty():
+			queue = later
+			later = []
+		var state: Array = queue.pop_front()
+		if state[0] == rules.GOAL:
+			var step: Array = first[state]
+			if step[0] == "walk":
+				return {"say": "Step onto this tile.", "at": to_global(centre.call(step[1]) + Vector3(0, 0.05, 0)), "key": "floor%s%s" % [cell, past], "frames": 20}
+			var crossing := _cross("core%d" % step[1])
+			if not crossing.is_empty():
+				crossing["key"] = "floorcross%s%s" % [cell, past]
+			return crossing
+		var moves := []
+		for c in rules._next(state[0]):
+			if rules.floor_at(c, state[1]):
+				moves.append([[c, state[1]], ["walk", c], queue])
+		if state[0] in rules.STANDS:
+			moves.append([[state[0], not state[1]], ["cross", rules.STANDS.find(state[0])], later])
+		for move in moves:
+			if not first.has(move[0]):
+				first[move[0]] = first[state] if not first[state].is_empty() else move[1]
+				move[2].append(move[0])
+	return {}

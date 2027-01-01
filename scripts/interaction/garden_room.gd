@@ -42,3 +42,11 @@ func place() -> void:
 		var to := from + wrapf(toward_vase(lamp) - from, -PI, PI)
 		t.tween_callback(func(): Audio.at("flower_chime", lamp.global_position, -6.0, 0.9 + 0.08 * (lamp.get_index() % 4)))
 		t.tween_property(lamp, "rotation:y", to, 0.7).set_trans(Tween.TRANS_SINE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + PLACED:
+		return {}
+	if not Inventory.has("stone_flower"):
+		return {"say": "Pick up the flower.", "at": $Loose}
+	return {"say": "Put the flower in the vase.", "at": StepHelp.find(self, func(n): return n is GardenVase)}

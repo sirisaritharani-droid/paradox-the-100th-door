@@ -127,3 +127,15 @@ func cover(_p: Player) -> void:
 		return
 	Inventory.remove("lab_coat")
 	GameState.set_flag(COVERED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN and covered():
+		return {"say": "Wait a moment."}
+	if goal != "flag:" + COVERED:
+		return {}
+	if not Inventory.has("lab_coat"):
+		var hook := StepHelp.find(owner, func(n): return n is Pickup and n.item == "lab_coat")
+		if hook:
+			return {"say": "Take the white coat.", "at": hook}
+	return {"say": "Hang the coat over the mirror.", "at": mirror}

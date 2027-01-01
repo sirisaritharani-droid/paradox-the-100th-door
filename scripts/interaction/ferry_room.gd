@@ -75,3 +75,45 @@ func _check() -> void:
 	if puzzle.solved() and not GameState.has_flag(SOLVED):
 		GameState.set_flag(SOLVED)
 		Audio.at("ferry_sigh", global_position + Vector3.UP, 0.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if busy:
+		return {"say": "Wait a moment."}
+	var load_who := _next_load()
+	var figure := func(i: int): return StepHelp.find(self, func(n): return n is FerryFigure and n.index == i)
+	var key := "ferry%d%d" % [puzzle.crossings, puzzle.aboard]
+	if puzzle.aboard != load_who:
+		if puzzle.aboard != -1:
+			return {"say": "Put the %s ashore." % puzzle.names[puzzle.aboard], "at": figure.call(puzzle.aboard), "key": key}
+		return {"say": "Put the %s on the boat." % puzzle.names[load_who], "at": figure.call(load_who), "key": key}
+	return {"say": "Row across.", "at": StepHelp.find(self, func(n): return n is FerryBank and n.side != puzzle.boat), "key": key}
+
+## Who to take on the next crossing (-1 for nobody), on a shortest way from how the banks stand now.
+func _next_load() -> int:
+	var n := puzzle.names.size()
+	var start := puzzle.boat << n
+	for i in n:
+		start |= puzzle.banks[i] << i
+	var first := {start: -2}
+	var queue := [start]
+	while not queue.is_empty():
+		var state: int = queue.pop_front()
+		var side := state >> n
+		for load_who in range(-1, n):
+			if load_who >= 0 and (state >> load_who & 1) != side:
+				continue
+			if puzzle.eats.any(func(pair): return pair.all(func(i): return i != load_who and (state >> i & 1) == side)):
+				continue
+			var next: int = state ^ (1 << n)
+			if load_who >= 0:
+				next ^= 1 << load_who
+			if first.has(next):
+				continue
+			first[next] = load_who if first[state] == -2 else first[state]
+			if next & ((1 << n) - 1) == (1 << n) - 1:
+				return first[next]
+			queue.append(next)
+	return -1

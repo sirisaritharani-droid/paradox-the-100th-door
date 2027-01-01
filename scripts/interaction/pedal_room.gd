@@ -37,3 +37,10 @@ func tap(what: String) -> void:
 	var before: int = puzzle.now.up
 	if puzzle.apply(int(what.right(1))):
 		Audio.sfx("pedal_clunk" if puzzle.now.up != before else "hop", -8.0)
+
+# --- Show me the next step (StepHelp) ---
+func milestones() -> Array:
+	return MILESTONES.map(func(m): return m[1])
+
+func tap_for(move: Variant) -> Dictionary:
+	return {"say": "Hop %s." % NAMES[int(move)], "what": "arrow%d" % int(move)}

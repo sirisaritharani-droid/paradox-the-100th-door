@@ -16,6 +16,7 @@ func use(_player: Player) -> void:
 	Audio.at("pickup", global_position, -16.0, 1.6)
 	var r := room()
 	if dir == "reset":
+		EventBus.puzzle_failed.emit()
 		r.reset()
 	else:
 		r.tip(dir)

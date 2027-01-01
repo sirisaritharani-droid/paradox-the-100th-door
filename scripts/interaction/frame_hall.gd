@@ -42,3 +42,12 @@ func press(_what: String) -> void:
 	EventBus.open_document.emit(CLUE)
 	Journal.add(CLUE)
 	GameState.set_flag(SOLVED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if filled < 7:
+		var frame: Node3D = get_node("Frame%d" % (filled + 1))
+		return {"say": "Walk on to the next photograph.", "at": to_global(Vector3(frame.position.x - 0.5, 0.05, -7.5)), "key": "frame%d" % filled}
+	return {"say": "Press the empty frame.", "at": StepHelp.find(self, func(n): return n is Interactable)}

@@ -29,6 +29,7 @@ func press(what: String) -> void:
 	if GameState.has_flag(SOLVED):
 		return
 	if what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		Audio.at("switch", global_position, -6.0, 0.7)
 		_show(false)
@@ -60,3 +61,12 @@ func _show(ripple: bool) -> void:
 		else:
 			tile.material_override = look
 	$Count.find_children("*", "Label3D", true, false)[0].text = "Pours: %d" % puzzle.pours()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var way := puzzle.solution()
+	if way.is_empty():
+		return {}
+	return {"say": "Pour the %s paint." % NAMES[way[0]], "at": StepHelp.tap_of(self, str(way[0])), "key": "paint%s" % [puzzle.at]}

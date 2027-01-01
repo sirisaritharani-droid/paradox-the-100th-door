@@ -124,3 +124,23 @@ func _tag(a: String) -> Control:
 	if a == selected:
 		b.add_theme_stylebox_override("normal", UiKit.style(Color(UiKit.YELLOW, 0.16), UiKit.YELLOW, 1))
 	return b
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	if _done:
+		return {"say": "Wait a moment."}
+	var best: Dictionary = {}
+	var most := -1
+	for s in puzzle.solutions():
+		var same := LoadPuzzle.APPLIANCES.filter(func(a): return puzzle.placed.get(a, -1) == s[a]).size()
+		if same > most:
+			most = same
+			best = s
+	for a in LoadPuzzle.APPLIANCES:
+		if puzzle.placed.get(a, -1) == best[a]:
+			continue
+		var circuit: String = LoadPuzzle.CIRCUITS[best[a]]
+		if selected == a:
+			return {"say": "Put it on circuit %s." % circuit, "at": StepHelp.button(_holder, "Put on %s" % circuit)}
+		return {"say": "Press the %s." % LoadPuzzle.NAMES[a], "at": StepHelp.button(_holder, tag_text(a))}
+	return {}

@@ -122,3 +122,11 @@ func _on_flag(flag: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	for n in ROOMS:
+		if goal == "flag:door_%03d_open" % (n + 1) and ROOMS[n].has("solved") and GameState.has_flag(ROOMS[n].solved):
+			var room: Node3D = get_node(ROOMS[n].node)
+			return {"say": "Walk back up to the court.", "at": room.to_global(Vector3(0.0, 0.05, 1.6))}
+	return {}

@@ -440,3 +440,16 @@ func _say(line: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+## Nothing here says what to choose: the ending is the player's own.
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + ENTERED:
+		return {"say": "Open Door 100.", "at": StepHelp.tap_of(self, "handle")}
+	if goal != "flag:" + CHOSEN and goal != "flag:" + DONE:
+		return {}
+	if playing == "":
+		return {"say": "Look around, then choose. This one is yours alone."}
+	if knocks >= 0 and knocks < 3:
+		return {"say": "Knock.", "at": StepHelp.tap_of(self, "knock")}
+	return {"say": "Watch."}

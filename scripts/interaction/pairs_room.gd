@@ -79,3 +79,25 @@ func _on_flag(f: String) -> void:
 	t.tween_callback(func(): Audio.at("panel_slide", panel.global_position, 0.0))
 	t.tween_property(panel, "position:y", panel.position.y - 2.4, 3.2)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN and solved():
+		return {"say": "Wait a moment. The wall is opening."}
+	if goal != "flag:" + SOLVED:
+		return {}
+	var i := -1
+	if puzzle.up.size() == 1:
+		i = PairsPuzzle.partner(puzzle.up[0])
+	else:
+		for j in cards.size():
+			if not puzzle.matched[j]:
+				i = j
+				break
+	if i < 0:
+		return {}
+	if puzzle.up.size() == 2 and i in puzzle.up:
+		for j in cards.size():
+			if not puzzle.matched[j] and not j in puzzle.up:
+				return {"say": "Turn this card over.", "at": cards[j]}
+	return {"say": "Turn this card over.", "at": cards[i]}

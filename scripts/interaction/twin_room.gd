@@ -23,6 +23,7 @@ func press(dir: String) -> void:
 	if GameState.has_flag(SOLVED):
 		return
 	if dir == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		for i in 2:
 			_move(i, 0.4)
@@ -42,3 +43,23 @@ func press(dir: String) -> void:
 
 func _move(i: int, seconds: float) -> void:
 	create_tween().tween_property(get_node("Walker%d" % i), "position", spot(i, puzzle.at[i]), seconds).set_trans(Tween.TRANS_SINE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var button := func(dir: String): return StepHelp.find(self, func(n): return n is TwinButton and n.dir == dir)
+	var path := {str(puzzle.at): ""}
+	var queue := [puzzle.at]
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		for dir in TwinWalk.DIRS:
+			var n := puzzle._step(s, dir)
+			if path.has(str(n)):
+				continue
+			var first: String = dir if path[str(s)] == "" else path[str(s)]
+			if n == puzzle.goal:
+				return {"say": "Step %s." % first, "at": button.call(first), "key": "twin%s" % [puzzle.at]}
+			path[str(n)] = first
+			queue.append(n)
+	return {"say": "Start again.", "at": button.call("again")}

@@ -61,3 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and (event.is_action_pressed("interact") or (event is InputEventMouseButton and event.pressed)):
 		get_viewport().set_input_as_handled()
 		close()
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	return {"say": "Read it, then close it (Esc).", "act": close}

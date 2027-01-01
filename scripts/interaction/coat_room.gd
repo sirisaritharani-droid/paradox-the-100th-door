@@ -210,3 +210,14 @@ func _cover(p: Player, on: bool) -> void:
 		m.position = Vector3(0, y, -0.2)
 		p.camera.add_child(m)
 		_blanket.append(m)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	var bed := StepHelp.find(self, func(n): return n is CampBed)
+	if goal == "flag:" + SEEN:
+		if state == THERE:
+			return {"say": "Hide under the blanket on the camp bed.", "at": bed}
+		return {"say": "Wait beside the camp bed.", "at": bed.global_position, "frames": 60}
+	if goal == "flag:" + OPEN:
+		return {"say": "Look at the coat behind the door.", "at": coat}
+	return {}

@@ -94,6 +94,7 @@ func submit(text: String) -> void:
 			GameState.set_flag(data.login.flag)
 			Narrative.say(data.login.line)
 		else:
+			EventBus.puzzle_failed.emit()
 			Audio.sfx("error")
 			_print(data.login.fail)
 		_refresh()
@@ -115,11 +116,13 @@ func _run(command: String) -> void:
 	elif data.actions.has(command):
 		_action(data.actions[command])
 	else:
+		EventBus.puzzle_failed.emit()
 		Audio.sfx("error")
 		_print("Unknown command. Type help.")
 
 func _action(a: Dictionary) -> void:
 	if a.has("needs") and not GameState.check(a.needs):
+		EventBus.puzzle_failed.emit()
 		Audio.sfx("error")
 		_print(a.denied)
 	elif GameState.has_flag(a.flag):
@@ -176,3 +179,22 @@ func _process(delta: float) -> void:
 	if visible and _log.visible_characters != -1:
 		_shown = minf(_shown + delta * 190.0, _log.get_total_character_count())
 		_log.visible_characters = int(_shown)
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	var goal: String = LevelManager.current_objective().get("done", "")
+	if not logged_in():
+		var answer: String = data.login.answers[0]
+		var typed := _line.text.to_upper()
+		if not answer.begins_with(typed):
+			return {"say": "Delete what you have typed.", "at": _line, "act": func(): _line.text = ""}
+		if typed == answer:
+			return {"say": "Press Enter.", "at": _line, "act": func(): _line.clear(); submit(typed)}
+		return {"say": "Type %s next." % answer[typed.length()], "at": _line, "key": "type%d" % typed.length(), "act": func(): _line.text += answer[typed.length()]}
+	if network.visible:
+		return network.help_step()
+	if goal == "flag:door_001_unlocked" and terminal.id == "lab":
+		return {"say": "Press unlock 001.", "at": StepHelp.button(_buttons, "unlock 001")}
+	if goal == "flag:relay_solved" and terminal.id == "relay":
+		return {"say": "Press route.", "at": StepHelp.button(_buttons, "route")}
+	return {"say": "Close this screen (Esc).", "act": close}

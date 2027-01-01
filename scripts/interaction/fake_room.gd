@@ -19,6 +19,7 @@ func press(what: String) -> void:
 	if GameState.has_flag(SOLVED):
 		return
 	if what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		Audio.at("screen_click", global_position, -4.0)
 	elif puzzle.tap(int(what)):
@@ -35,3 +36,10 @@ func _show() -> void:
 		(get_node("Screen%d" % i) as FakeScreen).show_scene("" if puzzle.solved() else puzzle.scene_on(i))
 	for i in 3:
 		get_node("Done%d" % i).material_override = load("res://assets/materials/prison_lamp_%s.tres" % ("on" if puzzle.turn > i else "off"))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var screen := puzzle.fake_screen()
+	return {"say": "Tap this screen: it did not happen.", "at": StepHelp.tap_of(self, str(screen)), "key": "fake%d%s" % [puzzle.turn, puzzle.order]}

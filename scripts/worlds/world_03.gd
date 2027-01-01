@@ -118,3 +118,12 @@ func _on_flag(flag: String) -> void:
 	_light_eyes()
 	if _autosave.has(flag) and not Replay.active:
 		SaveManager.save_game(player)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:door_041_near":
+		return {"say": "Walk to the cell marked 041.", "at": $Ring1_Saved/Cell041.global_position}
+	for n in ROOMS:
+		if goal == "flag:door_%03d_open" % (n + 1) and GameState.has_flag(ROOMS[n].solved):
+			return {"say": "Walk back out to the ring.", "at": get_node(ROOMS[n].node).to_global(Vector3(0.0, 0.05, 1.6))}
+	return {}

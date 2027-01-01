@@ -113,3 +113,17 @@ func _input(event: InputEvent) -> void:
 	if visible and (event.is_action_pressed("interact") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE)):
 		get_viewport().set_input_as_handled()
 		tap()
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	if room.solved() or room.puzzle.done():
+		return {"say": "Wait a moment."}
+	if room.playing:
+		return {"say": "Listen to the knocks first."}
+	var times: Array = RhythmPuzzle.times(room.puzzle.round)
+	var gaps: Array = []
+	for i in range(1, times.size()):
+		gaps.append(times[i] - times[i - 1])
+	var words := gaps.map(func(g): return "a short wait" if g <= gaps.min() * 1.4 else "a long wait")
+	return {"say": "Knock %d times, with %s between." % [times.size(), ", then ".join(words)], "at": _knock,
+		"key": "knock%d" % room.puzzle.round, "act": func(): room.submit(times)}

@@ -64,3 +64,15 @@ func _physics_process(_delta: float) -> void:
 func _open_collision() -> void:
 	for shape in slab.find_children("*", "CollisionShape3D", true, false):
 		shape.set_deferred("disabled", true)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + TAKEN:
+		return {"say": "Take the paper boat.", "at": StepHelp.find(self, func(n): return n is BoatStep)}
+	if goal == "flag:" + FLOATING:
+		return {"say": "Put the boat in the water.", "at": StepHelp.find(self, func(n): return n is BoatChannel)}
+	if goal != "flag:" + OPEN:
+		return {}
+	if not GameState.has_flag(ARRIVED):
+		return {"say": "Walk beside the boat.", "at": boat, "frames": 90}
+	return {"say": "Walk on to the end of the arcade.", "at": to_global(Vector3(0.0, 0.2, FOLLOWED - 1.0)), "frames": 30}

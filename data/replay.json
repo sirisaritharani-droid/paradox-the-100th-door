@@ -269,7 +269,7 @@
    "entry": "door_039_entered",
    "at": [89.61, 12.02, 98.0],
    "yaw": 120.0,
-   "items": ["crayon_stub"]
+   "items": ["blank_sheet"]
   },
   "40": {
    "world": 2,

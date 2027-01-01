@@ -25,3 +25,11 @@ func press(what: String) -> void:
 		EventBus.open_document.emit(CLUE)
 	elif GameState.has_flag(SOLVED):
 		EventBus.open_document.emit(CLUE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if seen.has(past):
+		return _cross()
+	return _tap("marks", "Look at the marks.")

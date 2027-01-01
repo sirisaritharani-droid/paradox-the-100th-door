@@ -15,6 +15,7 @@ var knock_view := KnockView.new()
 var hiding_view := HidingView.new()
 var choice_view := ChoiceView.new()
 var intro_view := IntroView.new()
+var step_help := StepHelp.new()
 
 func _ready() -> void:
 	GameState.cutscene = false
@@ -48,6 +49,11 @@ func _ready() -> void:
 	ui.add_child(hud)
 	for view in [terminal_view, keypad_view, breaker_view, jugs_view, shadow_view, knock_view, hiding_view, choice_view, pause_view, document_view, intro_view]:
 		ui.add_child(view)
+	step_help.world = world
+	step_help.player = player
+	step_help.pause_view = pause_view
+	add_child(step_help)
+	pause_view.step_help = step_help
 	pause_view.player = player
 	pause_view.quit_to_menu.connect(_leave)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -59,3 +59,7 @@ func _process(delta: float) -> void:
 		_due -= delta
 		if _due <= 0.0:
 			swap()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return _tap("clock", "Look at the clock at the far end.") if goal == "flag:" + SOLVED else {}

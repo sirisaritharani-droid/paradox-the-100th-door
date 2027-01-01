@@ -76,3 +76,14 @@ func _back() -> void:
 			line.visible = true
 		t.parallel().tween_property(figure, "position", HOME[name], 0.6)
 	t.chain().tween_callback(func(): busy = false)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:rubbed_one" and goal != "flag:" + SOLVED:
+		return {}
+	if busy:
+		return {"say": "Watch.", "frames": 40}
+	if held != "":
+		return {"say": "Move them back.", "at": StepHelp.tap_of(self, "doorway")}
+	var who := "his" if not GameState.has_flag("rubbed_his") else "hers"
+	return {"say": "Put %s in the door." % ("him" if who == "his" else "her"), "at": StepHelp.tap_of(self, who)}

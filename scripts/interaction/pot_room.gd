@@ -64,3 +64,21 @@ func press(what: String) -> void:
 		_dress()
 	else:
 		super(what)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if BeanPots.solved(planted):
+		return _tap("peg", "Take the peg.")
+	var key := "pot%s%d" % [planted, held]
+	for i in 4:
+		var want: int = BeanPots.ANSWER[i]
+		if planted[i] == want:
+			continue
+		if want == 0:
+			return _tap("again", "Start again.", key)
+		if held != want:
+			return _tap("seed%d" % want, "Take the %s seed." % NAMES[want], key)
+		return _tap("pot%d" % i, "Plant it in this pot.", key)
+	return {}

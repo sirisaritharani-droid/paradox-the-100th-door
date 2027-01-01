@@ -41,3 +41,9 @@ func _physics_process(delta: float) -> void:
 		gone += 1
 		$Wall.position.x = FIRST_X + gone
 		_block(true)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	return {"say": "Walk on to the far door and go through it.", "at": StepHelp.find(get_parent(), func(n): return n is FeedDoor), "frames": 60}

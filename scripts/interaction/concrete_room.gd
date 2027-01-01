@@ -76,3 +76,11 @@ func _on_flag(f: String) -> void:
 		return
 	create_tween().tween_property(self, "draught", 0.0, 2.5).set_trans(Tween.TRANS_SINE)
 	create_tween().tween_property(ambience, "loudness", QUIET, 3.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + MATCHED:
+		return {"say": "Lay your hand in the large print.", "at": large}
+	if goal == "flag:" + OPEN and matched():
+		return {"say": "Wait a moment."}
+	return {}

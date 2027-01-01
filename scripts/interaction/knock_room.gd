@@ -63,6 +63,7 @@ func submit(taps: Array) -> bool:
 			Narrative.say("knock_reply")
 		_later_play(1.4)
 	else:
+		EventBus.puzzle_failed.emit()
 		Audio.sfx("error", -8.0)
 		_later_play(1.0)
 	return ok
@@ -85,3 +86,11 @@ func _finish() -> void:
 	t.tween_callback(func():
 		shape.disabled = false
 		GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + SOLVED:
+		return {"say": "Use the knocker.", "at": StepHelp.find(self, func(n): return n is Knocker)}
+	if goal == "flag:" + OPEN:
+		return {"say": "Wait a moment. The door is opening."}
+	return {}

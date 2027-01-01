@@ -55,6 +55,7 @@ func press(what: String) -> void:
 		return
 	picked = -1
 	if what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 	elif not puzzle.undo():
 		return
@@ -81,3 +82,16 @@ func _place(seconds: float, skip := []) -> void:
 			toy.position = goal
 		else:
 			create_tween().tween_property(toy, "position", goal, seconds).set_trans(Tween.TRANS_SINE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var way := puzzle.solution()
+	var key := "jump%s%d" % [puzzle.at, picked]
+	if way.is_empty():
+		return {"say": "Take the last jump back.", "at": StepHelp.tap_of(self, "undo"), "key": key} if not puzzle.history.is_empty() else {}
+	var toy: int = way[0][0]
+	var cell: Vector2i = way[0][1] if picked == toy else puzzle.at[toy]
+	var say: String = "Jump here." if picked == toy else "Pick up the %s." % NAMES[toy]
+	return {"say": say, "at": square(cell), "key": key}

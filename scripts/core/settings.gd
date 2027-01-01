@@ -2,7 +2,7 @@ extends Node
 ## Player options, kept apart from save games.
 
 const PATH := "user://settings.cfg"
-var values := {"sensitivity": 1.0, "volume": 0.9, "brightness": 1.0, "quality": 1, "subtitles": true, "fullscreen": false, "calm_scares": false, "tips": true}
+var values := {"sensitivity": 1.0, "volume": 0.9, "brightness": 1.0, "quality": 1, "subtitles": true, "fullscreen": false, "calm_scares": false, "tips": true, "step_help": true}
 
 func _ready() -> void:
 	var file := ConfigFile.new()

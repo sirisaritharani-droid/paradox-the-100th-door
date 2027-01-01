@@ -37,3 +37,12 @@ func press(i: int) -> void:
 		var t := create_tween()
 		t.tween_interval(0.6)
 		t.tween_callback(func(): Audio.at("fork_chime", global_position + Vector3.UP, 0.0))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var way := puzzle.solution()
+	if way.is_empty():
+		return {}
+	return {"say": "Press this lamp.", "at": StepHelp.usable(get_node("Lamp%d" % way[0])), "key": "lamp%s" % [puzzle.lit]}

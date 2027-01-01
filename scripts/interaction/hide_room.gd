@@ -68,3 +68,19 @@ func press(what: String) -> void:
 		if not past and not GameState.has_flag(SOLVED) and SafePlaces.safe(at):
 			held = -1
 			GameState.set_flag(SOLVED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var key := "hide%s%d" % [at, held]
+	for t in 3:
+		var want: int = SafePlaces.ANSWER[t]
+		if at[t] == want:
+			continue
+		if want in at:
+			return _tap("again", "Start again.", key)
+		if held != t:
+			return _tap("treasure%d" % t, "Pick up the %s." % SafePlaces.TREASURES[t], key)
+		return _tap("place%d" % want, "Hide the %s here." % SafePlaces.TREASURES[t], key)
+	return _cross()

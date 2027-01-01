@@ -98,3 +98,10 @@ func _on_flag(flag: String) -> void:
 	_light_lamps()
 	if _autosave.has(flag) and not Replay.active:
 		SaveManager.save_game(player)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	for n in ROOMS:
+		if goal == "flag:door_%03d_open" % (n + 1) and GameState.has_flag(ROOMS[n].solved):
+			return {"say": "Walk back out into the hall.", "at": get_node(ROOMS[n].node).to_global(Vector3(0.0, 0.05, 1.6))}
+	return {}

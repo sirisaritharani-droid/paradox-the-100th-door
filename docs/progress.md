@@ -94,6 +94,12 @@ None.
 - World 3: Door 060 has not been played by hand; new sounds (047-060) have not been listened to.
 - The Door 060 test (`world=3 only=60`) hung once, for over 10 minutes, and then passed three times in a row in 73 s. Cause unknown.
 
+## "Show me the next step" (added after Door 100)
+- Every door has it: H, the pause menu, the journal page, and an offer after 3 fails or 2 minutes without progress. Settings has "Show next step help" (on).
+- `-- help` finishes each door using only the helper. It moves the player straight to the lit thing, so it does not check that the walk there is easy.
+- Also fixed: replaying Door 039 from the Doors tab took away the yellow stub the door needs (data/replay.json).
+- Not tried by hand or with touch. On a touch screen, tap the offer, the pause menu entry or the journal button.
+
 ## Door 100: what differs from the plan (SPOILERS, do not read before playing)
 The story bible and the plan agree on all four endings. One line of the plan that the bible does not have was left out: in
 ending D, "He still knows her name". Smaller building choices are under "Door 100 as built" in `docs/level_design_world5.md`.

@@ -31,3 +31,7 @@ func _sink() -> void:
 	_open_up()
 	Audio.at("door_open", global_position, -10.0, 1.6)
 	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(water, "position:y", water.position.y + SUNK, 3.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Use the crab pool.", "at": self} if goal == "flag:" + flag else {}

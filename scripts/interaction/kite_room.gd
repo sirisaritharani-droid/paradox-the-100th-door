@@ -34,3 +34,7 @@ func tap(what: String) -> void:
 	if puzzle.apply(int(what.right(1))):
 		Audio.sfx("kite_flap", -8.0)
 		Audio.sfx("gust", -14.0)
+
+# --- Show me the next step (StepHelp) ---
+func tap_for(move: Variant) -> Dictionary:
+	return {"say": "Move %s." % NAMES[int(move)], "what": "arrow%d" % int(move)}

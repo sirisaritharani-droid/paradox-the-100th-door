@@ -47,3 +47,11 @@ func _restored(yes: bool) -> void:
 		shape.set_deferred("disabled", yes)
 	for shape in $Press_play.find_children("*", "CollisionShape3D", true, false):
 		shape.set_deferred("disabled", not yes)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + PLAYED:
+		return {}
+	if not GameState.has_flag(BACK):
+		return {"say": "Bring the recorder back.", "at": StepHelp.tap_of(self, "restore")}
+	return {"say": "Press play on the recorder.", "at": StepHelp.tap_of(self, "play")}

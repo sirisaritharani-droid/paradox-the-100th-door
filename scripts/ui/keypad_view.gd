@@ -61,6 +61,7 @@ func _check() -> void:
 		Audio.sfx("success")
 		close()
 	else:
+		EventBus.puzzle_failed.emit()
 		Audio.sfx("error")
 		_display.add_theme_color_override("font_color", UiKit.RED)
 		await get_tree().create_timer(0.6).timeout
@@ -78,3 +79,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_BACKSPACE:
 		entry = entry.left(-1)
 		_show()
+
+# --- Show me the next step (StepHelp) ---
+func help_step() -> Dictionary:
+	if _busy:
+		return {"say": "Wait a moment."}
+	if not keypad.code.begins_with(entry):
+		return {"say": "Press Clear.", "at": StepHelp.button(self, "Clear")}
+	var k: String = keypad.code[entry.length()]
+	return {"say": "Press %s." % k, "at": StepHelp.button(self, k), "key": "pad%d" % entry.length()}

@@ -56,3 +56,16 @@ func press(what: String) -> void:
 	if mix.matches():
 		GameState.set_flag(SOLVED)
 		Narrative.say("eva_072")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var key := "sky%s" % [mix.scoops]
+	for k in [1, 2]:
+		if mix.scoops[0] <= 3 * k and mix.scoops[1] <= k and mix.scoops[2] == 0:
+			if mix.scoops[0] < 3 * k:
+				return _tap("jar0", "Pour a scoop of blue.", key)
+			if mix.scoops[1] < k:
+				return _tap("jar1", "Pour a scoop of white.", key)
+	return _tap("empty", "Empty the jar.", key)

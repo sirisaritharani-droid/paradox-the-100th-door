@@ -31,3 +31,11 @@ func press(what: String) -> void:
 		EventBus.open_document.emit(CLUE)
 	else:
 		super(what)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if not GameState.has_flag(TAKEN):
+		return _tap("camera", "Take a photograph.")
+	return _tap("photo", "Look at the photograph.")

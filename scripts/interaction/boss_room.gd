@@ -86,3 +86,13 @@ func press(what: String) -> void:
 			GameState.set_flag(SOLVED)
 			_stand()
 			_show()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if GameState.has_flag(SOLVED) or not (goal == "flag:" + SAT or (goal == "flag:door_056_open" and GameState.has_flag(SAT))):
+		return {}
+	if not sitting:
+		return {"say": "Sit in the big chair.", "at": StepHelp.tap_of(self, "chair")}
+	if not GameState.has_flag(ASKED):
+		return {"say": "Say please.", "at": StepHelp.tap_of(self, "please")}
+	return {"say": "Take the badge.", "at": StepHelp.tap_of(self, "badge")}

@@ -55,3 +55,11 @@ func press(what: String) -> void:
 		Audio.sfx("paper")
 		EventBus.open_document.emit("evidence_who")
 		Journal.add("evidence_who")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if passed < AT.size():
+		return {"say": "Walk on to the next photograph.", "at": to_global(Vector3(0.0, 0.05, AT[passed] - 0.6)), "key": "photo%d" % passed, "frames": 30}
+	return {"say": "Stand before the mirror and wait.", "at": to_global(Vector3(0.0, 0.05, -11.8)), "frames": 40}

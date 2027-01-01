@@ -38,6 +38,7 @@ func guess(place: String) -> bool:
 	if ok:
 		GameState.set_flag(FOUND)
 	else:
+		EventBus.puzzle_failed.emit()
 		Audio.sfx("error", -8.0)
 	changed.emit()
 	return ok
@@ -55,3 +56,18 @@ func _on_flag(f: String) -> void:
 	t.tween_property(panel, "position:y", panel.position.y - 2.4, 3.2)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
 	changed.emit()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN:
+		return {"say": "Wait a moment. The wall is opening."}
+	if goal != "flag:" + FOUND:
+		return {}
+	var read := notes_read()
+	for s in DeductionPuzzle.statements():
+		if s.id in read:
+			continue
+		if s.id == "hide_note_5" and not GameState.has_flag("cupboard_open"):
+			return {"say": "Open the cupboard under the stairs.", "at": StepHelp.find(owner, func(n): return n is Openable and n.flag == "cupboard_open")}
+		return {"say": "Read this note.", "at": StepHelp.find(owner, func(n): return n is Readable and n.clue == s.id)}
+	return {"say": "Open the notebook.", "at": StepHelp.find(self, func(n): return n is Notebook)}

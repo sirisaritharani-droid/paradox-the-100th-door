@@ -22,3 +22,7 @@ func use(_player: Player) -> void:
 	Audio.sfx("paper")
 	EventBus.open_document.emit("evidence_visitor")
 	Journal.add("evidence_visitor")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Sign the visitor book.", "at": self} if goal == "flag:" + SIGNED else {}

@@ -65,3 +65,13 @@ func _swing(handle: Node3D, degrees: float) -> void:
 	var t := create_tween()
 	t.tween_property(handle, "rotation_degrees:x", degrees, 0.15)
 	t.tween_property(handle, "rotation_degrees:x", 0.0, 0.25)
+
+# --- Show me the next step (StepHelp) ---
+func milestones() -> Array:
+	return ["duck_down", "block_down"]
+
+func tap_for(move: Variant) -> Dictionary:
+	if int(move) == TwoBaskets.PULL:
+		return {"say": "Pull the lever.", "what": "lever"}
+	var i := int(move)
+	return {"say": ("Take the %s out." if puzzle.now["in"][i] else "Put the %s in.") % NAMES[i], "what": "thing%d" % i}

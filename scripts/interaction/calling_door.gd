@@ -73,3 +73,12 @@ func call_out() -> void:
 	$Call.stream = load("res://assets/audio/voice/%s.ogg" % line)
 	$Call.play()
 	EventBus.subtitle.emit(Narrative.lines[line].speaker, Narrative.lines[line].text, 2.4)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	for side in SIDES:
+		if not GameState.has_flag(SIDES[side]):
+			return _tap(side, "Open this door.")
+	return {}

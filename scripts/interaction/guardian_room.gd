@@ -449,3 +449,31 @@ func _end() -> void:
 	GameState.set_flag("door_041_open")
 	if not Replay.active:      # a replay goes back by itself, with no card
 		owner.finished.emit()
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	var spot_at := func(z: float): return to_global(Vector3(CENTRE, FLOOR + 0.05, z))
+	if goal == "flag:" + WOKEN:
+		return {"say": "Walk in toward the Guardian.", "at": spot_at.call(WAKE_Z - 1.0)}
+	if goal in SOLVED.map(func(f): return "flag:" + f):
+		if busy:
+			return {"say": "Wait a moment.", "frames": 40}
+		var want: Array = puzzle.stages[puzzle.stage].solution
+		for i in puzzle.at.size():
+			var stop := int(want[i])
+			var cell := puzzle.cell(i, stop)
+			if puzzle.at[i] == stop or range(puzzle.at.size()).any(func(j): return j != i and puzzle.mirror_cell(j) == cell):
+				continue
+			var key := "mirrors%d%s%d" % [puzzle.stage, puzzle.at, chosen]
+			if chosen != i:
+				return {"say": "Choose this mirror.", "at": StepHelp.usable($Mirrors.get_child(i)), "key": key}
+			var number: int = puzzle.mirrors()[i].stops.map(func(s): return int(s)).find(stop)
+			return {"say": "Slide the mirror here.", "at": StepHelp.usable($Stops.get_child(number)), "key": key}
+		return {}
+	if goal == "flag:" + SEEN:
+		return {"say": "Walk on into the Archive.", "at": spot_at.call(ARCHIVE_Z - 1.0), "frames": 90}
+	if goal == "flag:" + READ:
+		return {"say": "Look at the great sheet.", "at": $GreatSheet}
+	if goal == "flag:" + OVER:
+		return {"say": "Walk to the far door.", "at": spot_at.call(FAR_Z - 0.6), "frames": 90}
+	return {}

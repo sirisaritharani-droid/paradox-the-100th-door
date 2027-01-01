@@ -71,3 +71,24 @@ func _draw() -> void:
 	draw_line(e, e + Vector2(34, 0), UiKit.PHOSPHOR if puzzle.solved() else off, 7.0, true)
 	draw_string(font, s + Vector2(-128, 7), "SOURCE", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UiKit.PHOSPHOR)
 	draw_string(font, e + Vector2(44, 7), "ARCHIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UiKit.PHOSPHOR if puzzle.solved() else off)
+
+# --- Show me the next step (StepHelp) ---
+## The first tile on the way from SOURCE to ARCHIVE that is not turned right.
+func help_step() -> Dictionary:
+	var came := {puzzle.source: puzzle.source}
+	var queue: Array[Vector2i] = [puzzle.source]
+	while not queue.is_empty() and not came.has(puzzle.target):
+		var c: Vector2i = queue.pop_front()
+		for side in NetworkPuzzle.STEPS:
+			var n: Vector2i = c + NetworkPuzzle.STEPS[side]
+			if puzzle.answer[puzzle.index(c)] & side and puzzle.inside(n) and not came.has(n):
+				came[n] = c
+				queue.append(n)
+	var way: Array[Vector2i] = [puzzle.target]
+	while way[0] != puzzle.source:
+		way.push_front(came[way[0]])
+	for c in way:
+		if puzzle.tiles[puzzle.index(c)] != puzzle.answer[puzzle.index(c)]:
+			return {"say": "Turn this tile.", "key": "tile%s%d" % [c, puzzle.tiles[puzzle.index(c)]], "act": func(): click(c),
+				"at": func(): return Rect2(global_position + _origin() + Vector2(c) * CELL, Vector2(CELL, CELL))}
+	return {}

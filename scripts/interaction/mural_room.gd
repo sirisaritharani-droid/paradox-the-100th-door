@@ -66,3 +66,12 @@ func put_in(slot: int) -> void:
 		var t := create_tween()
 		t.tween_interval(0.4)
 		t.tween_callback(func(): Audio.at("warm_chord", global_position + Vector3.UP, 0.0))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if held >= 0:
+		return {"say": "Set the piece here.", "at": get_node("Slot%d" % puzzle.slot_of(held))}
+	var i := puzzle.placed.find(false)
+	return {"say": "Pick up this piece.", "at": _piece(i)} if i >= 0 else {}

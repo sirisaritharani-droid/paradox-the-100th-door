@@ -56,3 +56,11 @@ func _process(delta: float) -> void:
 	_knock()
 	_second = not _second
 	_wait = 0.55 if _second else PAUSE
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if not GameState.has_flag(KNOCKED):
+		return _tap("knock", "Knock once.")
+	return _tap("inside", "Look inside.")

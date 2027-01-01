@@ -124,4 +124,5 @@ static func settings_panel() -> VBoxContainer:
 	cycle.call("Full screen", "fullscreen", ["Off", "On"])
 	cycle.call("Calm scares", "calm_scares", ["Off", "On"])
 	cycle.call("Tips", "tips", ["Off", "On"])
+	cycle.call("Show next step help", "step_help", ["Off", "On"])
 	return v

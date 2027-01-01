@@ -123,6 +123,7 @@ func press(what: String) -> void:
 		if what == "undo":
 			puzzle.undo()
 		else:
+			EventBus.puzzle_failed.emit()
 			puzzle.reset()
 		Audio.sfx("lock_release", -12.0)
 		_lay()
@@ -149,6 +150,7 @@ func _delete(cell: int) -> void:
 	if result == "escaped":
 		await _wait(0.7)
 		Audio.at("soft_wrong", admin.global_position, -4.0)
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		_lay()
 	elif result == "trapped":
@@ -266,3 +268,27 @@ func _finish(player: Player) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if not goal.trim_prefix("flag:") in STAGE_FLAGS + [SIGNED, DONE, "door_061_open"]:
+		return {}
+	if goal == "flag:" + DONE or goal == "flag:door_061_open":
+		if not GameState.has_flag(SIGNED):
+			return {}
+		return {"say": "Walk out through the open door.", "at": to_global(Vector3(12.8, 0.05, -10.3)), "frames": 60}
+	if busy or signing:
+		return {"say": "Wait a moment.", "frames": 40}
+	if goal == "flag:" + SIGNED:
+		if (get_node("UseMine") as Node3D).visible:
+			return {"say": "Press Use my password.", "at": get_node("UseMine")}
+		return {"say": "Walk up to the board.", "at": to_global(Vector3(CENTRE.x - 2.0, 0.05, CENTRE.z)), "frames": 40}
+	var answer: Array = puzzle.stages[puzzle.stage].answer.map(func(c): return int(c[1]) * puzzle.size + int(c[0]))
+	var key := "admin%d%d%d" % [puzzle.stage, puzzle.present, puzzle.at]
+	for i in puzzle.history.size():
+		var after: int = puzzle.history[i + 1][0] if i + 1 < puzzle.history.size() else puzzle.present
+		if i >= answer.size() or puzzle.history[i][0] & ~after != 1 << answer[i]:
+			return {"say": "Undo.", "at": StepHelp.tap_of(self, "undo"), "key": key}
+	if puzzle.history.size() >= answer.size():
+		return {"say": "Undo.", "at": StepHelp.tap_of(self, "undo"), "key": key}
+	return {"say": "Delete this tile.", "at": StepHelp.tap_of(self, str(answer[puzzle.history.size()])), "key": key}

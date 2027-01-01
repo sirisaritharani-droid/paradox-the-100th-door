@@ -71,3 +71,22 @@ func tap(what: String) -> void:
 		Audio.sfx("plank_set", -6.0)
 		if puzzle.is_solved():
 			Audio.sfx("duck", -8.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_move() -> Dictionary:
+	var trial := DuckBridges.new(puzzle.boards)
+	trial.stage = puzzle.stage
+	trial.load_board()
+	for move in trial.board().solution:
+		trial.apply(move)
+	var ducks: DuckBridges = puzzle
+	# bridges that should not be there come off first: they may be in the way of one that should
+	for spare in [true, false]:
+		for a in 9:
+			for b in range(a + 1, 9):
+				var have := ducks.count(a, b)
+				var want := trial.count(a, b)
+				if have != want and (have > want) == spare and ducks.can_lay(a, b):
+					var pair := [b, a] if picked == b else [a, b]
+					return two_taps(pair, "isle", "Start a bridge here.", "Lay the bridge to here.")
+	return {}

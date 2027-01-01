@@ -105,3 +105,25 @@ func _finish() -> void:
 	Narrative.say("eva_today")
 	await _wait(3.0)
 	GameState.set_flag(OPEN)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN and puzzle.solved():
+		return {"say": "Stay still. When it is quiet, turn around."}
+	if goal != "flag:" + DONE:
+		return {}
+	var want := -1
+	for i in puzzle.stations.size():
+		if not puzzle.found[i] and (want < 0 or absi(puzzle.stations[i] - puzzle.pos) < absi(want - puzzle.pos)):
+			want = puzzle.stations[i]
+	if want < 0:
+		return {"say": "Wait and listen."}
+	var way := signi(want - puzzle.pos)
+	var best: Node = null
+	for n in owner.find_children("*", "Node3D", true, false):
+		if n is RadioButton and signi(n.by) == way:
+			# the big step while it is far, the small one close in
+			var fits: bool = absi(n.by) <= maxi(absi(want - puzzle.pos), 1)
+			if best == null or (fits and (absi(n.by) > absi(best.by) or absi(best.by) > absi(want - puzzle.pos))):
+				best = n
+	return {"say": "Turn the radio dial here.", "at": best, "key": "radio%d" % puzzle.pos}

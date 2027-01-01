@@ -41,3 +41,7 @@ func _on_flag(f: String) -> void:
 	t.chain().tween_callback(func(): Narrative.think("The voices have stopped. It is only a room again."))
 	t.chain().tween_interval(1.5)
 	t.chain().tween_callback(func(): GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Wait a moment. The day is ending."} if goal == "flag:" + OPEN and GameState.has_flag(PASSED) else {}

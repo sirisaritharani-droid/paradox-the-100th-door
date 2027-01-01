@@ -34,3 +34,12 @@ func press(what: String) -> void:
 		Journal.add(CLUE)
 		if first or what == "end_now":
 			EventBus.open_document.emit(CLUE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	for side in SIDES:
+		if not GameState.has_flag(SIDES[side]):
+			return _tap(side, "Look at the last picture.")
+	return _tap("end_now", "Look at the last picture.")

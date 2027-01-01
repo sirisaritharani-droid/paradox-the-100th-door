@@ -56,6 +56,7 @@ func press(what: String) -> void:
 		shed.undo()
 		Audio.sfx("crate_push", -10.0)
 	elif what == "again":
+		EventBus.puzzle_failed.emit()
 		shed.again()
 		chosen = -1
 		Audio.sfx("crate_push", -10.0)
@@ -76,3 +77,31 @@ func _physics_process(delta: float) -> void:
 	if inside != _reaching:
 		_reaching = inside
 		player.reach = LONG_REACH if inside else Player.REACH
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var key := "shed%s%d" % [shed.crates, chosen]
+	var trial := CratePush.new()
+	var start: Array = shed.crates.duplicate()
+	var first := {start: []}
+	var queue := [start]
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		trial.crates.assign(s)
+		if trial.solved():
+			var move: Array = first[s]
+			if chosen != move[0]:
+				return _tap("crate%d" % move[0], "Choose this crate.", key)
+			return _tap(move[1], "Push it this way.", key)
+		for i in s.size():
+			for way in CratePush.WAYS:
+				if not trial.can_push(i, way):
+					continue
+				var next: Array = s.duplicate()
+				next[i] += CratePush.WAYS[way]
+				if not first.has(next):
+					first[next] = first[s] if not first[s].is_empty() else [i, way]
+					queue.append(next)
+	return _tap("undo", "Undo.", key)

@@ -46,3 +46,13 @@ func press(spot: String) -> void:
 		$Sheet.visible = true
 		$Sheet/Drawing.visible = true
 		Audio.at("crayon_scratch", here, -2.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + PINNED:
+		return {}
+	var pin := GameState.has_flag(DRAWN)
+	var at := StepHelp.find(self, func(n): return n is PinnedSpot and (String(n.name) == "Pin") == pin)
+	if pin:
+		return {"say": "Pin the drawing on the wall.", "at": at}
+	return {"say": "Use the stub on the sheet." if GameState.has_flag(TAKEN) else "Take the blank sheet.", "at": at}

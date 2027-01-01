@@ -41,3 +41,7 @@ func use(_player: Player) -> void:
 
 func _light(on: bool) -> void:
 	reader.material_override = load("res://assets/materials/%s.tres" % ("led" if on else "emergency"))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Show your badge at the turnstile.", "at": self} if goal == "flag:" + ReceptionRoom.PASSED else {}

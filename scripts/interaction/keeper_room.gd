@@ -316,3 +316,44 @@ func _finish() -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + CROSSED:
+		return _floor_step(Timekeeper, cell_at(player_at()), cell_centre)
+	if goal == "flag:" + GROWN:
+		if Timekeeper.vines_stand(planted):
+			return _tap("key", "Take the winding key.")
+		var key := "vines%s%d" % [planted, seed_held]
+		for i in 3:
+			var want: int = Timekeeper.SEEDS[i]
+			if planted[i] == want:
+				continue
+			if seed_held != want:
+				return _tap("seed%d" % want, "Take the %s seed." % NAMES[want], key)
+			return _tap("pot%d" % i, "Plant it in this pot.", key)
+		return {}
+	if goal == "flag:" + DRIVEN:
+		var key := "gears%s%d" % [at, gear_held]
+		for g in 4:
+			var want: int = Timekeeper.ANSWER[g]
+			if at[g] == want:
+				continue
+			if at[g] >= 0:
+				return _tap("gear%d" % g, "Take this gear off.", key)
+			var there := at.find(want)
+			if there >= 0:
+				return _tap("gear%d" % there, "Take this gear off.", key)
+			if gear_held != g:
+				return _tap("gear%d" % g, "Pick up the %s gear." % SIZES[g], key)
+			return _tap("peg%d" % want, "Fit the gear here.", key)
+		return _cross("core0")
+	if goal == "flag:" + SEEN:
+		if signing:
+			return {"say": "Wait and watch.", "frames": 60}
+		if past:
+			return _cross("core0")
+		return {"say": "Walk up to the clock face.", "at": to_global(Vector3(0.0, 0.05, -10.0)), "frames": 40}
+	if goal == "flag:" + DONE or goal == "flag:door_081_open":
+		return {"say": "Walk out through the open door.", "at": to_global(Vector3(4.1, 0.05, -15.5)), "frames": 60}
+	return {}

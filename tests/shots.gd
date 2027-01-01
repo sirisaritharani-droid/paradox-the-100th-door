@@ -473,6 +473,9 @@ func _ready() -> void:
 		if id.begins_with("play_"):
 			await _play(folder, id.trim_prefix("play_"))
 			continue
+		if id.begins_with("help_"):
+			await _help(folder, id.trim_prefix("help_"))
+			continue
 		if id.begins_with("new_"):
 			await _new_player(folder, id.trim_prefix("new_"))
 			continue
@@ -548,6 +551,47 @@ func _screen(folder: String, id: String) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, id], 0.9)
 	print("shot ", id)
 	menu.free()
+
+## The "next step" helper: help_offer, help_room, help_screen (a close-up screen), help_pause, help_journal.
+func _help(folder: String, what: String) -> void:
+	SaveManager.new_game()
+	Settings.values.step_help = true
+	for f in ["intro", "power_on", "flash_hint"]:
+		GameState.flags[f] = true
+	var game: Node = load("res://scenes/main/game_root.tscn").instantiate()
+	add_child(game)
+	game.intro_view.close()
+	game.pause_view.close()
+	game.player.set_physics_process(false)
+	game.player.global_position = Vector3(1.6, 0, 2.9)
+	game.player.look_toward(Vector3(3.5, 1.0, 2.2))
+	for i in 10:
+		await get_tree().process_frame
+	if what == "screen":
+		EventBus.open_terminal.emit(game.world.find_children("*", "Node3D", true, false).filter(func(n): return n is Terminal)[0])
+		for i in 6:
+			await get_tree().process_frame
+	if what == "offer":
+		game.step_help.fails = StepHelp.FAILS
+	elif what == "pause":
+		game.pause_view.show_page("resume")
+		game.pause_view.open()
+	elif what == "journal":
+		game.pause_view.open()
+		game.pause_view.show_page("journal")
+	else:
+		game.step_help.show_next()
+	await get_tree().create_timer(1.0).timeout
+	if not what in ["pause", "journal"] and game.pause_view.visible:
+		game.pause_view.close()
+		await get_tree().create_timer(0.5).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/help_%s.jpg" % [folder, what], 0.9)
+	print("shot help_", what)
+	Narrative.clear()
+	Audio.stop_all()
+	get_tree().paused = false
+	game.free()
 
 ## What a new player sees: new_intro0 to new_intro3, new_move ... new_pause, new_stuck (with a subtitle), new_howto, new_settings,
 ## new_menu_howto, new_menu_settings, new_menu_doors, new_menu_erase.

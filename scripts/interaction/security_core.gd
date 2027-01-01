@@ -170,3 +170,13 @@ func _lights_down(instant: bool) -> void:
 	t.tween_property(core_lamp, "light_energy", 0.3, 5.0)
 	if hall:
 		t.tween_property(hall, "dim", 0.05, 5.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	var kind: String = {"flag:" + BADGE: "badge", "flag:" + SCANNED: "hand", "flag:" + READ: "printer"}.get(goal, "")
+	if kind == "":
+		return {}
+	if _busy:
+		return {"say": "Wait a moment."}
+	var say: String = {"badge": "Try your badge on the reader.", "hand": "Put your hand on the scanner.", "printer": "Take what the printer prints."}[kind]
+	return {"say": say, "at": StepHelp.find(self, func(n): return n is CoreStation and n.kind == kind)}

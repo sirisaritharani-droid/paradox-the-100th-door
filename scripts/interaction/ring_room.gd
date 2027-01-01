@@ -79,3 +79,33 @@ func _finish() -> void:
 
 func _count() -> void:
 	$Count.text = "Moves: %d\nFewest possible: %d" % [puzzle.moves, fewest]
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	if moving:
+		return {"say": "Wait a moment."}
+	var move := _next_move(RingTower.RINGS, RingTower.POLES - 1)
+	if move.is_empty():
+		return {}
+	var pole := func(i: int): return StepHelp.find(self, func(n): return n is RingPole and n.index == i)
+	var key := "rings%d%d" % [puzzle.moves, puzzle.lifted]
+	if puzzle.lifted < 0:
+		return {"say": "Lift the top ring here.", "at": pole.call(move[0]), "key": key}
+	if puzzle.lifted != move[0]:
+		return {"say": "Put the ring back.", "at": pole.call(puzzle.lifted), "key": key}
+	return {"say": "Set the ring here.", "at": pole.call(move[1]), "key": key}
+
+## The next [from, to] on the way to stacking rings 1..size on the target pole.
+func _next_move(size: int, target: int) -> Array:
+	if size == 0:
+		return []
+	var from := pole_of(size)
+	if from == target:
+		return _next_move(size - 1, target)
+	var other := 3 - from - target
+	for smaller in range(1, size):
+		if pole_of(smaller) != other:
+			return _next_move(size - 1, other)
+	return [from, target]

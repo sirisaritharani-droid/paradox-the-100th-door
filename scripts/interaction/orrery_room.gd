@@ -59,3 +59,25 @@ func _on_flag(f: String) -> void:
 	t.tween_callback(func(): Audio.at("drawer_click", drawer.global_position, 0.0))
 	t.tween_property(drawer, "position:x", drawer.position.x + DRAWER_OUT, 1.2)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN and solved():
+		return {"say": "Wait a moment. The drawer is opening."}
+	if goal != "flag:" + SOLVED:
+		return {}
+	if busy:
+		return {"say": "Wait a moment."}
+	var queue: Array = [[puzzle.pos, -1]]
+	var seen := {puzzle.pos: true}
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		for c in OrreryPuzzle.crank_count():
+			var n := OrreryPuzzle.step(s[0], c)
+			var first: int = c if s[1] < 0 else s[1]
+			if OrreryPuzzle.is_home(n):
+				return {"say": "Turn this crank once.", "at": crank(first), "key": "orrery%s" % [puzzle.pos]}
+			if not seen.has(n):
+				seen[n] = true
+				queue.append([n, first])
+	return {}

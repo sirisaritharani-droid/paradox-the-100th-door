@@ -122,3 +122,32 @@ func _name(i: int) -> void:
 
 func _show_count() -> void:
 	$Count.text = "Weighings left: %d" % (SeesawPuzzle.LIMIT - puzzle.used)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	if weighing:
+		return {"say": "Wait a moment.", "frames": 30}
+	var maybe := puzzle.maybe()
+	var naming := maybe.size() == 1 or not puzzle.can_weigh()
+	var share := 0 if naming else ceili(maybe.size() / 3.0)
+	var want := {LEFT: maybe.slice(0, share), RIGHT: maybe.slice(share, share * 2)}
+	var pebble_at := func(i: int): return StepHelp.find(self, func(n): return n is SeesawPebble and n.index == i)
+	var spot_at := func(side: int): return StepHelp.find(self, func(n): return n is SeesawSpot and n.side == side)
+	var key := "seesaw%d%s%d" % [puzzle.used, where, held]
+	for i in SeesawPuzzle.COUNT:
+		if where[i] != SHELF and not (want.has(where[i]) and i in want[where[i]]):
+			return {"say": "Put this pebble back on the shelf.", "at": pebble_at.call(i), "key": key}
+	if naming:
+		if held != maybe[0]:
+			return {"say": "Pick up this pebble.", "at": pebble_at.call(maybe[0]), "key": key}
+		return {"say": "Name it at the bell.", "at": spot_at.call(BELL), "key": key}
+	for side in want:
+		for i in want[side]:
+			if where[i] == side:
+				continue
+			if held != i:
+				return {"say": "Pick up this pebble.", "at": pebble_at.call(i), "key": key}
+			return {"say": "Put it in this pan.", "at": spot_at.call(side), "key": key}
+	return {"say": "Weigh.", "at": StepHelp.find(self, func(n): return n is SeesawKnob), "key": key}

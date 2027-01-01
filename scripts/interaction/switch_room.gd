@@ -44,3 +44,9 @@ func _wake_screen() -> void:
 func _wake_lamps() -> void:
 	$Strips.visible = true
 	lamp.light_energy = LIT
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + ON and not GameState.has_flag("door_041_entered"):
+		return {"say": "Open the cell door.", "at": StepHelp.find(owner, func(n): return n is CellDoor and n.number == 41)}
+	return {"say": "Press the big button.", "at": StepHelp.find(self, func(n): return n is SwitchButton)} if goal == "flag:" + ON else {}

@@ -73,3 +73,12 @@ func tap(what: String) -> void:
 			Audio.sfx("remember", -6.0)
 	elif puzzle.apply(int(what.right(1))):
 		Audio.sfx("hop", -10.0)
+
+# --- Show me the next step (StepHelp) ---
+func milestones() -> Array:
+	return DONE
+
+func tap_for(move: Variant) -> Dictionary:
+	if int(move) == EchoGrid.REMEMBER:
+		return {"say": "Press Remember.", "what": "remember"}
+	return {"say": "Step %s." % NAMES[int(move)], "what": "arrow%d" % int(move)}

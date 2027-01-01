@@ -36,3 +36,12 @@ func _on_flag(f: String) -> void:
 	var t := create_tween()
 	t.tween_interval(4.0)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN:
+		return {"say": "Wait a moment."}
+	if goal != "flag:" + SOLVED:
+		return {}
+	var present := StepHelp.find(self, func(n): return n is HiddenPresent and not n.is_queued_for_deletion() and not PresentHunt.is_found(n.id))
+	return {"say": "Open this present.", "at": present} if present else {}

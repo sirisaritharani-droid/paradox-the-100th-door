@@ -54,3 +54,7 @@ func tap(what: String) -> void:
 		puzzle.apply([picked, i])
 		picked = -1
 		Audio.sfx("marble_in", -6.0)
+
+# --- Show me the next step (StepHelp) ---
+func tap_for(move: Variant) -> Dictionary:
+	return two_taps(move, "jar", "Take the top marble here.", "Drop it in this jar.")

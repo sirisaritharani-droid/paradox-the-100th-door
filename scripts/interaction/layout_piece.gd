@@ -20,6 +20,7 @@ func prompt_text() -> String:
 func use(_player: Player) -> void:
 	var room := _room()
 	if LayoutPuzzle.is_locked(id):
+		EventBus.puzzle_failed.emit()
 		Audio.sfx("error", -10.0)
 		Narrative.think("Glued down. A brass pin goes through the floor of the little house, and into the table.")
 	elif room.held == id:

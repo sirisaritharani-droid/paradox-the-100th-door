@@ -52,3 +52,18 @@ func tap(player: Player, copy: bool) -> void:
 		t.tween_callback(func(): Audio.at("gate_grind", to_global(spot(true, Vector2.ZERO)), -4.0))
 		t.tween_callback($Behind.show)
 		t.tween_property($Copy, "position:y", -3.4, 3.0).set_trans(Tween.TRANS_SINE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	for i in puzzle.differences.size():
+		if not i in puzzle.found:
+			var at := to_global(spot(true, puzzle.at(i)))
+			var player: Player = get_tree().get_first_node_in_group("player")
+			return {"say": "Point at this spot on the copy.", "at": at, "key": "walls%d" % i, "act": func():
+				player.global_position = to_global(Vector3(to_local(at).x, -2.95, COPY_Z - 3.0))
+				player.velocity = Vector3.ZERO
+				player.camera.look_at(at)
+				tap(player, true)}
+	return {}

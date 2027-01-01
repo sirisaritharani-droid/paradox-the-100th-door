@@ -56,3 +56,10 @@ func tap_prompt(what: String) -> String:
 func tap(what: String) -> void:
 	puzzle.apply(int(what.trim_prefix("arrow")))
 	Audio.sfx("window_slide", -10.0)
+
+# --- Show me the next step (StepHelp) ---
+func milestones() -> Array:
+	return [FIRST_DONE]
+
+func tap_for(move: Variant) -> Dictionary:
+	return {"say": tap_prompt("arrow%d" % int(move)) + ".", "what": "arrow%d" % int(move)}

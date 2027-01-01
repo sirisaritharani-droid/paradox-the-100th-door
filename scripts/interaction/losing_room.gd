@@ -52,3 +52,15 @@ func press(what: String) -> void:
 		Audio.sfx("paper")
 		EventBus.open_document.emit("evidence_less")
 		Journal.add("evidence_less")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED or gone >= THINGS.size():
+		return {}
+	var thing: Node3D = get_node(THINGS[gone])
+	var at: Vector3 = thing.global_position + Vector3.UP * HEIGHT[gone]
+	return {"say": "Stay in the room and look away from the %s." % THINGS[gone].to_lower(), "at": at, "key": "losing%d" % gone, "frames": 100, "act": func():
+		var p := player()
+		p.global_position = to_global(Vector3(0.0, 0.05, -3.0))
+		p.velocity = Vector3.ZERO
+		p.look_toward(p.camera.global_position * 2.0 - at)}

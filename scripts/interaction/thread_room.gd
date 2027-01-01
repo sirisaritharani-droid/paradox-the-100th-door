@@ -55,3 +55,7 @@ func tap(what: String) -> void:
 	else:
 		puzzle.apply([picked, i])
 		picked = -1
+
+# --- Show me the next step (StepHelp) ---
+func tap_for(move: Variant) -> Dictionary:
+	return two_taps(move, "pin", "Pick up this pin.", "Swap it with this pin.")

@@ -49,9 +49,40 @@ func press(what: String) -> void:
 		"pull": train.pull()
 		"push": train.push()
 		"undo": train.undo()
-		"again": train.again()
+		"again":
+			EventBus.puzzle_failed.emit()
+			train.again()
 	Audio.sfx("wagon_roll", -8.0)
 	_dress()
 	if train.solved():
 		Audio.sfx("toy_bell", -6.0)
 		GameState.set_flag(SOLVED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var start := [train.line, train.siding, train.train]
+	var first := {str(start): ""}
+	var queue := [start]
+	var key := "engine%s" % str(start)
+	while not queue.is_empty():
+		var s: Array = queue.pop_front()
+		for what in ["pull", "push"]:
+			var next: Array = s.duplicate(true)
+			if what == "pull":
+				if next[0].is_empty() or next[1].size() >= Shunting.HOLDS:
+					continue
+				next[1].append(next[0].pop_front())
+			else:
+				if next[1].is_empty():
+					continue
+				next[2].append(next[1].pop_back())
+			if first.has(str(next)):
+				continue
+			first[str(next)] = what if first[str(s)] == "" else first[str(s)]
+			if next[2] == Shunting.DONE:
+				var go: String = first[str(next)]
+				return _tap(go, "Pull in the front car." if go == "pull" else "Push out the last car in.", key)
+			queue.append(next)
+	return _tap("undo", "Undo.", key)

@@ -46,6 +46,7 @@ func press(what: String) -> void:
 	if GameState.has_flag(SOLVED):
 		return
 	if what == "again":
+		EventBus.puzzle_failed.emit()
 		puzzle.reset()
 		picked = -1
 		Audio.at("switch", global_position, -6.0, 0.7)
@@ -80,3 +81,27 @@ func _show() -> void:
 			doll.position = spot(puzzle.at[i]) + Vector3(0, 0.02, 0)
 		else:
 			doll.position = rack(i) + Vector3(-0.1 if i == picked else 0.0, 0.08 if i == picked else 0.02, 0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var best: Array = []
+	var kept := -1
+	for answer in puzzle.solutions():
+		var same: int = puzzle.at.filter(func(c): return c in answer).size()
+		if same > kept:
+			kept = same
+			best = answer
+	var key := "watch%s%d" % [puzzle.at, picked]
+	var at_cell := func(c: Vector2i): return StepHelp.tap_of(self, "%d_%d" % [c.x, c.y])
+	for i in puzzle.at.size():
+		if puzzle.at[i] != WatchLines.AWAY and not puzzle.at[i] in best:
+			return {"say": "Pick up this doll.", "at": at_cell.call(puzzle.at[i]), "key": key}
+	if picked < 0:
+		var doll: int = puzzle.at.find(WatchLines.AWAY)
+		return {"say": "Take this doll.", "at": StepHelp.tap_of(self, "doll%d" % doll), "key": key}
+	for cell in best:
+		if puzzle.doll_at(cell) < 0:
+			return {"say": "Set the doll here.", "at": at_cell.call(cell), "key": key}
+	return {}

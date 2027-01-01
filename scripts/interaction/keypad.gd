@@ -15,3 +15,7 @@ func submit(entry: String) -> bool:
 		return false
 	GameState.set_flag(flag)
 	return true
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Enter the code on the keypad.", "at": self} if goal == "flag:" + flag else {}

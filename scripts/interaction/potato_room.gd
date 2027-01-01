@@ -49,6 +49,7 @@ func press(what: String) -> void:
 	if what == "undo":
 		prints.undo()
 	elif what == "again":
+		EventBus.puzzle_failed.emit()
 		prints.again()
 	else:
 		prints.stamp(int(what.right(1)))
@@ -56,3 +57,15 @@ func press(what: String) -> void:
 	_dress()
 	if prints.solved():
 		GameState.set_flag(SOLVED)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var key := "potato%s" % [prints.order]
+	for i in prints.order.size():
+		if prints.order[i] != PotatoPrints.ANSWER[i]:
+			return _tap("undo", "Undo.", key)
+	if prints.order.size() >= PotatoPrints.ANSWER.size():
+		return _tap("undo", "Undo.", key)
+	return _tap("stamp%d" % PotatoPrints.ANSWER[prints.order.size()], "Print with this potato.", key)

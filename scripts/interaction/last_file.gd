@@ -45,3 +45,11 @@ func press(what: String) -> void:
 		Audio.at("lift_ride", (get_node("File") as Node3D).global_position, -10.0)
 		GameState.set_flag("eva_059_said")
 		Narrative.say("eva_059")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	if busy:
+		return {"say": "Listen.", "frames": 40}
+	return {"say": "Play the file.", "at": StepHelp.find(self, func(n): return "what" in n and n.what != "sheet")}

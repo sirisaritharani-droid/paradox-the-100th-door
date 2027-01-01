@@ -51,3 +51,9 @@ func press(what: String) -> void:
 		Audio.sfx("paper")
 		EventBus.open_document.emit("evidence_runs")
 		Journal.add("evidence_runs")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	return {"say": "Walk on to the end of the hall.", "at": to_global(Vector3(0.0, 0.05, SPEAKERS[4] - 1.4)), "frames": 30}

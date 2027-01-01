@@ -37,3 +37,9 @@ func _physics_process(delta: float) -> void:
 		player.eye_override = lerpf(Player.EYE, HIGH, smoothstep(0.0, 1.0, _up))
 	elif before > 0.0:
 		player.eye_override = -1.0
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + FOUND:
+		return {}
+	return {"say": "Walk over to the small figure.", "at": to_global(Vector3(CHILD.x - 0.8, -2.95, CHILD.y))}

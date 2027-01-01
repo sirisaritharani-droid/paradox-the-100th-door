@@ -38,3 +38,7 @@ func _draw() -> void:
 		t.tween_interval(STEP)
 		i += 1
 	t.tween_callback(func(): drawing = false)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	return {"say": "Take the yellow stub.", "at": $Stub} if goal == "flag:" + TAKEN else {}

@@ -70,3 +70,9 @@ func _end() -> void:
 	Audio.at("screen_off", $LastScreen.global_position, -4.0)
 	for screen in _screens():
 		_show(screen, false)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + DONE:
+		return {}
+	return {"say": "Walk down the hall and go through the far door.", "at": StepHelp.find(get_parent(), func(n): return n is FeedDoor and n.done == DONE), "frames": 60}

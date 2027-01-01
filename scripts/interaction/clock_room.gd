@@ -91,3 +91,24 @@ func _process(delta: float) -> void:
 			(get_node("Present/Copy%d/Turn" % g) as Node3D).rotate_z(way * turn * GearTrain.DRIVE_R / GearTrain.RADII[g])
 	(get_node("Hands/Minute") as Node3D).rotate_z(-delta * 0.5)
 	(get_node("Hands/Hour") as Node3D).rotate_z(-delta * 0.04)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var key := "clock%s%d" % [at, held]
+	for g in 4:
+		var want: int = GearTrain.ANSWER[g]
+		if at[g] == want:
+			continue
+		if at[g] >= 0:
+			return _tap("gear%d" % g, "Take this gear off.", key)
+		if want < 0:
+			continue
+		var there := at.find(want)
+		if there >= 0:
+			return _tap("gear%d" % there, "Take this gear off.", key)
+		if held != g:
+			return _tap("gear%d" % g, "Pick up the %s gear." % NAMES[g], key)
+		return _tap("peg%d" % want, "Fit the gear here.", key)
+	return _cross()

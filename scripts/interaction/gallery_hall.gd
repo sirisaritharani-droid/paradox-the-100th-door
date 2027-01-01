@@ -79,3 +79,14 @@ func _pass(walk: Dictionary) -> void:
 	for i in 4:
 		get_tree().create_timer(0.7 * i, false).timeout.connect(func(): Audio.at("dry_step", tall.global_position + Vector3.UP * 0.2, -6.0, randf_range(0.9, 1.05)))
 	Audio.sfx("gallery_breath", -16.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + CROSSED:
+		return {}
+	var player: Player = get_tree().get_first_node_in_group("player")
+	var along := to_local(player.global_position).x
+	for p in line.points:
+		if p.x > along + 1.5:
+			return {"say": "Follow the glowing chalk line.", "at": to_global(Vector3(p.x, -2.95, p.y))}
+	return {"say": "Go through the pale door.", "at": StepHelp.find(self, func(n): return n is GalleryDoor), "frames": 90}

@@ -122,3 +122,10 @@ func press(_what: String) -> void:
 	Journal.add(CLUE)
 	GameState.set_flag(SOLVED)
 	get_node("Sheet").visible = false
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + FOUND and not (goal == "flag:door_052_open" and not GameState.has_flag(SOLVED)):
+		return {}
+	var say := "Take the drawing." if GameState.has_flag(FOUND) else "Press the drawing that has yellow."
+	return {"say": say, "at": StepHelp.find(self, func(n): return n is RoomTap)}

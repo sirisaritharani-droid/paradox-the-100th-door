@@ -16,7 +16,7 @@
  ],
  "stuck": {"key": "J", "text": "Stuck? Open your journal for a hint"},
  "controls": [
-  ["W A S D", "Walk"], ["Mouse", "Look around"], ["E", "Use or pick up"], ["J", "Journal and hints"], ["I", "Inventory"],
+  ["W A S D", "Walk"], ["Mouse", "Look around"], ["E", "Use or pick up"], ["J", "Journal and hints"], ["H", "Next step when stuck"], ["I", "Inventory"],
   ["F", "Flashlight"], ["Shift", "Run"], ["Ctrl or C", "Crouch"], ["Esc", "Pause, or close a screen"]
  ],
  "how_to_play": [

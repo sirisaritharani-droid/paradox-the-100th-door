@@ -86,3 +86,9 @@ func _pass() -> void:
 	rules.turned.fill(0.0)
 	for i in heads.size():
 		create_tween().tween_property(heads[i], "rotation:y", _facing[i], 2.5).set_trans(Tween.TRANS_SINE)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + PASSED:
+		return {}
+	return {"say": "Walk to the far end. If a head starts to turn, look at it.", "at": to_global(Vector3(FAR_X + 0.6, -2.95, -7.5))}

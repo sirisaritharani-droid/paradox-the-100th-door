@@ -17,3 +17,9 @@ func use(_player: Player) -> void:
 	Audio.at("clay_lift", global_position, -2.0)
 	$Sun.visible = false
 	Inventory.add("clay_sun")
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + SunGate.ENTERED:
+		return {"say": "Walk to the arch whose eye is lit.", "at": self}
+	return {"say": "Take the clay sun.", "at": self} if goal == "flag:" + TAKEN else {}

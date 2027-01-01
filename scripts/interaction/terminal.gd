@@ -17,3 +17,8 @@ func _update() -> void:
 
 func use(_player: Player) -> void:
 	EventBus.open_terminal.emit(self)
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	var mine: Array = {"lab": ["flag:lab_login", "flag:door_001_unlocked"], "relay": ["flag:relay_solved"]}.get(id, [])
+	return {"say": "Use the terminal.", "at": self} if goal in mine else {}

@@ -77,3 +77,23 @@ func tap(c: Vector2i) -> void:
 		t.tween_property(stone, "position", Vector3(FACE_X - 0.75, -ROOM_FLOOR + 0.1, MIDDLE_Z), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		t.parallel().tween_property(stone, "rotation:z", deg_to_rad(-90.0), 0.6).set_ease(Tween.EASE_IN)
 		t.tween_callback(func(): Audio.at("stone_boom", stone.global_position, 2.0))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal != "flag:" + SOLVED:
+		return {}
+	var way := puzzle.solution()
+	if way.is_empty():
+		return {"say": "Wait a moment."}
+	var i: int = way[0][0]
+	var b: Dictionary = puzzle.blocks[i]
+	var at_cell := func(c: Vector2i): return StepHelp.find(self, func(n): return n is SlideCell and n.cell == c)
+	if chosen != i:
+		return {"say": "Choose this stone.", "at": at_cell.call(Vector2i(b.x, b.y)), "key": "choose%d%d%d" % [puzzle.moves, b.x, b.y]}
+	var moved := Rect2i(b.x + way[0][1].x, b.y + way[0][1].y, b.w, b.h)
+	for x in moved.size.x:
+		for y in moved.size.y:
+			var c := moved.position + Vector2i(x, y)
+			if puzzle.block_at(c) == -1:
+				return {"say": "Slide it here.", "at": at_cell.call(c), "key": "slide%d%s" % [puzzle.moves, c]}
+	return {}

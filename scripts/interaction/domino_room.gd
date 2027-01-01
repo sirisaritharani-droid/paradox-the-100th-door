@@ -68,3 +68,23 @@ func tap(what: String) -> void:
 		Audio.sfx("wood_clack", -7.0)
 		if ring.is_solved():
 			Audio.sfx("ring_chime", -6.0)
+
+# --- Show me the next step (StepHelp) ---
+func help_move() -> Dictionary:
+	var trial := DominoRing.new(puzzle.boards)
+	trial.stage = puzzle.stage
+	trial.load_board()
+	for move in trial.board().solution:
+		trial.apply(move)
+	var ring: DominoRing = puzzle
+	for p in ring.now.size():
+		if ring.now[p] != trial.now[p] and ring.now[p][0] >= 0:
+			return {"say": "Turn it." if ring.now[p][1] == 0 else "Take it back.", "what": "slot%d" % p}
+	for p in ring.now.size():
+		if ring.now[p] == trial.now[p]:
+			continue
+		var domino: int = trial.now[p][0]
+		if picked != domino:
+			return {"say": "Pick up this domino.", "what": "domino%d" % domino}
+		return {"say": "Lay it here.", "what": "slot%d" % p}
+	return {}

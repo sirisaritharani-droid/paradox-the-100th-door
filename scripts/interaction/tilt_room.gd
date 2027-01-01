@@ -78,6 +78,7 @@ func tip(dir: String) -> void:
 func reset() -> void:
 	if busy or solved():
 		return
+	EventBus.puzzle_failed.emit()
 	puzzle.reset()
 	marble.visible = true
 	create_tween().tween_property(marble, "position", cell_pos(puzzle.marble) + Vector3(0, R, 0), 0.25)
@@ -93,3 +94,28 @@ func _on_flag(f: String) -> void:
 	t.tween_callback(func(): Audio.at("panel_slide", drawer.global_position, -6.0))
 	t.tween_property(drawer, "position:x", drawer.position.x - DRAWER_OUT, 1.4)
 	t.tween_callback(func(): GameState.set_flag(OPEN))
+
+# --- Show me the next step (StepHelp) ---
+func help_step(goal: String) -> Dictionary:
+	if goal == "flag:" + OPEN and solved():
+		return {"say": "Wait a moment. The drawer is opening."}
+	if goal != "flag:" + SOLVED:
+		return {}
+	if busy or puzzle.solved():
+		return {"say": "Wait a moment."}
+	var button := func(d: String): return StepHelp.find(self, func(n): return n is TiltButton and n.dir == d)
+	var came := {puzzle.marble: ""}
+	var queue: Array[Vector2i] = [puzzle.marble]
+	while not queue.is_empty():
+		var s: Vector2i = queue.pop_front()
+		for d in TiltPuzzle.DIRS:
+			var r := TiltPuzzle.roll(s, d)
+			if r.path.is_empty():
+				continue
+			var first: String = d if came[s] == "" else came[s]
+			if r.fell:
+				return {"say": "Tip the board %s." % first, "at": button.call(first), "key": "tilt%s" % puzzle.marble}
+			if not came.has(r.path[-1]):
+				came[r.path[-1]] = first
+				queue.append(r.path[-1])
+	return {"say": "Put the marble back.", "at": button.call("reset")}
