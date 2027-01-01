@@ -6,6 +6,8 @@ The source code (`scripts/`, `shaders/`, `tools/`, `tests/`) is under the [MIT L
 
 ## Game content and assets
 
+Copyright (c) 2026 Ganesuni Siri Chowdary.
+
 **Not covered by the MIT License. All rights reserved.** You may look at them and run the project, but please do not reuse or redistribute them on their own or in another game.
 
 | What | Where | How it was made |
