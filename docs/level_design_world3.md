@@ -1,6 +1,8 @@
-# Level design: World 3, Doors 041 to 060 (The Digital Prison)
+> [!WARNING]
+> **SPOILERS.** This design document gives away the story and the puzzle solutions of PARADOX: The 100th Door. If you want to play the game, play it first.
+> Door 060 gives away World 3's reveal.
 
-> SPOILERS. Door 060 gives away World 3's reveal.
+# Level design: World 3, Doors 041 to 060 (The Digital Prison)
 
 Planning only. No code yet. Read `story_bible.md` first. Nothing here may contradict it. The rules in `level_design.md` and `level_design_world2.md` still hold (one memory per door, E.V.A. never lies, yellow is Mara's, scary rooms never fail the player). This file only adds what is new for World 3.
 

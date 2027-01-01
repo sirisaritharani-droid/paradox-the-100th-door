@@ -1,6 +1,8 @@
-# PARADOX: THE 100TH DOOR. Story bible
+> [!WARNING]
+> **SPOILERS.** This design document gives away the story and the puzzle solutions of PARADOX: The 100th Door. If you want to play the game, play it first.
+> This file holds the ending. Every clue in the game has to point here.
 
-> SPOILERS. This file holds the ending. Every clue in the game has to point here.
+# PARADOX: THE 100TH DOOR. Story bible
 
 ## The truth in five sentences
 

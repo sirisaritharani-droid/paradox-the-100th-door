@@ -1,6 +1,8 @@
-# Level design: World 4, Doors 061 to 080 (The Broken Timeline)
+> [!WARNING]
+> **SPOILERS.** This design document gives away the story and the puzzle solutions of PARADOX: The 100th Door. If you want to play the game, play it first.
+> Door 080 gives away World 4's reveal.
 
-> SPOILERS. Door 080 gives away World 4's reveal.
+# Level design: World 4, Doors 061 to 080 (The Broken Timeline)
 
 Read `story_bible.md` first. Nothing here may contradict it. The rules of the earlier level plans still hold (one memory per door, E.V.A. never lies, yellow is Mara's, scary rooms never fail the player).
 

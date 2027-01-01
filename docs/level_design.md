@@ -1,3 +1,6 @@
+> [!WARNING]
+> **SPOILERS.** This design document gives away the story and the puzzle solutions of PARADOX: The 100th Door. If you want to play the game, play it first.
+
 # Level design: Doors 004 to 020
 
 Planning only. No code yet. Read `story_bible.md` first. Nothing here may contradict it, and every clue below points at it without saying it aloud.

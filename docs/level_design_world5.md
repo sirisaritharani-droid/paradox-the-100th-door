@@ -1,6 +1,8 @@
-# World 5: The Final Reality (Doors 081 to 100)
+> [!WARNING]
+> **SPOILERS.** This design document gives away the story and the puzzle solutions of PARADOX: The 100th Door. If you want to play the game, play it first.
+> This file holds all four endings.
 
-> SPOILERS. This file holds all four endings.
+# World 5: The Final Reality (Doors 081 to 100)
 
 Read `story_bible.md` first. It wins over anything here. Planning only: no code yet.
 
@@ -417,4 +419,4 @@ Each door makes its own sounds and lines with `tools/asset_gen/audio.py`. E.V.A.
 4. **Door 100** in three commits: the threshold with A and B; ending C; ending D and the final card.
 5. The test plays C through, then replays Door 100 for A, B and D (D with all evidence, and checks it is not offered with one piece missing). Then run everything.
 
-After each door add an "as built" note here and update `docs/progress.md` and `CLAUDE.md`.
+After each door add an "as built" note here and update `CLAUDE.md`.
