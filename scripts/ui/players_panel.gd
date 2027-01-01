@@ -33,6 +33,9 @@ func _ready() -> void:
 
 func show_cards() -> void:
 	UiKit.clear(_body)
+	if Profiles.list().is_empty():
+		_welcome()
+		return
 	_body.add_child(UiKit.label("Who's playing?", 72, UiKit.TEXT, "bold"))
 	var grid := GridContainer.new()
 	grid.name = "Cards"
@@ -71,6 +74,20 @@ func _ask_name(id: int) -> void:
 	UiKit.clear(_body)
 	_body.add_child(UiKit.label("New player" if id == 0 else "Rename %s" % Profiles.name_of(id), 56, UiKit.TEXT, "bold"))
 	_body.add_child(UiKit.label("Name (up to %d characters)" % Profiles.NAME_LIMIT, 28, UiKit.DIM))
+	_name_form(id, "Cancel", "Cancel", show_cards)
+
+## Nobody has played on this computer: no empty list, just a greeting and the name.
+func _welcome() -> void:
+	can_go_back = false     # there is no menu to go back to without a player
+	var hello := UiKit.label("Welcome to PARADOX", 72, UiKit.TEXT, "bold")
+	hello.name = "Welcome"
+	_body.add_child(hello)
+	_body.add_child(UiKit.label("A hundred doors are waiting. What should we call you?", 34))
+	_body.add_child(UiKit.label("Name (up to %d characters)" % Profiles.NAME_LIMIT, 28, UiKit.DIM))
+	_name_form(0, "Back", "Quit", func(): back.emit())
+
+## The name box with its two buttons. id 0 makes a new player.
+func _name_form(id: int, other_name: String, other_text: String, other: Callable) -> void:
 	var field := LineEdit.new()
 	field.name = "NameField"
 	field.max_length = Profiles.NAME_LIMIT
@@ -99,7 +116,7 @@ func _ask_name(id: int) -> void:
 	field.text_submitted.connect(func(_t): accept.call())
 	var row := UiKit.row(20)
 	row.add_child(_button("Accept", "Start" if id == 0 else "Save", accept, Vector2(250, BUTTON_HEIGHT)))
-	row.add_child(_button("Cancel", "Cancel", show_cards, Vector2(250, BUTTON_HEIGHT)))
+	row.add_child(_button(other_name, other_text, other, Vector2(250, BUTTON_HEIGHT)))
 	_body.add_child(row)
 	field.grab_focus()
 	field.caret_column = field.text.length()

@@ -111,3 +111,5 @@ ending D, "He still knows her name". Smaller building choices are under "Door 10
 - Windows: an NSIS `Setup.exe`, installed per user (no administrator password), with desktop and Start menu shortcuts and an uninstaller. Saves are left alone.
 - New app icon (Door 100) and itch.io cover, made by `tools/store_art.gd`.
 - Checked: the Mac app opens to the main menu. **Not yet tried: the Windows installer and game on a real Windows laptop.**
+- With no players yet, "Who's playing?" is a welcome that asks for a name (Start or Quit).
+- The packages were listed file by file: no saves, player list or settings are in them.

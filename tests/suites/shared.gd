@@ -260,6 +260,29 @@ func _test_profiles() -> void:
 	check(Profiles.list().size() == 1 and Profiles.summary(1).time == 777.0, "a lost list is rebuilt from the saves")
 	SaveManager.slot = 99
 
+	# nobody yet: no empty list, a welcome that asks for a name straight away
+	wipe.call()
+	SaveManager.player = 0
+	for had_back in [false, true]:      # true: the one who was playing has just been deleted
+		var first := PlayersPanel.new(had_back)
+		var made: Array = []
+		first.chosen.connect(func(id): made.append(id))
+		add_child(first)
+		await get_tree().process_frame
+		var welcome: Label = first.find_child("Welcome", true, false)
+		check(welcome != null and welcome.text.begins_with("Welcome") and first.find_child("Cards", true, false) == null, "with no players there is a welcome, not a list")
+		check(first.find_child("NameField", true, false) != null and first.find_child("Back", true, false).text == "Quit" and not first.can_go_back, "which asks for a name, and can only start or quit")
+		first.find_child("Accept", true, false).pressed.emit()
+		check(made.is_empty() and first.find_child("Problem", true, false).text == "Type a name.", "an empty name is refused")
+		first.find_child("NameField", true, false).text = "Eve"
+		first.find_child("Accept", true, false).pressed.emit()
+		check(made.size() == 1 and Profiles.name_of(made[0]) == "Eve", "a name makes the first player and starts them")
+		first.show_cards()
+		first.find_child("Player%d" % made[0], true, false).find_child("Delete", true, false).pressed.emit()
+		first.find_child("Confirm", true, false).pressed.emit()
+		check(first.find_child("Welcome", true, false) != null, "deleting the last player comes back to the welcome")
+		first.free()
+
 	# names
 	wipe.call()
 	check(Profiles.add("") == 0 and Profiles.add("   ") == 0 and Profiles.add("seventeen letters") == 0, "a name is not empty and at most 16 long")
