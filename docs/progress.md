@@ -103,3 +103,11 @@ None.
 ## Door 100: what differs from the plan (SPOILERS, do not read before playing)
 The story bible and the plan agree on all four endings. One line of the plan that the bible does not have was left out: in
 ending D, "He still knows her name". Smaller building choices are under "Door 100 as built" in `docs/level_design_world5.md`.
+
+## Release 1.0: installers for Mac and Windows
+
+- `tools/build_release.sh` builds everything into `builds/` (not committed).
+- Mac: a `.dmg` with the game and an Applications shortcut. Universal, ad-hoc signed, not notarised.
+- Windows: an NSIS `Setup.exe`, installed per user (no administrator password), with desktop and Start menu shortcuts and an uninstaller. Saves are left alone.
+- New app icon (Door 100) and itch.io cover, made by `tools/store_art.gd`.
+- Checked: the Mac app opens to the main menu. **Not yet tried: the Windows installer and game on a real Windows laptop.**

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgcdj7rioui2n"
 path.s3tc="res://.godot/imported/paint_rough.png-16e04040d79558287551503276112eba.s3tc.ctex"
+path.etc2="res://.godot/imported/paint_rough.png-16e04040d79558287551503276112eba.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/paint_rough.png"
-dest_files=["res://.godot/imported/paint_rough.png-16e04040d79558287551503276112eba.s3tc.ctex"]
+dest_files=["res://.godot/imported/paint_rough.png-16e04040d79558287551503276112eba.s3tc.ctex", "res://.godot/imported/paint_rough.png-16e04040d79558287551503276112eba.etc2.ctex"]
 
 [params]
 

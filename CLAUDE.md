@@ -24,6 +24,8 @@ godot --headless res://tests/run_tests.tscn -- bridge    # replay and the worlds
 godot --headless res://tests/run_tests.tscn              # everything, before a release (about 80 min)
 GODOT=godot tests/shoot.sh /tmp/shots corridor,desk   # pictures on Linux, needs xvfb
 godot res://tests/shots.tscn -- /tmp/shots corridor   # pictures on a Mac
+tools/build_release.sh                                   # the Mac .dmg and Windows Setup.exe, into builds/ (needs NSIS)
+godot --path . -s res://tools/store_art.gd               # remake the app icons and the itch.io cover (opens a window)
 godot --headless res://tools/build_world_01.tscn      # REBUILDS the World 1 scene, see the warning below
 timeout 120 godot --headless res://tools/build_world_02.tscn   # REBUILDS the World 2 scene (ruins.tscn), same warning
 timeout 120 godot --headless res://tools/build_world_03.tscn   # REBUILDS the World 3 scene (prison.tscn), same warning
@@ -31,6 +33,8 @@ timeout 120 godot --headless res://tools/build_world_04.tscn   # REBUILDS the Wo
 timeout 120 godot --headless res://tools/build_world_05.tscn   # REBUILDS the World 5 scene (final.tscn), same warning
 ```
 On a Mac `godot` is usually `/Applications/Godot.app/Contents/MacOS/Godot`.
+
+Releases: presets are in `export_presets.cfg`, the installer in `tools/installer/windows.nsi`, the players' note in `docs/HOW_TO_OPEN.txt`. The version number is in `project.godot`, `export_presets.cfg`, `windows.nsi` and `build_release.sh`; change all four together. Tests, tools and docs are left out of the build; a new kind of data file needs adding to the presets' include filter.
 
 ## How it fits together
 
