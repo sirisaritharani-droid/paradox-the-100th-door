@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARADOX: The 100th Door</title>
+<meta name="claude:search" content="A scroll-driven landing page for PARADOX: The 100th Door, a first-person mystery puzzle game. Scrolling walks you down a dark corridor past numbered doors through five colour-shifting worlds, with story lines, features and controls appearing along the way, ending at door 100 with download links. Illustrated, atmospheric, with optional ambient sound, like an interactive game trailer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1414;--ink:#ece6d6;--dim:#a9b3ad;--teal:#2f4a47;--accent:#e0563a;--light:#fff1cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+a{color:inherit}
+button,.btn{font:600 16px/1 Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--light);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+#track{height:1500vh;position:relative;z-index:-1}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,3vw,32px);background:linear-gradient(#0b1414dd,#0b141400)}
+header .mark{font-size:26px;letter-spacing:.5px}
+header .mark small{font-family:Barlow,sans-serif;font-weight:500;font-size:14px;color:var(--dim);margin-left:8px}
+header nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#hud{position:fixed;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,28px);z-index:5;font-family:"Barlow Condensed",sans-serif;pointer-events:none}
+#hud .door{font-size:15px;font-weight:600;color:var(--dim)}
+#hud .num{font-size:44px;font-weight:700;line-height:1}
+#hud .goal{font-size:19px;font-weight:500;margin-top:2px}
+#bar{display:flex;gap:4px;width:min(260px,60vw);margin-top:10px}
+#bar i{flex:1;height:5px;border-radius:3px;background:#ffffff22;overflow:hidden}
+#bar i b{display:block;height:100%;width:0;background:var(--light)}
+</style>
+
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+  <div class="mark cond">PARADOX<small>The 100th Door</small></div>
+  <nav>
+    <button id="snd" aria-pressed="false">Sound off</button>
+    <a class="btn main" href="https://siri-games.itch.io/paradox-the-100th-door">Play free</a>
+  </nav>
+</header>
+<div id="hud" aria-hidden="true">
+  <div class="door">DOOR</div>
+  <div class="num" id="num">001</div>
+  <div class="goal" id="goal">Goal: Keep walking</div>
+  <div id="bar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+</div>
+
+<style>
+#story{position:fixed;inset:0;z-index:3;pointer-events:none;display:grid;place-items:center;padding:90px 20px 150px}
+.card{grid-area:1/1;max-width:680px;text-align:center;opacity:0;transform:translateY(14px);text-shadow:0 2px 18px #000c}
+.card h1{font-size:clamp(64px,15vw,170px);letter-spacing:1px}
+.card h1 span{display:block;font-size:.3em;font-weight:600;color:var(--light);letter-spacing:2px;margin-top:6px}
+.card h2{font-size:clamp(34px,6vw,58px)}
+.card p{font-size:clamp(17px,2.2vw,20px);color:var(--ink);margin:14px auto 0;max-width:34em}
+.card .hint{font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--light);margin-top:26px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:22px;text-align:left}
+.keys div{background:#0b1414cc;border:1px solid #ffffff26;border-radius:10px;padding:10px 12px;font-size:15px;text-shadow:none}
+.keys b{display:inline-block;min-width:2.4em;font-family:"Barlow Condensed",sans-serif;font-size:19px;color:var(--light)}
+</style>
+<div id="story"></div>
+
+<style>
+#end{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#fff6e0 0%,#f3e2bd 45%,#d9c39a 100%);color:#1d2424;text-align:center}
+#end.on{pointer-events:auto}
+#end h2{font-size:clamp(56px,13vw,140px);color:#1d2424}
+#end h2 span{display:block;font-size:.32em;font-weight:600;color:var(--accent);margin-top:8px}
+#end p{max-width:32em;margin:18px auto 0;font-size:18px}
+#end .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+#end .btn{border-color:#1d2424;color:#1d2424}
+#end .btn.main{color:#fff;border-color:var(--accent)}
+#end small{display:block;margin-top:26px;font-size:14px;color:#4b5552}
+#end .again{margin-top:18px;background:none;border:0;color:#1d2424;text-decoration:underline;min-height:44px}
+</style>
+<section id="end" aria-label="Download">
+  <div>
+    <h2>PARADOX<span>The 100th Door is waiting</span></h2>
+    <p>A first-person psychological mystery. 100 doors, five worlds and a puzzle behind every one. Free for Windows and Mac.</p>
+    <div class="row">
+      <a class="btn main" href="https://siri-games.itch.io/paradox-the-100th-door">Download free on itch.io</a>
+      <a class="btn" href="https://github.com/sirisaritharani-droid/paradox-the-100th-door">See the code on GitHub</a>
+    </div>
+    <small>Made by Siri Chowdary, built with Claude. Made in Godot 4.</small>
+    <button class="again" id="again">Walk again from door 1</button>
+  </div>
+</section>
+
+<div id="track"></div>
+
+<script>
+{
+const cards=[
+  [0,.05,`<h1>PARADOX<span>The 100th Door</span></h1><p class="hint">Scroll to walk</p>`],
+  [.07,.14,`<h2>You wake up in a small, dark room.</h2>`],
+  [.16,.23,`<h2>You can't remember your name,<br>or how you got here.</h2>`],
+  [.25,.33,`<h2>Ahead of you are 100 doors.</h2><p>Each one is closed. Each one has a way through.</p>`],
+  [.36,.44,`<h2>A puzzle behind every door.</h2><p>Codes, machines, lights, notes and strange little rooms. Fair, clear, and solvable.</p>`],
+  [.47,.55,`<h2>Five worlds. Quiet, strange places.</h2><p>Explore at your own pace and slowly piece together what happened.</p>`],
+  [.58,.66,`<h2>Never truly stuck.</h2><p>Your journal keeps every clue. Press H and it shows just the next step. You still open every door yourself.</p>`],
+  [.69,.77,`<h2>It saves by itself.</h2><p>Everyone on the same computer gets their own player and their own game. Replay any door from the Doors map.</p>`],
+  [.79,.88,`<h2>How to play</h2><div class="keys">${[['WASD','Walk'],['Mouse','Look around'],['E','Use or pick up'],['J','Journal and hints'],['H','Next step'],['I','Inventory'],['F','Flashlight'],['Esc','Pause']].map(([k,v])=>`<div><b>${k}</b> ${v}</div>`).join('')}</div>`],
+  [.895,.935,`<h2>Door 100.</h2>`]
+];
+const story=document.getElementById('story');
+story.innerHTML=cards.map(c=>`<div class="card">${c[2]}</div>`).join('');
+const els=[...story.children];
+
+const C=document.getElementById('c'),x=C.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,f;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;C.width=W*d;C.height=H*d;x.setTransform(d,0,0,d,0,0);f=Math.min(W*0.75,H*0.95)}
+addEventListener('resize',size);size();
+
+const HW=2,FY=-1.25,CY=1.55,GAP=3,N=99,END=GAP*(N+1)+2,NEAR=.35,MAXD=55,CAMMAX=END-3.6;
+const P=[
+ {wall:[58,80,77],f1:[30,40,40],f2:[44,57,56],ceil:[40,53,52],door:[24,34,36],fog:[9,15,16]},
+ {wall:[86,66,52],f1:[42,32,26],f2:[60,46,37],ceil:[54,42,35],door:[36,26,20],fog:[15,10,8]},
+ {wall:[48,62,92],f1:[24,30,46],f2:[36,44,66],ceil:[34,42,62],door:[20,26,40],fog:[7,9,17]},
+ {wall:[92,54,68],f1:[44,26,34],f2:[62,38,48],ceil:[54,34,44],door:[38,20,28],fog:[15,7,11]},
+ {wall:[104,99,90],f1:[48,46,42],f2:[68,65,59],ceil:[62,60,55],door:[34,32,30],fog:[13,12,11]}
+];
+const LIGHT=[255,236,200];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+function pal(cam){
+  const w=Math.max(0,Math.min(4.999,cam/GAP/20)),i=Math.floor(w),fr=w-i,t=Math.max(0,(fr-.85)/.15),j=Math.min(4,i+1),o={};
+  for(const k in P[0])o[k]=mix(P[i][k],P[j][k],t);return o;
+}
+const hash=n=>{const s=Math.sin(n*127.1)*43758.5;return s-Math.floor(s)};
+let cam=0,tgt=0,open=0,time=0,bob=0;
+function lit(z){
+  const fi=Math.round((z-3.5)/6),c=fi*6+3.5,dz=z-c;
+  let L=.5+.55*Math.exp(-(dz*dz)/3);
+  if(hash(fi)<.18){const n=Math.sin(time*23+fi)*Math.sin(time*7.3+fi*3);if(n>.55)L*=.45}
+  return L;
+}
+function pr(X,Y,Z){const d=Z-cam;return[W/2+X*f/d,H*.5-(Y-bob)*f/d]}
+function quad(a,b,c,d,col){const p=[a,b,c,d].map(q=>pr(...q));x.beginPath();x.moveTo(...p[0]);x.lineTo(...p[1]);x.lineTo(...p[2]);x.lineTo(...p[3]);x.closePath();x.fillStyle=col;x.fill()}
+const fogT=d=>Math.pow(Math.max(0,Math.min(1,(d-1.5)/(MAXD*.85))),.7);
+const sh=(c,L,F,fog)=>rgb(mix(c.map(v=>Math.min(255,v*L)),fog,F));
+
+function frame(){
+  time+=1/60;
+  const sc=document.documentElement.scrollHeight-innerHeight,prog=sc>0?Math.min(1,scrollY/sc):0;
+  tgt=Math.min(prog/.9,1)*CAMMAX;
+  cam+=(tgt-cam)*(reduce?1:.1);
+  bob=reduce?0:Math.sin(cam*2.1)*.025;
+  open+=(Math.max(0,Math.min(1,(prog-.9)/.055))-open)*.12;
+  const p=pal(cam);
+  x.fillStyle=rgb(p.fog);x.fillRect(0,0,W,H);
+
+  // end wall with door 100
+  const de=END-cam;
+  if(de<MAXD){
+    const F=fogT(de);
+    quad([-HW,FY,END],[HW,FY,END],[HW,CY,END],[-HW,CY,END],sh(p.wall,.8,F,p.fog));
+    quad([-.72,FY,END],[.72,FY,END],[.72,1.17,END],[-.72,1.17,END],sh([18,18,18],1,F,p.fog));
+    const a=pr(-.6,1.05,END),b=pr(.6,FY,END);
+    const g=x.createLinearGradient(0,a[1],0,b[1]);g.addColorStop(0,rgb(LIGHT,.75+open*.25));g.addColorStop(1,'rgba(255,250,235,1)');
+    x.fillStyle=g;x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+    const ang=.04+open*1.35,ex=-.6+1.2*Math.cos(ang),ez=END-1.2*Math.sin(ang);
+    quad([-.6,FY,END],[ex,FY,ez],[ex,1.05,ez],[-.6,1.05,END],sh(p.door,1.1,F,p.fog));
+    if(open<.4){
+      const m=pr(ex*.5-.3,.55,(END+ez)/2),s=.42*f/de;
+      x.save();x.globalAlpha=1-open/.4;x.fillStyle=rgb(mix([236,230,214],p.fog,F));x.font=`700 ${s}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('100',m[0],m[1]);x.restore();
+    }
+    // light spill on floor
+    const sz=Math.max(cam+NEAR+.05,END-3-open*4),s1=pr(-.6,FY,END),s2=pr(.6,FY,END),s3=pr(1.4+open,FY,sz),s4=pr(-1.4-open,FY,sz);
+    x.beginPath();x.moveTo(...s1);x.lineTo(...s2);x.lineTo(...s3);x.lineTo(...s4);x.closePath();
+    const sg=x.createLinearGradient(0,s1[1],0,s3[1]);sg.addColorStop(0,rgb(LIGHT,.18+open*.35));sg.addColorStop(1,rgb(LIGHT,0));x.fillStyle=sg;x.fill();
+  }
+
+  // corridor segments, far to near
+  const z0=Math.floor(cam),z1=Math.min(Math.floor(cam+MAXD),END-1);
+  for(let zi=z1;zi>=z0;zi--){
+    const a=Math.max(zi,cam+NEAR),b=Math.min(zi+1,END);if(b<=a)continue;
+    const d=(a+b)/2-cam,F=fogT(d),L=lit((a+b)/2);
+    for(let c=0;c<4;c++){const xa=-HW+c;quad([xa,FY,a],[xa+1,FY,a],[xa+1,FY,b],[xa,FY,b],sh((c+zi)&1?p.f1:p.f2,L,F,p.fog))}
+    quad([-HW,CY,a],[HW,CY,a],[HW,CY,b],[-HW,CY,b],sh(p.ceil,L*.8,F,p.fog));
+    quad([-HW,FY,a],[-HW,CY,a],[-HW,CY,b],[-HW,FY,b],sh(p.wall,L*.92,F,p.fog));
+    quad([HW,FY,a],[HW,CY,a],[HW,CY,b],[HW,FY,b],sh(p.wall,L*.82,F,p.fog));
+    quad([-HW,FY,a],[-HW,FY+.16,a],[-HW,FY+.16,b],[-HW,FY,b],sh(p.door,L,F,p.fog));
+    quad([HW,FY,a],[HW,FY+.16,a],[HW,FY+.16,b],[HW,FY,b],sh(p.door,L,F,p.fog));
+    if(((zi%6)+6)%6===3){const la=Math.max(zi+.2,cam+NEAR),lb=zi+.8;if(lb>la)quad([-.4,CY,la],[.4,CY,la],[.4,CY,lb],[-.4,CY,lb],rgb(mix(LIGHT.map(v=>v*Math.min(1,L)),p.fog,F*.8)))}
+  }
+
+  // doors, far to near
+  for(let k=N;k>=1;k--){
+    const za=k*GAP,zb=za+1.15,d=za-cam;
+    if(zb<cam+NEAR||d>MAXD)continue;
+    const X=k%2?-HW:HW,F=fogT(Math.max(d,.5)),L=lit(za+.5);
+    const fa=Math.max(za-.09,cam+NEAR),a=Math.max(za,cam+NEAR);
+    quad([X,FY,fa],[X,1.07,fa],[X,1.07,zb+.09],[X,FY,zb+.09],sh([16,16,16],1,F,p.fog));
+    if(zb>a)quad([X,FY,a],[X,.95,a],[X,.95,zb],[X,FY,zb],sh(p.door,L*1.15,F,p.fog));
+    if(zb>a)quad([X,FY,a],[X,FY+.035,a],[X,FY+.035,zb],[X,FY,zb],rgb(mix(LIGHT,p.fog,F),.7*(1-F)));
+    const hz=zb-.18;if(hz>cam+NEAR)quad([X,-.12,hz],[X,-.04,hz],[X,-.04,hz+.06],[X,-.12,hz+.06],rgb(mix([200,180,120],p.fog,F)));
+    if(d>.8&&d<26){
+      const m=pr(X,1.3,(za+zb)/2),s=Math.min(60,.22*f/d);
+      x.save();x.globalAlpha=1-F;x.fillStyle=rgb(mix([236,230,214],p.fog,F*.6));x.font=`700 ${s}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(k).padStart(3,'0'),m[0],m[1]);x.restore();
+    }
+  }
+  if(open>.5){x.fillStyle=rgb([255,246,224],Math.min(1,(open-.5)*1.6));x.fillRect(0,0,W,H)}
+
+  // HUD
+  const door=Math.max(1,Math.min(100,prog>.9?100:Math.floor((cam+2.2)/GAP)));
+  num.textContent=String(door).padStart(3,'0');
+  goal.textContent=door>=100?'Goal: Open the last door':'Goal: Keep walking';
+  bars.forEach((b,i)=>b.style.width=Math.max(0,Math.min(100,(door-i*20)/20*100))+'%');
+  if(door!==lastDoor){if(door>lastDoor&&ac&&on)tick(door);lastDoor=door}
+
+  // story cards
+  cards.forEach((c,i)=>{const e=els[i],fi=.018;let o=0;if(prog>=c[0]-fi&&prog<=c[1]+fi)o=Math.min(1,(prog-c[0]+fi)/fi,(c[1]+fi-prog)/fi);if(i===0&&prog<fi)o=1;e.style.opacity=o;e.style.transform=`translateY(${(1-o)*14}px)`});
+  const eo=Math.max(0,Math.min(1,(prog-.955)/.03));
+  end.style.opacity=eo;end.classList.toggle('on',eo>.5);
+  hud.style.opacity=1-eo;
+  if(eo>.9&&!chimed&&ac&&on){chime();chimed=true}
+  if(prog<.9)chimed=false;
+  requestAnimationFrame(frame);
+}
+const num=document.getElementById('num'),goal=document.getElementById('goal'),hud=document.getElementById('hud'),end=document.getElementById('end');
+const bars=[...document.querySelectorAll('#bar b')];
+let lastDoor=1,chimed=false;
+
+// sound
+let ac,master,on=false;
+const sndBtn=document.getElementById('snd');
+function startSound(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=190;lp.connect(master);
+  [55,55.35,82.6].forEach((fr,i)=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=fr;const g=ac.createGain();g.gain.value=i===2?.025:.05;o.connect(g).connect(lp);o.start()});
+}
+function tick(k){
+  const t=ac.currentTime,len=.09,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=buf;bp.type='bandpass';bp.frequency.value=700+(k%2)*250;g.gain.value=.35;
+  s.connect(bp).connect(g).connect(master);s.start(t);
+}
+function chime(){
+  const t=ac.currentTime;[220,277.2,329.6,440].forEach((fr,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+1.2+i*.2);g.gain.linearRampToValueAtTime(0,t+5);o.connect(g).connect(master);o.start(t);o.stop(t+5.2)});
+}
+sndBtn.addEventListener('click',async()=>{
+  try{
+    if(!ac)startSound();
+    on=!on;
+    if(on)await ac.resume();
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.linearRampToValueAtTime(on?.7:0,ac.currentTime+.8);
+    sndBtn.textContent=on?'Sound on':'Sound off';sndBtn.setAttribute('aria-pressed',on);
+  }catch(e){sndBtn.textContent='No sound here'}
+});
+document.getElementById('again').addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

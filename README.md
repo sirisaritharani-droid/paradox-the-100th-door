@@ -4,7 +4,7 @@
 
 A first-person psychological mystery puzzle game. You wake in a dark laboratory with no memory of your name, and the only way on is through the next door.
 
-**[▶ Play it free on itch.io](https://siri-games.itch.io/paradox-the-100th-door)** (Mac and Windows)
+**[▶ Play it free on itch.io](https://siri-games.itch.io/paradox-the-100th-door)** (Mac and Windows) · **[Website](https://sirisaritharani-droid.github.io/paradox-the-100th-door/)**
 
 ![A long laboratory corridor with Door 002 lit in green](docs/screenshots/door-002-corridor.jpg)
 
@@ -39,6 +39,7 @@ assets/     fonts, textures, materials, audio
 data/       doors, dialogue, clues and puzzle setups (JSON)
 scenes/     menus, the player and one scene per world
 scripts/    core, puzzles, interaction, ui, saving, narrative, worlds
+site/       the website, published with GitHub Pages
 tests/      headless test suites and a screenshot tool
 tools/      world builders, asset generators, release script
 docs/       story bible and level design (spoilers)
