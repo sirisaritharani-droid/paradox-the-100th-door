@@ -1,10 +1,13 @@
 # PARADOX: The 100th Door
 
+## [▶ Walk through the doors](https://sirisaritharani-droid.github.io/paradox-the-100th-door/)
+## [⬇ Download free on itch.io](https://siri-games.itch.io/paradox-the-100th-door)
+
+For Mac and Windows.
+
 > There are 100 doors. You have already opened 99. Do not open the last one.
 
 A first-person psychological mystery puzzle game. You wake in a dark laboratory with no memory of your name, and the only way on is through the next door.
-
-**[▶ Play it free on itch.io](https://siri-games.itch.io/paradox-the-100th-door)** (Mac and Windows) · **[Website](https://sirisaritharani-droid.github.io/paradox-the-100th-door/)**
 
 ![A long laboratory corridor with Door 002 lit in green](docs/screenshots/door-002-corridor.jpg)
 
